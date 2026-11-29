@@ -80,7 +80,11 @@ export function ReactionBar({
             className="flex min-h-16 flex-col items-center justify-center rounded-xl border border-line bg-background text-2xl transition-transform active:scale-90 disabled:opacity-50"
           >
             <span aria-hidden="true">{r.emoji}</span>
-            <span className="text-xs font-semibold tabular-nums text-ink-soft">
+            {/* A row of zeros looks empty, so a count shows from the first tap. Its
+                space is kept, so the button does not jump. */}
+            <span
+              className={`text-xs font-semibold tabular-nums text-ink-soft ${totals[r.kind] === 0 ? 'invisible' : ''}`}
+            >
               {totals[r.kind]}
             </span>
           </button>

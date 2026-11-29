@@ -28,6 +28,10 @@ function blockedHelp(): string {
   if (/iPad|iPhone|iPod/.test(ua)) {
     return 'On the iPhone: Settings, Notifications, pick the portal from the list, then turn on Allow Notifications.';
   }
+  if (/Android/.test(ua) && window.matchMedia('(display-mode: standalone)').matches) {
+    // Installed as an app: there is no address bar to tap.
+    return 'Press and hold the app icon on your home screen, tap App info, then Notifications, and turn them on.';
+  }
   if (/Android/.test(ua)) {
     return 'Tap the icon at the left of the address bar, then Permissions (or Notifications), and choose Allow.';
   }

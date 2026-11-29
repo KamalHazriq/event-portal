@@ -2055,8 +2055,9 @@ a.session-live.border {
   display: flex;
   width: 100%;
   min-height: 4rem;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.6rem 0.9rem;
   border: 1px solid var(--c-border);
   border-radius: 0.9rem;
   background: var(--c-surface);
@@ -2084,7 +2085,9 @@ a.session-live.border {
   font-weight: 700;
 }
 .pick-me-cta {
+  /* When the name needs the room, the button drops to its own line, on the right. */
   flex-shrink: 0;
+  margin-left: auto;
   border: 1px solid var(--c-primary);
   border-radius: 999px;
   padding: 0.35rem 0.8rem;
