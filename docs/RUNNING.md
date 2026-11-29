@@ -1042,8 +1042,10 @@ with the rooms and dress code for each day.
 
 - Speakers are listed by role (CDIO, Head of SPTx, domain speakers, committee
   secretariat), not by name, because this file is committed and the agenda is
-  published on the preview site. The external speaker, Datuk Suhaimi
-  Sulaiman, is named.
+  published on the preview site. The external speaker's name is kept off
+  attendee pages for now: the Day 3 session says "External speaker" and has
+  no speaker attached. To show the name, add `"speakerIds": ["sp-datuk"]` back
+  to `d3-speaker`.
 - Three end times were not in the deck and are marked "to confirm" in their
   descriptions: the Day 2 dinner, Day 3 wellness and Day 3 lunch.
 - The countdown is set to Synergy Night on Day 1, 8 pm.
