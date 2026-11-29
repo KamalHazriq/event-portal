@@ -25,6 +25,26 @@ test.describe('on an iPhone', () => {
   });
 });
 
+test.describe('on an iPhone with iOS 26 Safari', () => {
+  test.use({
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
+    viewport: { width: 390, height: 844 },
+  });
+
+  test('the steps and the pointer mention the ⋯ menu', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'One run is enough.');
+    await page.goto('/');
+    const card = page.getByRole('region', { name: 'Add to home screen' });
+    await expect(card).toContainText('inside the ⋯ menu at the bottom');
+    await expect(card).toContainText('Open as Web App');
+
+    await card.getByRole('button', { name: 'Show me where Share is' }).click();
+    const pointer = page.getByRole('dialog', { name: 'Where to tap' });
+    await expect(pointer).toContainText('Tap ⋯, then Share');
+  });
+});
+
 test('desktop Chrome shows no install card until the browser offers one', async ({
   page,
 }, testInfo) => {

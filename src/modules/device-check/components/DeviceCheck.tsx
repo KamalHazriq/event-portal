@@ -105,7 +105,7 @@ async function runChecks(): Promise<CheckResult[]> {
       'Alerts',
       iPhone && !standalone ? 'warn' : 'bad',
       iPhone && !standalone
-        ? 'On an iPhone alerts only work once the portal is added to the Home Screen. Tap Share, then Add to Home Screen, then open it from there.'
+        ? 'On an iPhone alerts only work once the portal is added to the Home Screen. Tap Share (on newer iPhones it is inside the ⋯ menu at the bottom), then Add to Home Screen, then open it from there.'
         : 'This browser does not support alerts.',
     );
   } else {

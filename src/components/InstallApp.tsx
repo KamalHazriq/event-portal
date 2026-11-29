@@ -15,13 +15,20 @@ import {
  * real install prompt where the browser has one, the steps on an iPhone,
  * and nothing where neither applies or it is already installed.
  */
-/** Where the Share button is: bottom centre in Safari on an iPhone, top right elsewhere. */
-function sharePosition(): 'bottom' | 'top' {
+/**
+ * Where to point for Share. Safari on iOS 26 (Version/26 and later) hides
+ * Share inside the ⋯ menu at the bottom right of its compact tab bar; older
+ * Safari on an iPhone has Share in the bottom bar; other browsers and the
+ * iPad put it at the top right.
+ */
+function sharePosition(): 'top' | 'bottom' | 'menu' {
   const ua = navigator.userAgent;
   const otherBrowser = /CriOS|FxiOS|EdgiOS/.test(ua);
   const iPad =
     /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  return otherBrowser || iPad ? 'top' : 'bottom';
+  if (otherBrowser || iPad) return 'top';
+  const safari = /Version\/(\d+)/.exec(ua);
+  return safari && Number(safari[1]) >= 26 ? 'menu' : 'bottom';
 }
 
 export function InstallApp({
@@ -114,7 +121,9 @@ export function InstallApp({
   }
 
   if (state === 'ios-steps') {
-    const top = sharePosition() === 'top';
+    const where = sharePosition();
+    const top = where === 'top';
+    const menu = where === 'menu';
     return (
       <section
         aria-label="Add to home screen"
@@ -126,11 +135,19 @@ export function InstallApp({
         </p>
         <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm text-ink-soft">
           <li>
-            Tap the <strong className="text-ink">Share</strong> button (the square with an arrow
-            {top ? ', at the top right' : ', in the bar at the bottom'}).
+            Tap <strong className="text-ink">Share</strong> (the square with an arrow
+            {top ? ', at the top right' : ''}).
+            {top ? null : (
+              <>
+                {' '}
+                On newer iPhones it is inside the <strong className="text-ink">⋯</strong> menu at
+                the bottom.
+              </>
+            )}
           </li>
           <li>
-            Scroll and choose <strong className="text-ink">Add to Home Screen</strong>, then Add.
+            Choose <strong className="text-ink">Add to Home Screen</strong> (tap View More or scroll
+            if you do not see it). Leave Open as Web App on, then tap Add.
           </li>
           <li>Open the app from its new icon. This is also needed for alerts on an iPhone.</li>
         </ol>
@@ -147,7 +164,11 @@ export function InstallApp({
             role="dialog"
             aria-label="Where to tap"
             className={`fixed z-50 flex flex-col items-center gap-1 ${
-              top ? 'top-2 right-3 items-end' : 'inset-x-0 bottom-2'
+              top
+                ? 'top-2 right-3 items-end'
+                : menu
+                  ? 'right-3 bottom-2 items-end'
+                  : 'inset-x-0 bottom-2'
             }`}
           >
             {top ? (
@@ -160,12 +181,17 @@ export function InstallApp({
               onClick={() => setPointing(false)}
               className="rounded-xl bg-primary px-4 py-3 text-center font-bold text-on-primary shadow-lg"
             >
-              Tap Share, then Add to Home Screen
+              {menu
+                ? 'Tap ⋯, then Share, then Add to Home Screen'
+                : 'Tap Share, then Add to Home Screen'}
               <span className="block text-sm font-normal ">Tap here to hide this</span>
             </button>
             {top ? null : (
-              <span aria-hidden="true" className="animate-bounce text-4xl text-primary">
-                ↓
+              <span
+                aria-hidden="true"
+                className={`animate-bounce text-4xl text-primary ${menu ? 'pr-4' : ''}`}
+              >
+                {menu ? '↘' : '↓'}
               </span>
             )}
           </div>
