@@ -283,7 +283,7 @@ export default async function MyPointsPage({
                                 .join('')
                                 .toUpperCase()}
                             </span>
-                            <span className="min-w-0 flex-1 text-left">
+                            <span className="min-w-0 grow basis-36 text-left">
                               <span className="block font-bold text-ink">{person.name}</span>
                               <span className="block text-sm text-ink-soft">
                                 {[person.title, shortDepartment(config, person.department)]

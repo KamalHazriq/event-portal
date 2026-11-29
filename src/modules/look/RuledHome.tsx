@@ -73,6 +73,26 @@ function Opener({
   );
 }
 
+/**
+ * A section folded to one row: used on event days, when people want what is on
+ * now and the explanations are only a tap away.
+ */
+function Fold({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <details className="group mt-6 border-y border-line">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3">
+        <h2 id={id} className="font-display text-xl font-medium text-ink">
+          {title}
+        </h2>
+        <span aria-hidden="true" className="text-xl text-ink-soft transition group-open:rotate-45">
+          +
+        </span>
+      </summary>
+      <div className="pb-6">{children}</div>
+    </details>
+  );
+}
+
 export async function RuledHome({
   config,
   now,
@@ -99,6 +119,9 @@ export async function RuledHome({
   const slidoCode = config.integrations.slido?.eventCode ?? '';
 
   const live = nowAndNext.live[0] ?? null;
+  // On an event day the page leads with what is on now: a smaller banner on a
+  // phone, and the explanations folded away.
+  const duringEvent = Boolean(nowAndNext.today) && !nowAndNext.afterEventEnds;
   const next = nowAndNext.next;
   const focusDay = nowAndNext.focusDay;
   const later = (focusDay?.sessions ?? [])
@@ -209,7 +232,7 @@ export async function RuledHome({
           <StudioGem className="absolute right-0 top-6 hidden w-[260px] md:block lg:right-16 lg:top-10 lg:w-[300px]" />
         </div>
         <div
-          className={`${RULED_CONTAINER} relative pb-10 pt-10 sm:pb-12 sm:pt-16 lg:pb-[88px] lg:pt-24`}
+          className={`${RULED_CONTAINER} relative ${duringEvent ? 'pb-6 pt-6' : 'pb-10 pt-10'} sm:pb-12 sm:pt-16 lg:pb-[88px] lg:pt-24`}
         >
           <p className="studio-only mb-4">
             <span className="code-tag">
@@ -224,23 +247,28 @@ export async function RuledHome({
             </span>{' '}
             <span className="code-tag code-tag-soft">{branding.organisationName || 'D&I'}</span>
           </p>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#9FC3FF]">
+          <p className="text-sm font-semibold text-[#9FC3FF]">
             {dates}
             {event.city ? ` · ${event.city}` : ''}
           </p>
           <h1
             id="hero-title"
             // Wraps by width, not balanced, so "Power Summit" stays on one line.
-            className="mt-4 max-w-[12ch] font-display text-[2.9rem] font-medium leading-[1.04] text-white [text-wrap:wrap] sm:text-[3.875rem]"
+            className={`${duringEvent ? 'mt-2 text-[2.25rem]' : 'mt-4 text-[2.9rem]'} max-w-[12ch] font-display font-medium leading-[1.04] text-white [text-wrap:wrap] sm:mt-4 sm:text-[3.875rem]`}
           >
             {event.name}
           </h1>
           {event.tagline ? (
-            <p className="mt-5 max-w-[36ch] text-lg leading-normal text-[#D4E3F7] sm:text-xl">
+            <p
+              className={`${duringEvent ? 'hidden sm:block' : ''} mt-5 max-w-[36ch] text-lg leading-normal text-[#D4E3F7] sm:text-xl`}
+            >
               {event.tagline}
             </p>
           ) : null}
-          <div className="mt-7 flex flex-wrap gap-3 sm:mt-9">
+          {/* On an event day the live panel and the bottom bar already link to both. */}
+          <div
+            className={`${duringEvent ? 'hidden sm:flex' : 'flex'} mt-7 flex-wrap gap-3 sm:mt-9`}
+          >
             <Link
               href={`/agenda${focusDay ? `?day=${focusDay.id}${nowLinkSuffix(now, '&')}` : linkSuffix}`}
               className={`${BUTTON} bg-primary text-on-primary`}
@@ -307,9 +335,7 @@ export async function RuledHome({
         {nowAndNext.afterEventEnds ? (
           // After the last session: a proper close, not an empty schedule.
           <div className="rounded-lg border border-line bg-surface p-6">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-accent">
-              That is a wrap
-            </p>
+            <p className="text-sm font-bold text-accent">That is a wrap</p>
             <p className="mt-2 font-display text-2xl font-medium leading-tight text-ink">
               Thank you for coming to {event.shortName}
             </p>
@@ -368,7 +394,9 @@ export async function RuledHome({
                         className="rounded-lg border border-line py-2 text-center text-xl"
                       >
                         <span aria-hidden="true">{r.emoji}</span>
-                        <span className="block text-xs tabular-nums text-ink-soft">
+                        <span
+                          className={`block text-xs tabular-nums text-ink-soft ${liveTotals[r.kind] === 0 ? 'invisible' : ''}`}
+                        >
                           {liveTotals[r.kind]}
                         </span>
                       </span>
@@ -413,7 +441,7 @@ export async function RuledHome({
                 linkSuffix={linkSuffix}
               />
               <div className="border-t border-line p-6 md:border-t-0">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink-soft">
+                <p className="text-sm font-semibold text-ink-soft">
                   Later {nowAndNext.today ? 'today' : `on ${focusDay?.label ?? 'the day'}`}
                 </p>
                 {later.length === 0 ? (
@@ -443,7 +471,7 @@ export async function RuledHome({
       {poll ? (
         <Link
           href="/poll"
-          className="announce-card mt-6 flex items-center gap-4 rounded-2xl border-2 border-primary bg-primary p-4 text-on-primary no-underline shadow-lg"
+          className="announce-card mt-6 flex flex-wrap items-center gap-4 rounded-2xl border-2 border-primary bg-primary p-4 text-on-primary no-underline shadow-lg"
         >
           <span
             aria-hidden="true"
@@ -451,13 +479,15 @@ export async function RuledHome({
           >
             <Icon name="vote" className="size-6" />
           </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-xs font-bold uppercase tracking-[0.18em]">
-              A poll is open
-            </span>
+          {/* The question keeps at least 13rem: on a phone the button goes underneath
+              instead of squeezing the question to one word per line. */}
+          <span className="min-w-0 grow basis-52">
+            <span className="block text-sm font-semibold">A poll is open</span>
             <span className="mt-0.5 block text-lg font-bold leading-snug">{poll.question}</span>
           </span>
-          <span className="shrink-0 rounded-lg bg-on-primary px-4 py-2 font-bold text-primary">
+          {/* The full-strength blue: the lighter tint text-primary uses on dark pages
+              fails contrast on this white button. */}
+          <span className="w-full shrink-0 rounded-lg bg-on-primary px-4 py-2.5 text-center font-bold text-[color:var(--c-primary)] sm:ml-auto sm:w-auto">
             Vote now
           </span>
         </Link>
@@ -468,7 +498,7 @@ export async function RuledHome({
         aria-label="Install the app and turn on alerts"
         className="mt-6 rounded-2xl border-2 border-primary bg-primary/10 p-3 sm:p-4"
       >
-        <p className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-primary">
+        <p className="mb-3 flex items-center gap-2 font-bold text-primary">
           <span
             aria-hidden="true"
             className="announce-icon grid size-6 place-items-center rounded-full bg-primary text-xs text-on-primary"
@@ -516,70 +546,129 @@ export async function RuledHome({
         </section>
       ) : null}
 
-      {/* 6. Process: how to take part. */}
-      <section aria-labelledby="how" className={SECTION}>
-        <Opener id="how" lines={['How to take', 'part']} control={null} />
-        <ol className="mt-8 grid gap-0 sm:grid-cols-2 lg:grid-cols-5">
-          {steps.map(([title, text], i) => (
-            <li key={title} className="relative border-line py-5 pr-5 lg:border-t-0 lg:py-0">
-              <div className="flex items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line font-display text-sm font-medium tabular-nums text-ink">
-                  {i + 1}
-                </span>
-                {i < steps.length - 1 ? (
-                  <span aria-hidden="true" className="hidden h-px flex-1 bg-line lg:block" />
-                ) : null}
-              </div>
-              <h3 className="mt-4 font-display text-lg font-medium text-ink">{title}</h3>
-              <p className="mt-1 text-sm text-ink-soft">{text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {/* 6. Process: how to take part. Folded on an event day. */}
+      {duringEvent ? (
+        <Fold id="how" title="How to take part">
+          <ol className="mt-2 grid gap-0 sm:grid-cols-2 lg:grid-cols-5">
+            {steps.map(([title, text], i) => (
+              <li key={title} className="relative border-line py-5 pr-5 lg:border-t-0 lg:py-0">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line font-display text-sm font-medium tabular-nums text-ink">
+                    {i + 1}
+                  </span>
+                  {i < steps.length - 1 ? (
+                    <span aria-hidden="true" className="hidden h-px flex-1 bg-line lg:block" />
+                  ) : null}
+                </div>
+                <h3 className="mt-4 font-display text-lg font-medium text-ink">{title}</h3>
+                <p className="mt-1 text-sm text-ink-soft">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </Fold>
+      ) : (
+        <section aria-labelledby="how" className={SECTION}>
+          <Opener id="how" lines={['How to take', 'part']} control={null} />
+          <ol className="mt-8 grid gap-0 sm:grid-cols-2 lg:grid-cols-5">
+            {steps.map(([title, text], i) => (
+              <li key={title} className="relative border-line py-5 pr-5 lg:border-t-0 lg:py-0">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line font-display text-sm font-medium tabular-nums text-ink">
+                    {i + 1}
+                  </span>
+                  {i < steps.length - 1 ? (
+                    <span aria-hidden="true" className="hidden h-px flex-1 bg-line lg:block" />
+                  ) : null}
+                </div>
+                <h3 className="mt-4 font-display text-lg font-medium text-ink">{title}</h3>
+                <p className="mt-1 text-sm text-ink-soft">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       {/* 7. Team: who people will hear from. */}
 
-      {/* 8. The three days, as full-width rows. */}
-      <section aria-labelledby="days" className={SECTION}>
-        <Opener
-          id="days"
-          lines={[`${config.days.length} days,`, 'one direction']}
-          control={{ href: `/agenda${linkSuffix}`, label: 'Agenda' }}
-        />
-        <ol className="mt-8 border-t border-line">
-          {config.days.map((day) => {
-            const isToday = nowAndNext.today?.id === day.id;
-            return (
-              <li key={day.id} className="border-b border-line">
-                <Link
-                  href={`/agenda?day=${day.id}${nowLinkSuffix(now, '&')}`}
-                  className="grid gap-2 py-6 no-underline hover:text-primary sm:grid-cols-[10rem_1fr_auto] sm:items-baseline sm:gap-8"
-                >
-                  <span className="font-display text-2xl font-medium text-ink">
-                    {day.label}
-                    {isToday ? (
-                      <span className="ml-3 align-middle text-xs font-bold uppercase tracking-[0.12em] text-live">
-                        Today
-                      </span>
-                    ) : null}
-                  </span>
-                  <span>
-                    <span className="block font-semibold text-ink">
-                      {formatLongDate(day.date, tz)}
+      {/* 8. The three days, as full-width rows. Folded on an event day: the Agenda tab has them. */}
+      {duringEvent ? (
+        <Fold id="days" title={`The ${config.days.length} days`}>
+          <ol className="mt-2 border-t border-line">
+            {config.days.map((day) => {
+              const isToday = nowAndNext.today?.id === day.id;
+              return (
+                <li key={day.id} className="border-b border-line">
+                  <Link
+                    href={`/agenda?day=${day.id}${nowLinkSuffix(now, '&')}`}
+                    className="grid gap-2 py-6 no-underline hover:text-primary sm:grid-cols-[10rem_1fr_auto] sm:items-baseline sm:gap-8"
+                  >
+                    <span className="font-display text-2xl font-medium text-ink">
+                      {day.label}
+                      {isToday ? (
+                        <span className="ml-3 align-middle text-xs font-bold uppercase tracking-[0.12em] text-live">
+                          Today
+                        </span>
+                      ) : null}
                     </span>
-                    {day.subtitle ? (
-                      <span className="mt-1 block text-ink-soft">{day.subtitle}</span>
-                    ) : null}
-                  </span>
-                  <span aria-hidden="true" className="text-xl text-ink-soft">
-                    →
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
+                    <span>
+                      <span className="block font-semibold text-ink">
+                        {formatLongDate(day.date, tz)}
+                      </span>
+                      {day.subtitle ? (
+                        <span className="mt-1 block text-ink-soft">{day.subtitle}</span>
+                      ) : null}
+                    </span>
+                    <span aria-hidden="true" className="text-xl text-ink-soft">
+                      →
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        </Fold>
+      ) : (
+        <section aria-labelledby="days" className={SECTION}>
+          <Opener
+            id="days"
+            lines={[`${config.days.length} days,`, 'one direction']}
+            control={{ href: `/agenda${linkSuffix}`, label: 'Agenda' }}
+          />
+          <ol className="mt-8 border-t border-line">
+            {config.days.map((day) => {
+              const isToday = nowAndNext.today?.id === day.id;
+              return (
+                <li key={day.id} className="border-b border-line">
+                  <Link
+                    href={`/agenda?day=${day.id}${nowLinkSuffix(now, '&')}`}
+                    className="grid gap-2 py-6 no-underline hover:text-primary sm:grid-cols-[10rem_1fr_auto] sm:items-baseline sm:gap-8"
+                  >
+                    <span className="font-display text-2xl font-medium text-ink">
+                      {day.label}
+                      {isToday ? (
+                        <span className="ml-3 align-middle text-xs font-bold uppercase tracking-[0.12em] text-live">
+                          Today
+                        </span>
+                      ) : null}
+                    </span>
+                    <span>
+                      <span className="block font-semibold text-ink">
+                        {formatLongDate(day.date, tz)}
+                      </span>
+                      {day.subtitle ? (
+                        <span className="mt-1 block text-ink-soft">{day.subtitle}</span>
+                      ) : null}
+                    </span>
+                    <span aria-hidden="true" className="text-xl text-ink-soft">
+                      →
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
 
       {/* 9. General Q&A: tap a question to open its answer. */}
       <section aria-labelledby="faq" className={SECTION}>
@@ -652,8 +741,11 @@ function PanelCell({
   return (
     <div className="border-t border-line p-6 first:border-t-0 md:border-t-0">
       <p
-        className={`flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] ${
-          live ? 'text-live' : 'text-ink-soft'
+        // Capitals only for the short live status; longer labels read better in sentence case.
+        className={`flex items-center gap-2 ${
+          live
+            ? 'text-xs font-bold uppercase tracking-[0.12em] text-live'
+            : 'text-sm font-semibold text-ink-soft'
         }`}
       >
         {live ? <span aria-hidden="true" className="size-2 rounded-full bg-live" /> : null}

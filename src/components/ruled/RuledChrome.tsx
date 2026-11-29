@@ -87,13 +87,16 @@ export async function RuledHeader({ config, mark }: { config: EventConfig; mark:
       <header className="sticky top-0 z-40 bg-canvas pt-3">
         <div className={RULED_CONTAINER}>
           <div className="flex min-h-14 items-center gap-4 rounded-lg border border-line bg-surface py-2 pl-4 pr-2">
-            {/* The name gives way (truncates) before the Slido button ever does. */}
-            <Link href="/" className="flex min-w-0 items-center gap-2.5 no-underline">
+            {/* On a phone the logo mark stands alone, so the name is never cut to
+                "Power Sum…" beside the button. Screen readers still hear the name. */}
+            <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2.5 no-underline">
               {mark ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={mark} alt="" className="h-7 w-auto shrink-0" />
               ) : null}
-              <span className="truncate font-display text-lg font-semibold tracking-tight text-ink">
+              <span
+                className={`${mark ? 'sr-only sm:not-sr-only' : ''} truncate font-display text-lg font-semibold tracking-tight text-ink`}
+              >
                 {config.event.shortName}
               </span>
             </Link>
