@@ -64,7 +64,7 @@ Day 2 (2026-12-15)
 
 Day 3 (2026-12-16)
 - 07:00 Morning wellness: Pound, Zumba or Yoga: https://portal--powersummit-7d255.asia-southeast1.hosted.app/session/d3-wellness
-- 09:00 External speaker: Datuk Suhaimi Sulaiman: https://portal--powersummit-7d255.asia-southeast1.hosted.app/session/d3-speaker
+- 09:00 External speaker: https://portal--powersummit-7d255.asia-southeast1.hosted.app/session/d3-speaker
 - 11:00 Recap video: https://portal--powersummit-7d255.asia-southeast1.hosted.app/session/d3-recap
 - 11:30 CDIO closing remarks: https://portal--powersummit-7d255.asia-southeast1.hosted.app/session/d3-closing
 - 12:15 Adjourn: https://portal--powersummit-7d255.asia-southeast1.hosted.app/session/d3-adjourn

@@ -6,6 +6,9 @@ import { expect, test, type Page } from '@playwright/test';
  * project, after everything else, and resets what it changed.
  */
 
+// Two of these tests reset all edited content, so they must not overlap.
+test.describe.configure({ mode: 'serial' });
+
 const PIN = process.env.E2E_ADMIN_PIN ?? '246810';
 
 async function signIn(page: Page): Promise<void> {

@@ -6,6 +6,9 @@ import { expect, test, type Page } from '@playwright/test';
  * others, and always switches back to Classic.
  */
 
+// Both tests switch the one portal-wide style, so they must not overlap.
+test.describe.configure({ mode: 'serial' });
+
 const PIN = process.env.E2E_ADMIN_PIN ?? '246810';
 
 async function signIn(page: Page): Promise<void> {

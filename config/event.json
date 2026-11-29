@@ -501,12 +501,11 @@
           "id": "d3-speaker",
           "start": "09:00",
           "end": "11:00",
-          "title": "External speaker: Datuk Suhaimi Sulaiman",
+          "title": "External speaker",
           "type": "talk",
           "room": "Theatre hall",
           "description": "A sharing session with our guest speaker.",
-          "speakerIds": ["sp-datuk"],
-          "qaEnabled": true,
+                    "qaEnabled": true,
           "feedbackEnabled": true
         },
         {
@@ -610,7 +609,7 @@
           "url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
         },
         {
-          "title": "Day 3: External speaker: Datuk Suhaimi Sulaiman",
+          "title": "Day 3: External speaker",
           "url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
         },
         {
