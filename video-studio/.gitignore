@@ -1,0 +1,15 @@
+# Keep the folder layout in git, but never the heavy media files.
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.mkv
+*.avi
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.heic
+*.prproj
+*.chatcut*
+!.gitkeep
