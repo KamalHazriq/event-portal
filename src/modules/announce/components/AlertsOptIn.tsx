@@ -138,8 +138,8 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
       <section aria-label="Event alerts" className="rounded-xl border border-line bg-surface p-4">
         <p className="font-bold text-ink">Want event alerts on your iPhone?</p>
         <p className="mt-1 text-sm text-ink-soft">
-          Tap Share, then Add to Home Screen. Open the portal from the new icon and turn alerts on
-          there.
+          Tap Share (on newer iPhones it is inside the ⋯ menu at the bottom), then Add to Home
+          Screen. Open the portal from the new icon and turn alerts on there.
         </p>
       </section>
     );

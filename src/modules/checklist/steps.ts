@@ -130,7 +130,7 @@ export const TEST_PLAN: Part[] = [
             id: 'a-in-install',
             must: true,
             rev: 2,
-            do: 'On the home page tap Install (Android and Chrome). On an iPhone, tap Share, then Add to Home Screen.',
+            do: 'On the home page tap Install (Android and Chrome). On an iPhone, tap Share (inside the ⋯ menu on iOS 26), then Add to Home Screen.',
             expect:
               'An icon appears on the home screen and opens full screen like an app. On an iPhone the app asks for the event code once (no white screen). On a Samsung tablet or phone in Samsung Internet, the home page shows the three menu steps (☰, Add page to, Home screen) instead of an Install button.',
             links: [{ href: '/', label: 'Home page' }],
