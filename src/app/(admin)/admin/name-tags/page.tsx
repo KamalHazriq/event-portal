@@ -8,6 +8,7 @@ import { getEventConfig } from '@/lib/config';
 import { departmentWithShort } from '@/lib/departments';
 import { passLink } from '@/lib/event-pass-server';
 import { buildCheckInUrl } from '@/modules/check-in/logic';
+import { cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -83,7 +84,7 @@ export default async function NameTagsPage({ searchParams }: { searchParams: Sea
           </p>
         </header>
 
-        <section className="mt-3 rounded-lg border border-line bg-surface p-4">
+        <section className={cardClass('mt-3')}>
           <h2 className="font-bold text-ink">Before you print</h2>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-ink">
             {personalQr ? (
@@ -125,7 +126,7 @@ export default async function NameTagsPage({ searchParams }: { searchParams: Sea
               key={design}
               href={href({ design })}
               aria-current={(design === 'blue') === blue ? 'page' : undefined}
-              className={`rounded-lg border px-3 py-2 text-sm no-underline ${
+              className={`card-hover pressable rounded-lg border px-3 py-2 text-sm no-underline ${
                 (design === 'blue') === blue
                   ? 'border-primary bg-primary font-bold text-on-primary'
                   : 'border-line bg-surface font-semibold text-ink'
@@ -146,7 +147,7 @@ export default async function NameTagsPage({ searchParams }: { searchParams: Sea
                   key={value}
                   href={href({ side: value })}
                   aria-current={side === value ? 'page' : undefined}
-                  className={`rounded-lg border px-3 py-2 text-sm no-underline ${
+                  className={`card-hover pressable rounded-lg border px-3 py-2 text-sm no-underline ${
                     side === value
                       ? 'border-primary bg-primary font-bold text-on-primary'
                       : 'border-line bg-surface font-semibold text-ink'
@@ -159,7 +160,7 @@ export default async function NameTagsPage({ searchParams }: { searchParams: Sea
           ) : null}
           <Link
             href={href({ include: includeSecretariat ? 'attendees' : 'all' })}
-            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink no-underline"
+            className="card-hover pressable rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink no-underline"
           >
             {includeSecretariat ? 'Leave out secretariat' : 'Include secretariat'}
           </Link>

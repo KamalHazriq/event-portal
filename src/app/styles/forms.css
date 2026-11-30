@@ -1,0 +1,131 @@
+/* Native controls follow the theme: on a dark page the dropdown list, the
+ * calendar and clock pickers and the scrollbars are dark too, so nothing is
+ * white on white or black on black. */
+:root[data-theme='dark'],
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+:root[data-theme='light'],
+[data-theme='light'] {
+  color-scheme: light;
+}
+select option {
+  background-color: var(--c-surface);
+  color: var(--c-text);
+}
+
+/* The edge of a text box or list box: 3:1 against the card (WCAG 1.4.11).
+ * The ordinary border colour is for dividing lines and is too faint to show
+ * where a box starts. Only boxes drawn with a border, and only at rest:
+ * hover and focus keep their own colours. Outside any layer on purpose, so
+ * it wins over the border-line utility. */
+:where(
+    input:not(
+      [type='checkbox'],
+      [type='radio'],
+      [type='submit'],
+      [type='button'],
+      [type='reset'],
+      [type='file'],
+      [type='range'],
+      [type='color'],
+      [type='hidden'],
+      [type='image']
+    ),
+    textarea,
+    select
+  ).border:not(:focus):not(:hover) {
+  border-color: var(
+    --c-field-border,
+    color-mix(in srgb, var(--c-text-muted) 60%, var(--c-surface))
+  );
+}
+
+/* Dropdowns: one look everywhere, with a chevron and a clear focus ring. */
+select:not([multiple]) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+  padding-right: 2.5rem !important;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
+}
+select:not([multiple]):hover {
+  border-color: var(--c-primary);
+}
+select:focus-visible {
+  outline: none;
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 30%, transparent);
+}
+
+/* The open list, in browsers that let a page style it (Chrome, Edge): the
+ * theme's own surface, space around every choice, a clear highlight, and a
+ * tick on the one chosen. Other browsers keep their native list, which
+ * select option above already colours. */
+@supports (appearance: base-select) {
+  select:not([multiple]),
+  select:not([multiple])::picker(select) {
+    appearance: base-select;
+  }
+  select:not([multiple]) {
+    background-image: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  select:not([multiple])::picker-icon {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.2rem;
+    border-right: 2px solid var(--c-text-muted);
+    border-bottom: 2px solid var(--c-text-muted);
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform var(--motion-fast) ease;
+  }
+  select:not([multiple]):open::picker-icon {
+    transform: rotate(225deg);
+  }
+  select::picker(select) {
+    box-sizing: border-box;
+    margin-top: 0.3rem;
+    padding: 0.3rem;
+    max-height: min(24rem, 60vh);
+    overflow-y: auto;
+    border: 1px solid var(--c-border);
+    border-radius: 0.7rem;
+    background: var(--c-surface);
+    color: var(--c-text);
+    box-shadow: 0 14px 36px rgb(0 0 0 / 0.35);
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: 0.45rem;
+    cursor: pointer;
+  }
+  select option:hover,
+  select option:focus-visible {
+    background: color-mix(in srgb, var(--c-primary) 22%, var(--c-surface));
+    outline: none;
+  }
+  select option:checked {
+    background: var(--c-primary);
+    color: var(--c-primary-text);
+    font-weight: 600;
+  }
+  select option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+}

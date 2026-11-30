@@ -15,6 +15,7 @@ import {
   resolveCheckInDay,
   sortByOutstanding,
 } from '@/modules/check-in/logic';
+import { cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -95,7 +96,7 @@ export default async function HeadcountPage({ searchParams }: { searchParams: Se
         </nav>
       ) : null}
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <p className="text-5xl font-bold tabular-nums leading-none text-ink">
           {rate.arrived}
           <span className="text-3xl font-normal text-ink-soft"> / {rate.expected}</span>
@@ -123,7 +124,7 @@ export default async function HeadcountPage({ searchParams }: { searchParams: Se
           {departments.map((row) => {
             const departmentRate = arrivalRate(row.arrived, row.expected);
             return (
-              <li key={row.department} className="rounded-lg border border-line bg-surface p-3">
+              <li key={row.department} className={cardClass('p-3')}>
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-semibold text-ink" title={row.department}>
                     {shortDepartment(config, row.department)}
@@ -156,15 +157,13 @@ export default async function HeadcountPage({ searchParams }: { searchParams: Se
           Arrived <span className="font-normal text-ink-soft">({newestFirst.length})</span>
         </h2>
         {newestFirst.length === 0 ? (
-          <p className="rounded-lg border border-line bg-surface p-4 text-ink-soft">
-            Nobody has checked in yet.
-          </p>
+          <p className={cardClass('text-ink-soft')}>Nobody has checked in yet.</p>
         ) : (
           <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
             {newestFirst.map((row) => (
               <li
                 key={row.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface p-3"
+                className={cardClass('flex flex-wrap items-center justify-between gap-2 p-3')}
               >
                 <div className="min-w-0 flex-1 basis-48">
                   <p className="font-semibold text-ink">{row.attendee.name}</p>

@@ -1,0 +1,321 @@
+/* ---------------------------------------------------------------------------
+ * Printing: name tags and table tents.
+ *
+ * Sizes are in millimetres so they land correctly on pre cut badge stock.
+ * Print with margins set to None and headers and footers turned off.
+ *
+ * Browser print, rather than building a PDF file: "Save as PDF" in the print
+ * dialog produces the same PDF, and a layout tweak is a CSS edit instead of
+ * redoing a PDF by hand. QR codes stay black on white in every theme.
+ * ------------------------------------------------------------------------- */
+
+.tent-logo {
+  display: block;
+  width: 100%;
+  max-width: 90mm;
+  height: auto;
+  margin-bottom: 4mm;
+}
+
+.tag-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, 90mm);
+  gap: 0;
+  justify-content: center;
+}
+
+.tag {
+  width: 90mm;
+  height: 54mm;
+  box-sizing: border-box;
+  padding: 5mm;
+  display: flex;
+  align-items: center;
+  gap: 4mm;
+  overflow: hidden;
+  /* Faint cutting guide. Printers rarely render this heavily. */
+  border: 0.2mm dashed #9aa7b8;
+  background: #ffffff;
+  color: #0b1b33;
+  break-inside: avoid;
+}
+
+.tag-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Right hand column: the organiser's logo above the QR code. */
+.tag-side {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5mm;
+}
+
+.tag-logo {
+  display: block;
+  width: 26mm;
+  height: auto;
+}
+
+/*
+ * The blue card: white text on the brand blue, QR on its own white tile.
+ * Colours are forced on, or a browser's "save ink" setting prints it white.
+ */
+.tag-blue {
+  background: var(--tag-blue, #0053a1);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.6);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.tag-blue .tag-event {
+  color: #bcd7ff;
+}
+
+.tag-blue .tag-qr-caption,
+.tag-blue .tag-back-event {
+  color: #dbe8ff;
+}
+
+.tag-blue .tag-qr,
+.tag-blue .tag-qr-back {
+  border-radius: 1.5mm;
+}
+
+.tag-name {
+  font-size: 5.2mm;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0;
+  /* Long names shrink rather than spilling off the tag. */
+  overflow-wrap: anywhere;
+}
+
+/* Long names (over 28 letters) a size down, so they keep to three lines. */
+.tag-name-long {
+  font-size: 4.4mm;
+}
+
+.tag-title {
+  font-size: 3.2mm;
+  line-height: 1.25;
+  margin: 1mm 0 0;
+  overflow-wrap: anywhere;
+}
+
+.tag-dept {
+  font-size: 3.2mm;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0.8mm 0 0;
+  overflow-wrap: anywhere;
+}
+
+.tag-qr {
+  flex: 0 0 auto;
+  width: 26mm;
+  height: 26mm;
+}
+
+.tag-back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+}
+
+.tag-event {
+  margin: 0 0 2mm;
+  font-size: 7pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0b5fe0;
+}
+
+.tag-qr-caption {
+  margin: 1mm 0 0;
+  text-align: center;
+  font-size: 7pt;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #111827;
+}
+
+.tag-scan {
+  margin-top: 2mm;
+  font-size: 7pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #4b5563;
+}
+
+.tag-qr-back {
+  width: 26mm;
+  height: 26mm;
+}
+
+.tag-back .tag-logo {
+  width: 22mm;
+  margin-bottom: 2mm;
+}
+
+.tag-back-label {
+  font-size: 3.4mm;
+  font-weight: 700;
+  margin: 1.5mm 0 0;
+}
+
+.tag-back-event {
+  font-size: 3mm;
+  margin: 0.5mm 0 0;
+}
+
+/*
+ * Table tents: one per A4 page, folded across the middle. The same face is
+ * printed on both halves, the top one upside down, so the folded tent reads
+ * the same from both sides of the table. Sized to fit inside the default
+ * 8 mm print margins (194 x 281 mm).
+ */
+.tent-sheet {
+  display: grid;
+  gap: 0;
+}
+
+.tent {
+  width: 194mm;
+  height: 280mm;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  color: #0b1b33;
+  border: 0.2mm dashed #9aa7b8;
+  break-inside: avoid;
+  break-after: page;
+}
+
+/* No blank page after the last one. */
+.tent:last-child {
+  break-after: auto;
+}
+
+.tent-face {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  padding: 10mm 12mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10mm;
+}
+
+/* The fold line. */
+.tent-face + .tent-face {
+  border-top: 0.2mm dashed #9aa7b8;
+}
+
+.tent-face-flipped {
+  transform: rotate(180deg);
+}
+
+.tent-qr {
+  flex: 0 0 auto;
+  width: 70mm;
+  height: 70mm;
+}
+
+.tent-title {
+  font-size: 12mm;
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.tent-line {
+  font-size: 6mm;
+  margin: 4mm 0 0;
+}
+
+.tent-url {
+  font-size: 4.5mm;
+  margin: 3mm 0 0;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 8mm;
+  }
+
+  /* Paper is white whatever theme the screen is in. The colour tokens are
+     switched to the light theme for print in src/lib/theme.ts. */
+  :root,
+  :root[data-theme='dark'] {
+    background: #ffffff;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0b1b33 !important;
+  }
+
+  /* No glows or lifts on paper. */
+  .rounded-xl.border,
+  a.bg-primary,
+  button.bg-primary {
+    box-shadow: none !important;
+    background-image: none !important;
+  }
+
+  /* Everything that is not the sheet stays off the paper. */
+  header,
+  footer,
+  nav,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+
+  .tag-sheet,
+  .tent-sheet {
+    gap: 0;
+  }
+
+  .tag {
+    /* Ten to a page, so a page break never lands mid tag. */
+    break-inside: avoid;
+  }
+}
+
+/*
+ * On a screen narrower than the paper, the printable sheets still have to be
+ * exact sizes for printing. So on screen only: tags drop to one column, and
+ * the A5 tents scroll sideways inside their own box instead of the page.
+ */
+@media screen and (max-width: 47.5rem) {
+  .tag-sheet {
+    grid-template-columns: 90mm;
+  }
+}
+
+@media screen {
+  .tent-sheet {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

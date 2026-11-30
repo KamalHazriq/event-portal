@@ -17,6 +17,7 @@ import { resetLeaderboardSignIns, signEveryoneOut } from '@/modules/admins/actio
 import { localClock } from '@/modules/reports/logic';
 import { ClearAllButPhotos } from '@/modules/checklist/components/ClearAllButPhotos';
 import { FormPending } from '@/components/FormPending';
+import { cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,7 +65,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
         </p>
       </div>
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
           Signed in now: {here}
         </h2>
@@ -95,7 +96,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
       <section
         id="test-mode"
         aria-labelledby="test-mode-h"
-        className="scroll-mt-24 space-y-3 rounded-xl border border-line bg-surface p-4"
+        className={cardClass('scroll-mt-24 space-y-3')}
       >
         <h2 id="test-mode-h" className="text-lg font-bold text-ink">
           Test mode
@@ -203,10 +204,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
           confirmProblem={params.cleared === 'confirm'}
         />
 
-        <form
-          action={signEveryoneOut}
-          className="space-y-3 rounded-xl border border-line bg-surface p-4"
-        >
+        <form action={signEveryoneOut} className={cardClass('space-y-3')}>
           <FormPending label="Signing everyone out" />
           <p className="font-bold text-ink">Sign every desk out</p>
           <p className="text-ink-soft">
@@ -223,10 +221,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
         </form>
 
         {config.features.leaderboard ? (
-          <form
-            action={resetLeaderboardSignIns}
-            className="space-y-3 rounded-xl border border-line bg-surface p-4"
-          >
+          <form action={resetLeaderboardSignIns} className={cardClass('space-y-3')}>
             <FormPending label="Resetting" />
             <p className="font-bold text-ink">Reset the leaderboard sign ins</p>
             <p className="text-ink-soft">
@@ -247,7 +242,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
         ) : null}
       </section>
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">What was done</h2>
         {log.length === 0 ? (
           <p className="mt-2 text-ink-soft">Nothing yet. Changes made by any desk appear here.</p>

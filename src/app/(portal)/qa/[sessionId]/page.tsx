@@ -16,6 +16,7 @@ import {
   rankQuestions,
   type QuestionProblem,
 } from '@/modules/qa/logic';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -103,11 +104,7 @@ export default async function QuestionsPage({
       ) : null}
 
       {left > 0 ? (
-        <form
-          method="post"
-          action="/api/qa/ask"
-          className="space-y-3 rounded-xl border border-line bg-surface p-4"
-        >
+        <form method="post" action="/api/qa/ask" className={cardClass('space-y-3')}>
           <input type="hidden" name="sessionId" value={session.id} />
           <label className="block font-semibold text-ink">
             Your question
@@ -116,7 +113,7 @@ export default async function QuestionsPage({
               required
               maxLength={MAX_QUESTION}
               rows={3}
-              className="mt-1 block w-full rounded-lg border border-line bg-canvas px-3 py-2 font-normal text-ink"
+              className={fieldClass('mt-1 block w-full py-2 font-normal')}
             />
           </label>
           {me ? (
@@ -136,10 +133,7 @@ export default async function QuestionsPage({
             </p>
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary"
-            >
+            <button type="submit" className={buttonClass('primary', 'lg')}>
               Ask
             </button>
             <p className="text-sm text-ink-soft">
@@ -149,9 +143,7 @@ export default async function QuestionsPage({
           </div>
         </form>
       ) : (
-        <p className="rounded-xl border border-line bg-surface p-4 text-ink">
-          {questionProblemMessage('too-many')}
-        </p>
+        <p className={cardClass('text-ink')}>{questionProblemMessage('too-many')}</p>
       )}
 
       {waiting > 0 ? (
@@ -167,9 +159,7 @@ export default async function QuestionsPage({
         <p className="text-sm text-ink-soft">Tap the arrow to vote a question up.</p>
 
         {shown.length === 0 ? (
-          <p className="mt-3 rounded-xl border border-line bg-surface p-4 text-ink-soft">
-            No questions yet. Be the first.
-          </p>
+          <p className={cardClass('mt-3 text-ink-soft')}>No questions yet. Be the first.</p>
         ) : (
           <ul className="mt-3 space-y-3">
             {shown.map((q) => {

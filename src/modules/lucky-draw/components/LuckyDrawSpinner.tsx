@@ -104,7 +104,7 @@ export function LuckyDrawSpinner({
             {spinning ? (
               <>
                 <p
-                  className={`${layout.label} font-semibold tracking-[0.2em] text-ink-soft uppercase`}
+                  className={`${layout.label} font-semibold tracking-label-wide text-ink-soft uppercase`}
                 >
                   {calm ? 'Picking…' : 'Drawing…'}
                 </p>

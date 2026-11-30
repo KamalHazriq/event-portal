@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect } from 'react';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 /**
  * What a page shows when something fails on the server, such as a database
@@ -29,25 +30,15 @@ export function ErrorPanel({
   }, [autoRetryMs, reset]);
 
   return (
-    <section
-      role="alert"
-      className="mx-auto my-10 max-w-xl rounded-2xl border border-line bg-surface p-6"
-    >
+    <section role="alert" className={cardClass('mx-auto my-10 max-w-xl rounded-2xl p-6')}>
       <h1 className="text-2xl font-bold text-ink">{title}</h1>
       <p className="mt-2 text-ink-soft">{message}</p>
       {children}
       <div className="mt-4 flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={reset}
-          className="min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary"
-        >
+        <button type="button" onClick={reset} className={buttonClass('primary', 'lg')}>
           Try again
         </button>
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center rounded-lg border border-line px-5 font-semibold text-ink no-underline"
-        >
+        <Link href="/" className={buttonClass('secondary', 'lg')}>
           Go to the home page
         </Link>
       </div>

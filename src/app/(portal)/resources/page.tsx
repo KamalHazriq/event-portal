@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 
 import { getEventConfig } from '@/lib/config';
 import { isPlaceholderUrl } from '@/lib/placeholder';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 export const metadata: Metadata = { title: 'Resources' };
 
@@ -32,7 +33,7 @@ export default function ResourcesPage() {
       </header>
 
       {config.resources.length === 0 ? (
-        <p className="rounded-lg border border-line bg-surface p-4 text-ink-soft">
+        <p className={cardClass('text-ink-soft')}>
           Nothing has been published yet. Check back after Day 3.
         </p>
       ) : (
@@ -45,7 +46,7 @@ export default function ResourcesPage() {
               <li key={resource.id}>
                 <Link
                   href="/photos"
-                  className="block rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary focus-visible:border-primary"
+                  className="card-hover pressable block rounded-lg border border-line bg-surface p-4 no-underline hover:border-primary focus-visible:border-primary"
                 >
                   <span className="flex items-baseline justify-between gap-3">
                     <span className="font-bold text-ink">{resource.title}</span>
@@ -61,10 +62,7 @@ export default function ResourcesPage() {
             ) : isPlaceholderUrl(resource.url) ? (
               // Not published yet: shown, so people know it is coming, but
               // not a link to a page that does not exist.
-              <li
-                key={resource.id}
-                className="block rounded-lg border border-dashed border-line bg-surface p-4"
-              >
+              <li key={resource.id} className={cardClass('block border-dashed')}>
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="font-bold text-ink">{resource.title}</span>
                   <span className="shrink-0 text-xs font-semibold uppercase text-ink-soft">
@@ -93,7 +91,7 @@ export default function ResourcesPage() {
                     href={resource.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-primary inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 font-bold text-on-primary no-underline"
+                    className={buttonClass('primary', 'md', 'shrink-0 gap-2')}
                   >
                     <span aria-hidden="true">⬇</span>
                     {resource.files.length > 0 || resource.kind === 'file'

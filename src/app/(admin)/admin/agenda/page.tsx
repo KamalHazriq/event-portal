@@ -17,6 +17,7 @@ import {
 import { sessionTypeLabel } from '@/modules/schedule/logic';
 import { SpeakerPicker } from '@/modules/content/components/SpeakerPicker';
 import { FormPending } from '@/components/FormPending';
+import { buttonClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,9 +30,8 @@ const first = (v: string | string[] | undefined) => (typeof v === 'string' ? v :
 const input =
   'mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-ink';
 const label = 'block text-sm font-semibold text-ink';
-const primaryButton =
-  'min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary hover:opacity-90';
-const quietButton = 'min-h-11 rounded-lg border border-line px-4 font-semibold text-ink';
+const primaryButton = buttonClass('primary', 'lg');
+const quietButton = buttonClass('secondary', 'md');
 
 function Badge({
   children,
@@ -106,14 +106,14 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
           <a
             key={day.id}
             href={`#day-${day.id}`}
-            className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink no-underline hover:border-primary"
+            className="pressable rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink no-underline hover:border-primary"
           >
             {day.label}
           </a>
         ))}
         <a
           href="#speakers"
-          className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink no-underline hover:border-primary"
+          className="pressable rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink no-underline hover:border-primary"
         >
           Speakers
         </a>

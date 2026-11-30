@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import type { ReactionKind } from '@/data/types';
 
 import { REACTIONS } from '../logic';
+import { cardClass } from '@/components/ui/classes';
 
 type Float = { id: number; emoji: string; left: number };
 
@@ -56,10 +57,7 @@ export function ReactionBar({
   };
 
   return (
-    <section
-      aria-labelledby="react-heading"
-      className="relative overflow-hidden rounded-xl border border-line bg-surface p-4"
-    >
+    <section aria-labelledby="react-heading" className={cardClass('relative overflow-hidden')}>
       <h2 id="react-heading" className="text-base font-bold text-ink">
         React live
       </h2>

@@ -1,6 +1,7 @@
 import { FormPending } from '@/components/FormPending';
 
 import { clearAllButPhotos } from '../actions';
+import { fieldClass } from '@/components/ui/classes';
 
 /**
  * "Clear everything except the photos and the participant list", for a fresh
@@ -49,7 +50,7 @@ export function ClearAllButPhotos({
         <input
           name="confirm"
           autoComplete="off"
-          className="mt-1 block min-h-11 w-full max-w-xs rounded-lg border border-line bg-canvas px-3 font-mono text-ink"
+          className={fieldClass('mt-1 block w-full max-w-xs font-mono')}
         />
       </label>
       <button type="submit" className="min-h-11 rounded-lg bg-live px-5 font-bold text-canvas">

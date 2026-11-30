@@ -1,0 +1,252 @@
+/* -- The attendee footer: a soft glow from below, links whose underline
+ *    grows on hover with a small arrow that slides in. */
+.ruled-footer-glow {
+  position: absolute;
+  inset: auto -10% -60% -10%;
+  height: 120%;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      50% 55% at 20% 100%,
+      color-mix(in srgb, var(--c-primary) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 50% at 85% 100%,
+      color-mix(in srgb, var(--c-accent) 18%, transparent),
+      transparent 70%
+    );
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--c-primary-ink);
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  transition:
+    background-size var(--motion-base) ease,
+    color var(--motion-base) ease;
+}
+.footer-link:hover,
+.footer-link:focus-visible {
+  background-size: 100% 1px;
+}
+.footer-arrow {
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity var(--motion-base) ease,
+    transform var(--motion-base) ease;
+}
+.footer-link:hover .footer-arrow,
+.footer-link:focus-visible .footer-arrow {
+  opacity: 1;
+  transform: none;
+}
+.footer-chip {
+  transition:
+    border-color var(--motion-base) ease,
+    transform var(--motion-base) ease;
+}
+.footer-chip:hover {
+  border-color: var(--c-primary);
+  transform: translateY(-1px);
+}
+
+/* -- Buttons that move you along. The back button (.nav-pill) is solid blue;
+ *    previous and next (.nav-step) at the foot of a page are outlined in the
+ *    same blue, so the page's own action stays the one solid button there.
+ *    The arrow is part of the label, not a separate circle. They pop in, lift
+ *    a little under the pointer, and the arrow slides the way it points. */
+.nav-pill,
+.nav-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.85rem;
+  text-decoration: none;
+  animation: nav-pop 420ms var(--ease-pop) both;
+  transition:
+    border-color var(--motion-base) ease,
+    transform var(--motion-base) ease,
+    background-color var(--motion-base) ease;
+}
+.nav-pill *,
+.nav-step * {
+  text-decoration: none;
+}
+.nav-pill {
+  min-height: 2.5rem;
+  padding: 0.3rem 1rem 0.3rem 0.35rem;
+  border: 1px solid var(--c-primary);
+  background: var(--c-primary);
+  color: var(--c-primary-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+/* A grid cell on a phone: never wider than the screen, the title truncates. */
+.nav-step {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 4rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--c-primary);
+  background: var(--c-surface);
+  color: var(--c-text);
+}
+.nav-pill:hover,
+.nav-step:hover,
+.nav-pill:focus-visible,
+.nav-step:focus-visible {
+  transform: translateY(-2px);
+}
+.nav-pill:hover,
+.nav-pill:focus-visible {
+  border-color: color-mix(in srgb, var(--c-primary) 82%, black);
+  background: color-mix(in srgb, var(--c-primary) 82%, black);
+}
+.nav-step:hover,
+.nav-step:focus-visible {
+  border-color: var(--c-primary);
+  background: color-mix(in srgb, var(--c-primary) 14%, var(--c-surface));
+}
+.nav-arrow {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.65rem;
+  background: var(--c-primary);
+  color: var(--c-primary-text);
+  font-weight: 700;
+  transition: transform var(--motion-base) cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.nav-pill .nav-arrow {
+  width: 1.9rem;
+  height: 1.9rem;
+  background: color-mix(in srgb, var(--c-primary-text) 20%, transparent);
+  color: inherit;
+}
+.nav-step .nav-arrow {
+  width: 2.25rem;
+  height: 2.25rem;
+  background: color-mix(in srgb, var(--c-primary) 18%, transparent);
+  color: var(--c-primary-ink);
+}
+.nav-pill:hover .nav-arrow-back,
+.nav-step:hover .nav-arrow-back {
+  transform: translateX(-4px);
+}
+.nav-step:hover .nav-arrow:not(.nav-arrow-back) {
+  transform: translateX(4px);
+}
+@keyframes nav-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* -- The session happening now: hard to miss from across the room. A thick
+ *    edge in the live colour, a wash of it behind the text and a soft ring. */
+a.session-live.border {
+  border-width: 2px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c-live) 18%, var(--c-surface)),
+    var(--c-surface) 70%
+  );
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--c-live) 16%, transparent),
+    0 10px 30px -12px color-mix(in srgb, var(--c-live) 45%, transparent);
+}
+
+/* The agenda's day changes in place: a quick fade and rise. */
+.agenda-panel {
+  animation: agenda-in var(--motion-base) ease-out both;
+}
+@keyframes agenda-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The logo in the middle of the wipe: it grows in as the honeycomb closes,
+ * holds while the new view is put behind, and fades as it opens again. */
+.hex-wipe-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34vw;
+  translate: -50% -50%;
+  will-change: transform, opacity;
+}
+.hex-wipe-logo .hex-mark {
+  background-image: var(--brand-mark-dark);
+  filter: drop-shadow(0 0 2vw color-mix(in srgb, var(--c-primary) 70%, transparent));
+}
+.hex-wipe-logo .hex-cell-ring {
+  fill: var(--c-background);
+  stroke: var(--c-primary-ink);
+  stroke-width: 1.4;
+  opacity: 1;
+  animation: none;
+  filter: drop-shadow(0 0 0.6px var(--c-primary-ink));
+}
+/* A solid dark disc behind the emblem, so the honeycomb does not run through it. */
+.hex-wipe-logo::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c-background) 70%, transparent);
+}
+
+.hex-wipe-cover .hex-wipe-logo {
+  animation: hex-logo-in 520ms var(--ease-pop) var(--motion-fast) both;
+}
+.hex-wipe-reveal .hex-wipe-logo {
+  animation: hex-logo-out 260ms ease-in both;
+}
+@keyframes hex-logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes hex-logo-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* The page loader waits a beat before showing, so a quick page shows nothing. */
+.page-loading {
+  animation: hex-overlay-in 240ms ease-out 250ms both;
+}

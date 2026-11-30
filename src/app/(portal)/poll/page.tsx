@@ -16,6 +16,7 @@ import {
   voteProblemMessage,
   type VoteProblem,
 } from '@/modules/polls/logic';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,7 +83,7 @@ export default async function PollPage({ searchParams }: { searchParams: SearchP
           ) : null}
 
           {canVote && !me ? (
-            <p className="rounded-xl border border-line bg-surface p-4 text-ink">
+            <p className={cardClass('text-ink')}>
               Votes carry your name.{' '}
               <Link href="/welcome?next=/poll" className="font-semibold text-primary">
                 Choose your name
@@ -111,7 +112,9 @@ export default async function PollPage({ searchParams }: { searchParams: SearchP
                     required
                     maxLength={MAX_WORD}
                     autoComplete="off"
-                    className="mt-1 block min-h-14 w-full rounded-xl border border-line bg-surface px-4 text-lg font-normal text-ink"
+                    className={fieldClass(
+                      'mt-1 block min-h-14 w-full rounded-xl px-4 text-lg font-normal',
+                    )}
                   />
                 </label>
               ) : (
@@ -138,7 +141,7 @@ export default async function PollPage({ searchParams }: { searchParams: SearchP
               )}
               <button
                 type="submit"
-                className="min-h-14 w-full rounded-xl bg-primary px-5 text-lg font-bold text-on-primary sm:w-auto"
+                className={buttonClass('primary', 'lg', 'w-full sm:w-auto min-h-14 text-lg')}
               >
                 Send my answer
               </button>
@@ -154,7 +157,7 @@ export default async function PollPage({ searchParams }: { searchParams: SearchP
           )}
 
           {results ? (
-            <section className="rounded-xl border border-line bg-surface p-4">
+            <section className={cardClass()}>
               <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-ink-soft">
                 Results, {results.voters} {results.voters === 1 ? 'answer' : 'answers'}
               </h2>

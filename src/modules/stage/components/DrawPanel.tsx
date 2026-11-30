@@ -13,6 +13,7 @@ import {
   MAX_PRIZE,
   resolveExclusions,
 } from '@/modules/lucky-draw/logic';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 /** The lucky draw, run from the stage console: draw, see the winners, mark "Not here". */
 export async function DrawPanel() {
@@ -35,7 +36,7 @@ export async function DrawPanel() {
   const latest = groupDraws(winners).at(-1);
 
   return (
-    <section className="space-y-3 rounded-xl border border-line bg-surface p-4">
+    <section className={cardClass('space-y-3')}>
       <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Lucky draw</h2>
       <p className="text-ink">
         <span className="text-2xl font-bold tabular-nums">{inHat.length}</span> in the hat
@@ -50,11 +51,7 @@ export async function DrawPanel() {
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col text-sm font-semibold text-ink">
             Winners
-            <select
-              name="count"
-              defaultValue="1"
-              className="mt-1 block min-h-11 rounded-lg border border-line bg-canvas px-3 text-ink"
-            >
+            <select name="count" defaultValue="1" className={fieldClass('mt-1 block')}>
               {DRAW_COUNTS.map((n) => (
                 <option key={n} value={n}>
                   {n}
@@ -68,7 +65,7 @@ export async function DrawPanel() {
               name="prize"
               maxLength={MAX_PRIZE}
               placeholder="For example, dinner door prize"
-              className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 text-ink"
+              className={fieldClass('mt-1 block w-full')}
             />
           </label>
         </div>
@@ -96,10 +93,7 @@ export async function DrawPanel() {
                   <input type="hidden" name="winnerId" value={w.id} />
                   <input type="hidden" name="attendeeId" value={w.attendeeId} />
                   <input type="hidden" name="exclude" value="yes" />
-                  <button
-                    type="submit"
-                    className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold text-ink"
-                  >
+                  <button type="submit" className={buttonClass('secondary', 'sm')}>
                     Not here
                   </button>
                 </form>

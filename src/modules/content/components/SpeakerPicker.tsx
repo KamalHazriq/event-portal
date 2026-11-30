@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { fieldClass } from '@/components/ui/classes';
 
 type Option = { id: string; name: string; title: string };
 
@@ -64,7 +65,7 @@ export function SpeakerPicker({ options, chosen }: { options: Option[]; chosen: 
             onChange={(e) => setOther(e.target.value)}
             maxLength={200}
             placeholder="For example Dr Aminah Yusof"
-            className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-surface px-3 font-normal text-ink"
+            className={fieldClass('mt-1 block w-full font-normal')}
           />
         </label>
       </div>

@@ -9,6 +9,7 @@ import {
   committeeSource,
   resolveCommitteeAccess,
 } from '@/modules/committees/logic';
+import { cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +43,7 @@ export default async function CommitteesPortalPage() {
         const sheets = uploads[i] ?? [];
         if (sheets.length === 0) return null;
         return (
-          <section key={committee.id} className="rounded-xl border border-line bg-surface p-4">
+          <section key={committee.id} className={cardClass()}>
             <h2 className="mb-2 text-lg font-bold text-ink">{committee.name}</h2>
             <CommitteeSummary sheets={sheets} />
           </section>

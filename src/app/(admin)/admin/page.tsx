@@ -22,6 +22,7 @@ import { loadInsightsInput } from '@/modules/insights/load';
 import { buildAlerts } from '@/modules/insights/logic';
 import { InstallApp } from '@/components/InstallApp';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
+import { buttonClass, capsLabelClass, cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -50,12 +51,10 @@ function StatTile({ stat }: { stat: Stat }) {
   return (
     <Link
       href={stat.href}
-      className="card-hover group relative flex min-h-32 flex-col justify-between overflow-hidden rounded-xl border border-line bg-surface p-4 no-underline sm:min-h-36 sm:p-5"
+      className="pressable card-hover group relative flex min-h-32 flex-col justify-between overflow-hidden rounded-xl border border-line bg-surface p-4 no-underline sm:min-h-36 sm:p-5"
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-ink-soft sm:text-xs">
-          {stat.label}
-        </p>
+        <p className={capsLabelClass('text-ink-soft sm:text-xs')}>{stat.label}</p>
         <span
           className={[
             'flex size-9 shrink-0 items-center justify-center rounded-lg',
@@ -284,10 +283,7 @@ export default async function AdminHomePage() {
             )}
           </p>
         </div>
-        <Link
-          href="/admin/live"
-          className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-5 font-bold text-on-primary no-underline"
-        >
+        <Link href="/admin/live" className={buttonClass('primary', 'lg', 'gap-2')}>
           <Icon name="live" className="size-4" />
           Open live control
           <span className="font-mono text-sm font-semibold">{clock}</span>
@@ -302,7 +298,7 @@ export default async function AdminHomePage() {
 
       <Link
         href="/admin/test-plan"
-        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-4 py-3 no-underline hover:border-primary"
+        className="card-hover pressable flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-4 py-3 no-underline hover:border-primary"
       >
         <span className="font-bold text-ink">Before the event: the test plan</span>
         <span className="text-sm text-ink-soft">
@@ -337,10 +333,7 @@ export default async function AdminHomePage() {
               <li key={alert.text} className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-ink">{alert.text}</span>
                 {alert.href ? (
-                  <Link
-                    href={alert.href}
-                    className="min-h-11 rounded-lg border border-line px-3 py-2.5 text-sm font-semibold text-ink no-underline"
-                  >
+                  <Link href={alert.href} className={buttonClass('secondary', 'sm')}>
                     {alert.action ?? 'Open'}
                   </Link>
                 ) : null}
@@ -375,7 +368,7 @@ export default async function AdminHomePage() {
         <section key={group.name} aria-labelledby={`g-${group.name}`}>
           <h2
             id={`g-${group.name}`}
-            className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-ink-soft"
+            className={capsLabelClass('mb-3 text-ink-soft tracking-label-wide')}
           >
             {group.name}
           </h2>
@@ -386,7 +379,7 @@ export default async function AdminHomePage() {
                 <li key={page.href}>
                   <Link
                     href={page.href}
-                    className="card-hover group flex h-full gap-4 rounded-xl border border-line bg-surface p-4 no-underline"
+                    className="pressable card-hover group flex h-full gap-4 rounded-xl border border-line bg-surface p-4 no-underline"
                   >
                     <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">
                       <Icon name={page.icon} />
@@ -412,7 +405,7 @@ export default async function AdminHomePage() {
         <section key={group.name} id="more" aria-labelledby="more-heading" className="scroll-mt-24">
           <h2
             id="more-heading"
-            className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-ink-soft"
+            className={capsLabelClass('mb-3 text-ink-soft tracking-label-wide')}
           >
             More tools
           </h2>
@@ -423,7 +416,7 @@ export default async function AdminHomePage() {
                 <li key={page.href}>
                   <Link
                     href={page.href}
-                    className="flex items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2.5 no-underline hover:border-primary"
+                    className="card-hover pressable flex items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2.5 no-underline hover:border-primary"
                   >
                     <Icon name={page.icon} className="size-4 shrink-0 text-primary" />
                     <span className="min-w-0">
@@ -437,7 +430,7 @@ export default async function AdminHomePage() {
         </section>
       ))}
 
-      <section aria-labelledby="look" className="rounded-xl border border-line bg-surface p-5">
+      <section aria-labelledby="look" className={cardClass('p-5')}>
         <h2 id="look" className="font-bold text-ink">
           Portal style
         </h2>
@@ -462,9 +455,7 @@ export default async function AdminHomePage() {
                   <span className="font-semibold text-ink">
                     {STYLE_INFO[option].title}
                     {current ? (
-                      <span className="ml-2 text-xs font-bold uppercase tracking-[0.12em] text-primary">
-                        In use
-                      </span>
+                      <span className={capsLabelClass('ml-2 text-primary')}>In use</span>
                     ) : null}
                   </span>
                   <span className="text-sm text-ink-soft">{STYLE_INFO[option].description}</span>
@@ -478,7 +469,7 @@ export default async function AdminHomePage() {
       <section className="grid gap-3 md:grid-cols-[2fr_1fr]">
         <Link
           href="/admin/tour"
-          className="card-hover group flex items-center gap-4 rounded-xl border border-line bg-surface p-5 no-underline"
+          className="pressable card-hover group flex items-center gap-4 rounded-xl border border-line bg-surface p-5 no-underline"
         >
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
             <Icon name="book" />

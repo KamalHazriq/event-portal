@@ -25,6 +25,7 @@ import {
 } from '@/modules/qa/logic';
 import { localClock } from '@/modules/reports/logic';
 import { buildAgenda, findNowAndNext } from '@/modules/schedule/logic';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -78,11 +79,7 @@ export default async function QaQueuePage({ searchParams }: { searchParams: Sear
       <input type="hidden" name="act" value={name} />
       <button
         type="submit"
-        className={
-          primary
-            ? 'min-h-11 rounded-lg bg-primary px-4 text-sm font-bold text-on-primary'
-            : 'min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink'
-        }
+        className={primary ? buttonClass('primary', 'sm') : buttonClass('secondary', 'sm')}
       >
         {label}
       </button>
@@ -104,19 +101,19 @@ export default async function QaQueuePage({ searchParams }: { searchParams: Sear
       <BackupSwitch on={backupOn} />
 
       {!session ? (
-        <p className="rounded-xl border border-line bg-surface p-4 text-ink-soft">
+        <p className={cardClass('text-ink-soft')}>
           No session has qaEnabled set in config/event.json.
         </p>
       ) : (
         <>
-          <section className="rounded-xl border border-line bg-surface p-4">
+          <section className={cardClass()}>
             <form method="get" action="/admin/qa" className="flex flex-wrap items-end gap-2">
               <label className="min-w-0 flex-1 text-sm font-semibold text-ink">
                 Session
                 <select
                   name="session"
                   defaultValue={session.id}
-                  className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 font-normal text-ink"
+                  className={fieldClass('mt-1 block w-full font-normal')}
                 >
                   {suggested.length > 0 ? (
                     <optgroup label="Suggested: on now and next">
@@ -136,10 +133,7 @@ export default async function QaQueuePage({ searchParams }: { searchParams: Sear
                   </optgroup>
                 </select>
               </label>
-              <button
-                type="submit"
-                className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-              >
+              <button type="submit" className={buttonClass('secondary', 'md')}>
                 Show
               </button>
             </form>
@@ -147,27 +141,21 @@ export default async function QaQueuePage({ searchParams }: { searchParams: Sear
             <div className="mt-3 flex flex-wrap gap-2">
               <form action={showQuestionsOnScreen}>
                 <input type="hidden" name="sessionId" value={session.id} />
-                <button
-                  type="submit"
-                  className="min-h-11 rounded-lg bg-primary px-4 text-sm font-bold text-on-primary"
-                >
+                <button type="submit" className={buttonClass('primary', 'sm')}>
                   Show top questions on the big screen
                 </button>
               </form>
               <form action={setPremoderation}>
                 <input type="hidden" name="sessionId" value={session.id} />
                 <input type="hidden" name="mode" value={premod ? 'off' : 'on'} />
-                <button
-                  type="submit"
-                  className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
-                >
+                <button type="submit" className={buttonClass('secondary', 'sm')}>
                   {premod ? 'Approval first: on' : 'Approval first: off'}
                 </button>
               </form>
               {backupOn ? (
                 <Link
                   href={`/qa/${session.id}`}
-                  className="inline-flex min-h-11 items-center rounded-lg border border-line px-4 text-sm font-semibold text-primary no-underline"
+                  className={buttonClass('secondary', 'sm', 'text-primary')}
                 >
                   What attendees see
                 </Link>
@@ -200,7 +188,7 @@ export default async function QaQueuePage({ searchParams }: { searchParams: Sear
           </nav>
 
           {shown.length === 0 ? (
-            <p className="rounded-xl border border-line bg-surface p-4 text-ink-soft">
+            <p className={cardClass('text-ink-soft')}>
               {tab === 'pending'
                 ? 'Nothing waiting. New questions appear here by themselves.'
                 : 'Nothing here.'}

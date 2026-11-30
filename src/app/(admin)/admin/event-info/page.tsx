@@ -13,6 +13,7 @@ import {
   saveResources,
 } from '@/modules/content/actions';
 import { FormPending } from '@/components/FormPending';
+import { buttonClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,8 +33,7 @@ const first = (v: string | string[] | undefined) => (typeof v === 'string' ? v :
 const input =
   'mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-ink';
 const label = 'block text-sm font-semibold text-ink';
-const primaryButton =
-  'min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary hover:opacity-90';
+const primaryButton = buttonClass('primary', 'lg', 'hover:opacity-90');
 const card = 'rounded-xl border border-line bg-surface p-4 sm:p-5';
 
 function Section({
@@ -119,7 +119,7 @@ export default async function EventInfoEditorPage({
             key={id}
             href={`/admin/event-info?tab=${id}`}
             aria-current={tab === id ? 'page' : undefined}
-            className={`rounded-full border px-4 py-2 text-sm font-semibold no-underline transition-colors ${
+            className={`pressable rounded-full border px-4 py-2 text-sm font-semibold no-underline transition-colors ${
               tab === id
                 ? 'border-primary bg-primary text-on-primary'
                 : 'border-line bg-surface text-ink hover:border-primary'
@@ -496,10 +496,7 @@ export default async function EventInfoEditorPage({
             <input type="checkbox" name="confirm" value="yes" className="size-5" />
             Yes, throw away all my changes
           </label>
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg border border-line px-5 font-semibold text-ink"
-          >
+          <button type="submit" className={buttonClass('secondary', 'lg')}>
             Reset everything
           </button>
         </form>

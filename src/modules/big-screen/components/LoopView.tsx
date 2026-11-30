@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { loopItemKey, SHOW_MS, type LoopCommand, type LoopItem } from '@/modules/loop/logic';
 
 const LABEL =
-  'text-[clamp(0.9rem,1.5vw,1.8rem)] font-bold uppercase tracking-[0.2em] text-ink-soft';
+  'text-[clamp(0.9rem,1.5vw,1.8rem)] font-bold uppercase tracking-label-wide text-ink-soft';
 
 /**
  * The screensaver: one card at a time, each sliding in. A riddle shows its

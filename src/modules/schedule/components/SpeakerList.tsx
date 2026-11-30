@@ -1,5 +1,6 @@
 import type { Speaker } from '@/lib/event-schema';
 import { initials } from '@/lib/text';
+import { cardClass } from '@/components/ui/classes';
 
 /** Names only, for a card in a list. */
 export function SpeakerNames({ speakers }: { speakers: Speaker[] }) {
@@ -14,7 +15,7 @@ export function SpeakerList({ speakers }: { speakers: Speaker[] }) {
   return (
     <ul className="space-y-3">
       {speakers.map((speaker) => (
-        <li key={speaker.id} className="flex gap-3 rounded-lg border border-line bg-surface p-3">
+        <li key={speaker.id} className={cardClass('flex gap-3 p-3')}>
           <span
             aria-hidden="true"
             className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary"

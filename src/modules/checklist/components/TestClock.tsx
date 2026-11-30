@@ -2,6 +2,7 @@
 
 import { setTestClock } from '../actions';
 import { useMemo, useState } from 'react';
+import { buttonClass, fieldClass } from '@/components/ui/classes';
 
 type ClockSession = {
   id: string;
@@ -68,7 +69,7 @@ export function TestClock({ sessions, allowed }: { sessions: ClockSession[]; all
           <select
             value={id}
             onChange={(e) => setId(e.target.value)}
-            className="mt-1 block min-h-11 max-w-full rounded-lg border border-line bg-canvas px-3 text-ink"
+            className={fieldClass('mt-1 block max-w-full')}
           >
             {days.map((day) => (
               <optgroup key={day} label={day}>
@@ -93,7 +94,7 @@ export function TestClock({ sessions, allowed }: { sessions: ClockSession[]; all
           ).map(([value, label]) => (
             <label
               key={value}
-              className={`inline-flex min-h-11 cursor-pointer items-center rounded-lg border px-3 text-sm font-semibold ${
+              className={`pressable inline-flex min-h-11 cursor-pointer items-center rounded-lg border px-3 text-sm font-semibold ${
                 when === value
                   ? 'border-primary bg-primary text-on-primary'
                   : 'border-line text-ink'
@@ -123,11 +124,7 @@ export function TestClock({ sessions, allowed }: { sessions: ClockSession[]; all
       </p>
       <form action={setTestClock} className="flex flex-wrap items-center gap-3">
         <input type="hidden" name="moment" value={moment} />
-        <button
-          type="submit"
-          disabled={!allowed}
-          className="min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary disabled:opacity-50"
-        >
+        <button type="submit" disabled={!allowed} className={buttonClass('primary', 'lg')}>
           Use this time on this device
         </button>
         <span className="text-sm text-ink-soft">
@@ -141,11 +138,7 @@ export function TestClock({ sessions, allowed }: { sessions: ClockSession[]; all
           {jumps.map((jump) => (
             <form key={jump.moment} action={setTestClock}>
               <input type="hidden" name="moment" value={jump.moment} />
-              <button
-                type="submit"
-                disabled={!allowed}
-                className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:border-primary disabled:opacity-50"
-              >
+              <button type="submit" disabled={!allowed} className={buttonClass('secondary', 'sm')}>
                 {jump.label}
               </button>
             </form>
@@ -160,7 +153,7 @@ export function TestClock({ sessions, allowed }: { sessions: ClockSession[]; all
             href={link.href}
             target="_blank"
             rel="noopener"
-            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-line bg-canvas px-3 text-sm font-semibold text-primary no-underline hover:border-primary"
+            className={buttonClass('secondary', 'sm', 'gap-1 bg-canvas text-primary')}
           >
             {link.label}
             <span aria-hidden="true">↗</span>

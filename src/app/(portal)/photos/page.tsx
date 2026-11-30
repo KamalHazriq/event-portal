@@ -13,6 +13,7 @@ import { isPhotoSession, PHOTO_SESSION_PREFIX, photoLikes } from '@/modules/phot
 import { COMMENT_MESSAGES, MAX_COMMENT } from '@/modules/talk/logic';
 import { PhotoUploader } from '@/modules/photos/components/PhotoUploader';
 import { moderationOn, PHOTO_KEYS } from '@/modules/photos/logic';
+import { buttonClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -131,7 +132,7 @@ export default async function PhotosPage({
                         href={`/api/photos/${photo.id}?download=1`}
                         download
                         aria-label={`Download the photo ${photo.caption || ''}`.trim()}
-                        className="inline-flex min-h-11 items-center rounded-full border border-line px-3 text-sm font-semibold text-primary no-underline"
+                        className={buttonClass('secondary', 'sm', 'rounded-full px-3 text-primary')}
                       >
                         Save
                       </a>
@@ -163,13 +164,10 @@ export default async function PhotosPage({
                                 name="text"
                                 required
                                 maxLength={MAX_COMMENT}
-                                className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 font-normal text-ink"
+                                className={fieldClass('mt-1 block w-full font-normal')}
                               />
                             </label>
-                            <button
-                              type="submit"
-                              className="min-h-11 rounded-lg bg-primary px-4 text-sm font-bold text-on-primary"
-                            >
+                            <button type="submit" className={buttonClass('primary', 'sm')}>
                               Post comment
                             </button>
                           </form>

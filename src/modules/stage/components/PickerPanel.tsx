@@ -8,6 +8,7 @@ import {
   PICKER_KEY,
 } from '@/modules/name-picker/logic';
 import { DrawButton } from '@/modules/lucky-draw/components/DrawButton';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 /** The name picker, run from the stage console: how many, a title, Pick. */
 export async function PickerPanel() {
@@ -16,7 +17,7 @@ export async function PickerPanel() {
   const latest = state.latest;
 
   return (
-    <section className="space-y-3 rounded-xl border border-line bg-surface p-4">
+    <section className={cardClass('space-y-3')}>
       <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Name picker</h2>
       <form action={pickPeople} className="space-y-3">
         <input type="hidden" name="pool" value="checked-in" />
@@ -26,11 +27,7 @@ export async function PickerPanel() {
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col text-sm font-semibold text-ink">
             How many
-            <select
-              name="count"
-              defaultValue="1"
-              className="mt-1 block min-h-11 rounded-lg border border-line bg-canvas px-3 text-ink"
-            >
+            <select name="count" defaultValue="1" className={fieldClass('mt-1 block')}>
               {PICK_COUNTS.map((n) => (
                 <option key={n} value={n}>
                   {n}
@@ -44,7 +41,7 @@ export async function PickerPanel() {
               name="title"
               maxLength={MAX_PICKER_TITLE}
               placeholder="For example, Share one idea"
-              className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 text-ink"
+              className={fieldClass('mt-1 block w-full')}
             />
           </label>
         </div>
@@ -68,10 +65,7 @@ export async function PickerPanel() {
 
       {state.pickedIds.length > 0 ? (
         <form action={resetPicker}>
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
-          >
+          <button type="submit" className={buttonClass('secondary', 'sm')}>
             Start the picker again ({state.pickedIds.length} picked)
           </button>
         </form>

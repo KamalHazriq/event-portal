@@ -1,0 +1,124 @@
+/* ------------------------------------------------------------------------
+ * The hexagon loader. Seven hexagons light up one after another around a
+ * centre one. Only opacity and scale animate (the position uses the separate
+ * `translate` property), so it stays smooth even on a busy phone.
+ * ---------------------------------------------------------------------- */
+
+.hex-cluster {
+  --u: 1.05rem;
+  position: relative;
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+}
+
+/* The logo in the middle, breathing gently. */
+.hex-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--u) * 1.7);
+  height: calc(var(--u) * 2.3);
+  translate: -50% -50%;
+  background: var(--brand-mark) center / contain no-repeat;
+  filter: drop-shadow(
+    0 0 calc(var(--u) * 0.6) color-mix(in srgb, var(--c-primary) 60%, transparent)
+  );
+  animation: hex-core 1.6s ease-in-out infinite;
+}
+
+.hex {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--u) * 1.62);
+  height: calc(var(--u) * 1.87);
+  margin: calc(var(--u) * -0.935) 0 0 calc(var(--u) * -0.81);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  translate: calc(var(--x, 0) * var(--u)) calc(var(--y, 0) * var(--u));
+  background: linear-gradient(160deg, var(--c-accent), var(--c-primary));
+  will-change: opacity, scale;
+}
+
+.hex-core {
+  animation: hex-core 1.6s ease-in-out infinite;
+}
+
+.hex-ring {
+  opacity: 0.16;
+  animation: hex-wave 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.2s);
+}
+
+@keyframes hex-wave {
+  0%,
+  100% {
+    opacity: 0.16;
+    scale: 0.8;
+  }
+  25% {
+    opacity: 1;
+    scale: 1;
+  }
+  55% {
+    opacity: 0.16;
+    scale: 0.8;
+  }
+}
+
+@keyframes hex-core {
+  0%,
+  100% {
+    scale: 0.92;
+    opacity: 0.85;
+  }
+  50% {
+    scale: 1.08;
+    opacity: 1;
+  }
+}
+
+/* A trailing "..." that counts, with no script. */
+.hex-dots::after {
+  content: '';
+  animation: hex-dots 1.6s steps(1, end) infinite;
+}
+
+@keyframes hex-dots {
+  0% {
+    content: '';
+  }
+  25% {
+    content: '.';
+  }
+  50% {
+    content: '..';
+  }
+  75% {
+    content: '...';
+  }
+}
+
+/* Fades in after a beat, so a quick answer never flashes a spinner. */
+.hex-overlay {
+  animation: hex-overlay-in var(--motion-base) ease-out 180ms both;
+}
+
+@keyframes hex-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hex-ring {
+    opacity: 0.6;
+    animation: none;
+  }
+  .hex-core,
+  .hex-dots::after {
+    animation: none;
+  }
+}

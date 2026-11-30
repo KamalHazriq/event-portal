@@ -59,7 +59,7 @@ export function GiftPhotoInput({
         <span className="size-16 shrink-0 rounded-lg border border-dashed border-line" />
       )}
       <div className="min-w-0 text-sm">
-        <label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-line px-3 font-semibold text-ink hover:border-primary">
+        <label className="pressable inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-line px-3 font-semibold text-ink hover:border-primary">
           {data ? 'Choose another photo' : 'Upload a photo'}
           <input
             type="file"

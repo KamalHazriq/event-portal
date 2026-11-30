@@ -7,6 +7,7 @@ import { safeImage } from '@/modules/door-gift/logic';
 import { giftFor, itemById, loadDoorGifts } from '@/modules/door-gift/server';
 import { safeNext } from '@/modules/identity/logic';
 import { currentPlayer } from '@/modules/points/server';
+import { buttonClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,10 +32,7 @@ export default async function DoorGiftPage({
         <p className="mt-2 text-ink-soft">
           Please choose your name first, then spin for your gift.
         </p>
-        <Link
-          href="/welcome?next=/door-gift"
-          className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary px-5 font-bold text-on-primary no-underline"
-        >
+        <Link href="/welcome?next=/door-gift" className={buttonClass('primary', 'lg', 'mt-4')}>
           Find my name
         </Link>
       </div>

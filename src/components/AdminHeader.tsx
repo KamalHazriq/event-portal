@@ -4,6 +4,7 @@ import { AdminSidebarNav, AdminTabs } from './AdminNav';
 import { AdminPhoneSearch } from './AdminPhoneSearch';
 import { AdminSearch } from './AdminSearch';
 import { Icon } from './icons';
+import { capsLabelClass } from '@/components/ui/classes';
 
 type Props = {
   shortName: string;
@@ -26,9 +27,7 @@ function Brand({ shortName, mark }: { shortName: string; mark: string | null }) 
       )}
       <span className="leading-tight">
         <span className="block text-base font-bold text-ink">{shortName}</span>
-        <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-soft">
-          Secretariat
-        </span>
+        <span className={capsLabelClass('block text-ink-soft')}>Secretariat</span>
       </span>
     </Link>
   );

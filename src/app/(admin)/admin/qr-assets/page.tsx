@@ -7,6 +7,7 @@ import { getEventConfig } from '@/lib/config';
 import { displayUrl } from '@/lib/event-pass';
 import { eventPass, passLink } from '@/lib/event-pass-server';
 import { QrDownload } from '@/modules/check-in/components/QrDownload';
+import { cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,7 +54,7 @@ export default async function QrAssetsPage() {
           </p>
         ) : null}
 
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass()}>
           <h2 className="font-bold text-ink">The portal address</h2>
           <p className="mt-1 break-all font-mono text-sm text-ink">{portalUrl}</p>
 
@@ -80,7 +81,7 @@ export default async function QrAssetsPage() {
           </p>
         </section>
 
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass()}>
           <h2 className="font-bold text-ink">Table tents</h2>
           <p className="mt-1 text-sm text-ink-soft">
             {tentCount} tents below, one per A4 page. Fold each page across the middle, on the

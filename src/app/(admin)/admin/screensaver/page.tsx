@@ -18,6 +18,7 @@ import {
   parseLoop,
   RIDDLE_PACKS,
 } from '@/modules/loop/logic';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -76,7 +77,7 @@ export default async function ScreensaverPage({
         </p>
       ) : null}
 
-      <section className="space-y-3 rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass('space-y-3')}>
         <h2 className="text-lg font-bold text-ink">Ready-made templates</h2>
         <p className="text-sm text-ink-soft">
           Start from these and change anything below. Pressing a pack again only adds what is
@@ -96,7 +97,7 @@ export default async function ScreensaverPage({
                   <button
                     type="submit"
                     disabled={missing === 0}
-                    className="min-h-11 rounded-lg bg-primary px-4 text-sm font-bold text-on-primary disabled:opacity-50"
+                    className={buttonClass('primary', 'sm')}
                   >
                     {missing === 0 ? 'All added' : `Add ${missing} riddles`}
                   </button>
@@ -112,10 +113,7 @@ export default async function ScreensaverPage({
             </p>
             <form action={setLiveFacts} className="mt-2">
               <input type="hidden" name="on" value={content.liveFacts ? 'no' : 'yes'} />
-              <button
-                type="submit"
-                className="min-h-11 rounded-lg border border-line px-4 text-sm font-bold text-ink"
-              >
+              <button type="submit" className={buttonClass('secondary', 'sm')}>
                 {content.liveFacts ? 'On: turn off' : 'Off: turn on'}
               </button>
             </form>
@@ -123,10 +121,7 @@ export default async function ScreensaverPage({
         </ul>
       </section>
 
-      <form
-        action={saveLoopText}
-        className="space-y-4 rounded-xl border border-line bg-surface p-4"
-      >
+      <form action={saveLoopText} className={cardClass('space-y-4')}>
         <fieldset className="space-y-2">
           <legend className="text-sm font-semibold text-ink">
             Teka-teki (riddles): a question and its answer
@@ -147,7 +142,7 @@ export default async function ScreensaverPage({
                     aria-label={`Riddle ${i + 1} question`}
                     placeholder="Question"
                     maxLength={200}
-                    className="min-h-11 rounded-lg border border-line bg-surface px-3 text-ink"
+                    className={fieldClass()}
                   />
                   <input
                     name="riddleA"
@@ -155,7 +150,7 @@ export default async function ScreensaverPage({
                     aria-label={`Riddle ${i + 1} answer`}
                     placeholder="Answer"
                     maxLength={120}
-                    className="min-h-11 rounded-lg border border-line bg-surface px-3 text-ink"
+                    className={fieldClass()}
                   />
                 </li>
               ),
@@ -172,15 +167,12 @@ export default async function ScreensaverPage({
             className={BOX}
           />
         </label>
-        <button
-          type="submit"
-          className="min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary"
-        >
+        <button type="submit" className={buttonClass('primary', 'lg')}>
           Save riddles and facts
         </button>
       </form>
 
-      <section id="leads" className="space-y-3 rounded-xl border border-line bg-surface p-4">
+      <section id="leads" className={cardClass('space-y-3')}>
         <h2 className="text-lg font-bold text-ink">New leads and heads</h2>
         <p className="text-sm text-ink-soft">
           Name, role and a photo (it can be an illustrated or styled picture). Each gets a card on
@@ -219,20 +211,14 @@ export default async function ScreensaverPage({
                     <PhotoField label="Change the photo (optional)" />
                   </div>
                   <div className="flex gap-2 sm:col-span-3">
-                    <button
-                      type="submit"
-                      className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
-                    >
+                    <button type="submit" className={buttonClass('primary', 'md')}>
                       Save
                     </button>
                   </div>
                 </form>
                 <form action={removeLead} className="mt-2">
                   <input type="hidden" name="id" value={lead.id} />
-                  <button
-                    type="submit"
-                    className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
-                  >
+                  <button type="submit" className={buttonClass('secondary', 'sm')}>
                     Remove {lead.name}
                   </button>
                 </form>
@@ -259,10 +245,7 @@ export default async function ScreensaverPage({
           <div className="sm:col-span-2">
             <PhotoField />
           </div>
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary sm:col-span-2 sm:w-fit"
-          >
+          <button type="submit" className={buttonClass('primary', 'lg', 'sm:col-span-2 sm:w-fit')}>
             Add to the screensaver
           </button>
         </form>

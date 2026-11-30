@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { ADMIN_GROUPS } from './admin-pages';
+import { fieldClass } from '@/components/ui/classes';
 
 /** Words people look for that are not in a page's name, so they still find it. */
 const KEYWORDS: Record<string, string> = {
@@ -127,7 +128,7 @@ export function AdminSearch({ hidden = [] }: { hidden?: string[] }) {
           }
         }}
         placeholder="Search pages (e.g. stock)"
-        className="min-h-11 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink placeholder:text-ink-soft focus:border-primary"
+        className={fieldClass('w-full text-sm')}
       />
       {words.length > 0 ? (
         <ul

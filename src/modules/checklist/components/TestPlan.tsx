@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { LATEST_REVISION, type Part } from '../steps';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 // A new name for each round of testing, so every tick starts empty again.
 const KEY = 'portal.testplan.round-2';
@@ -232,8 +233,11 @@ export function TestPlan({ parts: allParts }: { parts: Part[] }) {
                         {step.links && step.links.length > 0 ? (
                           <span className="mt-2 flex flex-wrap gap-2 print:hidden">
                             {step.links.map((link) => {
-                              const className =
-                                'inline-flex min-h-11 items-center gap-1 rounded-lg border border-line bg-canvas px-3 text-sm font-semibold text-primary no-underline hover:border-primary';
+                              const className = buttonClass(
+                                'secondary',
+                                'sm',
+                                'gap-1 bg-canvas text-primary',
+                              );
                               // Anchors stay on this page; everything else opens beside it.
                               if (link.href.startsWith('#')) {
                                 return (
@@ -299,7 +303,7 @@ export function TestPlan({ parts: allParts }: { parts: Part[] }) {
           type="button"
           onClick={logAll}
           disabled={!complete}
-          className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary disabled:opacity-40"
+          className={buttonClass('primary', 'md')}
         >
           I have checked all of this
         </button>
@@ -313,7 +317,7 @@ export function TestPlan({ parts: allParts }: { parts: Part[] }) {
         ) : (
           <ul className="space-y-1">
             {log.map((entry, i) => (
-              <li key={`${entry.at}-${i}`} className="rounded-lg border border-line bg-surface p-3">
+              <li key={`${entry.at}-${i}`} className={cardClass('p-3')}>
                 <strong className="text-ink">{stamp(entry.at)}</strong>: checked all {entry.steps}{' '}
                 steps, {entry.latest} of them marked Latest.
               </li>
@@ -323,7 +327,7 @@ export function TestPlan({ parts: allParts }: { parts: Part[] }) {
         <button
           type="button"
           onClick={() => write(new Set())}
-          className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
+          className={buttonClass('secondary', 'md')}
         >
           Clear all the ticks
         </button>

@@ -8,6 +8,7 @@ import {
   SURPRISE_KEYS,
   surpriseInstant,
 } from '@/modules/admin/logic';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 /**
  * The countdown, set from the stage console while it is on the projector:
@@ -25,7 +26,7 @@ export async function CountdownPanel() {
   const instant = surpriseInstant(surprise, config.event.timezone);
 
   return (
-    <section className="space-y-3 rounded-xl border border-line bg-surface p-4">
+    <section className={cardClass('space-y-3')}>
       <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Countdown</h2>
       {surprise.enabled && instant ? (
         <div>
@@ -53,10 +54,7 @@ export async function CountdownPanel() {
             <form key={minutes} action={updateCountdown}>
               <input type="hidden" name="intent" value="quick" />
               <input type="hidden" name="minutes" value={minutes} />
-              <button
-                type="submit"
-                className="min-h-12 rounded-lg border border-line bg-canvas px-4 font-bold text-ink hover:border-primary"
-              >
+              <button type="submit" className={buttonClass('secondary', 'lg', 'bg-canvas')}>
                 {minutes} min
               </button>
             </form>
@@ -72,13 +70,10 @@ export async function CountdownPanel() {
             name="targetAt"
             type="datetime-local"
             defaultValue={surprise.targetAt ?? ''}
-            className="mt-1 block min-h-11 rounded-lg border border-line bg-canvas px-3 text-ink"
+            className={fieldClass('mt-1 block')}
           />
         </label>
-        <button
-          type="submit"
-          className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
-        >
+        <button type="submit" className={buttonClass('primary', 'md')}>
           Set
         </button>
       </form>
@@ -90,13 +85,10 @@ export async function CountdownPanel() {
             name="label"
             maxLength={80}
             defaultValue={surprise.label}
-            className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 text-ink"
+            className={fieldClass('mt-1 block w-full')}
           />
         </label>
-        <button
-          type="submit"
-          className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-        >
+        <button type="submit" className={buttonClass('secondary', 'md')}>
           Save
         </button>
       </form>
@@ -104,19 +96,13 @@ export async function CountdownPanel() {
       <div className="flex flex-wrap gap-2 border-t border-line pt-3">
         <form action={updateCountdown}>
           <input type="hidden" name="intent" value="off" />
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
-          >
+          <button type="submit" className={buttonClass('secondary', 'sm')}>
             Switch it off
           </button>
         </form>
         <form action={updateCountdown}>
           <input type="hidden" name="intent" value="reset" />
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink-soft"
-          >
+          <button type="submit" className={buttonClass('secondary', 'sm', 'text-ink-soft')}>
             Back to the config file
           </button>
         </form>

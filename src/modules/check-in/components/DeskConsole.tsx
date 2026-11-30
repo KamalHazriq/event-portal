@@ -8,6 +8,7 @@ import { shouldQueue } from '../offline-queue';
 import { useCheckInQueue } from './useCheckInQueue';
 import { GiftSpinner, type GiftOffer } from '@/modules/door-gift/components/GiftSpinner';
 import { useQrScanner } from './useQrScanner';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 /**
  * The registration desk.
@@ -392,7 +393,7 @@ export function DeskConsole({
               <button
                 type="button"
                 onClick={() => void offline.flush()}
-                className="min-h-11 rounded-lg border border-line bg-surface px-4 font-semibold"
+                className={buttonClass('secondary', 'md', 'bg-surface')}
               >
                 Send now
               </button>
@@ -408,7 +409,7 @@ export function DeskConsole({
                   <button
                     type="button"
                     onClick={() => offline.dismiss(item.id)}
-                    className="min-h-11 rounded-lg border border-line bg-surface px-3 text-sm font-semibold"
+                    className={buttonClass('secondary', 'sm', 'bg-surface')}
                   >
                     Dismiss
                   </button>
@@ -418,7 +419,7 @@ export function DeskConsole({
           ) : null}
         </section>
       ) : null}
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <div className="flex items-end justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
@@ -495,7 +496,7 @@ export function DeskConsole({
                               })
                             : undefined
                         }
-                        className="min-h-11 rounded-lg border border-line bg-surface px-3 text-sm font-semibold"
+                        className={buttonClass('secondary', 'sm', 'bg-surface')}
                       >
                         {result.gift.state === 'spin' ? 'Spin now' : 'Show'}
                       </button>
@@ -524,7 +525,7 @@ export function DeskConsole({
                 {result.candidates.map((person) => (
                   <li
                     key={person.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface p-3"
+                    className={cardClass('flex flex-wrap items-center justify-between gap-2 p-3')}
                   >
                     <div className="min-w-0">
                       <p className="font-bold text-ink">{person.name}</p>
@@ -542,7 +543,7 @@ export function DeskConsole({
                           method: 'qr',
                         })
                       }
-                      className="min-h-11 shrink-0 rounded-lg bg-primary px-4 py-2 font-bold text-on-primary disabled:opacity-60"
+                      className={buttonClass('primary', 'md', 'shrink-0')}
                     >
                       This is them
                     </button>
@@ -562,21 +563,21 @@ export function DeskConsole({
 
       {/* Side by side on a laptop: scanning on the left, searching on the right. */}
       <div className="grid gap-4 xl:grid-cols-2 xl:items-start">
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass()}>
           <h2 className="font-bold text-ink">Scan</h2>
 
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => (cameraOn ? stopCamera() : void startCamera())}
-              className="min-h-11 rounded-lg bg-primary px-4 py-2 font-bold text-on-primary"
+              className={buttonClass('primary', 'md')}
             >
               {cameraOn ? 'Stop the camera' : 'Use the camera'}
             </button>
             <button
               type="button"
               onClick={() => manualRef.current?.focus()}
-              className="min-h-11 rounded-lg border border-line px-4 py-2 font-semibold text-ink"
+              className={buttonClass('secondary', 'md')}
             >
               Scanner or paste a code
             </button>
@@ -623,12 +624,12 @@ export function DeskConsole({
               type="text"
               autoComplete="off"
               spellCheck={false}
-              className="mt-1 min-h-11 w-full rounded-lg border border-line bg-canvas px-3 py-2 font-mono text-ink"
+              className={fieldClass('mt-1 w-full py-2 font-mono')}
             />
           </form>
         </section>
 
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass()}>
           <h2 className="font-bold text-ink">Find someone</h2>
           <p className="text-sm text-ink-soft">For a lost tag or a code that will not read.</p>
 
@@ -670,7 +671,7 @@ export function DeskConsole({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Name, staff number or department"
-                className="mt-3 min-h-11 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-ink"
+                className={fieldClass('mt-3 w-full py-2')}
               />
 
               {searchMessage ? <p className="mt-2 text-sm text-ink-soft">{searchMessage}</p> : null}
@@ -735,7 +736,7 @@ function PersonRow({
           type="button"
           disabled={busy}
           onClick={() => onCheckIn(person.id)}
-          className="min-h-11 shrink-0 rounded-lg bg-primary px-4 py-2 font-bold text-on-primary disabled:opacity-60"
+          className={buttonClass('primary', 'md', 'shrink-0')}
         >
           Check in
         </button>
@@ -787,7 +788,7 @@ function BrowseList({
           <select
             value={group}
             onChange={(event) => onGroup(event.target.value)}
-            className="mt-1 block min-h-11 rounded-lg border border-line bg-canvas px-3 text-ink"
+            className={fieldClass('mt-1 block')}
           >
             <option value="all">All departments ({people.length})</option>
             {departments.map((dept) => {

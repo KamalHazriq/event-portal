@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getEventConfig } from '@/lib/config';
 import { pageNowParam } from '@/lib/test-clock-server';
 import { resolveEventNow } from '@/lib/time';
+import { cardClass } from '@/components/ui/classes';
 
 /**
  * After the last day, every attendee page says so, once, at the top: the
@@ -19,7 +20,7 @@ export async function EventEndedBanner() {
     <aside
       role="status"
       aria-label="The event has ended"
-      className="mb-6 rounded-xl border border-line border-l-4 border-l-accent bg-surface p-3 pr-4 text-ink"
+      className={cardClass('mb-6 border-l-4 border-l-accent p-3 pr-4 text-ink')}
     >
       <p className="font-semibold">
         {config.event.shortName} has ended. Thank you for being part of it.

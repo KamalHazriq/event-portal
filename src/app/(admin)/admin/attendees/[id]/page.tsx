@@ -7,6 +7,7 @@ import { getData } from '@/data';
 import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { saveAttendee } from '@/modules/attendees/actions';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,10 +46,7 @@ export default async function EditAttendeePage({ params, searchParams }: Props) 
           The name cannot be empty.
         </p>
       ) : null}
-      <form
-        action={saveAttendee}
-        className="space-y-4 rounded-xl border border-line bg-surface p-4"
-      >
+      <form action={saveAttendee} className={cardClass('space-y-4')}>
         <FormPending label="Saving" />
         <input type="hidden" name="id" value={person.id} />
         <label className="block text-sm font-semibold text-ink">
@@ -101,10 +99,7 @@ export default async function EditAttendeePage({ params, searchParams }: Props) 
           Secretariat and a participant too? Untick it: they are ranked on the leaderboard, even if
           their role says Secretariat. It stays that way when the list is uploaded again.
         </p>
-        <button
-          type="submit"
-          className="min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary"
-        >
+        <button type="submit" className={buttonClass('primary', 'lg')}>
           Save
         </button>
       </form>

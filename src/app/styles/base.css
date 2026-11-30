@@ -1,0 +1,163 @@
+@layer base {
+  html {
+    /* Stops the layout jumping sideways when a page is long enough to scroll. */
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--c-background);
+    /* Two soft glows from the theme colours, fixed so they do not scroll. */
+    color: var(--c-text);
+    font-family: var(--font-body);
+    /* Mobile first: comfortable reading size on a 375 px phone. */
+    font-size: 1rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    line-height: 1.2;
+    font-family: var(--font-display);
+  }
+
+  h1 {
+    letter-spacing: -0.02em;
+  }
+
+  /*
+   * The accent bar from the slide template, under every page title. Sized
+   * in em so it is right on a phone heading and on the projector alike.
+   */
+  main h1::after {
+    content: '';
+    display: block;
+    width: 2.4em;
+    height: 0.14em;
+    margin-top: 0.38em;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--c-primary), var(--c-accent));
+  }
+
+  /* Keep a focused control clear of the sticky header and, on a phone, the
+   * bottom tab bar, when the browser scrolls it into view (WCAG 2.4.11). */
+  html {
+    scroll-padding-top: 6rem;
+  }
+  @media (max-width: 1023px) {
+    html {
+      scroll-padding-bottom: 5.5rem;
+    }
+  }
+
+  /* A visible focus ring for keyboard and switch users. */
+  :focus-visible {
+    outline: 3px solid var(--c-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Respect a phone set to reduce motion. */
+  /* The projector backdrop and the hexagon wipe (.keep-motion) are decoration
+   * on a display, not a page someone reads on their own device, so they keep
+   * moving even when a computer is set to reduce animation. */
+  @media (prefers-reduced-motion: reduce) {
+    *:not(.keep-motion):not(.keep-motion *),
+    *:not(.keep-motion):not(.keep-motion *)::before,
+    *:not(.keep-motion):not(.keep-motion *)::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * Theme polish, all from the theme tokens.
+   *
+   * These hook onto the utility classes the pages already use (a card is
+   * "rounded-xl border", a main button is "bg-primary"), so every page gets
+   * the look at once and no component needs to know about it.
+   */
+
+  /* Cards: a faint tint from the corner, a top highlight and a soft lift. */
+  .rounded-xl.border {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--c-text) 7%, transparent),
+      0 14px 30px -22px color-mix(in srgb, var(--c-accent) 55%, transparent);
+  }
+
+  .rounded-xl.border.bg-surface {
+    background-image: linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--c-accent) 9%, transparent),
+      transparent 58%
+    );
+  }
+
+  /* Main buttons and bars glow a little in the primary colour. */
+  a.bg-primary,
+  button.bg-primary {
+    box-shadow: 0 8px 22px -12px color-mix(in srgb, var(--c-primary) 85%, transparent);
+    transition:
+      transform var(--motion-fast) ease,
+      box-shadow var(--motion-fast) ease;
+  }
+
+  a.bg-primary:hover,
+  button.bg-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px -12px var(--c-primary);
+  }
+
+  /* The sticky headers end in the accent line rather than a plain rule. */
+  header.sticky {
+    border-image: linear-gradient(
+        90deg,
+        var(--c-primary),
+        var(--c-accent) 45%,
+        color-mix(in srgb, var(--c-border) 60%, transparent)
+      )
+      1;
+  }
+
+  /* Small section labels, as on the slides. */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    /* The text tint, never the raw blue: the raw blue is under 4.5:1 on the dark theme. */
+    color: var(--c-primary-ink);
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 1.25rem;
+    height: 2px;
+    background: var(--c-primary);
+  }
+
+  /* The soft pulse on a "happening now" badge. */
+  @keyframes live-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  .live-dot {
+    animation: live-pulse 2s ease-in-out infinite;
+  }
+}

@@ -77,7 +77,7 @@ export function DayTabs({
                   : 'border-line bg-surface font-semibold text-ink hover:border-primary',
               ].join(' ')}
             >
-              <span className="block truncate text-[0.8rem] sm:text-sm">Favourites</span>
+              <span className="block truncate text-meta sm:text-sm">Favourites</span>
               <span className={['block text-xs', mineSelected ? '' : 'text-ink-soft'].join(' ')}>
                 <span aria-hidden="true">★ </span>Starred
               </span>

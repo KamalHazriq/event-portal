@@ -1,0 +1,81 @@
+/* ------------------------------------------------------------------------
+ * Arrivals: a calm, minimal look. Only transforms and opacity move, which
+ * the projector's graphics chip handles without effort.
+ * ---------------------------------------------------------------------- */
+
+.screen-bg {
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      60vw 55vh at 20% 45%,
+      color-mix(in srgb, #042c75 55%, transparent),
+      transparent 70%
+    ),
+    var(--c-background);
+}
+
+.arrivals-bar {
+  background: var(--c-accent);
+}
+
+.arrivals-spotlight {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-left: 0.4vw solid var(--c-accent);
+  animation: spotlight-in var(--motion-slow) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes spotlight-in {
+  from {
+    opacity: 0;
+    transform: translateY(2.5vh);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The feed of earlier arrivals rolls downwards; plain overlays fade the
+   ends (cheaper than a mask on a moving layer). */
+.arrivals-feed::before,
+.arrivals-feed::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10vh;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.arrivals-feed::before {
+  top: 0;
+  background: linear-gradient(var(--c-background), transparent);
+}
+
+.arrivals-feed::after {
+  bottom: 0;
+  background: linear-gradient(transparent, var(--c-background));
+}
+
+.arrivals-roll {
+  will-change: transform;
+  animation-name: arrivals-roll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes arrivals-roll {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.arrivals-row {
+  border-bottom: 1px solid var(--c-border);
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { buttonClass } from '@/components/ui/classes';
 
 /**
  * Saves the portal QR code as a PNG or an SVG, for dropping into a slide.
@@ -93,25 +94,17 @@ export function QrDownload({
   return (
     <div>
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => savePng(20)}
-          className="min-h-11 rounded-lg bg-primary px-4 py-2 font-bold text-on-primary"
-        >
+        <button type="button" onClick={() => savePng(20)} className={buttonClass('primary', 'md')}>
           Save PNG for a slide
         </button>
         <button
           type="button"
           onClick={() => savePng(40)}
-          className="min-h-11 rounded-lg border border-line px-4 py-2 font-semibold text-ink"
+          className={buttonClass('secondary', 'md')}
         >
           Save large PNG for print
         </button>
-        <button
-          type="button"
-          onClick={saveSvg}
-          className="min-h-11 rounded-lg border border-line px-4 py-2 font-semibold text-ink"
-        >
+        <button type="button" onClick={saveSvg} className={buttonClass('secondary', 'md')}>
           Save SVG
         </button>
       </div>

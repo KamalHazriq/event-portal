@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { buttonClass, fieldClass } from '@/components/ui/classes';
 
 const QUICK = [
   { minutes: 10, label: 'In 10 min' },
@@ -61,7 +62,7 @@ export function WhenPicker({ timezone }: { timezone: string }) {
           name="at"
           aria-label="Send it at"
           onChange={() => setLater(true)}
-          className="min-h-11 rounded-lg border border-line bg-canvas px-3 text-ink"
+          className={fieldClass()}
         />
       </div>
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Quick times">
@@ -73,7 +74,7 @@ export function WhenPicker({ timezone }: { timezone: string }) {
               if (input.current) input.current.value = localIn(q.minutes, timezone);
               setLater(true);
             }}
-            className="min-h-11 rounded-full border border-line px-4 text-sm font-semibold text-ink hover:border-primary"
+            className={buttonClass('secondary', 'sm', 'rounded-full')}
           >
             {q.label}
           </button>

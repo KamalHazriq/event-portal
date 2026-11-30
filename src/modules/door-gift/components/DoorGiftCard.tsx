@@ -4,6 +4,7 @@ import { currentPlayer } from '@/modules/points/server';
 
 import { safeImage } from '../logic';
 import { giftFor, itemById, loadDoorGifts } from '../server';
+import { cardClass } from '@/components/ui/classes';
 
 /** On the home page: spin for your door gift, or which one is yours. */
 export async function DoorGiftCard() {
@@ -21,7 +22,7 @@ export async function DoorGiftCard() {
   if (got) {
     if (claim?.collected) return null;
     return (
-      <section className="flex items-center gap-4 rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass('flex items-center gap-4')}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={safeImage(got.image)} alt="" className="size-14 shrink-0" />
         <div className="min-w-0">

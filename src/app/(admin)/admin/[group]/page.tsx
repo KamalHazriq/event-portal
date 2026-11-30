@@ -49,7 +49,7 @@ export default async function AdminGroupPage({ params }: Props) {
             <li key={page.href}>
               <Link
                 href={page.href}
-                className="card-hover group flex h-full gap-4 rounded-xl border border-line bg-surface p-4 no-underline"
+                className="pressable card-hover group flex h-full gap-4 rounded-xl border border-line bg-surface p-4 no-underline"
               >
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">
                   <Icon name={page.icon} />

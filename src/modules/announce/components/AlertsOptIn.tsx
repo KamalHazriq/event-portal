@@ -4,6 +4,7 @@ import { Icon } from '@/components/icons';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { alertSupport, type AlertSupport } from '../logic';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 function detect(): AlertSupport {
   const nav = navigator as Navigator & { standalone?: boolean };
@@ -135,7 +136,7 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
 
   if (support === 'install-first') {
     return (
-      <section aria-label="Event alerts" className="rounded-xl border border-line bg-surface p-4">
+      <section aria-label="Event alerts" className={cardClass()}>
         <p className="font-bold text-ink">Want event alerts on your iPhone?</p>
         <p className="mt-1 text-sm text-ink-soft">
           Tap Share, then Add to Home Screen. Open the portal from the new icon and turn alerts on
@@ -147,7 +148,7 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
 
   if (support === 'blocked') {
     return (
-      <section aria-label="Event alerts" className="rounded-xl border border-line bg-surface p-4">
+      <section aria-label="Event alerts" className={cardClass()}>
         <p className="font-bold text-ink">
           <Icon name="bell" className="mr-1 inline size-4 align-text-bottom" />
           Alerts are switched off for this site
@@ -156,7 +157,7 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-line px-4 font-semibold text-ink"
+          className={buttonClass('secondary', 'md', 'mt-3')}
         >
           I have allowed them: check again
         </button>
@@ -182,7 +183,7 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
   }
 
   return (
-    <section aria-label="Event alerts" className="rounded-xl border border-line bg-surface p-4">
+    <section aria-label="Event alerts" className={cardClass()}>
       <p className="font-bold text-ink">
         <Icon name="bell" className="mr-1 inline size-4 align-text-bottom" />
         {team ? 'Get team alerts on this device' : 'Get event alerts on this device'}
@@ -196,7 +197,7 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
         type="button"
         onClick={() => void turnOn()}
         disabled={busy || on === null}
-        className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-bold text-on-primary disabled:opacity-60"
+        className={buttonClass('primary', 'md', 'mt-3')}
       >
         {busy ? 'Turning on…' : team ? 'Turn on team alerts' : 'Turn on alerts'}
       </button>

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { getEventConfig } from '@/lib/config';
+import { cardClass } from '@/components/ui/classes';
 
 /**
  * The reference part of the tour: what each screen is, an event day, who does what.
@@ -219,7 +220,7 @@ export function GuideBody() {
         </h2>
         <ul className="stagger mt-4 grid gap-3 md:grid-cols-3">
           {screens.map((s) => (
-            <li key={s.who} className="flex flex-col rounded-xl border border-line bg-surface p-4">
+            <li key={s.who} className={cardClass('flex flex-col')}>
               <p className="text-lg font-bold text-ink">{s.who}</p>
               <p className="text-sm font-semibold text-accent">{s.where}</p>
               <p className="mt-2 flex-1 text-sm text-ink-soft">{s.what}</p>
@@ -240,10 +241,7 @@ export function GuideBody() {
           {day.map((step, i) => {
             const links = step.links.filter((l) => l.on);
             return (
-              <li
-                key={step.title}
-                className="flex gap-4 rounded-xl border border-line bg-surface p-4"
-              >
+              <li key={step.title} className={cardClass('flex gap-4')}>
                 <span
                   aria-hidden="true"
                   className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primary font-mono font-bold text-primary"
@@ -262,7 +260,7 @@ export function GuideBody() {
                         <Link
                           key={l.href}
                           href={l.href}
-                          className="rounded-full border border-line px-3 py-1 text-sm font-semibold text-primary no-underline hover:border-primary"
+                          className="pressable rounded-full border border-line px-3 py-1 text-sm font-semibold text-primary no-underline hover:border-primary"
                         >
                           {l.label}
                         </Link>
@@ -283,7 +281,7 @@ export function GuideBody() {
         </h2>
         <ul className="stagger mt-4 grid gap-3 md:grid-cols-3">
           {roles.map((r) => (
-            <li key={r.role} className="rounded-xl border border-line bg-surface p-4">
+            <li key={r.role} className={cardClass()}>
               <p className="font-bold text-ink">{r.role}</p>
               <p className="text-sm font-semibold text-accent">{r.device}</p>
               <p className="mt-2 text-sm text-ink-soft">{r.does}</p>
@@ -314,7 +312,7 @@ export function GuideBody() {
         </h2>
         <div className="mt-4 space-y-2">
           {faq.map(([q, a]) => (
-            <details key={q} className="rounded-xl border border-line bg-surface p-4">
+            <details key={q} className={cardClass()}>
               <summary className="cursor-pointer font-semibold text-ink">{q}</summary>
               <p className="mt-2 text-sm text-ink-soft">{a}</p>
             </details>

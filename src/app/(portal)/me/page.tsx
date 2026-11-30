@@ -22,6 +22,7 @@ import {
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { InstallApp } from '@/components/InstallApp';
 import { FormPending } from '@/components/FormPending';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -162,24 +163,18 @@ export default async function MyPointsPage({
             </div>
           </div>
           <div className="flex flex-wrap gap-2 border-t border-line bg-muted p-3">
-            <Link
-              href="/leaderboard"
-              className="btn-primary inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-bold text-on-primary no-underline"
-            >
+            <Link href="/leaderboard" className={buttonClass('primary', 'md')}>
               See the leaderboard
             </Link>
             <form action={leaveLeaderboard}>
-              <button
-                type="submit"
-                className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-              >
+              <button type="submit" className={buttonClass('secondary', 'md')}>
                 Not you? Sign out
               </button>
             </form>
           </div>
         </section>
       ) : (
-        <section className="rise rounded-2xl border border-line bg-surface p-5">
+        <section className={cardClass('rise rounded-2xl p-5')}>
           <h2 className="text-lg font-bold text-ink">Join the leaderboard</h2>
           <p className="mt-1 text-ink-soft">
             Once, on your own phone. Then taking part earns you points.
@@ -208,13 +203,10 @@ export default async function MyPointsPage({
                   name="staffNo"
                   required
                   autoComplete="off"
-                  className="mt-1 block min-h-12 w-full rounded-lg border border-line bg-background px-4 text-lg text-ink focus:border-primary"
+                  className={fieldClass('mt-1 block min-h-12 w-full px-4 text-lg')}
                 />
               </div>
-              <button
-                type="submit"
-                className="btn-primary min-h-12 w-full rounded-lg bg-primary px-5 font-bold text-on-primary"
-              >
+              <button type="submit" className={buttonClass('primary', 'lg', 'w-full')}>
                 This is me
               </button>
               <Link href="/me">Not you? Find your own name</Link>
@@ -234,13 +226,10 @@ export default async function MyPointsPage({
                     autoComplete="off"
                     placeholder="For example Aisyah"
                     minLength={3}
-                    className="mt-1 block min-h-12 w-full rounded-lg border border-line bg-background px-4 text-lg text-ink focus:border-primary"
+                    className={fieldClass('mt-1 block min-h-12 w-full px-4 text-lg')}
                   />
                 </div>
-                <button
-                  type="submit"
-                  className="btn-primary min-h-12 w-full rounded-lg bg-primary px-5 font-bold text-on-primary"
-                >
+                <button type="submit" className={buttonClass('primary', 'lg', 'w-full')}>
                   Find me
                 </button>
               </form>
@@ -322,13 +311,10 @@ export default async function MyPointsPage({
                       required
                       autoCapitalize="characters"
                       autoComplete="off"
-                      className="mt-1 block min-h-12 w-full rounded-lg border border-line bg-background px-4 text-lg text-ink focus:border-primary"
+                      className={fieldClass('mt-1 block min-h-12 w-full px-4 text-lg')}
                     />
                   </div>
-                  <button
-                    type="submit"
-                    className="btn-primary min-h-12 w-full rounded-lg bg-primary px-5 font-bold text-on-primary"
-                  >
+                  <button type="submit" className={buttonClass('primary', 'lg', 'w-full')}>
                     Join
                   </button>
                 </form>
@@ -338,7 +324,7 @@ export default async function MyPointsPage({
         </section>
       )}
 
-      <section aria-labelledby="attend" className="rounded-2xl border border-line bg-surface p-5">
+      <section aria-labelledby="attend" className={cardClass('rounded-2xl p-5')}>
         <h2 id="attend" className="text-lg font-bold text-ink">
           Come every day: points for arriving
         </h2>
@@ -395,10 +381,7 @@ export default async function MyPointsPage({
             const done = score?.counts[kind] ?? 0;
             const cap = CAPS[kind];
             return (
-              <li
-                key={kind}
-                className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3"
-              >
+              <li key={kind} className={cardClass('flex items-center justify-between gap-3 p-3')}>
                 <span className="min-w-0">
                   <span className="block font-semibold text-ink">{POINT_LABELS[kind]}</span>
                   <span className="block text-sm text-ink-soft">

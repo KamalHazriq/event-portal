@@ -1,5 +1,6 @@
 import { sendLoopCommand } from '../actions';
 import { loopItemKey, type LoopItem } from '../logic';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 const KIND_LABEL = { riddle: 'Riddle', fact: 'Fact', lead: 'Lead' } as const;
 
@@ -41,7 +42,7 @@ function Press({
  */
 export function LoopControls({ items, manual }: { items: LoopItem[]; manual: boolean }) {
   return (
-    <section className="space-y-3 rounded-xl border border-line bg-surface p-4">
+    <section className={cardClass('space-y-3')}>
       <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
         Screensaver controls
       </h2>
@@ -75,10 +76,7 @@ export function LoopControls({ items, manual }: { items: LoopItem[]; manual: boo
                     {KIND_LABEL[item.kind]}
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm text-ink">{label(item)}</span>
-                  <button
-                    type="submit"
-                    className="min-h-11 shrink-0 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:border-primary"
-                  >
+                  <button type="submit" className={buttonClass('secondary', 'sm', 'shrink-0')}>
                     Show
                   </button>
                 </form>

@@ -19,6 +19,7 @@ import {
   POLL_VOTER_PREFIX,
 } from '@/modules/polls/logic';
 import { FormPending } from '@/components/FormPending';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -70,14 +71,7 @@ export default async function PollsAdminPage() {
     <form action={controlPoll}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="act" value={act} />
-      <button
-        type="submit"
-        className={
-          primary
-            ? 'min-h-11 rounded-lg bg-primary px-4 text-sm font-bold text-on-primary'
-            : 'min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink'
-        }
-      >
+      <button type="submit" className={buttonClass(primary ? 'primary' : 'secondary', 'sm')}>
         {label}
       </button>
     </form>
@@ -99,16 +93,13 @@ export default async function PollsAdminPage() {
       <BackupSwitch on={backupOn} />
 
       {notLoaded > 0 ? (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass('flex flex-wrap items-center justify-between gap-3')}>
           <p className="text-ink">
             {notLoaded} prepared {notLoaded === 1 ? 'poll' : 'polls'} in the config file{' '}
             {notLoaded === 1 ? 'is' : 'are'} not loaded yet.
           </p>
           <form action={loadPollsFromConfig}>
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
-            >
+            <button type="submit" className={buttonClass('primary', 'md')}>
               Load prepared polls
             </button>
           </form>
@@ -116,7 +107,7 @@ export default async function PollsAdminPage() {
       ) : null}
 
       {polls.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface p-4 text-ink-soft">
+        <p className={cardClass('text-ink-soft')}>
           No polls yet. Load the prepared ones or write one below.
         </p>
       ) : (
@@ -190,10 +181,7 @@ export default async function PollsAdminPage() {
                         />
                         Yes, delete it and its {r?.voters ?? 0} answers
                       </label>
-                      <button
-                        type="submit"
-                        className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
-                      >
+                      <button type="submit" className={buttonClass('secondary', 'sm')}>
                         Delete
                       </button>
                     </form>
@@ -205,7 +193,7 @@ export default async function PollsAdminPage() {
         </ul>
       )}
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <h2 className="text-lg font-bold text-ink">Write a new poll</h2>
         <form action={createPoll} className="mt-3 space-y-3">
           <FormPending label="Saving the poll" />
@@ -216,7 +204,7 @@ export default async function PollsAdminPage() {
               type="text"
               required
               maxLength={MAX_POLL_QUESTION}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 font-normal text-ink"
+              className={fieldClass('mt-1 block w-full font-normal')}
             />
           </label>
           <label className="block text-sm font-semibold text-ink">
@@ -224,7 +212,7 @@ export default async function PollsAdminPage() {
             <select
               name="kind"
               defaultValue="single"
-              className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 font-normal text-ink sm:w-auto"
+              className={fieldClass('mt-1 block w-full font-normal sm:w-auto')}
             >
               {POLL_KINDS.map((kind) => (
                 <option key={kind} value={kind}>
@@ -238,13 +226,10 @@ export default async function PollsAdminPage() {
             <textarea
               name="options"
               rows={4}
-              className="mt-1 block w-full rounded-lg border border-line bg-canvas px-3 py-2 font-normal text-ink"
+              className={fieldClass('mt-1 block w-full py-2 font-normal')}
             />
           </label>
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
-          >
+          <button type="submit" className={buttonClass('primary', 'md')}>
             Add the poll
           </button>
         </form>

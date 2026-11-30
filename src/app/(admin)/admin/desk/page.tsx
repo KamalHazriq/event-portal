@@ -13,6 +13,7 @@ import { DeskConsole } from '@/modules/check-in/components/DeskConsole';
 import { addPersonToList } from '@/modules/check-in/add-person';
 import { UndoAllButton } from '@/modules/check-in/components/UndoAllButton';
 import { arrivalRate, checkInDays, resolveCheckInDay } from '@/modules/check-in/logic';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -96,7 +97,7 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
         initialHeadcount={arrivalRate(headcount.arrived, headcount.expected)}
       />
 
-      <details className="rounded-xl border border-line bg-surface p-4">
+      <details className={cardClass()}>
         <summary className="cursor-pointer font-semibold text-ink">
           Long queue? Add a self check in kiosk
         </summary>
@@ -116,16 +117,10 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
             an iPad) so the browser stays open on it.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link
-              href={`/kiosk?day=${day.id}`}
-              className="inline-flex min-h-11 items-center rounded-lg border border-line px-4 font-semibold text-ink no-underline"
-            >
+            <Link href={`/kiosk?day=${day.id}`} className={buttonClass('secondary', 'md')}>
               Preview the kiosk for {day.label}
             </Link>
-            <Link
-              href={`/kiosk?lock=1&day=${day.id}`}
-              className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-bold text-on-primary no-underline"
-            >
+            <Link href={`/kiosk?lock=1&day=${day.id}`} className={buttonClass('primary', 'md')}>
               Open and lock this device for {day.label}
             </Link>
           </div>
@@ -152,13 +147,10 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
                 name="at"
                 defaultValue={pretend ?? ''}
                 required
-                className="mt-1 block min-h-11 rounded-lg border border-line bg-canvas px-3 text-ink"
+                className={fieldClass('mt-1 block')}
               />
             </label>
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
-            >
+            <button type="submit" className={buttonClass('primary', 'md')}>
               Use this time
             </button>
             {pretend ? (
@@ -167,7 +159,7 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
                 name="clear"
                 value="yes"
                 formNoValidate
-                className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
+                className={buttonClass('secondary', 'md')}
               >
                 Back to real time
               </button>
@@ -199,7 +191,7 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
       ) : null}
 
       <details
-        className="rounded-xl border border-dashed border-line bg-surface p-4"
+        className={cardClass('border-dashed')}
         id="add-person"
         open={typeof params.added === 'string'}
       >
@@ -219,7 +211,7 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
               minLength={3}
               maxLength={120}
               autoComplete="off"
-              className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 text-ink"
+              className={fieldClass('mt-1 block w-full')}
             />
           </label>
           <label className="min-w-0 flex-1 text-sm font-semibold text-ink">
@@ -228,13 +220,10 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
               name="title"
               maxLength={120}
               autoComplete="off"
-              className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 text-ink"
+              className={fieldClass('mt-1 block w-full')}
             />
           </label>
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary"
-          >
+          <button type="submit" className={buttonClass('primary', 'lg')}>
             Add to the list
           </button>
         </form>

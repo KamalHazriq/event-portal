@@ -24,6 +24,7 @@ import {
 } from '@/modules/photos/logic';
 import { localClock } from '@/modules/reports/logic';
 import { SCREEN_KEYS } from '@/modules/big-screen/logic';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,8 +67,6 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
   );
   const shown = all.filter((p) => p.status === status);
 
-  const button = 'min-h-11 flex-1 rounded-lg px-2 text-sm font-semibold';
-
   return (
     <div className="space-y-5">
       {/* New photos arrive while the desk is watching this page. */}
@@ -102,10 +101,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
               : 'Turn it on again to check each photo before the room sees it.'}
           </span>
         </p>
-        <button
-          type="submit"
-          className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-        >
+        <button type="submit" className={buttonClass('secondary', 'md')}>
           {moderated ? 'Turn approval off' : 'Turn approval on'}
         </button>
       </form>
@@ -128,10 +124,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
         ))}
         {status === 'pending' && shown.length > 1 ? (
           <form action={approveAllWaiting} className="sm:ml-auto">
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold text-ink"
-            >
+            <button type="submit" className={buttonClass('secondary', 'sm')}>
               Approve all {shown.length}
             </button>
           </form>
@@ -139,7 +132,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
       </div>
 
       {shown.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface p-4 text-ink-soft">
+        <p className={cardClass('text-ink-soft')}>
           {status === 'pending'
             ? 'Nothing waiting. New photos appear here by themselves.'
             : 'Nothing here.'}
@@ -173,7 +166,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
                     <form action={reviewPhoto} className="flex flex-1">
                       <input type="hidden" name="id" value={photo.id} />
                       <input type="hidden" name="decision" value="approved" />
-                      <button type="submit" className={`${button} bg-primary text-on-primary`}>
+                      <button type="submit" className={buttonClass('primary', 'sm', 'flex-1 px-2')}>
                         Approve
                       </button>
                     </form>
@@ -182,7 +175,10 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
                     <form action={reviewPhoto} className="flex flex-1">
                       <input type="hidden" name="id" value={photo.id} />
                       <input type="hidden" name="decision" value="rejected" />
-                      <button type="submit" className={`${button} border border-line text-ink`}>
+                      <button
+                        type="submit"
+                        className={buttonClass('secondary', 'sm', 'flex-1 px-2')}
+                      >
                         {photo.status === 'approved' ? 'Remove from the wall' : 'Reject'}
                       </button>
                     </form>
@@ -190,7 +186,11 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
                     // Deleting cannot be undone, so it asks first, in red.
                     <details className="flex-1">
                       <summary
-                        className={`${button} flex cursor-pointer list-none items-center justify-center border border-line text-ink`}
+                        className={buttonClass(
+                          'secondary',
+                          'sm',
+                          'flex flex-1 cursor-pointer list-none px-2',
+                        )}
                       >
                         Delete
                       </summary>
@@ -199,7 +199,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
                         <input type="hidden" name="decision" value="delete" />
                         <button
                           type="submit"
-                          className="min-h-11 w-full rounded-lg bg-[#b91c1c] px-2 text-sm font-bold text-white"
+                          className={buttonClass('danger', 'sm', 'w-full px-2')}
                         >
                           Yes, delete for good
                         </button>
@@ -214,7 +214,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
       )}
 
       <section className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-line bg-surface p-4">
+        <div className={cardClass()}>
           <h2 className="font-bold text-ink">On the big screen</h2>
           <p className="mt-1 text-sm text-ink-soft">
             Choose how the photos are laid out. A new photo always pops up large for a few seconds
@@ -249,26 +249,19 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
             </p>
           ) : (
             <form action={showSlideshow} className="mt-3">
-              <button
-                type="submit"
-                className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
-              >
+              <button type="submit" className={buttonClass('primary', 'md')}>
                 Show the photo wall now
               </button>
             </form>
           )}
         </div>
-        <div className="rounded-xl border border-line bg-surface p-4">
+        <div className={cardClass()}>
           <h2 className="font-bold text-ink">After the event</h2>
           <p className="mt-1 text-sm text-ink-soft">
             Every approved photo in one zip ({counts.approved}), with their captions.
           </p>
           {/* A file download, so a plain link: next/link would try to navigate. */}
-          <a
-            href="/api/photos/zip"
-            download
-            className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-line px-4 font-semibold text-ink no-underline"
-          >
+          <a href="/api/photos/zip" download className={buttonClass('secondary', 'md', 'mt-3')}>
             Download approved photos
           </a>
         </div>

@@ -25,6 +25,7 @@ import {
   REACTIONS,
 } from '@/modules/talk/logic';
 import { setCommentApproval } from '@/modules/talk/actions';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -85,11 +86,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
       <input type="hidden" name="act" value={name} />
       <button
         type="submit"
-        className={
-          primary
-            ? 'min-h-11 rounded-lg bg-primary px-4 text-sm font-bold text-on-primary'
-            : 'min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink'
-        }
+        className={primary ? buttonClass('primary', 'sm') : buttonClass('secondary', 'sm')}
       >
         {label}
       </button>
@@ -110,19 +107,17 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
       </div>
 
       {!session ? (
-        <p className="rounded-xl border border-line bg-surface p-4 text-ink-soft">
-          The agenda has no sessions.
-        </p>
+        <p className={cardClass('text-ink-soft')}>The agenda has no sessions.</p>
       ) : (
         <>
-          <section className="rounded-xl border border-line bg-surface p-4">
+          <section className={cardClass()}>
             <form method="get" action="/admin/comments" className="flex flex-wrap items-end gap-2">
               <label className="min-w-0 flex-1 text-sm font-semibold text-ink">
                 For the big screen and the reaction count: which talk
                 <select
                   name="session"
                   defaultValue={session.id}
-                  className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 font-normal text-ink"
+                  className={fieldClass('mt-1 block w-full font-normal')}
                 >
                   {suggested.length > 0 ? (
                     <optgroup label="Suggested: on now and next">
@@ -142,10 +137,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
                   </optgroup>
                 </select>
               </label>
-              <button
-                type="submit"
-                className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-              >
+              <button type="submit" className={buttonClass('secondary', 'md')}>
                 Show
               </button>
             </form>
@@ -166,10 +158,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
               {config.features.comments ? (
                 <form action={showCommentsOnScreen}>
                   <input type="hidden" name="sessionId" value={session.id} />
-                  <button
-                    type="submit"
-                    className="min-h-11 rounded-lg bg-primary px-4 text-sm font-bold text-on-primary"
-                  >
+                  <button type="submit" className={buttonClass('primary', 'sm')}>
                     Show comments on the big screen
                   </button>
                 </form>
@@ -177,10 +166,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
               {config.features.comments ? (
                 <form action={setCommentApproval}>
                   <input type="hidden" name="mode" value={approvalOn ? 'off' : 'on'} />
-                  <button
-                    type="submit"
-                    className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
-                  >
+                  <button type="submit" className={buttonClass('secondary', 'sm')}>
                     Comments need approval: {approvalOn ? 'on' : 'off'}
                   </button>
                 </form>
@@ -188,10 +174,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
               {config.features.reactions ? (
                 <form action={setScreenReactions}>
                   <input type="hidden" name="mode" value={reactionsOnScreen ? 'off' : 'on'} />
-                  <button
-                    type="submit"
-                    className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
-                  >
+                  <button type="submit" className={buttonClass('secondary', 'sm')}>
                     {reactionsOnScreen
                       ? 'Reactions on the big screen: on'
                       : 'Reactions on the big screen: off'}
@@ -201,10 +184,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
               {counts.pending > 0 ? (
                 <form action={approveAllComments}>
                   <input type="hidden" name="sessionId" value="" />
-                  <button
-                    type="submit"
-                    className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
-                  >
+                  <button type="submit" className={buttonClass('secondary', 'sm')}>
                     Approve all {counts.pending} waiting
                   </button>
                 </form>
@@ -220,7 +200,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
                     key={t}
                     href={link(t)}
                     aria-current={t === tab ? 'page' : undefined}
-                    className={`rounded-full px-4 py-2 text-sm font-semibold no-underline ${
+                    className={`pressable rounded-full px-4 py-2 text-sm font-semibold no-underline ${
                       t === tab ? 'bg-primary text-on-primary' : 'border border-line text-ink'
                     }`}
                   >
@@ -232,13 +212,11 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
               </nav>
 
               {shown.length === 0 ? (
-                <p className="rounded-xl border border-line bg-surface p-4 text-ink-soft">
-                  Nothing here.
-                </p>
+                <p className={cardClass('text-ink-soft')}>Nothing here.</p>
               ) : (
                 <ul className="space-y-2">
                   {shown.map((c) => (
-                    <li key={c.id} className="rounded-xl border border-line bg-surface p-4">
+                    <li key={c.id} className={cardClass()}>
                       <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
                         {titleOf.get(c.sessionId) ??
                           (c.sessionId.startsWith('photo:') ? 'Photo wall' : c.sessionId)}

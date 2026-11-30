@@ -26,6 +26,7 @@ import {
 } from '@/modules/schedule/logic';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { InstallApp } from '@/components/InstallApp';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 // What this page shows depends on the current time, so it is never cached.
 export const dynamic = 'force-dynamic';
@@ -101,7 +102,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
       */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
         <div className="space-y-6 lg:col-start-1 lg:row-start-1">
-          <section className="rounded-xl border border-line bg-surface p-5 sm:p-8">
+          <section className={cardClass('p-5 sm:p-8')}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={logoFor(config.branding, resolveTheme(config.branding, 'portal'))}
@@ -182,39 +183,33 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
             <section className="rounded-xl border-2 border-primary bg-surface p-4">
               <p className="eyebrow">Live now</p>
               <h2 className="mt-1 text-base font-bold text-ink">A poll is open</h2>
-              <Link
-                href="/poll"
-                className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary no-underline"
-              >
+              <Link href="/poll" className={buttonClass('primary', 'md', 'mt-3')}>
                 Answer the poll
               </Link>
             </section>
           ) : null}
 
           {config.features.photoWall ? (
-            <section className="rounded-xl border border-line bg-surface p-4">
+            <section className={cardClass()}>
               <h2 className="text-base font-bold text-ink">Share a photo</h2>
               <p className="mt-1 text-sm text-ink-soft">
                 Your photos play on the big screen during breaks and dinner.
               </p>
-              <Link
-                href="/photos"
-                className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary no-underline"
-              >
+              <Link href="/photos" className={buttonClass('primary', 'md', 'mt-3')}>
                 Share photos
               </Link>
             </section>
           ) : null}
 
           {config.features.feedback && eventFeedbackOpen ? (
-            <section className="rounded-xl border border-line bg-surface p-4">
+            <section className={cardClass()}>
               <h2 className="text-base font-bold text-ink">Tell us how it went</h2>
               <p className="mt-1 text-sm text-ink-soft">
                 A rating and a sentence is plenty. It takes about a minute.
               </p>
               <Link
                 href={`/feedback/${EVENT_FORM_SLUG}${linkSuffix}`}
-                className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary no-underline"
+                className={buttonClass('primary', 'md', 'mt-3')}
               >
                 Give feedback on the summit
               </Link>
@@ -234,7 +229,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
               </p>
               <Link
                 href={`/info${linkSuffix}`}
-                className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-line bg-surface px-4 py-2.5 font-bold text-ink no-underline"
+                className={buttonClass('secondary', 'md', 'mt-3 bg-surface')}
               >
                 Read the details
               </Link>
@@ -249,7 +244,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
               </p>
               <Link
                 href={`/resources${linkSuffix}`}
-                className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary no-underline"
+                className={buttonClass('primary', 'md', 'mt-3')}
               >
                 Open resources
               </Link>

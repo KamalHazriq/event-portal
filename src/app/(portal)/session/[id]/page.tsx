@@ -18,6 +18,7 @@ import { SlidoButton } from '@/modules/schedule/components/SlidoButton';
 import { StatusBadge } from '@/modules/schedule/components/StatusBadge';
 import { TypeBadge } from '@/modules/schedule/components/TypeBadge';
 import { buildAgenda, nowLinkSuffix, readNowParam, sessionStatus } from '@/modules/schedule/logic';
+import { buttonClass, capsLabelClass, cardClass } from '@/components/ui/classes';
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -78,17 +79,14 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
     <>
       {!interactive ? null : backupOn && session.qaEnabled ? (
         // Backup mode: the portal's own Q&A stands in for the Slido button.
-        <Link
-          href={`/qa/${session.id}`}
-          className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary no-underline"
-        >
+        <Link href={`/qa/${session.id}`} className={buttonClass('primary', 'md')}>
           Ask a question
         </Link>
       ) : (session.qaEnabled || session.type === 'activity') && session.slidoLink ? (
         <SlidoButton slido={session.slidoLink} />
       ) : session.qaEnabled && config.integrations.slido?.enabled ? (
         // The Slido link is not set yet (still a placeholder in the config).
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass()}>
           <h2 className="text-base font-bold text-ink">Polls and questions</h2>
           <p className="mt-1 text-ink-soft">
             This session uses Slido. The link appears here on the day.
@@ -101,7 +99,7 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
           href={session.slidesUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-ghost inline-flex min-h-11 items-center gap-2 rounded-lg border border-line px-4 py-2.5 font-semibold text-ink no-underline hover:border-primary"
+          className={buttonClass('secondary', 'md', 'btn-ghost gap-2')}
         >
           {session.slidesLabel || 'Open the slides'}
           <span aria-hidden="true">↗</span>
@@ -214,7 +212,7 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
           </p>
           <Link
             href={`/feedback/${session.id}${linkSuffix}`}
-            className="inline-flex min-h-11 items-center rounded-lg bg-primary px-3 text-sm font-bold text-on-primary no-underline"
+            className={buttonClass('primary', 'sm')}
           >
             Rate this session
           </Link>
@@ -229,9 +227,7 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
           <Link href={`/session/${previous.id}${linkSuffix}`} className="nav-step no-underline">
             <NavChevron dir="back" />
             <span className="min-w-0">
-              <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft">
-                Previous
-              </span>
+              <span className={capsLabelClass('block text-ink-soft')}>Previous</span>
               <span className="block truncate font-semibold text-ink">{previous.title}</span>
             </span>
           </Link>
@@ -244,9 +240,7 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
             className="nav-step no-underline justify-end text-right"
           >
             <span className="min-w-0">
-              <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft">
-                Next
-              </span>
+              <span className={capsLabelClass('block text-ink-soft')}>Next</span>
               <span className="block truncate font-semibold text-ink">{following.title}</span>
             </span>
             <NavChevron dir="next" />

@@ -9,6 +9,7 @@ import {
 import { premoderationOn, QA_KEYS, QUESTION_STATUS_LABEL, rankQuestions } from '@/modules/qa/logic';
 import { buildAgenda, findNowAndNext } from '@/modules/schedule/logic';
 import { isInteractiveSession } from '@/modules/talk/logic';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 function Act({
   id,
@@ -27,11 +28,7 @@ function Act({
       <input type="hidden" name="act" value={act} />
       <button
         type="submit"
-        className={
-          primary
-            ? 'min-h-11 rounded-lg bg-primary px-4 text-sm font-bold text-on-primary'
-            : 'min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink'
-        }
+        className={primary ? buttonClass('primary', 'sm') : buttonClass('secondary', 'sm')}
       >
         {label}
       </button>
@@ -57,9 +54,7 @@ export async function QaPanel() {
 
   if (!session) {
     return (
-      <section className="rounded-xl border border-line bg-surface p-4 text-ink-soft">
-        No session has Q&A switched on.
-      </section>
+      <section className={cardClass('text-ink-soft')}>No session has Q&A switched on.</section>
     );
   }
 
@@ -71,7 +66,7 @@ export async function QaPanel() {
   const pending = all.filter((q) => q.status === 'pending').length;
 
   return (
-    <section className="space-y-3 rounded-xl border border-line bg-surface p-4">
+    <section className={cardClass('space-y-3')}>
       <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Top questions</h2>
       <form action={showQuestionsOnScreen} className="flex flex-wrap items-end gap-2">
         <label className="min-w-0 flex-1 text-sm font-semibold text-ink">
@@ -79,7 +74,7 @@ export async function QaPanel() {
           <select
             name="sessionId"
             defaultValue={session.id}
-            className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 font-normal text-ink"
+            className={fieldClass('mt-1 block w-full font-normal')}
           >
             {sessions.map((s) => (
               <option key={s.id} value={s.id}>
@@ -89,10 +84,7 @@ export async function QaPanel() {
             ))}
           </select>
         </label>
-        <button
-          type="submit"
-          className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
-        >
+        <button type="submit" className={buttonClass('primary', 'md')}>
           Show this talk&apos;s questions
         </button>
       </form>
@@ -100,10 +92,7 @@ export async function QaPanel() {
       <form action={setPremoderation} className="flex flex-wrap items-center gap-3">
         <input type="hidden" name="sessionId" value={session.id} />
         <input type="hidden" name="mode" value={premod ? 'off' : 'on'} />
-        <button
-          type="submit"
-          className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
-        >
+        <button type="submit" className={buttonClass('secondary', 'sm')}>
           {premod ? 'Approval first: on' : 'Approval first: off'}
         </button>
         <span className="text-sm text-ink-soft">{pending} waiting for approval</span>

@@ -39,13 +39,11 @@ import { openPoll } from '@/modules/backup/server';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { isDivision, shortDepartment } from '@/lib/departments';
 import { InstallApp } from '@/components/InstallApp';
+import { buttonClass, capsLabelClass, cardClass } from '@/components/ui/classes';
 
 const SECTION = 'pt-16 pb-12 lg:pt-24 lg:pb-16';
-const H2 = 'font-display text-[1.75rem] font-medium leading-[1.1] text-ink sm:text-[2.5rem]';
-const SMALL_BUTTON =
-  'inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg border border-line px-3.5 text-sm font-semibold text-ink no-underline hover:border-primary';
-const BUTTON =
-  'inline-flex min-h-12 items-center whitespace-nowrap rounded-lg px-5 font-semibold no-underline';
+const H2 = 'font-display text-display-sm font-medium leading-[1.1] text-ink sm:text-display-lg';
+const SMALL_BUTTON = buttonClass('secondary', 'sm', 'shrink-0 whitespace-nowrap');
 
 /** A section opener: the two-line heading at the left, its one control on the same row. */
 function Opener({
@@ -247,20 +245,20 @@ export async function RuledHome({
             </span>{' '}
             <span className="code-tag code-tag-soft">{branding.organisationName || 'D&I'}</span>
           </p>
-          <p className="text-sm font-semibold text-[#9FC3FF]">
+          <p className="text-sm font-semibold text-on-brand-label">
             {dates}
             {event.city ? ` · ${event.city}` : ''}
           </p>
           <h1
             id="hero-title"
             // Wraps by width, not balanced, so "Power Summit" stays on one line.
-            className={`${duringEvent ? 'mt-2 text-[2.25rem]' : 'mt-4 text-[2.9rem]'} max-w-[12ch] font-display font-medium leading-[1.04] text-white [text-wrap:wrap] sm:mt-4 sm:text-[3.875rem]`}
+            className={`${duringEvent ? 'mt-2 text-display-md' : 'mt-4 text-display-xl'} max-w-[12ch] font-display font-medium leading-[1.04] text-white [text-wrap:wrap] sm:mt-4 sm:text-display-2xl`}
           >
             {event.name}
           </h1>
           {event.tagline ? (
             <p
-              className={`${duringEvent ? 'hidden sm:block' : ''} mt-5 max-w-[36ch] text-lg leading-normal text-[#D4E3F7] sm:text-xl`}
+              className={`${duringEvent ? 'hidden sm:block' : ''} mt-5 max-w-[36ch] text-lg leading-normal text-on-brand sm:text-xl`}
             >
               {event.tagline}
             </p>
@@ -271,21 +269,18 @@ export async function RuledHome({
           >
             <Link
               href={`/agenda${focusDay ? `?day=${focusDay.id}${nowLinkSuffix(now, '&')}` : linkSuffix}`}
-              className={`${BUTTON} bg-primary text-on-primary`}
+              className={buttonClass('primary', 'lg', 'whitespace-nowrap')}
             >
               {nowAndNext.today ? 'See today’s agenda' : 'See the agenda'}
             </Link>
             {features.photoWall ? (
-              <Link
-                href="/photos"
-                className={`${BUTTON} border border-white/35 text-white hover:border-white`}
-              >
+              <Link href="/photos" className={buttonClass('inverse', 'lg', 'whitespace-nowrap')}>
                 Share a photo
               </Link>
             ) : null}
           </div>
           {/* Repeats the dates line above: left off on a phone, so what is on now comes sooner. */}
-          <p className="mt-7 hidden flex-wrap gap-x-6 gap-y-2 text-sm text-[#C7D8EE] sm:flex">
+          <p className="mt-7 hidden flex-wrap gap-x-6 gap-y-2 text-sm text-on-brand-soft sm:flex">
             {[event.venue, dates, branding.organisationName].filter(Boolean).map((item) => (
               <span key={item} className="inline-flex items-center gap-2">
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
@@ -334,7 +329,7 @@ export async function RuledHome({
         </h2>
         {nowAndNext.afterEventEnds ? (
           // After the last session: a proper close, not an empty schedule.
-          <div className="rounded-lg border border-line bg-surface p-6">
+          <div className={cardClass('p-6')}>
             <p className="text-sm font-bold text-accent">That is a wrap</p>
             <p className="mt-2 font-display text-2xl font-medium leading-tight text-ink">
               Thank you for coming to {event.shortName}
@@ -345,23 +340,32 @@ export async function RuledHome({
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               {eventFeedbackOpen ? (
-                <Link href={eventFeedbackHref} className={`${BUTTON} bg-primary text-on-primary`}>
+                <Link
+                  href={eventFeedbackHref}
+                  className={buttonClass('primary', 'lg', 'whitespace-nowrap')}
+                >
                   Tell us how it went
                 </Link>
               ) : null}
               {features.photoWall ? (
-                <Link href="/photos" className={`${BUTTON} border border-line text-ink`}>
+                <Link
+                  href="/photos"
+                  className={buttonClass('secondary', 'lg', 'whitespace-nowrap')}
+                >
                   See the photos
                 </Link>
               ) : null}
-              <Link href="/resources" className={`${BUTTON} border border-line text-ink`}>
+              <Link
+                href="/resources"
+                className={buttonClass('secondary', 'lg', 'whitespace-nowrap')}
+              >
                 Slides and resources
               </Link>
             </div>
           </div>
         ) : (
           <div className="rounded-lg border border-line bg-surface">
-            <div className="flex items-center justify-between border-b border-line px-5 py-3 text-[13px] text-ink-soft">
+            <div className="flex items-center justify-between border-b border-line px-5 py-3 text-meta text-ink-soft">
               <span>
                 <span className="font-semibold text-ink">
                   {nowAndNext.today ? 'Live' : 'Coming up'}
@@ -409,21 +413,18 @@ export async function RuledHome({
                       href={slido}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-on-primary no-underline"
+                      className={buttonClass('primary', 'sm')}
                     >
                       Ask on Slido
                     </a>
                   ) : null}
                   {live?.slidoLink && slidoCode ? (
-                    <span className="rounded-full border border-line px-2.5 py-1 text-[13px] text-ink-soft">
+                    <span className="rounded-full border border-line px-2.5 py-1 text-meta text-ink-soft">
                       Code {slidoCode}
                     </span>
                   ) : null}
                   {pollOpen ? (
-                    <Link
-                      href="/poll"
-                      className="inline-flex min-h-11 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-on-primary no-underline"
-                    >
+                    <Link href="/poll" className={buttonClass('primary', 'sm')}>
                       Answer the poll
                     </Link>
                   ) : null}
@@ -452,7 +453,7 @@ export async function RuledHome({
                       <li key={s.id} className="border-t border-line first:border-t-0">
                         <Link
                           href={`/session/${s.id}${linkSuffix}`}
-                          className="grid grid-cols-[4.25rem_1fr] gap-2 py-2.5 text-[15px] text-ink no-underline hover:text-primary"
+                          className="grid grid-cols-[4.25rem_1fr] gap-2 py-2.5 text-body-sm text-ink no-underline hover:text-primary"
                         >
                           <span className="tabular-nums text-ink-soft">{formatClock(s.start)}</span>
                           <span>{s.title}</span>
@@ -605,9 +606,7 @@ export async function RuledHome({
                     <span className="font-display text-2xl font-medium text-ink">
                       {day.label}
                       {isToday ? (
-                        <span className="ml-3 align-middle text-xs font-bold uppercase tracking-[0.12em] text-live">
-                          Today
-                        </span>
+                        <span className={capsLabelClass('ml-3 align-middle text-live')}>Today</span>
                       ) : null}
                     </span>
                     <span>
@@ -646,9 +645,7 @@ export async function RuledHome({
                     <span className="font-display text-2xl font-medium text-ink">
                       {day.label}
                       {isToday ? (
-                        <span className="ml-3 align-middle text-xs font-bold uppercase tracking-[0.12em] text-live">
-                          Today
-                        </span>
+                        <span className={capsLabelClass('ml-3 align-middle text-live')}>Today</span>
                       ) : null}
                     </span>
                     <span>
@@ -699,23 +696,30 @@ export async function RuledHome({
       >
         <h2
           id="closing"
-          className="font-display text-3xl font-medium leading-tight sm:text-[2.5rem]"
+          className="font-display text-3xl font-medium leading-tight sm:text-display-lg"
         >
           {eventFeedbackOpen ? 'Tell us how it went' : `See you in ${event.city || event.venue}`}
         </h2>
         <div className="flex flex-wrap gap-3">
           {eventFeedbackOpen ? (
-            <Link href={eventFeedbackHref} className={`${BUTTON} bg-primary text-on-primary`}>
+            <Link
+              href={eventFeedbackHref}
+              className={buttonClass('primary', 'lg', 'whitespace-nowrap')}
+            >
               Give feedback on the summit
             </Link>
           ) : features.leaderboard ? (
-            <Link href="/me" className={`${BUTTON} bg-primary text-on-primary`}>
+            <Link href="/me" className={buttonClass('primary', 'lg', 'whitespace-nowrap')}>
               Join the leaderboard
             </Link>
           ) : null}
           <Link
             href={`/agenda${linkSuffix}`}
-            className={`${BUTTON} border border-canvas/30 text-canvas hover:border-canvas`}
+            className={buttonClass(
+              'secondary',
+              'lg',
+              'whitespace-nowrap border-canvas/30 text-canvas hover:border-canvas',
+            )}
           >
             See the agenda
           </Link>
@@ -744,7 +748,7 @@ function PanelCell({
         // Capitals only for the short live status; longer labels read better in sentence case.
         className={`flex items-center gap-2 ${
           live
-            ? 'text-xs font-bold uppercase tracking-[0.12em] text-live'
+            ? 'text-xs font-bold uppercase tracking-label text-live'
             : 'text-sm font-semibold text-ink-soft'
         }`}
       >
@@ -761,7 +765,7 @@ function PanelCell({
               {session.title}
             </Link>
           </h3>
-          <p className="mt-1.5 text-[15px] text-ink-soft">
+          <p className="mt-1.5 text-body-sm text-ink-soft">
             {formatClock(session.start)} to {formatClock(session.end)}
             {session.room ? ` · ${session.room}` : ''}
             {session.speakers.length > 0

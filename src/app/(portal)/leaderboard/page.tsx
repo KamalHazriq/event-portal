@@ -7,6 +7,7 @@ import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
 import { leaderboardView, type PersonRow } from '@/modules/points/logic';
 import { currentPlayer, loadScoreboard } from '@/modules/points/server';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,10 +50,7 @@ export default async function LeaderboardPage({
             Points for arriving, feedback, polls and photos. Updates as you go.
           </p>
         </div>
-        <Link
-          href="/me"
-          className="btn-primary inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-bold text-on-primary no-underline"
-        >
+        <Link href="/me" className={buttonClass('primary', 'md')}>
           {me ? 'My points' : 'Join the leaderboard'}
         </Link>
       </header>
@@ -62,7 +60,7 @@ export default async function LeaderboardPage({
           {shortView ? 'Top 10, by points' : 'Everyone, by points'}
         </h2>
         {board.people.length === 0 ? (
-          <p className="rounded-xl border border-line bg-surface p-4 text-ink-soft">
+          <p className={cardClass('text-ink-soft')}>
             No points yet. Be the first: join, then send a feedback form or answer a poll.
           </p>
         ) : shortView ? (
@@ -80,10 +78,7 @@ export default async function LeaderboardPage({
                 </ol>
               </>
             ) : null}
-            <Link
-              href="/leaderboard?all=1"
-              className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-line px-4 font-semibold text-ink no-underline hover:border-primary"
-            >
+            <Link href="/leaderboard?all=1" className={buttonClass('secondary', 'md', 'mt-4')}>
               Show everyone ({board.people.length})
             </Link>
           </>
@@ -91,10 +86,7 @@ export default async function LeaderboardPage({
           <>
             <ol className="stagger space-y-2">{board.people.map(row)}</ol>
             {view.hidden > 0 ? (
-              <Link
-                href="/leaderboard"
-                className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-line px-4 font-semibold text-ink no-underline hover:border-primary"
-              >
+              <Link href="/leaderboard" className={buttonClass('secondary', 'md', 'mt-4')}>
                 Show the top 10 only
               </Link>
             ) : null}

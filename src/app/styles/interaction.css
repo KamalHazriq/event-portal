@@ -1,0 +1,349 @@
+/* -- Every button answers: brighter (or ruled in the main colour) under the
+ *    pointer, and a small press when tapped. Links and labels opt in with
+ *    .btn (from buttonClass) or .pressable (cards and chips that are links). */
+:is(button, input[type='submit'], .btn, .pressable):not(:disabled, [aria-disabled='true']) {
+  transition:
+    filter var(--motion-fast) ease,
+    transform var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
+}
+:is(button, input[type='submit']):not(:disabled):hover {
+  filter: brightness(1.12);
+}
+:is(button, input[type='submit'], .btn, .pressable).border:not(:disabled):hover {
+  border-color: var(--c-primary);
+}
+:is(button, input[type='submit'], .btn, .pressable):not(:disabled, [aria-disabled='true']):active {
+  transform: scale(0.97);
+  filter: brightness(0.92);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(button, input[type='submit'], .btn, .pressable):active {
+    transform: none;
+  }
+}
+
+/* The mystery box rocks gently while it waits to be opened. */
+@media (prefers-reduced-motion: no-preference) {
+  .mystery-bob {
+    animation: mystery-bob 2.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes mystery-bob {
+  from {
+    transform: translateY(0) rotate(-2deg);
+  }
+  to {
+    transform: translateY(-8px) rotate(2deg);
+  }
+}
+
+/* -- Comments as bubbles on the projector: bigger with more likes, floating. */
+.bubble-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
+  gap: 1.6vh 1.4vw;
+}
+.bubble {
+  --grow: 1;
+  --hue: 210;
+  display: flex;
+  max-width: calc(26vw * var(--grow));
+  flex-direction: column;
+  gap: 0.4vh;
+  border-radius: 2.6vw;
+  border: 0.15vw solid color-mix(in srgb, hsl(var(--hue) 80% 62%) 55%, transparent);
+  background: color-mix(in srgb, hsl(var(--hue) 70% 50%) 16%, var(--c-surface));
+  padding: calc(1.2vh * var(--grow)) calc(1.4vw * var(--grow));
+  font-size: calc(1.05vw * var(--grow) + 0.5vh);
+  box-shadow: 0 1vh 3vh -1.5vh color-mix(in srgb, hsl(var(--hue) 80% 55%) 55%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bubble {
+    animation: bubble-float 6s ease-in-out var(--delay, 0s) infinite alternate;
+  }
+}
+.bubble-text {
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--c-text);
+}
+.bubble-name {
+  font-size: 0.6em;
+  color: var(--c-text-muted);
+}
+@keyframes bubble-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-1.4vh);
+  }
+}
+
+/* -- The podium reveal: each place rises or pops in, the winner glows. */
+@keyframes podium-rise {
+  from {
+    transform: scaleY(0.15);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes podium-pop {
+  0% {
+    transform: translateY(3vh) scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(-0.6vh) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes row-in {
+  from {
+    transform: translateX(-5vw);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes winner-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 4vw 0.6vw color-mix(in srgb, var(--c-primary) 70%, transparent);
+  }
+}
+@keyframes crown-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-1vh) rotate(6deg);
+  }
+}
+.podium-fx.podium-rise {
+  transform-origin: bottom;
+  animation: podium-rise var(--motion-slow) cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.podium-fx.podium-pop {
+  animation: podium-pop var(--motion-slow) var(--ease-pop) both;
+}
+.podium-fx.row-in {
+  animation: row-in 500ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+.winner-glow {
+  animation:
+    podium-rise var(--motion-slow) cubic-bezier(0.2, 0.9, 0.3, 1.15) both,
+    winner-glow 2.4s ease-in-out var(--motion-slow) infinite;
+}
+.crown-bob {
+  display: inline-block;
+  animation: crown-bob 1.8s ease-in-out infinite;
+}
+
+/* -- The announcement icon pulses a ring now and then, so it is noticed. */
+@keyframes announce-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-primary) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.9rem transparent;
+  }
+}
+.announce-icon {
+  animation: announce-ring 2.4s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .announce-icon {
+    animation: none;
+  }
+}
+
+/* -- The podium's drama: the room dims while the drums roll, the question mark
+ *    trembles, and the hit flashes and shakes the screen (more for the winner). */
+@keyframes podium-dim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.podium-dim {
+  background: radial-gradient(ellipse at 50% 55%, transparent 20%, rgb(0 0 0 / 0.62) 100%);
+  animation: podium-dim-in var(--motion-slow) ease-out both;
+}
+.podium-dim-winner {
+  background: radial-gradient(ellipse at 50% 45%, transparent 12%, rgb(0 0 0 / 0.8) 100%);
+}
+@keyframes podium-tremble {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  20% {
+    transform: translate(-0.3vw, 0.2vh) scale(1.08) rotate(-2deg);
+  }
+  40% {
+    transform: translate(0.3vw, -0.2vh) scale(1.15) rotate(2deg);
+  }
+  60% {
+    transform: translate(-0.2vw, -0.2vh) scale(1.1) rotate(-1.5deg);
+  }
+  80% {
+    transform: translate(0.2vw, 0.3vh) scale(1.18) rotate(1.5deg);
+  }
+}
+.podium-suspense {
+  display: inline-block;
+  animation: podium-tremble 0.22s linear infinite;
+  text-shadow: 0 0 2vw color-mix(in srgb, var(--c-primary) 80%, transparent);
+}
+@keyframes podium-flash {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.podium-flash {
+  animation: podium-flash var(--motion-slow) ease-out both;
+}
+@keyframes podium-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  15% {
+    transform: translate(-0.8vw, 0.5vh);
+  }
+  30% {
+    transform: translate(0.8vw, -0.5vh);
+  }
+  45% {
+    transform: translate(-0.6vw, -0.4vh);
+  }
+  60% {
+    transform: translate(0.6vw, 0.4vh);
+  }
+  75% {
+    transform: translate(-0.3vw, 0.2vh);
+  }
+}
+.podium-shake {
+  animation: podium-shake 0.6s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .podium-suspense,
+  .podium-shake,
+  .podium-flash {
+    animation: none;
+  }
+}
+
+/* -- The screensaver cards slide up and settle; a riddle's answer pops in. */
+@keyframes loop-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(5vh) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.loop-card {
+  animation: loop-card-in var(--motion-slower) cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes loop-answer-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+.loop-answer {
+  display: inline-block;
+  animation: loop-answer-in var(--motion-slow) var(--ease-pop) both;
+}
+
+/* The riddle answer fades in slowly under the question. */
+@keyframes loop-answer-slow {
+  from {
+    opacity: 0;
+    transform: translateY(1.5vh);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.loop-answer-slow {
+  animation: loop-answer-slow 2200ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loop-answer-slow {
+    animation: none;
+  }
+}
+
+/* -- The big screen scales with the screen. Its text is sized in viewport
+ *    units with a ceiling in rem, and the ceiling used to stop text growing on
+ *    a 4K projector (where it came out half the size it should). Scaling the
+ *    root with the width lifts the ceilings with it: 16px at 1080p, 32px at 4K. */
+html:has(.screen-glow) {
+  font-size: clamp(16px, 0.8334vw, 44px);
+}
+
+/* -- Anything pressable shows a pointing hand on a computer, and a control that
+ *    cannot be pressed says so. (Tailwind's reset leaves buttons on the arrow.) */
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+summary,
+select:not(:disabled),
+label:has(input[type='checkbox']),
+label:has(input[type='radio']),
+input[type='file']:not(:disabled),
+input[type='submit']:not(:disabled) {
+  cursor: pointer;
+}
+button:disabled,
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
+/* A question the browser would not send without (see InlineValidation). */
+.field-error {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--c-warning, #f5b84b);
+}
+[data-invalid='true']:is(fieldset) {
+  border-left: 3px solid var(--c-warning, #f5b84b);
+  padding-left: 0.75rem;
+}

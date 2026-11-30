@@ -7,6 +7,7 @@ import { getEventConfig } from '@/lib/config';
 import { updateFormOpen } from '@/modules/feedback/admin-actions';
 import { feedbackForms, formatAverage, slugForFormId } from '@/modules/feedback/logic';
 import { readAllFormSettings } from '@/modules/feedback/settings';
+import { cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,7 +49,7 @@ export default async function AdminFeedbackPage() {
         </p>
       ) : null}
 
-      <p className="rounded-xl border border-line bg-surface p-4 text-ink-soft">
+      <p className={cardClass('text-ink-soft')}>
         Every answer carries the name the person signed in with. There is no anonymous feedback.
       </p>
 
@@ -61,7 +62,7 @@ export default async function AdminFeedbackPage() {
             const responses = summary?.responses ?? 0;
 
             return (
-              <li key={form.id} className="rounded-xl border border-line bg-surface p-4">
+              <li key={form.id} className={cardClass()}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <Link
