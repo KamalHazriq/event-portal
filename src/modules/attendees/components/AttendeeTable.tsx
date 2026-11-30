@@ -46,7 +46,7 @@ export function AttendeeTable({ rows }: { rows: AttendeeRow[] }) {
       onClick={() => setFilter(value)}
       aria-pressed={filter === value}
       className={[
-        'min-h-10 rounded-full border px-3.5 text-sm font-semibold transition-colors',
+        'min-h-11 rounded-full border px-3.5 text-sm font-semibold transition-colors',
         filter === value
           ? 'border-primary bg-primary text-on-primary'
           : 'border-line text-ink hover:border-primary hover:text-primary',
@@ -133,7 +133,7 @@ export function AttendeeTable({ rows }: { rows: AttendeeRow[] }) {
                     <Link
                       href={`/admin/attendees/${p.id}`}
                       aria-label={`Edit ${p.name}`}
-                      className="inline-flex min-h-9 items-center rounded-lg border border-line px-2 text-sm font-semibold text-ink no-underline transition-colors hover:border-primary hover:text-primary"
+                      className="inline-flex min-h-11 items-center rounded-lg border border-line px-2 text-sm font-semibold text-ink no-underline transition-colors hover:border-primary hover:text-primary"
                     >
                       Edit
                     </Link>

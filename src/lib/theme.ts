@@ -19,6 +19,7 @@ const TOKEN_VARIABLES: Record<keyof ThemeTokens, string> = {
   surface: '--c-surface',
   surfaceMuted: '--c-surface-muted',
   border: '--c-border',
+  fieldBorder: '--c-field-border',
   text: '--c-text',
   textMuted: '--c-text-muted',
   primary: '--c-primary',
@@ -32,6 +33,7 @@ const TOKEN_VARIABLES: Record<keyof ThemeTokens, string> = {
 
 function tokenBlock(tokens: ThemeTokens): string {
   return (Object.keys(TOKEN_VARIABLES) as (keyof ThemeTokens)[])
+    .filter((key) => tokens[key] !== undefined)
     .map((key) => `  ${TOKEN_VARIABLES[key]}: ${tokens[key]};`)
     .join('\n');
 }

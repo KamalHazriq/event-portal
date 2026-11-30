@@ -33,7 +33,7 @@ export function SpeakerPicker({ options, chosen }: { options: Option[]; chosen: 
       <div className="space-y-3 border-t border-line p-3">
         <div className="grid max-h-64 gap-1 overflow-y-auto sm:grid-cols-2">
           {options.map((p) => (
-            <label key={p.id} className="flex min-h-9 items-center gap-3 text-sm text-ink">
+            <label key={p.id} className="flex min-h-11 items-center gap-3 text-sm text-ink">
               <input
                 type="checkbox"
                 name="speaker"

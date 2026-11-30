@@ -76,6 +76,12 @@ export const ThemeTokensSchema = z.object({
   surface: hexColour,
   surfaceMuted: hexColour,
   border: hexColour,
+  /**
+   * The edge of a text box, list box or tick box. Must be 3:1 against the
+   * surface (WCAG 1.4.11): the ordinary border is only for dividing lines.
+   * Left out, a mix of the muted text and the surface is used.
+   */
+  fieldBorder: hexColour.optional(),
   text: hexColour,
   textMuted: hexColour,
   primary: hexColour,

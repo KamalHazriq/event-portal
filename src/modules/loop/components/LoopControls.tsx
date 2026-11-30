@@ -77,7 +77,7 @@ export function LoopControls({ items, manual }: { items: LoopItem[]; manual: boo
                   <span className="min-w-0 flex-1 truncate text-sm text-ink">{label(item)}</span>
                   <button
                     type="submit"
-                    className="min-h-10 shrink-0 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:border-primary"
+                    className="min-h-11 shrink-0 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:border-primary"
                   >
                     Show
                   </button>
