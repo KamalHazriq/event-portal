@@ -194,10 +194,12 @@ produces the same file, a layout change is a CSS edit, and it keeps a PDF
 library out of the project. The trade is that margins must be set to None in
 the print dialog, which the page says on screen.
 
-**Rate limiting is in memory.** That is the right size for one server behind
-one URL, which is what this event is. Nothing outside `src/lib/rate-limit.ts`
-knows how it is stored, so it can move to the data adapter if the portal ever
-runs on more than one instance.
+**Rate limiting is in memory, and shared where it matters.** Each server copy
+counts reactions, comments and uploads on its own (`src/lib/rate-limit.ts`).
+The admin PIN, the event code and the lucky draw also count in the database
+(`src/lib/shared-rate-limit.ts`), because App Hosting can run up to four
+copies and a guesser should not get four times the tries. If the database is
+out of reach, the in-memory count still applies.
 
 ## Module 5 decisions
 

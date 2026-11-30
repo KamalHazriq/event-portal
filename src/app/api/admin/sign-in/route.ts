@@ -17,7 +17,8 @@ import {
 import { tryLoadEventConfig } from '@/lib/config';
 import { localDateTimeToInstant } from '@/lib/time';
 import { getAdminPin, pinMatches } from '@/lib/auth';
-import { isRateLimited, LIMITS, rateLimit } from '@/lib/rate-limit';
+import { LIMITS } from '@/lib/rate-limit';
+import { countSharedFailure, isSharedRateLimited } from '@/lib/shared-rate-limit';
 import { plainText } from '@/lib/text';
 import { recordActivity } from '@/modules/admins/record';
 import { currentGeneration } from '@/lib/admin-guard';
@@ -68,13 +69,14 @@ export async function POST(request: Request): Promise<NextResponse> {
   // share the hotel's single public address, so counting their successful
   // sign ins as well would let them lock each other out.
   const key = `pin:${caller}`;
-  if (!isRateLimited(key, LIMITS.adminPin).allowed) {
+  // Counted on every server copy, so more copies never mean more guesses.
+  if (!(await isSharedRateLimited(key, LIMITS.adminPin)).allowed) {
     return backToForm(next, 'too-many');
   }
 
   const entered = plainText(String(form.get('pin') ?? ''), 40);
   if (!pinMatches(entered, pin)) {
-    rateLimit(key, LIMITS.adminPin);
+    await countSharedFailure(key, LIMITS.adminPin);
     return backToForm(next, 'wrong-pin');
   }
 

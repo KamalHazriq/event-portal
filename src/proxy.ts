@@ -15,9 +15,10 @@ import { isOpenPath, PASS_COOKIE, PASS_COOKIE_MAX_AGE, PASS_PARAM } from '@/lib/
 import { digestMatches, eventPass, passDigest } from '@/lib/event-pass-server';
 import { ADMIN_COOKIE, readSessionValue } from '@/lib/admin-session';
 import { KIOSK_COOKIE, kioskBlocks, kioskLockRequested, needsAdmin } from '@/lib/kiosk';
-import { isRateLimited, LIMITS, rateLimit } from '@/lib/rate-limit';
+import { LIMITS } from '@/lib/rate-limit';
+import { countSharedFailure, isSharedRateLimited } from '@/lib/shared-rate-limit';
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // A tablet locked to the self check in kiosk has to enter the PIN to reach
@@ -40,7 +41,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const response = passGate(request);
+  const response = await passGate(request);
   // The pretend time in the address, passed on so layouts can follow it too.
   // Only read where test mode and the override allow (src/lib/test-clock-server.ts).
   const now = request.nextUrl.searchParams.get('now');
@@ -73,7 +74,7 @@ function withKiosk(request: NextRequest, response: NextResponse): NextResponse {
   return response;
 }
 
-function passGate(request: NextRequest) {
+async function passGate(request: NextRequest) {
   const pass = eventPass();
   if (!pass) return NextResponse.next();
 
@@ -100,7 +101,8 @@ function passGate(request: NextRequest) {
       request.headers.get('x-real-ip') ||
       'local';
     const key = `pass:${caller}`;
-    if (!isRateLimited(key, LIMITS.passGuess).allowed) {
+    // Counted on every server copy, so more copies never mean more guesses.
+    if (!(await isSharedRateLimited(key, LIMITS.passGuess)).allowed) {
       return new NextResponse('Too many tries. Wait a few minutes, then try again.', {
         status: 429,
         headers: { 'Retry-After': '300' },
@@ -121,7 +123,7 @@ function passGate(request: NextRequest) {
       });
       return response;
     }
-    rateLimit(key, LIMITS.passGuess);
+    await countSharedFailure(key, LIMITS.passGuess);
     return gate(request, true);
   }
 
