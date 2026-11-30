@@ -203,6 +203,39 @@ export function rankPeople(scores: Map<string, Score>, people: ScorePerson[]): P
   });
 }
 
+export type LeaderboardView = {
+  /** The top places. */
+  top: PersonRow[];
+  /** You and the people just above and below you, when you are below the top. */
+  nearMe: PersonRow[];
+  /** True when some places are skipped between the top and your part of the list. */
+  gapBeforeMe: boolean;
+  /** How many rows the short view leaves out. */
+  hidden: number;
+};
+
+/**
+ * The short leaderboard for a phone: the top ten places, then your own row
+ * with the people either side, so nobody scrolls through 80 names to find
+ * themselves. A big tie cannot fill the page: the top stops at 15 rows.
+ */
+export function leaderboardView(
+  rows: PersonRow[],
+  meId: string | null | undefined,
+  { topRanks = 10, around = 2 }: { topRanks?: number; around?: number } = {},
+): LeaderboardView {
+  const top = rows.filter((row) => row.rank <= topRanks).slice(0, topRanks + 5);
+  const meIndex = meId ? rows.findIndex((row) => row.attendeeId === meId) : -1;
+  let nearMe: PersonRow[] = [];
+  let gapBeforeMe = false;
+  if (meIndex >= top.length) {
+    const from = Math.max(top.length, meIndex - around);
+    nearMe = rows.slice(from, meIndex + around + 1);
+    gapBeforeMe = from > top.length;
+  }
+  return { top, nearMe, gapBeforeMe, hidden: rows.length - top.length - nearMe.length };
+}
+
 export type DepartmentRow = {
   rank: number;
   department: string;

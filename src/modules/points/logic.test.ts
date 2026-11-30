@@ -11,6 +11,8 @@ import {
   type ScorePerson,
   type ScoreSources,
   findByName,
+  leaderboardView,
+  type PersonRow,
 } from './logic';
 
 const empty: ScoreSources = {
@@ -218,5 +220,45 @@ describe('findByName', () => {
     // The middle of a word does not count, so two or three letters cannot sweep the list.
     expect(findByName(people, 'zim')).toEqual([]);
     expect(findByName(people, 'hamir').map((p) => p.name)).toEqual(['Muhammad Azim bin Hamir']);
+  });
+});
+
+describe('leaderboardView', () => {
+  const rows = (n: number): PersonRow[] =>
+    Array.from({ length: n }, (_, i) => ({
+      rank: i + 1,
+      attendeeId: `p${i + 1}`,
+      name: `Person ${i + 1}`,
+      department: 'GRC',
+      points: 100 - i,
+    }));
+
+  it('shows the top ten and nothing else when you are not signed in', () => {
+    const view = leaderboardView(rows(40), null);
+    expect(view.top.map((r) => r.attendeeId)).toEqual(rows(10).map((r) => r.attendeeId));
+    expect(view.nearMe).toEqual([]);
+    expect(view.hidden).toBe(30);
+  });
+
+  it('adds you and two either side when you are further down', () => {
+    const view = leaderboardView(rows(40), 'p25');
+    expect(view.nearMe.map((r) => r.attendeeId)).toEqual(['p23', 'p24', 'p25', 'p26', 'p27']);
+    expect(view.gapBeforeMe).toBe(true);
+    expect(view.hidden).toBe(25);
+  });
+
+  it('runs straight on from the top when you are just below it', () => {
+    const view = leaderboardView(rows(40), 'p12');
+    expect(view.nearMe.map((r) => r.attendeeId)).toEqual(['p11', 'p12', 'p13', 'p14']);
+    expect(view.gapBeforeMe).toBe(false);
+  });
+
+  it('adds nothing when you are already in the top ten', () => {
+    expect(leaderboardView(rows(40), 'p3').nearMe).toEqual([]);
+  });
+
+  it('keeps a tie for tenth, but never more than 15 rows at the top', () => {
+    const tied = rows(30).map((r, i) => (i >= 9 ? { ...r, rank: 10, points: 50 } : r));
+    expect(leaderboardView(tied, null).top).toHaveLength(15);
   });
 });

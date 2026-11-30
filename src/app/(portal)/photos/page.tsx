@@ -94,14 +94,16 @@ export default async function PhotosPage({
             No photos yet. Be the first to share one.
           </p>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
+          // Two across on a phone, so a busy wall is not one long column. A card whose
+          // comments are open takes the whole row (photo-card in globals.css).
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {onTheWall.map((photo) => {
               const comments = commentsByPhoto.get(photo.id) ?? [];
               return (
                 <li
                   key={photo.id}
                   id={`photo-${photo.id}`}
-                  className="scroll-mt-20 overflow-hidden rounded-lg border border-line bg-surface"
+                  className="photo-card scroll-mt-20 overflow-hidden rounded-lg border border-line bg-surface"
                 >
                   <a
                     href={`/api/photos/${photo.id}`}
@@ -117,8 +119,8 @@ export default async function PhotosPage({
                       className="aspect-[4/3] h-auto w-full object-cover"
                     />
                   </a>
-                  <div className="space-y-2 p-3">
-                    <p className="text-sm text-ink">{photo.caption || ' '}</p>
+                  <div className="space-y-2 p-2.5 sm:p-3">
+                    <p className="line-clamp-2 text-sm text-ink">{photo.caption || ' '}</p>
                     <div className="flex flex-wrap items-center gap-2">
                       <PhotoLike
                         photoId={photo.id}
