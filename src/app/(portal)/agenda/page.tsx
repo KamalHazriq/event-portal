@@ -16,6 +16,7 @@ import {
   sessionStatus,
   type ResolvedDay,
 } from '@/modules/schedule/logic';
+import { cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -120,9 +121,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
           extraParams={nowLinkSuffix(now, '&')}
         />
       ) : (
-        <p className="rounded-lg border border-line bg-surface p-4 text-ink-soft">
-          No days are set up in the event config yet.
-        </p>
+        <p className={cardClass('text-ink-soft')}>No days are set up in the event config yet.</p>
       )}
     </div>
   );

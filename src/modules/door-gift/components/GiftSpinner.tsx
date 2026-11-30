@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { spinSchedule } from '@/modules/lucky-draw/logic';
 import { Confetti } from '@/modules/lucky-draw/components/LuckyDrawSpinner';
 import { playFanfare, playTick, unlockSound } from '@/modules/lucky-draw/sound';
+import { buttonClass } from '@/components/ui/classes';
 
 export type GiftItemView = { id: string; name: string; image: string; description?: string };
 
@@ -236,7 +237,7 @@ export function GiftSpinner({
                 <button
                   type="button"
                   onClick={() => onClose({ item: won, collected: false })}
-                  className="btn-primary min-h-12 rounded-xl bg-primary px-8 font-bold text-on-primary"
+                  className={buttonClass('primary', 'lg')}
                 >
                   Done
                 </button>
@@ -246,7 +247,7 @@ export function GiftSpinner({
                 <button
                   type="button"
                   onClick={() => void handOver()}
-                  className="btn-primary min-h-12 rounded-xl bg-primary px-6 font-bold text-on-primary"
+                  className={buttonClass('primary', 'lg')}
                 >
                   Handed over
                 </button>
@@ -255,7 +256,7 @@ export function GiftSpinner({
                 <button
                   type="button"
                   onClick={() => onClose({ item: won, collected: handed })}
-                  className="min-h-12 rounded-xl border border-line px-6 font-semibold text-ink"
+                  className={buttonClass('secondary', 'lg')}
                 >
                   {handed ? 'Close' : 'Later'}
                 </button>
@@ -274,7 +275,7 @@ export function GiftSpinner({
                 type="button"
                 onClick={() => void spin()}
                 disabled={spinning}
-                className="btn-primary min-h-14 rounded-xl bg-primary px-12 text-xl font-bold text-on-primary disabled:opacity-60"
+                className={buttonClass('primary', 'lg', 'min-h-14 px-12 text-xl')}
               >
                 {spinning ? 'Spinning…' : 'Spin!'}
               </button>

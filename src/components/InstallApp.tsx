@@ -8,6 +8,7 @@ import {
   subscribeInstall,
   type InstallState,
 } from '@/lib/install-prompt';
+import { buttonClass } from '@/components/ui/classes';
 
 /**
  * A button to put the portal on the home screen, so it opens full screen
@@ -137,7 +138,7 @@ export function InstallApp({
         <button
           type="button"
           onClick={() => setPointing(true)}
-          className="mt-3 min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
+          className={buttonClass('secondary', 'md', 'mt-3')}
         >
           Show me where Share is
         </button>
@@ -158,7 +159,7 @@ export function InstallApp({
             <button
               type="button"
               onClick={() => setPointing(false)}
-              className="rounded-xl bg-primary px-4 py-3 text-center font-bold text-on-primary shadow-lg"
+              className={buttonClass('primary', 'md', 'shadow-lg')}
             >
               Tap Share, then Add to Home Screen
               <span className="block text-sm font-normal ">Tap here to hide this</span>
@@ -188,7 +189,7 @@ export function InstallApp({
       <button
         type="button"
         onClick={() => void promptInstall()}
-        className="min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary"
+        className={buttonClass('primary', 'lg')}
       >
         Install
       </button>

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { cardClass, fieldClass } from '@/components/ui/classes';
 
 /**
  * Undo every check in, for testing before the event. Hidden away and asks
@@ -43,7 +44,7 @@ export function UndoAllButton({
   }
 
   return (
-    <details className="rounded-xl border border-line bg-surface p-3">
+    <details className={cardClass('p-3')}>
       <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border-2 border-live px-4 font-bold text-ink">
         Undo all attendance (for testing)
       </summary>
@@ -58,7 +59,7 @@ export function UndoAllButton({
             <select
               value={dayId}
               onChange={(e) => setDayId(e.target.value)}
-              className="mt-1 block min-h-11 rounded-lg border border-line bg-canvas px-3 text-ink"
+              className={fieldClass('mt-1 block')}
             >
               {days.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -74,7 +75,7 @@ export function UndoAllButton({
               value={word}
               onChange={(e) => setWord(e.target.value)}
               autoComplete="off"
-              className="mt-1 block min-h-11 w-40 rounded-lg border border-line bg-canvas px-3 text-ink"
+              className={fieldClass('mt-1 block w-40')}
             />
           </label>
           <button

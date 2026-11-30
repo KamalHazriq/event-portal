@@ -25,6 +25,7 @@ import {
 } from '@/modules/lucky-draw/logic';
 import { localClock } from '@/modules/reports/logic';
 import { FormPending } from '@/components/FormPending';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -97,7 +98,7 @@ export default async function LuckyDrawPage() {
         </section>
       ) : null}
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Draw</h2>
         <p className="mt-1 text-ink">
           <span className="text-2xl font-bold tabular-nums">{inHat.length}</span> in the hat
@@ -110,11 +111,7 @@ export default async function LuckyDrawPage() {
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col text-sm font-semibold text-ink">
               Winners
-              <select
-                name="count"
-                defaultValue="1"
-                className="mt-1 block min-h-11 rounded-lg border border-line bg-canvas px-3 text-ink"
-              >
+              <select name="count" defaultValue="1" className={fieldClass('mt-1 block')}>
                 {DRAW_COUNTS.map((n) => (
                   <option key={n} value={n}>
                     {n}
@@ -129,7 +126,7 @@ export default async function LuckyDrawPage() {
                 type="text"
                 maxLength={MAX_PRIZE}
                 placeholder="For example, dinner door prize"
-                className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 text-ink"
+                className={fieldClass('mt-1 block w-full')}
               />
             </label>
           </div>
@@ -153,7 +150,7 @@ export default async function LuckyDrawPage() {
       </section>
 
       {draws.length > 0 ? (
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass()}>
           <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
             Every winner, in draw order
           </h2>
@@ -181,10 +178,7 @@ export default async function LuckyDrawPage() {
                         <input type="hidden" name="winnerId" value={w.id} />
                         <input type="hidden" name="attendeeId" value={w.attendeeId} />
                         <input type="hidden" name="exclude" value="yes" />
-                        <button
-                          type="submit"
-                          className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold text-ink"
-                        >
+                        <button type="submit" className={buttonClass('secondary', 'sm')}>
                           Not here
                         </button>
                       </form>
@@ -197,7 +191,7 @@ export default async function LuckyDrawPage() {
         </section>
       ) : null}
 
-      <details className="rounded-xl border border-line bg-surface p-4">
+      <details className={cardClass()}>
         <summary className="cursor-pointer font-semibold text-ink">
           Who can win ({excluded.size} left out)
         </summary>
@@ -229,10 +223,7 @@ export default async function LuckyDrawPage() {
               </li>
             ))}
           </ul>
-          <button
-            type="submit"
-            className="mt-3 min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
-          >
+          <button type="submit" className={buttonClass('primary', 'md', 'mt-3')}>
             Save who can win
           </button>
         </form>
@@ -249,10 +240,7 @@ export default async function LuckyDrawPage() {
               <input type="checkbox" name="confirm" value="yes" required className="size-5" />
               Yes, clear all {winners.length} winners
             </label>
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-            >
+            <button type="submit" className={buttonClass('secondary', 'md')}>
               Clear
             </button>
           </form>

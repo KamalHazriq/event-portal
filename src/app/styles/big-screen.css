@@ -1,0 +1,299 @@
+/* ---------------------------------------------------------------------------
+ * Big screen (Module 8). Smooth, subtle motion only, and none at all for a
+ * machine set to reduce motion (see the base layer above).
+ * ------------------------------------------------------------------------- */
+
+@keyframes screen-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(1.5vh) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes screen-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.screen-arrive {
+  animation: screen-arrive var(--motion-slow) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.screen-fade {
+  animation: screen-fade var(--motion-slow) ease-out both;
+}
+
+/* A new photo on the projector wall grows in from slightly smaller. */
+@keyframes photo-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.photo-pop {
+  animation: photo-pop var(--motion-slow) var(--ease-pop) both;
+}
+
+.screen-bar {
+  transition: width var(--motion-slower) cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Arrivals: the count pops as it rolls up. */
+@keyframes count-pop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.1);
+    text-shadow: 0 0 3vw color-mix(in srgb, var(--color-accent) 70%, transparent);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.count-pop {
+  display: inline-block;
+  transform-origin: 50% 70%;
+  animation: count-pop var(--motion-slower) ease-out;
+}
+
+/* A milestone (halfway, everyone) shows for a few seconds. */
+@keyframes milestone {
+  0% {
+    opacity: 0;
+    transform: translateY(2vh) scale(0.9);
+  }
+  8%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-1vh);
+  }
+}
+
+.milestone {
+  animation: milestone 6s ease-in-out both;
+}
+
+/* Lucky draw: the drum glows while names flick past. */
+@keyframes draw-drum {
+  0%,
+  100% {
+    box-shadow: 0 0 1vw 0 color-mix(in srgb, var(--color-accent) 30%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 4vw 0.4vw color-mix(in srgb, var(--color-accent) 55%, transparent);
+  }
+}
+
+.draw-drum {
+  box-shadow: 0 0 3vw 0 color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+@keyframes draw-tick {
+  from {
+    opacity: 0.2;
+    transform: translateY(-40%);
+    filter: blur(0.3vw);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.draw-tick {
+  animation: draw-tick var(--motion-fast) ease-out both;
+}
+
+/* The winner zooms in, then the name keeps a slow shimmer. */
+@keyframes winner-reveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.winner-reveal {
+  animation: winner-reveal var(--motion-slower) var(--ease-pop) both;
+}
+
+@keyframes winner-shimmer {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+.winner-name {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-ink) 0%,
+    var(--color-ink) 40%,
+    var(--color-accent) 50%,
+    var(--color-ink) 60%,
+    var(--color-ink) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Twice, then still: an endless shimmer repaints every frame. */
+  animation: winner-shimmer 3s linear 2;
+}
+
+@keyframes confetti-fall {
+  from {
+    transform: translate(0, -10vh) rotate(0deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--drift), 110vh) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  height: 1.6vh;
+  border-radius: 0.15vw;
+  animation-name: confetti-fall;
+  animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1);
+  animation-fill-mode: both;
+}
+
+/* Leaderboard: rows and bars come in on load, medals for the top three. */
+@keyframes board-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-3vw);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.board-row {
+  animation: board-row-in var(--motion-slow) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes board-bar-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.board-bar {
+  transform-origin: left center;
+  transition: width var(--motion-slower) cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: board-bar-in var(--motion-slower) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.rank-gold,
+.rank-silver,
+.rank-bronze {
+  color: #1a1300;
+  background-size: 250% 100%;
+}
+
+.rank-gold {
+  background-image: linear-gradient(90deg, #e9b949, #fff1b8, #e9b949, #c9952b);
+}
+
+.rank-silver {
+  background-image: linear-gradient(90deg, #b8c2cc, #f2f5f8, #b8c2cc, #95a1ad);
+}
+
+.rank-bronze {
+  background-image: linear-gradient(90deg, #c98a52, #f3c99e, #c98a52, #a5693a);
+}
+
+/* "+5" floating up from a row whose points went up. */
+@keyframes points-gain {
+  from {
+    opacity: 0;
+    transform: translateY(0.5vh);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4vh);
+  }
+}
+
+.points-gain {
+  position: absolute;
+  right: 1.2vw;
+  top: 0;
+  font-weight: 700;
+  font-size: clamp(1rem, 1.6vw, 2.2rem);
+  color: var(--color-success);
+  pointer-events: none;
+  animation: points-gain 1.6s ease-out both;
+}
+
+/*
+ * The projector backdrop: a faint grid, a teal glow behind the content and
+ * the green corner bar from the slide template. All from theme tokens.
+ */
+.screen-glow {
+  background:
+    linear-gradient(color-mix(in srgb, var(--c-text) 4%, transparent) 1px, transparent 1px) 0 0 /
+      100% 6vh,
+    linear-gradient(90deg, color-mix(in srgb, var(--c-text) 4%, transparent) 1px, transparent 1px) 0
+      0 / 6vh 100%,
+    radial-gradient(
+      62vw 48vh at 50% 42%,
+      color-mix(in srgb, var(--c-accent) 26%, transparent),
+      transparent 70%
+    ),
+    var(--c-background);
+}
+
+.screen-glow::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 24vw;
+  height: 1.2vh;
+  background: linear-gradient(90deg, transparent, var(--c-primary));
+  pointer-events: none;
+}

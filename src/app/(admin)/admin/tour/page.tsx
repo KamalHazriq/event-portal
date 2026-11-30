@@ -16,16 +16,15 @@ import { TEST_STAFF_NO } from '@/modules/checklist/test-participant';
 import { buildAgenda } from '@/modules/schedule/logic';
 import { tourAddTester, tourClockOff, tourSetClock } from '@/modules/tour/actions';
 import { GuideBody } from '@/modules/tour/components/GuideBody';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Tour' };
 
-const BUTTON =
-  'min-h-11 rounded-lg border border-line bg-surface px-4 font-semibold text-ink hover:border-primary';
-const PRIMARY = 'min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary';
-const LINK =
-  'inline-flex min-h-11 items-center rounded-lg border border-line bg-canvas px-3 text-sm font-semibold text-primary no-underline hover:border-primary';
+const BUTTON = buttonClass('secondary', 'md', 'bg-surface');
+const PRIMARY = buttonClass('primary', 'md');
+const LINK = buttonClass('secondary', 'sm', 'bg-canvas text-primary');
 
 const plus = (clock: string, minutes: number): string => {
   const [h = 0, m = 0] = clock.split(':').map(Number);
@@ -181,7 +180,7 @@ export default async function TourPage() {
           1. What to bring
         </h2>
         <ul className="mt-3 grid gap-3 md:grid-cols-3">
-          <li className="rounded-xl border border-line bg-surface p-4">
+          <li className={cardClass()}>
             <p className="font-bold text-ink">Your laptop</p>
             <p className="text-sm font-semibold text-accent">This page, signed in</p>
             <p className="mt-2 text-sm text-ink-soft">
@@ -189,7 +188,7 @@ export default async function TourPage() {
               links below in new tabs.
             </p>
           </li>
-          <li className="rounded-xl border border-line bg-surface p-4">
+          <li className={cardClass()}>
             <p className="font-bold text-ink">The projector</p>
             <p className="text-sm font-semibold text-accent">A second window, full screen</p>
             <p className="mt-2 text-sm text-ink-soft">
@@ -203,7 +202,7 @@ export default async function TourPage() {
               </Link>
             </p>
           </li>
-          <li className="rounded-xl border border-line bg-surface p-4">
+          <li className={cardClass()}>
             <p className="font-bold text-ink">One phone, as an attendee</p>
             <p className="text-sm font-semibold text-accent">Scan this, in a private tab</p>
             <div className="mt-2 flex items-center gap-3">
@@ -228,7 +227,7 @@ export default async function TourPage() {
           2. Get ready
         </h2>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
-          <div className="rounded-xl border border-line bg-surface p-4">
+          <div className={cardClass()}>
             <p className="font-bold text-ink">Someone to demo as</p>
             <p className="mt-1 text-sm text-ink-soft">
               {tester
@@ -243,7 +242,7 @@ export default async function TourPage() {
               </form>
             )}
           </div>
-          <div className="rounded-xl border border-line bg-surface p-4">
+          <div className={cardClass()}>
             <p className="font-bold text-ink">
               Pretend time: {clockOn ? `ON (${clockMoment?.replace('T', ' ') ?? ''})` : 'OFF'}
             </p>
@@ -308,7 +307,7 @@ export default async function TourPage() {
                         />
                         <button
                           type="submit"
-                          className="min-h-11 rounded-lg border border-line bg-surface px-3 text-left text-sm font-semibold text-ink hover:border-primary"
+                          className={buttonClass('secondary', 'sm', 'bg-surface text-left')}
                         >
                           <span className="block font-mono text-xs text-ink-soft">{x.start}</span>
                           {x.title}
@@ -330,10 +329,7 @@ export default async function TourPage() {
           {demo.map((step, i) => {
             const links = step.links.filter((l) => l.on !== false);
             return (
-              <li
-                key={step.title}
-                className="flex gap-4 rounded-xl border border-line bg-surface p-4"
-              >
+              <li key={step.title} className={cardClass('flex gap-4')}>
                 <span
                   aria-hidden="true"
                   className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primary font-mono font-bold text-primary"

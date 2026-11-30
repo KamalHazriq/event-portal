@@ -16,6 +16,7 @@ import {
   PICK_COUNTS,
   PICKER_KEY,
 } from '@/modules/name-picker/logic';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,7 +72,7 @@ export default async function NamePickerPage() {
         </section>
       ) : null}
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <form action={pickPeople} className="space-y-3">
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col text-sm font-semibold text-ink">
@@ -137,19 +138,13 @@ export default async function NamePickerPage() {
           <p className="text-sm text-ink-soft">
             {state.pickedIds.length} picked so far. Start again so everyone can be picked.
           </p>
-          <button
-            type="submit"
-            className="mt-2 min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-          >
+          <button type="submit" className={buttonClass('secondary', 'md', 'mt-2')}>
             Start the picker again
           </button>
         </form>
       ) : null}
 
-      <section
-        aria-labelledby="picker-history"
-        className="rounded-xl border border-line bg-surface p-4"
-      >
+      <section aria-labelledby="picker-history" className={cardClass()}>
         <h2 id="picker-history" className="text-lg font-bold text-ink">
           History
         </h2>

@@ -13,6 +13,7 @@ import { safeNext } from '@/modules/identity/logic';
 import { joinAsPerson } from '@/modules/points/actions';
 import { findByName } from '@/modules/points/logic';
 import { currentPlayer } from '@/modules/points/server';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,8 +23,7 @@ type Params = { find?: string; who?: string; state?: string; wrong?: string; nex
 
 const field =
   'mt-1 block min-h-12 w-full rounded-lg border border-line bg-background px-4 text-lg text-ink focus:border-primary';
-const primary =
-  'btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 font-bold text-on-primary no-underline';
+const primary = buttonClass('primary', 'lg', 'w-full');
 
 function initials(name: string): string {
   return name
@@ -52,7 +52,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
 
   if (me) {
     return (
-      <section className="rise rounded-2xl border border-line bg-surface p-6 text-center">
+      <section className={cardClass('rise rounded-2xl p-6 text-center')}>
         <p className="eyebrow">Welcome back</p>
         <h1 className="mt-1 text-2xl font-bold text-ink">{me.name}</h1>
         <p className="mt-1 text-ink-soft">This device is yours. Everything counts for you.</p>
@@ -150,7 +150,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
         </section>
       ) : (
         // Step 1: type a name and pick it.
-        <section className="rise rounded-2xl border border-line bg-surface p-5">
+        <section className={cardClass('rise rounded-2xl p-5')}>
           <form method="get" action="/welcome" data-loader="Finding you" className="space-y-3">
             <input type="hidden" name="next" value={next} />
             <label htmlFor="welcome-name" className="block text-sm font-semibold text-ink">

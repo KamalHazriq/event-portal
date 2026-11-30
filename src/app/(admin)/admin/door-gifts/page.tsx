@@ -22,6 +22,7 @@ import {
 import { GiftPhotoInput } from '@/modules/door-gift/components/GiftPhotoInput';
 import { giftFor, loadDoorGifts } from '@/modules/door-gift/server';
 import { DoorGiftTable, type GiftRow } from '@/modules/door-gift/components/DoorGiftTable';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -100,16 +101,13 @@ export default async function DoorGiftsPage({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-bold text-ink">Stock</h2>
-        <Link
-          href="/admin/door-gifts?edit=stock#stock"
-          className="inline-flex min-h-11 items-center rounded-lg border border-line px-4 font-semibold text-ink no-underline hover:border-primary"
-        >
+        <Link href="/admin/door-gifts?edit=stock#stock" className={buttonClass('secondary', 'md')}>
           Edit stock, gifts and when to spin
         </Link>
       </div>
       <section className="grid gap-3 sm:grid-cols-3" aria-label="Stock">
         {state.config.items.map((item) => (
-          <div key={item.id} className="rounded-xl border border-line bg-surface p-4">
+          <div key={item.id} className={cardClass()}>
             <div className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={safeImage(item.image)} alt="" className="size-14 shrink-0" />
@@ -150,7 +148,7 @@ export default async function DoorGiftsPage({
       </section>
 
       {guests.length > 0 ? (
-        <section aria-labelledby="guests" className="rounded-xl border border-line bg-surface p-4">
+        <section aria-labelledby="guests" className={cardClass()}>
           <h2 id="guests" className="font-bold text-ink">
             Guests not on the list ({guests.length})
           </h2>
@@ -179,10 +177,7 @@ export default async function DoorGiftsPage({
                 <form action={setDoorGift}>
                   <input type="hidden" name="attendeeId" value={id} />
                   <input type="hidden" name="item" value="" />
-                  <button
-                    type="submit"
-                    className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold text-ink"
-                  >
+                  <button type="submit" className={buttonClass('secondary', 'sm')}>
                     Remove
                   </button>
                 </form>
@@ -192,11 +187,7 @@ export default async function DoorGiftsPage({
         </section>
       ) : null}
 
-      <details
-        id="stock"
-        className="scroll-mt-24 rounded-xl border border-line bg-surface p-4"
-        open={editing}
-      >
+      <details id="stock" className={cardClass('scroll-mt-24')} open={editing}>
         <summary className="cursor-pointer text-lg font-bold text-ink">
           Gifts, stock and when to spin
         </summary>
@@ -298,10 +289,7 @@ export default async function DoorGiftsPage({
               </fieldset>
             ),
           )}
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary"
-          >
+          <button type="submit" className={buttonClass('primary', 'lg')}>
             Save the door gifts
           </button>
         </form>
@@ -315,10 +303,7 @@ export default async function DoorGiftsPage({
               <input type="checkbox" name="confirm" value="yes" required className="size-5" />
               Yes, clear all {state.claims.size} gifts so everyone spins again
             </label>
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-            >
+            <button type="submit" className={buttonClass('secondary', 'md')}>
               Clear
             </button>
           </form>

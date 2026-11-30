@@ -16,6 +16,7 @@ import {
   type PointKind,
 } from '@/modules/points/logic';
 import { attendanceRules, loadScoreboard } from '@/modules/points/server';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,11 +68,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
         </p>
       </header>
 
-      <section
-        id="bonus"
-        aria-labelledby="bonus-h"
-        className="scroll-mt-24 rounded-xl border border-line bg-surface p-4"
-      >
+      <section id="bonus" aria-labelledby="bonus-h" className={cardClass('scroll-mt-24')}>
         <h2 id="bonus-h" className="text-lg font-bold text-ink">
           Bonus points
         </h2>
@@ -101,7 +98,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
               required
               autoComplete="off"
               placeholder="Start typing a name"
-              className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-ink"
+              className={fieldClass('mt-1 block w-full py-2')}
             />
             <datalist id="bonus-people">
               {attendees.map((a) => (
@@ -119,7 +116,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
               step={1}
               defaultValue={10}
               required
-              className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-ink"
+              className={fieldClass('mt-1 block w-full py-2')}
             />
           </label>
           <label className="block text-sm font-semibold text-ink">
@@ -128,7 +125,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
               name="reason"
               list="bonus-reasons"
               maxLength={120}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-ink"
+              className={fieldClass('mt-1 block w-full py-2')}
             />
             <datalist id="bonus-reasons">
               <option value="Helped on the day" />
@@ -137,10 +134,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
               <option value="Won an activity" />
             </datalist>
           </label>
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary"
-          >
+          <button type="submit" className={buttonClass('primary', 'lg')}>
             Give bonus
           </button>
         </form>
@@ -159,10 +153,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
                 </span>
                 <form action={removeBonus}>
                   <input type="hidden" name="id" value={b.id} />
-                  <button
-                    type="submit"
-                    className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:border-primary"
-                  >
+                  <button type="submit" className={buttonClass('secondary', 'sm')}>
                     Remove
                   </button>
                 </form>
@@ -172,11 +163,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
         ) : null}
       </section>
 
-      <section
-        id="attendance"
-        aria-labelledby="attendance-h"
-        className="scroll-mt-24 rounded-xl border border-line bg-surface p-4"
-      >
+      <section id="attendance" aria-labelledby="attendance-h" className={cardClass('scroll-mt-24')}>
         <h2 id="attendance-h" className="text-lg font-bold text-ink">
           Attendance points, each day
         </h2>
@@ -216,16 +203,13 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
                     name={`early-${rule.dayId}`}
                     defaultValue={rule.earlyBy}
                     required
-                    className="min-h-11 rounded-lg border border-line bg-canvas px-3 text-ink"
+                    className={fieldClass()}
                   />
                 </label>
               </li>
             ))}
           </ul>
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary"
-          >
+          <button type="submit" className={buttonClass('primary', 'lg')}>
             Save the early times
           </button>
           <p className="text-xs text-ink-soft">
@@ -235,7 +219,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
         </form>
       </section>
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
           How points are earned
         </h2>
@@ -253,9 +237,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
       </section>
 
       {board.people.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface p-4 text-ink-soft">
-          Nobody has points yet.
-        </p>
+        <p className={cardClass('text-ink-soft')}>Nobody has points yet.</p>
       ) : (
         <div
           className="relative overflow-x-auto rounded-xl border border-line"

@@ -22,6 +22,7 @@ import { arrivalRate, resolveCheckInDay } from '@/modules/check-in/logic';
 import { buildAgenda, findNowAndNext } from '@/modules/schedule/logic';
 import { after } from 'next/server';
 import { runFeedbackNudges } from '@/modules/announce/nudges';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -87,7 +88,7 @@ export default async function LiveControlPage() {
       </header>
 
       {/* ------------------------------------------------ agenda control */}
-      <section className="rounded-xl border border-line bg-surface p-4 xl:col-span-2">
+      <section className={cardClass('xl:col-span-2')}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
             Move the agenda with the room
@@ -116,10 +117,7 @@ export default async function LiveControlPage() {
             <form action={moveAgenda}>
               <input type="hidden" name="kind" value="start" />
               <input type="hidden" name="sessionId" value={nowAndNext.next.id} />
-              <button
-                type="submit"
-                className="min-h-12 rounded-lg bg-primary px-5 font-bold text-on-primary"
-              >
+              <button type="submit" className={buttonClass('primary', 'lg')}>
                 Start “{nowAndNext.next.title}” now
               </button>
             </form>
@@ -128,10 +126,7 @@ export default async function LiveControlPage() {
             <form action={moveAgenda}>
               <input type="hidden" name="kind" value="end" />
               <input type="hidden" name="sessionId" value={live.id} />
-              <button
-                type="submit"
-                className="min-h-12 rounded-lg border border-line px-5 font-semibold text-ink hover:border-primary"
-              >
+              <button type="submit" className={buttonClass('secondary', 'lg')}>
                 End “{live.title}” now
               </button>
             </form>
@@ -142,7 +137,7 @@ export default async function LiveControlPage() {
               <input type="hidden" name="minutes" value={minutes} />
               <button
                 type="submit"
-                className="min-h-12 rounded-lg border border-line px-4 font-semibold text-ink hover:border-primary"
+                className={buttonClass('secondary', 'lg')}
                 title={minutes > 0 ? 'The room is running later' : 'The room is running earlier'}
               >
                 {minutes > 0 ? `+${minutes} min later` : `${minutes} min earlier`}
@@ -210,7 +205,7 @@ export default async function LiveControlPage() {
 
       {/* --------------------------------------------------------- next */}
       {nowAndNext.next ? (
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass()}>
           <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Next</h2>
           <p className="mt-1 text-lg font-bold leading-tight text-ink">{nowAndNext.next.title}</p>
           <p className="mt-0.5 font-mono text-sm text-ink-soft">
@@ -228,7 +223,7 @@ export default async function LiveControlPage() {
 
       {/* ----------------------------------------------------- headcount */}
       {rate && day ? (
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass()}>
           <div className="flex items-end justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
@@ -271,7 +266,7 @@ export default async function LiveControlPage() {
                 href={slido.eventUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 font-bold text-on-primary no-underline"
+                className={buttonClass('primary', 'md')}
               >
                 {slido.label}
               </a>
@@ -295,7 +290,7 @@ export default async function LiveControlPage() {
       ) : null}
 
       {/* -------------------------------------------------- the countdown */}
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
           Surprise countdown
         </h2>
@@ -329,7 +324,7 @@ export default async function LiveControlPage() {
           <Link
             key={item.href}
             href={item.href}
-            className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink no-underline"
+            className="card-hover pressable rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink no-underline"
           >
             {item.label}
           </Link>

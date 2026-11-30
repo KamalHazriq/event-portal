@@ -1,0 +1,68 @@
+/*
+ * Every colour and font here points at a CSS variable that src/lib/theme.ts
+ * writes from config/event.json. Nothing is a fixed value, so a new event
+ * theme is a config edit and never a code change.
+ *
+ * "inline" keeps the variable reference in the generated CSS instead of
+ * resolving it at build time, which is what lets the theme change at runtime.
+ */
+@theme inline {
+  --color-canvas: var(--c-background);
+  --color-surface: var(--c-surface);
+  --color-muted: var(--c-surface-muted);
+  --color-line: var(--c-border);
+  --color-ink: var(--c-text);
+  --color-ink-soft: var(--c-text-muted);
+  --color-primary: var(--c-primary);
+  --color-on-primary: var(--c-primary-text);
+  --color-accent: var(--c-accent);
+  --color-on-accent: var(--c-accent-text);
+  --color-live: var(--c-live);
+  --color-success: var(--c-success);
+  --color-warning: var(--c-warning);
+
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+/*
+ * Fixed scales the whole portal shares (docs/DESIGN-SYSTEM.md). Each becomes a
+ * Tailwind name: text-meta, tracking-label and so on. Corner radius is set
+ * per look further down (--radius-lg and friends), so it is not repeated here.
+ */
+@theme {
+  /* Type: the in-between sizes the pages need, named instead of written as px. */
+  --text-label: 0.75rem;
+  --text-meta: 0.8125rem;
+  --text-body-sm: 0.9375rem;
+  --text-display-sm: 1.75rem;
+  --text-display-md: 2.25rem;
+  --text-display-lg: 2.5rem;
+  --text-display-xl: 2.9rem;
+  --text-display-2xl: 3.875rem;
+
+  /* Fixed colours that do not change with the theme. */
+  /* Lettering on the navy home banner (brand.navy), all above 7:1 on it. */
+  --color-on-brand: #d4e3f7;
+  --color-on-brand-soft: #c7d8ee;
+  --color-on-brand-label: #9fc3ff;
+  /* Can't be undone: delete for good. White on it is 6.5:1. */
+  --color-danger: #b91c1c;
+  /* The podium: gold, silver and bronze. */
+  --color-gold: #f5b301;
+  --color-silver: #cbd5e1;
+  --color-bronze: #d9884a;
+
+  /* Letter spacing for small labels in capitals. */
+  --tracking-label: 0.14em;
+  --tracking-label-wide: 0.18em;
+}
+
+/* Motion: three speeds, so hover, press and reveal feel like one system. */
+:root {
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-slow: 600ms;
+  --motion-slower: 900ms;
+  --ease-pop: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}

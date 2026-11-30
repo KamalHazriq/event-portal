@@ -15,6 +15,7 @@ import {
   EVENT_RECOMMEND,
 } from '@/modules/feedback/logic';
 import { readFormSettings } from '@/modules/feedback/settings';
+import { cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -84,7 +85,7 @@ export default async function FeedbackDetailPage({ params }: PageProps) {
         </p>
       </header>
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <p className="text-4xl font-bold tabular-nums leading-none text-ink">{summary.responses}</p>
         <p className="mt-1 text-ink-soft">
           {summary.responses === 1 ? 'answer' : 'answers'}, averaging{' '}
@@ -112,7 +113,7 @@ export default async function FeedbackDetailPage({ params }: PageProps) {
       </section>
 
       {form.kind === 'event' && entries.length > 0 ? (
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass()}>
           <h2 className="text-lg font-bold text-ink">The extra questions</h2>
           <ul className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
             {EVENT_RATINGS.map((q) => {
@@ -170,15 +171,13 @@ export default async function FeedbackDetailPage({ params }: PageProps) {
         <h2 className="mb-2 text-lg font-bold text-ink">What people wrote</h2>
 
         {newestFirst.length === 0 ? (
-          <p className="rounded-lg border border-line bg-surface p-4 text-ink-soft">
-            No answers yet.
-          </p>
+          <p className={cardClass('text-ink-soft')}>No answers yet.</p>
         ) : (
           <ul className="space-y-2">
             {newestFirst.map((entry) => {
               const hasText = entry.answers.comment || entry.answers.improve;
               return (
-                <li key={entry.id} className="rounded-lg border border-line bg-surface p-3">
+                <li key={entry.id} className={cardClass('p-3')}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="font-bold text-ink">
                       {entry.rating !== null ? `${entry.rating} / 5` : 'No rating'}

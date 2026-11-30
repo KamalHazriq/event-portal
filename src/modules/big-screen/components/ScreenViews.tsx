@@ -22,7 +22,7 @@ import { arrivalMilestone, type ArrivalCard } from '../logic';
 import { CountdownDigits } from './CountdownDigits';
 
 const LABEL =
-  'text-[clamp(0.9rem,1.5vw,1.8rem)] font-bold uppercase tracking-[0.2em] text-ink-soft';
+  'text-[clamp(0.9rem,1.5vw,1.8rem)] font-bold uppercase tracking-label-wide text-ink-soft';
 
 /* ---------------------------------------------------------------- welcome */
 
@@ -303,7 +303,7 @@ export function ArrivalsView({
           {newest ? (
             // Keyed by the newest check in, so each arrival pops in.
             <div key={newest.key} className="arrivals-spotlight rounded-[1vw] px-[2vw] py-[2.2vh]">
-              <p className="text-[clamp(0.8rem,1.2vw,1.7rem)] font-semibold tracking-[0.2em] text-accent uppercase">
+              <p className="text-[clamp(0.8rem,1.2vw,1.7rem)] font-semibold tracking-label-wide text-accent uppercase">
                 Just arrived
               </p>
               <p className="mt-[0.6vh] text-[clamp(1.6rem,3.2vw,4.6rem)] font-bold leading-tight text-ink [text-wrap:balance]">
@@ -565,7 +565,7 @@ export function PollView({
     return (
       <div className="screen-fade grid h-full grid-cols-[1fr_auto] items-center gap-[4vw]">
         <div>
-          <p className="text-[clamp(1rem,1.6vw,2rem)] font-bold uppercase tracking-[0.2em] text-ink-soft">
+          <p className="text-[clamp(1rem,1.6vw,2rem)] font-bold uppercase tracking-label-wide text-ink-soft">
             Polls today
           </p>
           <p className="mt-[2vh] text-[clamp(2.5rem,6vw,9rem)] font-bold leading-tight text-ink">

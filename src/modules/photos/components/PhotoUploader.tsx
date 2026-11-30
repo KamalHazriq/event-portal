@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { shrinkPhoto } from '../compress';
 import { PHOTO_LIMITS } from '../logic';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 type Sent = { url: string; caption: string };
 type Picked = { id: number; file: File; preview: string; caption: string };
@@ -136,9 +137,9 @@ export function PhotoUploader({
         </p>
       ) : null}
 
-      <div className="space-y-3 rounded-xl border border-line bg-surface p-4">
+      <div className={cardClass('space-y-3')}>
         {picked.length < MAX_AT_ONCE ? (
-          <label className="flex min-h-14 cursor-pointer items-center justify-center rounded-lg bg-primary px-4 font-bold text-on-primary">
+          <label className="pressable flex min-h-14 cursor-pointer items-center justify-center rounded-lg bg-primary px-4 font-bold text-on-primary">
             {picked.length === 0 ? 'Choose or take photos (up to 3)' : 'Add another photo'}
             <input
               ref={input}
@@ -168,14 +169,14 @@ export function PhotoUploader({
                 maxLength={PHOTO_LIMITS.maxCaption}
                 placeholder="For example, our table at the gala"
                 disabled={busy}
-                className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-ink"
+                className={fieldClass('mt-1 block w-full')}
               />
             </label>
             <button
               type="button"
               onClick={() => remove(item.id)}
               disabled={busy}
-              className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold text-ink disabled:opacity-60"
+              className={buttonClass('secondary', 'sm')}
             >
               Delete
             </button>
@@ -187,7 +188,7 @@ export function PhotoUploader({
             type="button"
             onClick={() => void share()}
             disabled={busy}
-            className="min-h-12 w-full rounded-lg bg-primary px-5 font-bold text-on-primary disabled:opacity-60"
+            className={buttonClass('primary', 'lg', 'w-full')}
           >
             {busy
               ? 'Sharing…'

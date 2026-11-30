@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { fieldClass } from '@/components/ui/classes';
 
 export type GiftRow = {
   id: string;
@@ -63,7 +64,7 @@ export function DoorGiftTable({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search a name or department…"
-          className="min-h-11 w-full flex-1 rounded-lg border border-line bg-canvas px-3 text-ink focus:border-primary sm:min-w-72"
+          className={fieldClass('w-full flex-1 sm:min-w-72')}
         />
         {chip('all', `Everyone (${rows.length})`)}
         {chip('waiting', `To collect (${rows.filter((r) => r.item && !r.collected).length})`)}
@@ -89,7 +90,7 @@ export function DoorGiftTable({
                 name="item"
                 defaultValue={r.item}
                 onChange={(e) => e.currentTarget.form?.requestSubmit()}
-                className="min-h-11 rounded-lg border border-line bg-canvas px-3 text-ink"
+                className={fieldClass()}
               >
                 <option value="">No gift yet</option>
                 {items.map((i) => (

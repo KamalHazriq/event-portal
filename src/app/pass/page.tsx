@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { getEventConfig } from '@/lib/config';
 import { PASS_PARAM } from '@/lib/event-pass';
 import { logoFor, resolveTheme } from '@/lib/theme';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +28,7 @@ export default async function PassPage({
 
   return (
     <main id="main" className="flex min-h-dvh items-center justify-center px-4 py-10">
-      <div className="rise w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl sm:p-8">
+      <div className={cardClass('rise w-full max-w-md rounded-2xl p-6 shadow-xl sm:p-8')}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logo} alt={config.event.shortName} className="h-12 w-auto" />
 
@@ -52,17 +53,14 @@ export default async function PassPage({
             spellCheck={false}
             aria-invalid={wrong ? true : undefined}
             aria-describedby={wrong ? 'event-code-error' : undefined}
-            className="block min-h-12 w-full rounded-lg border border-line bg-background px-4 font-mono text-lg tracking-widest text-ink focus:border-primary"
+            className={fieldClass('block min-h-12 w-full px-4 font-mono text-lg tracking-widest')}
           />
           {wrong ? (
             <p id="event-code-error" role="alert" className="text-sm font-semibold text-warning">
               That code is not right. Check it with the secretariat.
             </p>
           ) : null}
-          <button
-            type="submit"
-            className="btn-primary min-h-12 w-full rounded-lg bg-primary px-5 font-bold text-on-primary"
-          >
+          <button type="submit" className={buttonClass('primary', 'lg', 'w-full')}>
             Come in
           </button>
         </form>

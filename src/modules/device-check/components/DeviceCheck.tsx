@@ -11,6 +11,7 @@ import {
   type CheckResult,
   type CheckState,
 } from '../logic';
+import { buttonClass } from '@/components/ui/classes';
 
 const BADGE: Record<CheckState, { text: string; cls: string }> = {
   good: { text: 'OK', cls: 'bg-green-100 text-green-900' },
@@ -216,7 +217,7 @@ export function DeviceCheck() {
           type="button"
           onClick={() => void run()}
           disabled={running}
-          className="min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary disabled:opacity-60"
+          className={buttonClass('primary', 'lg')}
         >
           {running ? 'Checking…' : 'Check again'}
         </button>
@@ -224,7 +225,7 @@ export function DeviceCheck() {
           type="button"
           onClick={() => void copy()}
           disabled={!results}
-          className="min-h-11 rounded-lg border border-line px-5 font-semibold text-ink disabled:opacity-60"
+          className={buttonClass('secondary', 'lg')}
         >
           {copied ? 'Copied' : 'Copy the results'}
         </button>

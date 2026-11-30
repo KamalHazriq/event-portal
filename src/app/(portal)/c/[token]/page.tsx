@@ -7,6 +7,7 @@ import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
 import { formatShortDate, resolveEventNow } from '@/lib/time';
 import { parseScanPayload, resolveCheckInDay } from '@/modules/check-in/logic';
+import { buttonClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,10 +43,7 @@ export default async function CheckInLandingPage({
           This code is on the front of your name tag. The registration desk scans it when you
           arrive, so there is nothing for you to do here.
         </p>
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary no-underline"
-        >
+        <Link href="/" className={buttonClass('primary', 'md')}>
           Open the event portal
         </Link>
       </div>
@@ -107,10 +105,7 @@ export default async function CheckInLandingPage({
         {day.label}, {formatShortDate(day.date, config.event.timezone)}
       </p>
 
-      <Link
-        href="/admin/desk"
-        className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary no-underline"
-      >
+      <Link href="/admin/desk" className={buttonClass('primary', 'md')}>
         Back to the desk
       </Link>
     </div>
@@ -122,10 +117,7 @@ function Outcome({ heading, detail }: { heading: string; detail: string }) {
     <div className="space-y-4 py-6">
       <h1 className="text-2xl font-bold text-ink">{heading}</h1>
       <p className="text-ink">{detail}</p>
-      <Link
-        href="/admin/desk"
-        className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary no-underline"
-      >
+      <Link href="/admin/desk" className={buttonClass('primary', 'md')}>
         Back to the desk
       </Link>
     </div>

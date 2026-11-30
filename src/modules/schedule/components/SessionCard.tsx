@@ -7,6 +7,7 @@ import { FavouriteStar } from './FavouriteStar';
 import { SpeakerNames } from './SpeakerList';
 import { StatusBadge } from './StatusBadge';
 import { TypeBadge } from './TypeBadge';
+import { cardClass } from '@/components/ui/classes';
 
 /**
  * One row in the agenda.
@@ -109,9 +110,7 @@ export function SessionList({
   emptyMessage?: string;
 }) {
   if (sessions.length === 0) {
-    return (
-      <p className="rounded-lg border border-line bg-surface p-4 text-ink-soft">{emptyMessage}</p>
-    );
+    return <p className={cardClass('text-ink-soft')}>{emptyMessage}</p>;
   }
 
   return (

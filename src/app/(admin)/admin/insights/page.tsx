@@ -16,6 +16,7 @@ import {
   phonesTakingPart,
   type AlertTone,
 } from '@/modules/insights/logic';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -107,9 +108,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Sea
           Needs attention
         </h2>
         {alerts.length === 0 ? (
-          <p className="rounded-xl border border-line bg-surface p-4 text-ink-soft">
-            Nothing to flag right now.
-          </p>
+          <p className={cardClass('text-ink-soft')}>Nothing to flag right now.</p>
         ) : (
           <ul className="space-y-2">
             {alerts.map((alert) => {
@@ -130,10 +129,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Sea
                     {alert.text}
                   </p>
                   {alert.href ? (
-                    <Link
-                      href={alert.href}
-                      className="min-h-11 shrink-0 rounded-lg border border-line px-3 py-2.5 text-sm font-semibold text-ink no-underline"
-                    >
+                    <Link href={alert.href} className={buttonClass('secondary', 'sm', 'shrink-0')}>
                       {alert.action ?? 'Open'}
                     </Link>
                   ) : null}
@@ -152,7 +148,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Sea
           {perDay.map((d) => {
             const percent = guests.length ? Math.round((d.came / guests.length) * 100) : 0;
             return (
-              <li key={d.id} className="rounded-xl border border-line bg-surface p-4">
+              <li key={d.id} className={cardClass()}>
                 <p className="text-sm font-semibold text-ink-soft">
                   {d.label}, {formatShortDate(d.date, tz)}
                 </p>
@@ -186,7 +182,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Sea
       <section aria-label="The numbers">
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8">
           {stats.map((s) => (
-            <li key={s.label} className="rounded-xl border border-line bg-surface p-3">
+            <li key={s.label} className={cardClass('p-3')}>
               <p className="text-3xl font-bold tabular-nums leading-none text-ink">{s.value}</p>
               <p className="mt-1 text-sm text-ink-soft">{s.label}</p>
             </li>
@@ -195,10 +191,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Sea
       </section>
 
       {day ? (
-        <section
-          aria-labelledby="arrivals"
-          className="rounded-xl border border-line bg-surface p-4"
-        >
+        <section aria-labelledby="arrivals" className={cardClass()}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="arrivals" className="text-lg font-bold text-ink">
               Arrivals per 15 minutes, {day.label}
@@ -259,7 +252,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Sea
                 })}
               </div>
               {/* A time label under every hour, so the bars can be read. */}
-              <div className="mt-1 flex gap-1 text-[0.7rem] tabular-nums text-ink-soft">
+              <div className="mt-1 flex gap-1 text-label tabular-nums text-ink-soft">
                 {buckets.map((b) => (
                   <span key={b.start} className="min-w-0 flex-1 overflow-hidden text-center">
                     {b.start.endsWith(':00') ? formatClock(b.start).replace(' ', '') : ''}
@@ -297,9 +290,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Sea
           Liveliest sessions
         </h2>
         {sessions.length === 0 ? (
-          <p className="rounded-xl border border-line bg-surface p-4 text-ink-soft">
-            No reactions, comments or ratings yet.
-          </p>
+          <p className={cardClass('text-ink-soft')}>No reactions, comments or ratings yet.</p>
         ) : (
           <div className="relative overflow-x-auto rounded-xl border border-line bg-surface">
             <table className="w-full min-w-[34rem] text-left text-sm tabular-nums">

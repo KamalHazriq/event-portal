@@ -24,6 +24,7 @@ import { readFormSettings } from '@/modules/feedback/settings';
 import { currentPlayer } from '@/modules/points/server';
 import { InlineValidation } from '@/components/InlineValidation';
 import { FormPending } from '@/components/FormPending';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -94,12 +95,12 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
     return (
       <div className="space-y-4 py-2">
         <h1 className="text-2xl font-bold leading-tight text-ink">{form.title}</h1>
-        <p className="rounded-lg border border-line bg-surface p-4 text-ink">
+        <p className={cardClass('text-ink')}>
           Feedback is sent with your name. Please choose your name first, then come back here.
         </p>
         <Link
           href={`/welcome?next=${encodeURIComponent(`/feedback/${slug}`)}`}
-          className="inline-flex min-h-11 items-center rounded-lg bg-primary px-5 font-bold text-on-primary no-underline"
+          className={buttonClass('primary', 'lg')}
         >
           Find my name
         </Link>
@@ -147,7 +148,7 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
         />
 
         {form.kind === 'event' ? (
-          <fieldset className="space-y-4 rounded-xl border border-line bg-surface p-4">
+          <fieldset className={cardClass('space-y-4')}>
             <legend className="px-1 font-semibold text-ink">A few more questions</legend>
             {EVENT_RATINGS.map((q) => (
               <div key={q.key}>
@@ -156,7 +157,7 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
                   {[1, 2, 3, 4, 5].map((n) => (
                     <label
                       key={n}
-                      className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-line bg-canvas px-3 font-bold text-ink has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary"
+                      className="pressable flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-line bg-canvas px-3 font-bold text-ink has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary"
                     >
                       <input type="radio" name={q.key} value={n} className="sr-only" />
                       {n}
@@ -174,7 +175,7 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
                 id="bestDay"
                 name="bestDay"
                 defaultValue=""
-                className="mt-1 min-h-11 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-ink"
+                className={fieldClass('mt-1 w-full py-2')}
               >
                 <option value="">No answer</option>
                 {config.days.map((d) => (
@@ -196,7 +197,7 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
                 {EVENT_RECOMMEND.map((r) => (
                   <label
                     key={r.value}
-                    className="flex min-h-11 cursor-pointer items-center rounded-lg border border-line bg-canvas px-4 font-semibold text-ink has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary"
+                    className="pressable flex min-h-11 cursor-pointer items-center rounded-lg border border-line bg-canvas px-4 font-semibold text-ink has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary"
                   >
                     <input type="radio" name="recommend" value={r.value} className="sr-only" />
                     {r.label}
@@ -214,7 +215,7 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
                   name={q.key}
                   rows={2}
                   maxLength={MAX_COMMENT}
-                  className="mt-1 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-ink"
+                  className={fieldClass('mt-1 w-full py-2')}
                 />
               </div>
             ))}
@@ -230,7 +231,7 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
               id="bestSessionId"
               name="bestSessionId"
               defaultValue=""
-              className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink"
+              className={fieldClass('mt-1 w-full py-2')}
             >
               <option value="">No answer</option>
               {otherSessions.map((session) => (
@@ -252,7 +253,7 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
               name="improve"
               rows={3}
               maxLength={MAX_COMMENT}
-              className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink"
+              className={fieldClass('mt-1 w-full py-2')}
             />
           </div>
         ) : null}
@@ -267,7 +268,7 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
             name="comment"
             rows={4}
             maxLength={MAX_COMMENT}
-            className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink"
+            className={fieldClass('mt-1 w-full py-2')}
           />
         </div>
 
@@ -275,10 +276,7 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
           Sent as <strong>{me?.name}</strong>.
         </p>
 
-        <button
-          type="submit"
-          className="min-h-12 w-full rounded-lg bg-primary px-4 py-3 text-lg font-bold text-on-primary"
-        >
+        <button type="submit" className={buttonClass('primary', 'lg', 'w-full text-lg')}>
           Send feedback
         </button>
 
@@ -297,16 +295,10 @@ function Done({ heading, detail }: { heading: string; detail: string }) {
       <h1 className="text-2xl font-bold text-ink">{heading}</h1>
       <p className="text-ink">{detail}</p>
       <div className="flex flex-wrap gap-3">
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary no-underline"
-        >
+        <Link href="/" className={buttonClass('primary', 'md')}>
           Back to the portal
         </Link>
-        <Link
-          href="/agenda"
-          className="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface px-4 py-2.5 font-bold text-ink no-underline"
-        >
+        <Link href="/agenda" className={buttonClass('secondary', 'md', 'bg-surface')}>
           See the agenda
         </Link>
       </div>

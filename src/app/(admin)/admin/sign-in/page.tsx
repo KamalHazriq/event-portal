@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { getAdminSession } from '@/lib/admin-guard';
 import { KIOSK_COOKIE } from '@/lib/kiosk';
 import { getAdminPin } from '@/lib/auth';
+import { buttonClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -99,7 +100,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
             maxLength={24}
             autoComplete="off"
             aria-describedby="operator-hint"
-            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink"
+            className={fieldClass('mt-1 w-full py-2')}
           />
         </div>
 
@@ -115,14 +116,11 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
             autoComplete="off"
             required
             maxLength={40}
-            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 font-mono text-lg text-ink"
+            className={fieldClass('mt-1 w-full py-2 font-mono text-lg')}
           />
         </div>
 
-        <button
-          type="submit"
-          className="min-h-12 w-full rounded-lg bg-primary px-4 py-3 text-lg font-bold text-on-primary"
-        >
+        <button type="submit" className={buttonClass('primary', 'lg', 'w-full text-lg')}>
           Sign in
         </button>
       </form>

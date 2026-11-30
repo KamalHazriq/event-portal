@@ -79,7 +79,7 @@ export function AdminTabs({ hidden = [] }: { hidden?: string[] }) {
                       : undefined
                 }
                 className={[
-                  'flex min-h-12 flex-col items-center justify-center gap-0.5 border-b-2 px-1 py-1.5 text-[0.72rem] font-semibold no-underline transition-colors',
+                  'flex min-h-12 flex-col items-center justify-center gap-0.5 border-b-2 px-1 py-1.5 text-label font-semibold no-underline transition-colors',
                   active
                     ? 'border-primary text-primary'
                     : 'border-transparent text-ink-soft hover:text-ink',

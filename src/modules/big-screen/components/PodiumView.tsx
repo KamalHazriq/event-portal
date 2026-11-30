@@ -15,7 +15,11 @@ export type PodiumPlace = {
 const ORDINAL: Record<number, string> = { 1: '1st', 2: '2nd', 3: '3rd' };
 const ordinal = (n: number) => ORDINAL[n] ?? `${n}th`;
 // Gold, silver and bronze for the medal on each step.
-const MEDAL_COLOUR: Record<number, string> = { 1: '#f5b301', 2: '#cbd5e1', 3: '#d9884a' };
+const MEDAL_COLOUR: Record<number, string> = {
+  1: 'var(--color-gold)',
+  2: 'var(--color-silver)',
+  3: 'var(--color-bronze)',
+};
 
 /**
  * Kahoot style reveal, all on one screen. The top three stand on a podium;
@@ -165,7 +169,7 @@ export function PodiumView({
                         aria-hidden="true"
                         className={`text-[clamp(1.5rem,min(3.2vw,5vh),4.5rem)] leading-none ${calm ? '' : 'crown-bob'}`}
                       >
-                        <Icon name="crown" className="mx-auto size-[1.1em] text-[#f5b301]" filled />
+                        <Icon name="crown" className="mx-auto size-[1.1em] text-gold" filled />
                       </p>
                     ) : null}
                     <ul className={`grid gap-x-[1.2vw] gap-y-[0.4vh] ${cols}`}>

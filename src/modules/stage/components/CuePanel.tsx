@@ -3,6 +3,7 @@ import { SCREEN_VIEW_INFO, type ScreenView } from '@/modules/big-screen/logic';
 import { cueNeighbours } from '../cues';
 import { setScreenView } from '@/modules/big-screen/actions';
 import type { ScreenSuggestion } from '@/modules/big-screen/suggest';
+import { buttonClass } from '@/components/ui/classes';
 
 /**
  * The cue bar at the top of the stage console. Next cue and Previous cue are
@@ -58,7 +59,7 @@ export function CuePanel({
             id="cue-next"
             type="submit"
             disabled={!next}
-            className="min-h-14 w-full rounded-xl bg-primary px-6 text-right font-bold text-on-primary disabled:opacity-40"
+            className={buttonClass('primary', 'lg', 'w-full text-right min-h-14')}
           >
             <span className="block text-xs uppercase tracking-wide">Next cue</span>
             {next ? SCREEN_VIEW_INFO[next].title : 'End'} ›

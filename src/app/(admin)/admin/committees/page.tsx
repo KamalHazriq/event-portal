@@ -14,6 +14,7 @@ import {
   resolveCommitteeAccess,
 } from '@/modules/committees/logic';
 import { localDateTime } from '@/modules/reports/logic';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -84,7 +85,7 @@ export default async function CommitteesPage({ searchParams }: { searchParams: S
         </p>
       ) : null}
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
           Who can see the summaries
         </h2>
@@ -102,10 +103,7 @@ export default async function CommitteesPage({ searchParams }: { searchParams: S
               {committeeAccessLabel(option)}
             </label>
           ))}
-          <button
-            type="submit"
-            className="mt-2 min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-          >
+          <button type="submit" className={buttonClass('secondary', 'md', 'mt-2')}>
             Save
           </button>
         </form>
@@ -125,20 +123,14 @@ export default async function CommitteesPage({ searchParams }: { searchParams: S
       </section>
 
       {config.committees.length === 0 ? (
-        <p className="rounded-lg border border-line bg-surface p-4 text-ink-soft">
-          No committees are listed in config/event.json.
-        </p>
+        <p className={cardClass('text-ink-soft')}>No committees are listed in config/event.json.</p>
       ) : null}
 
       {config.committees.map((committee, i) => {
         const sheets = uploads[i] ?? [];
         const firstSheet = sheets[0];
         return (
-          <section
-            key={committee.id}
-            id={committee.id}
-            className="rounded-xl border border-line bg-surface p-4"
-          >
+          <section key={committee.id} id={committee.id} className={cardClass()}>
             <h2 className="text-lg font-bold text-ink">{committee.name}</h2>
 
             {note && noteFor === committee.id ? (
@@ -182,10 +174,7 @@ export default async function CommitteesPage({ searchParams }: { searchParams: S
                   className="mt-1 block w-full text-sm text-ink"
                 />
               </label>
-              <button
-                type="submit"
-                className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
-              >
+              <button type="submit" className={buttonClass('primary', 'md')}>
                 Upload
               </button>
             </form>
@@ -194,10 +183,7 @@ export default async function CommitteesPage({ searchParams }: { searchParams: S
               <form method="post" action="/api/committees" className="mt-2">
                 <input type="hidden" name="committee" value={committee.id} />
                 <input type="hidden" name="intent" value="clear" />
-                <button
-                  type="submit"
-                  className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
-                >
+                <button type="submit" className={buttonClass('secondary', 'sm')}>
                   Remove this file
                 </button>
               </form>

@@ -9,6 +9,7 @@ import { saveSecretariatList, setAskNameFirst } from '@/modules/attendees/action
 import { ASK_FIRST_KEY } from '@/modules/identity/logic';
 import { readSecretariatList } from '@/modules/attendees/secretariat';
 import { AttendeeTable, type AttendeeRow } from '@/modules/attendees/components/AttendeeTable';
+import { buttonClass, capsLabelClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -113,15 +114,15 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
           ['Secretariat', secretariat],
           ['Departments', departments.size],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-xl border border-line bg-surface p-4">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-soft">{label}</p>
+          <div key={label} className={cardClass()}>
+            <p className={capsLabelClass('text-ink-soft')}>{label}</p>
             <p className="mt-1 text-3xl font-bold tabular-nums text-ink">{value}</p>
           </div>
         ))}
       </section>
 
       {config.features.askNameFirst ? (
-        <section className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass('flex flex-wrap items-center gap-3')}>
           <div className="min-w-0 flex-1">
             <h2 className="font-bold text-ink">Ask new phones who they are</h2>
             <p className="text-sm text-ink-soft">
@@ -132,17 +133,14 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
           </div>
           <form action={setAskNameFirst}>
             <input type="hidden" name="mode" value={askFirst ? 'off' : 'on'} />
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink hover:border-primary"
-            >
+            <button type="submit" className={buttonClass('secondary', 'md')}>
               {askFirst ? 'Turn it off' : 'Turn it on'}
             </button>
           </form>
         </section>
       ) : null}
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <h2 className="font-bold text-ink">Upload the list</h2>
         <p className="mt-1 text-sm text-ink-soft">
           Columns are matched by name: <strong>Staff No</strong>, <strong>Name</strong>, and any of
@@ -167,10 +165,7 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
             accept=".xlsx,.csv"
             className="min-h-11 max-w-full text-sm text-ink file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border file:border-line file:bg-canvas file:px-4 file:font-semibold file:text-ink hover:file:border-primary"
           />
-          <button
-            type="submit"
-            className="btn-primary min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary"
-          >
+          <button type="submit" className={buttonClass('primary', 'lg')}>
             Upload
           </button>
         </form>
@@ -190,7 +185,7 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
         </p>
 
         {everyone.length === 0 ? (
-          <p className="mt-3 rounded-xl border border-line bg-surface p-4 text-ink-soft">
+          <p className={cardClass('mt-3 text-ink-soft')}>
             Nobody yet. Upload the participant list above.
           </p>
         ) : (
@@ -202,7 +197,7 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
 
       <details
         id="secretariat"
-        className="scroll-mt-24 rounded-xl border border-line bg-surface p-4"
+        className={cardClass('scroll-mt-24')}
         open={params.secretariat === 'saved'}
       >
         <summary className="cursor-pointer text-lg font-bold text-ink">
@@ -230,20 +225,17 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
               rows={4}
               defaultValue={secretariatList.join('\n')}
               placeholder={'One per line, for example\nD10001\nD10002'}
-              className="mt-1 block w-full rounded-lg border border-line bg-canvas px-3 py-2 font-mono text-ink"
+              className={fieldClass('mt-1 block w-full py-2 font-mono')}
             />
           </label>
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
-          >
+          <button type="submit" className={buttonClass('primary', 'md')}>
             Save the secretariat list
           </button>
         </form>
       </details>
 
       {everyone.length > 0 ? (
-        <details className="rounded-xl border border-line bg-surface p-4">
+        <details className={cardClass()}>
           <summary className="cursor-pointer font-semibold text-ink">
             Uploaded the wrong file? Remove everyone
           </summary>

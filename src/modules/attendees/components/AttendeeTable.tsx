@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export type AttendeeRow = {
   id: string;
@@ -68,7 +69,7 @@ export function AttendeeTable({ rows }: { rows: AttendeeRow[] }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search a name, staff number, role or department…"
-          className="min-h-11 w-full flex-1 rounded-lg border border-line bg-canvas px-3 text-ink focus:border-primary sm:min-w-80"
+          className={fieldClass('w-full flex-1 sm:min-w-80')}
         />
         {chip('all', `Everyone (${rows.length})`)}
         {chip('no-role', `No role (${noRole})`)}
@@ -80,9 +81,7 @@ export function AttendeeTable({ rows }: { rows: AttendeeRow[] }) {
           : `${shown.length} of ${rows.length} people`}
       </p>
       {shown.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface p-4 text-ink-soft">
-          Nobody matches.
-        </p>
+        <p className={cardClass('text-ink-soft')}>Nobody matches.</p>
       ) : (
         <div className="relative max-w-full overflow-x-auto rounded-xl border border-line">
           <table className="w-full min-w-[44rem] table-fixed text-left text-sm lg:min-w-0">
@@ -133,7 +132,11 @@ export function AttendeeTable({ rows }: { rows: AttendeeRow[] }) {
                     <Link
                       href={`/admin/attendees/${p.id}`}
                       aria-label={`Edit ${p.name}`}
-                      className="inline-flex min-h-11 items-center rounded-lg border border-line px-2 text-sm font-semibold text-ink no-underline transition-colors hover:border-primary hover:text-primary"
+                      className={buttonClass(
+                        'secondary',
+                        'sm',
+                        'transition-colors hover:text-primary',
+                      )}
                     >
                       Edit
                     </Link>

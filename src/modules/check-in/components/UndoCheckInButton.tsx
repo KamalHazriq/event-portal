@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { buttonClass } from '@/components/ui/classes';
 
 /**
  * Undoes one check in, for when the wrong tag was scanned.
@@ -43,7 +44,7 @@ export function UndoCheckInButton({
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="min-h-11 shrink-0 rounded border border-line px-3 py-1 text-sm font-semibold text-ink-soft hover:text-ink"
+        className={buttonClass('secondary', 'sm', 'shrink-0 text-ink-soft hover:text-ink')}
       >
         Undo
       </button>
@@ -68,7 +69,7 @@ export function UndoCheckInButton({
       <button
         type="button"
         onClick={() => setConfirming(false)}
-        className="min-h-11 rounded border border-line px-3 py-1 text-sm font-semibold text-ink"
+        className={buttonClass('secondary', 'sm')}
       >
         No
       </button>

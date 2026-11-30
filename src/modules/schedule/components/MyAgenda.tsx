@@ -3,6 +3,7 @@
 import type { ResolvedSession, SessionStatus } from '../logic';
 import { useFavourites } from './FavouriteStar';
 import { SessionCard } from './SessionCard';
+import { cardClass } from '@/components/ui/classes';
 
 /**
  * The starred sessions from every day, in agenda order. The list lives in
@@ -25,7 +26,7 @@ export function MyAgenda({
 
   if (picked.length === 0) {
     return (
-      <p className="rounded-lg border border-line bg-surface p-4 text-ink-soft">
+      <p className={cardClass('text-ink-soft')}>
         Nothing here yet. Tap the <span aria-hidden="true">☆</span> star on any session to add it to
         your agenda. It is saved on this device only.
       </p>

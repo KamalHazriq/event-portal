@@ -5,6 +5,7 @@ import { Icon } from '@/components/icons';
 import { getData } from '@/data';
 
 import { ANNOUNCE_KEYS, isLive, parseAnnouncement } from '../logic';
+import { capsLabelClass } from '@/components/ui/classes';
 
 /**
  * The secretariat's current message, at the top of every attendee page: a
@@ -26,7 +27,7 @@ export async function AnnouncementBanner() {
         <Icon name="megaphone" className="size-6" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary">
+        <span className={capsLabelClass('block text-primary tracking-label-wide')}>
           Announcement
         </span>
         <span className="mt-0.5 block text-lg font-bold leading-snug text-ink">{a.text}</span>

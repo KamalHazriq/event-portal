@@ -1,4 +1,5 @@
 import { setBackupMode } from './actions';
+import { buttonClass } from '@/components/ui/classes';
 
 /**
  * The one switch that moves attendees from Slido to the portal's own Q&A and
@@ -26,11 +27,7 @@ export function BackupSwitch({ on }: { on: boolean }) {
         <input type="hidden" name="mode" value={on ? 'off' : 'on'} />
         <button
           type="submit"
-          className={
-            on
-              ? 'min-h-11 rounded-lg border border-line px-4 font-semibold text-ink'
-              : 'min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary'
-          }
+          className={on ? buttonClass('secondary', 'md') : buttonClass('primary')}
         >
           {on ? 'Switch back to Slido' : 'Slido is down, switch to the portal'}
         </button>

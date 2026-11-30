@@ -31,7 +31,7 @@ export function BottomTabs({ items }: { items: TabItem[] }) {
               <Link
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex h-full min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[0.7rem] font-semibold no-underline ${
+                className={`flex h-full min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-label font-semibold no-underline ${
                   active ? 'text-primary' : 'text-ink-soft hover:text-ink'
                 }`}
               >

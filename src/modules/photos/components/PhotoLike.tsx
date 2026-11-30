@@ -2,6 +2,7 @@
 
 import { Icon } from '@/components/icons';
 import { useState } from 'react';
+import { buttonClass } from '@/components/ui/classes';
 
 /** The heart under a photo: counts at once, tells the server in the background. */
 export function PhotoLike({
@@ -45,7 +46,11 @@ export function PhotoLike({
         type="submit"
         disabled={done}
         aria-label={`Like this photo, ${count} so far`}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-semibold text-ink disabled:border-primary disabled:text-primary"
+        className={buttonClass(
+          'secondary',
+          'sm',
+          'gap-1.5 rounded-full disabled:border-primary disabled:text-primary',
+        )}
       >
         <Icon name="heart" filled={done} className="size-4" />
         <span className="tabular-nums">{count}</span>

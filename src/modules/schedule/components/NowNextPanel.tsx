@@ -7,6 +7,7 @@ import { formatShortDate, formatTimeRange, type EventNow } from '@/lib/time';
 import { formatMinutesUntil, type NowAndNext } from '../logic';
 import { SpeakerNames } from './SpeakerList';
 import { TypeBadge } from './TypeBadge';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 /**
  * The panel at the top of the home page: what is on right now, and what is
@@ -27,7 +28,7 @@ export function NowNextPanel({
 
   if (afterEventEnds) {
     return (
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <h2 className="text-lg font-bold text-ink">That is a wrap</h2>
         <p className="mt-1 text-ink-soft">
           Thank you for joining us. The full agenda and the take away resources stay available here.
@@ -60,7 +61,7 @@ export function NowNextPanel({
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Link
                       href={`/session/${session.id}${linkSuffix}`}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 font-bold text-on-primary no-underline transition hover:opacity-90"
+                      className={buttonClass('primary', 'md', 'gap-2 transition hover:opacity-90')}
                     >
                       React and comment
                       <NavChevron dir="next" />
@@ -70,7 +71,7 @@ export function NowNextPanel({
                         href={session.slidesUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line px-4 font-semibold text-ink no-underline hover:border-primary"
+                        className={buttonClass('secondary', 'md', 'gap-2')}
                       >
                         {session.slidesLabel
                           ? session.slidesLabel
@@ -89,7 +90,7 @@ export function NowNextPanel({
       ) : null}
 
       {next ? (
-        <div className="rounded-xl border border-line bg-surface p-4">
+        <div className={cardClass()}>
           <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
             {live.length > 0 ? 'Next' : beforeEventStarts ? 'First up' : 'Up next'}
           </h2>
@@ -115,7 +116,7 @@ export function NowNextPanel({
       ) : null}
 
       {live.length === 0 && next === null && !afterEventEnds ? (
-        <div className="rounded-xl border border-line bg-surface p-4">
+        <div className={cardClass()}>
           <h2 className="text-lg font-bold text-ink">Nothing scheduled right now</h2>
           <p className="mt-1 text-ink-soft">Have a look at the full agenda for what is coming.</p>
         </div>

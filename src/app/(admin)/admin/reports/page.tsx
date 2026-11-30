@@ -7,6 +7,7 @@ import { getEventConfig } from '@/lib/config';
 import { slidoMessage } from '@/modules/reports/messages';
 import { localDateTime } from '@/modules/reports/logic';
 import { slidoHighlights } from '@/modules/reports/slido';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,29 +48,20 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
         </p>
       </div>
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Download</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {/* A plain link: the browser downloads the file, no JavaScript needed. */}
-          <a
-            href="/api/reports/excel"
-            className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-bold text-on-primary no-underline"
-          >
+          <a href="/api/reports/excel" className={buttonClass('primary', 'md')}>
             Download Excel
           </a>
-          <Link
-            href="/admin/reports/summary"
-            className="inline-flex min-h-11 items-center rounded-lg border border-line px-4 font-semibold text-ink no-underline"
-          >
+          <Link href="/admin/reports/summary" className={buttonClass('secondary', 'md')}>
             Summary for PDF
           </Link>
           {config.features.photoWall ? (
             // A download, not a page: it has to be a plain link.
             // eslint-disable-next-line @next/next/no-html-link-for-pages
-            <a
-              href="/api/photos/zip"
-              className="inline-flex min-h-11 items-center rounded-lg border border-line px-4 font-semibold text-ink no-underline"
-            >
+            <a href="/api/photos/zip" className={buttonClass('secondary', 'md')}>
               Download approved photos
             </a>
           ) : null}
@@ -94,7 +86,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
         </ul>
       </section>
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Slido results</h2>
         <p className="mt-1 text-sm text-ink">
           After the event, export the results from Slido as Excel and upload the file here. Its
@@ -152,10 +144,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
               className="mt-1 block w-full text-sm text-ink"
             />
           </label>
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
-          >
+          <button type="submit" className={buttonClass('primary', 'md')}>
             Upload
           </button>
         </form>
@@ -163,10 +152,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
         {imports.length > 0 ? (
           <form method="post" action="/api/reports/slido" className="mt-3">
             <input type="hidden" name="intent" value="clear" />
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
-            >
+            <button type="submit" className={buttonClass('secondary', 'sm')}>
               Remove the Slido results
             </button>
           </form>

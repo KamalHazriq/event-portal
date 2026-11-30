@@ -6,6 +6,7 @@ import type { Comment } from '@/data/types';
 
 import { COMMENT_MESSAGES, MAX_COMMENT, publicComments } from '../logic';
 import { localClock } from '@/modules/reports/logic';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 /**
  * The comments and take aways on a talk. Plain forms, so it works with no
@@ -41,11 +42,7 @@ export function CommentsWall({
   const message = state ? COMMENT_MESSAGES[state] : undefined;
 
   return (
-    <section
-      id="comments"
-      aria-labelledby="comments-heading"
-      className="scroll-mt-20 rounded-xl border border-line bg-surface p-4"
-    >
+    <section id="comments" aria-labelledby="comments-heading" className={cardClass('scroll-mt-20')}>
       <h2 id="comments-heading" className="text-base font-bold text-ink">
         Comments and take aways
       </h2>
@@ -126,15 +123,12 @@ export function CommentsWall({
           maxLength={MAX_COMMENT}
           rows={3}
           aria-describedby="comment-hint"
-          className="block w-full rounded-lg border border-line bg-background p-3 text-ink focus:border-primary"
+          className={fieldClass('block w-full p-3')}
         />
         <p id="comment-hint" className="text-xs text-ink-soft">
           Up to {MAX_COMMENT} characters.
         </p>
-        <button
-          type="submit"
-          className="btn-primary min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary"
-        >
+        <button type="submit" className={buttonClass('primary', 'lg')}>
           Post comment
         </button>
       </form>

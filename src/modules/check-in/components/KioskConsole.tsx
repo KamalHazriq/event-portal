@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { looksLikeBusinessCard } from '../business-card';
 import { KIOSK_RESET_MS, kioskMessage, parseScanPayload, type ScanOutcome } from '../logic';
 import { useQrScanner } from './useQrScanner';
+import { buttonClass } from '@/components/ui/classes';
 
 type Shown = ReturnType<typeof kioskMessage>;
 
@@ -254,7 +255,7 @@ export function KioskConsole({
           }}
         />
       ) : null}
-      <p className="text-sm font-semibold tracking-[0.14em] text-ink-soft uppercase">
+      <p className="text-sm font-semibold tracking-label text-ink-soft uppercase">
         {eventName} · {dayLabel}
       </p>
 
@@ -273,7 +274,7 @@ export function KioskConsole({
                 <button
                   type="button"
                   onClick={() => pick(c)}
-                  className="flex min-h-16 w-full flex-col items-center justify-center rounded-2xl bg-primary px-6 py-3 text-on-primary"
+                  className={buttonClass('primary', 'lg', 'flex w-full flex-col min-h-16')}
                 >
                   <span className="text-[clamp(1.3rem,3.6vw,2.2rem)] font-bold">
                     {confirm.candidates.length === 1 ? `Yes, I am ${c.name}` : c.name}
@@ -386,7 +387,7 @@ export function KioskConsole({
           <button
             type="button"
             onClick={() => setFacing((f) => (f === 'environment' ? 'user' : 'environment'))}
-            className="mt-2 min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink-soft"
+            className={buttonClass('secondary', 'sm', 'mt-2 text-ink-soft')}
           >
             {facing === 'environment' ? 'Use the front camera' : 'Use the back camera'}
           </button>
@@ -395,7 +396,7 @@ export function KioskConsole({
           <button
             type="button"
             onClick={() => void startCamera()}
-            className="min-h-14 rounded-xl bg-primary px-6 text-lg font-bold text-on-primary"
+            className={buttonClass('primary', 'lg', 'min-h-14 text-lg')}
           >
             Start the camera
           </button>

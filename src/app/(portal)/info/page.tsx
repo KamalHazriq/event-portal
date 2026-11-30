@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { getEventConfig } from '@/lib/config';
 import { looksUnconfirmed } from '@/lib/placeholder';
+import { cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +30,7 @@ export default function InfoPage() {
         <section
           key={section.id}
           aria-labelledby={`info-${section.id}`}
-          className="rounded-xl border border-line bg-surface p-4 sm:p-5"
+          className={cardClass('sm:p-5')}
         >
           <h2 id={`info-${section.id}`} className="text-lg font-bold text-ink">
             {section.heading}

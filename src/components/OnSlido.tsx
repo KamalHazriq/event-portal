@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getEventConfig } from '@/lib/config';
 
 import { slidoLink } from './ruled/RuledChrome';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 /**
  * In place of the portal's own polls and questions while Slido is in use,
@@ -13,7 +14,7 @@ export function OnSlido({ what }: { what: 'polls' | 'questions' }) {
   const href = slidoLink(config);
   const code = config.integrations.slido?.eventCode;
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5">
+    <section className={cardClass('rounded-2xl p-5')}>
       <h1 className="text-2xl font-bold text-ink">
         {what === 'polls' ? 'Polls are on Slido today' : 'Questions are on Slido today'}
       </h1>
@@ -34,15 +35,12 @@ export function OnSlido({ what }: { what: 'polls' | 'questions' }) {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center rounded-lg bg-primary px-5 font-bold text-on-primary no-underline"
+            className={buttonClass('primary', 'lg')}
           >
             Join Slido
           </a>
         ) : null}
-        <Link
-          href="/agenda"
-          className="inline-flex min-h-11 items-center rounded-lg border border-line px-5 font-semibold text-ink no-underline"
-        >
+        <Link href="/agenda" className={buttonClass('secondary', 'lg')}>
           Back to the agenda
         </Link>
       </div>

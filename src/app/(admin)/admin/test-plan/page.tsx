@@ -30,6 +30,7 @@ import { TestPlan } from '@/modules/checklist/components/TestPlan';
 import { TEST_PLAN } from '@/modules/checklist/steps';
 import { ClearAllButPhotos } from '@/modules/checklist/components/ClearAllButPhotos';
 import { FormPending } from '@/components/FormPending';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -93,10 +94,7 @@ export default async function ChecklistPage({ searchParams }: { searchParams: Se
         </p>
       </header>
 
-      <section
-        aria-labelledby="ready-h"
-        className="rounded-xl border border-line bg-surface p-4 print:hidden"
-      >
+      <section aria-labelledby="ready-h" className={cardClass('print:hidden')}>
         <h2 id="ready-h" className="text-xl font-bold text-ink">
           Ready check
         </h2>
@@ -120,7 +118,7 @@ export default async function ChecklistPage({ searchParams }: { searchParams: Se
       <section
         id="tester"
         aria-labelledby="tester-h"
-        className="scroll-mt-24 space-y-5 rounded-xl border border-line bg-surface p-4 print:hidden"
+        className={cardClass('scroll-mt-24 space-y-5 print:hidden')}
       >
         <div>
           <h2 id="tester-h" className="text-xl font-bold text-ink">
@@ -168,10 +166,7 @@ export default async function ChecklistPage({ searchParams }: { searchParams: Se
           ) : (
             <form action={addTestParticipant}>
               <FormPending label="Adding" />
-              <button
-                type="submit"
-                className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
-              >
+              <button type="submit" className={buttonClass('primary', 'md')}>
                 Add a test participant
               </button>
             </form>
@@ -255,10 +250,7 @@ export default async function ChecklistPage({ searchParams }: { searchParams: Se
           />
         </div>
 
-        <form
-          action={clearTestData}
-          className="mt-3 space-y-4 rounded-xl border border-line bg-surface p-5"
-        >
+        <form action={clearTestData} className={cardClass('mt-3 space-y-4 p-5')}>
           <FormPending label="Clearing" />
           <div>
             <p className="font-bold text-ink">This clears</p>
@@ -282,11 +274,7 @@ export default async function ChecklistPage({ searchParams }: { searchParams: Se
           </p>
           <label className="block text-sm font-semibold text-ink">
             Type CLEAR to confirm
-            <input
-              name="confirm"
-              autoComplete="off"
-              className="mt-1 block min-h-11 w-48 rounded-lg border border-line bg-canvas px-3 text-ink"
-            />
+            <input name="confirm" autoComplete="off" className={fieldClass('mt-1 block w-48')} />
           </label>
           <button type="submit" className="min-h-11 rounded-lg bg-live px-5 font-bold text-canvas">
             Clear all test data

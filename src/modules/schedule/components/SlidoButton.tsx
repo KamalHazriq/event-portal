@@ -1,4 +1,5 @@
 import type { SlidoRef } from '@/lib/event-schema';
+import { buttonClass } from '@/components/ui/classes';
 
 /**
  * Live polls and Q&A run on Slido under the company licence, so the portal
@@ -24,7 +25,7 @@ export function SlidoButton({ slido }: { slido: SlidoRef }) {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center rounded-lg bg-primary px-3 text-sm font-bold text-on-primary no-underline"
+          className={buttonClass('primary', 'sm')}
         >
           {slido.label}
         </a>

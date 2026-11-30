@@ -28,7 +28,7 @@ export function StarRating({
         {VALUES.map((value) => (
           <label
             key={value}
-            className="group relative flex min-h-14 min-w-14 cursor-pointer flex-col items-center justify-center rounded-lg border border-line bg-surface px-3 py-2 text-ink has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+            className="pressable group relative flex min-h-14 min-w-14 cursor-pointer flex-col items-center justify-center rounded-lg border border-line bg-surface px-3 py-2 text-ink has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
           >
             {/*
               The input covers the whole label rather than being hidden off

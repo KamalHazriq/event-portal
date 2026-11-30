@@ -10,6 +10,7 @@ import { buildAgenda, findNowAndNext } from '@/modules/schedule/logic';
 
 import { BottomTabs, type TabItem } from '../BottomTabs';
 import { SiteNav, type NavItem } from '../SiteNav';
+import { buttonClass } from '@/components/ui/classes';
 
 /** The page's container in the Ruled style: 1200 px of content, 24 px margins. */
 export const RULED_CONTAINER = 'mx-auto w-full max-w-[1248px] px-6';
@@ -107,17 +108,14 @@ export async function RuledHeader({ config, mark }: { config: EventConfig; mark:
               {config.features.leaderboard ? (
                 <Link
                   href="/me"
-                  className="hidden min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-semibold text-ink no-underline lg:inline-flex"
+                  className={buttonClass('secondary', 'sm', 'hidden lg:inline-flex')}
                 >
                   My points
                 </Link>
               ) : null}
               {portalPolls ? (
                 // Slido is down: the portal's own polls and questions stand in for it.
-                <Link
-                  href="/poll"
-                  className="inline-flex min-h-11 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-on-primary no-underline"
-                >
+                <Link href="/poll" className={buttonClass('primary', 'sm')}>
                   Vote in the poll
                 </Link>
               ) : slido ? (
@@ -125,7 +123,7 @@ export async function RuledHeader({ config, mark }: { config: EventConfig; mark:
                   href={slido}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-on-primary no-underline"
+                  className={buttonClass('primary', 'sm')}
                 >
                   Join Slido
                 </a>
@@ -147,7 +145,7 @@ export function RuledFooter({ config }: { config: EventConfig }) {
   const slidoHref = slidoLink(config);
   const year = event.endDate.slice(0, 4);
   const dates = `${formatShortDate(event.startDate, event.timezone)} to ${formatShortDate(event.endDate, event.timezone)}`;
-  const group = 'text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-ink-soft';
+  const group = 'text-label font-semibold uppercase tracking-label-wide text-ink-soft';
 
   const takingPart = [
     ...(config.features.leaderboard ? [{ href: '/me', label: 'My points' }] : []),
@@ -188,7 +186,7 @@ export function RuledFooter({ config }: { config: EventConfig }) {
                 href={slidoHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="footer-chip mt-5 inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-ink no-underline"
+                className="pressable footer-chip mt-5 inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-ink no-underline"
               >
                 <span className="text-ink-soft">Slido</span>
                 <span className="font-semibold tabular-nums">{slido.eventCode}</span>

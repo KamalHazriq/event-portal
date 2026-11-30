@@ -41,6 +41,7 @@ import { localDateTimeToInstant } from '@/lib/time';
 import { WhenPicker } from '@/modules/announce/components/WhenPicker';
 import { DEFAULT_DURATION, DURATION_CHOICES } from '@/modules/announce/logic';
 import { FormPending } from '@/components/FormPending';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -172,10 +173,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
           </h2>
           <p className="mt-1 text-lg font-bold text-ink">{live.text}</p>
           <form action={clearAnnouncement} className="mt-3">
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-            >
+            <button type="submit" className={buttonClass('secondary', 'md')}>
               Remove announcement
             </button>
           </form>
@@ -198,11 +196,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
         </p>
       ) : null}
 
-      <form
-        id="compose"
-        action={postAnnouncement}
-        className="scroll-mt-24 space-y-4 rounded-xl border border-line bg-surface p-4"
-      >
+      <form id="compose" action={postAnnouncement} className={cardClass('scroll-mt-24 space-y-4')}>
         <FormPending label="Posting" />
         <div>
           <label htmlFor="announce-text" className="block font-semibold text-ink">
@@ -215,7 +209,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             maxLength={ANNOUNCE_MAX_CHARS}
             rows={3}
             placeholder={EXAMPLES[0]}
-            className="mt-1 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-ink"
+            className={fieldClass('mt-1 w-full py-2')}
           />
           <p className="mt-1 text-sm text-ink-soft">
             Up to {ANNOUNCE_MAX_CHARS} characters. It replaces the one showing now.
@@ -250,11 +244,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
           <label htmlFor="announce-link" className="block font-semibold text-ink">
             Tapping it opens
           </label>
-          <select
-            id="announce-link"
-            name="href"
-            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-canvas px-3 text-ink"
-          >
+          <select id="announce-link" name="href" className={fieldClass('mt-1 w-full')}>
             {links.map((l) => (
               <option key={l.href} value={l.href}>
                 {l.label}
@@ -270,7 +260,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             id="announce-minutes"
             name="minutes"
             defaultValue={DEFAULT_DURATION}
-            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-canvas px-3 text-ink"
+            className={fieldClass('mt-1 w-full')}
           >
             {DURATION_CHOICES.map((c) => (
               <option key={c.minutes} value={c.minutes}>
@@ -294,18 +284,12 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             </span>
           </span>
         </label>
-        <button
-          type="submit"
-          className="min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary"
-        >
+        <button type="submit" className={buttonClass('primary', 'lg')}>
           Post or schedule
         </button>
       </form>
 
-      <section
-        aria-labelledby="reminders"
-        className="space-y-4 rounded-xl border border-line bg-surface p-4"
-      >
+      <section aria-labelledby="reminders" className={cardClass('space-y-4')}>
         <div>
           <h2 id="reminders" className="text-lg font-bold text-ink">
             Scheduled
@@ -347,10 +331,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
         )}
       </section>
 
-      <section
-        aria-labelledby="test-alerts"
-        className="space-y-4 rounded-xl border border-line bg-surface p-4"
-      >
+      <section aria-labelledby="test-alerts" className={cardClass('space-y-4')}>
         <div>
           <h2 id="test-alerts" className="text-lg font-bold text-ink">
             Test your alerts
@@ -448,19 +429,13 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
         <div className="flex flex-wrap gap-3">
           <form action={sendTestToTeam}>
             <FormPending label="Sending" />
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
-            >
+            <button type="submit" className={buttonClass('primary', 'md')}>
               Send a test to the team ({teamPhones})
             </button>
           </form>
           <form action={sendTestAlert}>
             <FormPending label="Sending" />
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-            >
+            <button type="submit" className={buttonClass('secondary', 'md')}>
               Send a test to this device only
             </button>
           </form>
@@ -489,10 +464,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
               at least five minutes, so a burst of photos is one buzz, not twenty.
             </span>
           </p>
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-          >
+          <button type="submit" className={buttonClass('secondary', 'md')}>
             {teamAuto ? 'Turn off' : 'Turn on'}
           </button>
         </form>
@@ -501,7 +473,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
       {config.features.feedback ? (
         <form
           action={setFeedbackNudges}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4"
+          className={cardClass('flex flex-wrap items-center justify-between gap-3')}
         >
           <input type="hidden" name="mode" value={nudging ? 'off' : 'on'} />
           <p className="min-w-0 flex-1 text-ink">
@@ -514,10 +486,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
               big screen is open.
             </span>
           </p>
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-          >
+          <button type="submit" className={buttonClass('secondary', 'md')}>
             {nudging ? 'Turn off' : 'Turn on'}
           </button>
         </form>

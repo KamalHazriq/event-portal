@@ -59,6 +59,7 @@ import {
 } from '@/modules/big-screen/logic';
 import { localClock } from '@/modules/reports/logic';
 import { loadScoreboard } from '@/modules/points/server';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -161,7 +162,7 @@ export default async function BigScreenControlPage() {
       ) : null}
 
       {config.features.feedback && settings.view === 'feedback' ? (
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass()}>
           <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Feedback QR</h2>
           <p className="mt-1 text-sm text-ink-soft">
             A big QR that opens the feedback form. Automatic means the session on now, or the one
@@ -173,7 +174,7 @@ export default async function BigScreenControlPage() {
               <select
                 name="target"
                 defaultValue={feedbackTarget}
-                className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 text-ink"
+                className={fieldClass('mt-1 block w-full')}
               >
                 <option value="auto">Automatic: the session now or just finished</option>
                 <option value="event">The whole summit</option>
@@ -184,10 +185,7 @@ export default async function BigScreenControlPage() {
                 ))}
               </select>
             </label>
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg bg-primary px-5 font-bold text-on-primary"
-            >
+            <button type="submit" className={buttonClass('primary', 'lg')}>
               Show it on the screen
             </button>
           </form>
@@ -195,7 +193,7 @@ export default async function BigScreenControlPage() {
       ) : null}
 
       {config.features.leaderboard && settings.view === 'podium' ? (
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass()}>
           <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Podium reveal</h2>
           <p className="mt-1 text-sm text-ink-soft">
             Reveals the winners one place at a time, from the bottom up, with confetti and a fanfare
@@ -260,7 +258,7 @@ export default async function BigScreenControlPage() {
       ) : null}
 
       {config.features.photoWall && settings.view === 'photos' ? (
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass()}>
           <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
             Photo wall layout
           </h2>
@@ -321,7 +319,7 @@ export default async function BigScreenControlPage() {
       ) : null}
 
       {settings.view === 'qa' || settings.view === 'comments' ? (
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass()}>
           <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
             Comments, questions and reactions
           </h2>
@@ -331,7 +329,7 @@ export default async function BigScreenControlPage() {
               <select
                 name="session"
                 defaultValue={chosenTalk}
-                className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-canvas px-3 font-normal text-ink"
+                className={fieldClass('mt-1 block w-full font-normal')}
               >
                 <option value="auto">Automatic: the talk that is on now</option>
                 {talks.map((t) => (
@@ -341,10 +339,7 @@ export default async function BigScreenControlPage() {
                 ))}
               </select>
             </label>
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
-            >
+            <button type="submit" className={buttonClass('primary', 'md')}>
               Use this talk
             </button>
           </form>
@@ -360,20 +355,14 @@ export default async function BigScreenControlPage() {
                 name="layout"
                 value={commentLayout === 'bubbles' ? 'list' : 'bubbles'}
               />
-              <button
-                type="submit"
-                className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
-              >
+              <button type="submit" className={buttonClass('secondary', 'sm')}>
                 Comments look: {commentLayout === 'bubbles' ? 'bubbles' : 'a list'} (switch to{' '}
                 {commentLayout === 'bubbles' ? 'a list' : 'bubbles'})
               </button>
             </form>
             <form action={setCommentApproval}>
               <input type="hidden" name="mode" value={commentsApproval ? 'off' : 'on'} />
-              <button
-                type="submit"
-                className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
-              >
+              <button type="submit" className={buttonClass('secondary', 'sm')}>
                 Comments need approval: {commentsApproval ? 'on' : 'off'}
               </button>
             </form>
@@ -436,7 +425,7 @@ export default async function BigScreenControlPage() {
         </ul>
       </div>
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className={cardClass()}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Effects</h2>
         <p className="mt-1 text-ink">
           Moving background and hexagon wipe are{' '}
@@ -447,16 +436,13 @@ export default async function BigScreenControlPage() {
         </p>
         <form action={setScreenCalm} className="mt-3">
           <input type="hidden" name="calm" value={settings.calm ? 'false' : 'true'} />
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-          >
+          <button type="submit" className={buttonClass('secondary', 'md')}>
             {settings.calm ? 'Turn the effects on' : 'Calm mode: turn the effects off'}
           </button>
         </form>
       </section>
       {settings.view === 'arrivals' ? (
-        <section className="rounded-xl border border-line bg-surface p-4">
+        <section className={cardClass()}>
           <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Arrivals</h2>
           <p className="mt-1 text-ink">
             Names on the welcome cards are{' '}
@@ -467,10 +453,7 @@ export default async function BigScreenControlPage() {
           </p>
           <form action={setHideNames} className="mt-3">
             <input type="hidden" name="hideNames" value={settings.hideNames ? 'false' : 'true'} />
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg border border-line px-4 font-semibold text-ink"
-            >
+            <button type="submit" className={buttonClass('secondary', 'md')}>
               {settings.hideNames ? 'Show names' : 'Hide names, counter only'}
             </button>
           </form>

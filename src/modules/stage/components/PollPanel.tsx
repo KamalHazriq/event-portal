@@ -2,6 +2,7 @@ import { getData } from '@/data';
 import { controlPoll } from '@/modules/backup/actions';
 import { PollResultsView } from '@/modules/polls/components/PollResultsView';
 import { tallyPoll } from '@/modules/polls/logic';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 function Press({
   id,
@@ -20,11 +21,7 @@ function Press({
       <input type="hidden" name="act" value={act} />
       <button
         type="submit"
-        className={
-          primary
-            ? 'min-h-12 rounded-lg bg-primary px-5 font-bold text-on-primary'
-            : 'min-h-12 rounded-lg border border-line px-4 font-semibold text-ink'
-        }
+        className={primary ? buttonClass('primary', 'lg') : buttonClass('secondary', 'lg')}
       >
         {label}
       </button>
@@ -42,7 +39,7 @@ export async function PollPanel() {
   const results = polls.map((p, i) => tallyPoll(p, votes[i] ?? []));
 
   return (
-    <section className="space-y-3 rounded-xl border border-line bg-surface p-4">
+    <section className={cardClass('space-y-3')}>
       <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Polls</h2>
       {polls.length === 0 ? (
         <p className="text-ink-soft">No polls yet. Write or load them on the Polls page.</p>

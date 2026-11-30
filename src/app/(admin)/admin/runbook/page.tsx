@@ -8,6 +8,7 @@ import { eventPass } from '@/lib/event-pass-server';
 import { formatLongDate } from '@/lib/time';
 import { SCREEN_VIEW_INFO } from '@/modules/big-screen/logic';
 import { planDay } from '@/modules/runbook/logic';
+import { cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,10 +35,7 @@ function Steps({ steps }: { steps: { title: React.ReactNode; body?: React.ReactN
   return (
     <ol className="space-y-3">
       {steps.map((step, i) => (
-        <li
-          key={i}
-          className="flex gap-4 rounded-xl border border-line bg-surface p-4 print:break-inside-avoid"
-        >
+        <li key={i} className={cardClass('flex gap-4 print:break-inside-avoid')}>
           <span
             aria-hidden="true"
             className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-lg font-bold text-on-primary print:border print:border-black print:bg-white print:text-black"
@@ -218,17 +216,17 @@ export default async function RunbookPage() {
 
       {/* The three things people ask for most, big enough to read across a desk. */}
       <dl className="mt-6 grid gap-3 sm:grid-cols-3 print:break-inside-avoid">
-        <div className="rounded-xl border border-line bg-surface p-4">
+        <div className={cardClass()}>
           <dt className="text-sm font-semibold text-ink-soft">Portal address</dt>
           <dd className="mt-1 break-all font-mono text-sm font-semibold">{address}</dd>
         </div>
-        <div className="rounded-xl border border-line bg-surface p-4">
+        <div className={cardClass()}>
           <dt className="text-sm font-semibold text-ink-soft">Event code</dt>
           <dd className="mt-1 font-mono text-2xl font-bold tracking-widest">
             {code ?? <span className="text-base font-normal">not set on this copy</span>}
           </dd>
         </div>
-        <div className="rounded-xl border border-line bg-surface p-4">
+        <div className={cardClass()}>
           <dt className="text-sm font-semibold text-ink-soft">Secretariat sign in</dt>
           <dd className="mt-1 font-semibold">
             <code>/admin</code> with the PIN
@@ -250,7 +248,7 @@ export default async function RunbookPage() {
           <a
             key={href}
             href={href}
-            className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink no-underline hover:border-primary"
+            className="pressable rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink no-underline hover:border-primary"
           >
             {label}
           </a>
@@ -272,10 +270,7 @@ export default async function RunbookPage() {
         <Heading id="roles">Who does what</Heading>
         <dl className="grid gap-3 sm:grid-cols-2">
           {roles.map((role) => (
-            <div
-              key={role.who}
-              className="rounded-xl border border-line bg-surface p-4 print:break-inside-avoid"
-            >
+            <div key={role.who} className={cardClass('print:break-inside-avoid')}>
               <dt className="text-lg font-bold">{role.who}</dt>
               <dd className="mt-1 text-ink-soft">{role.does}</dd>
             </div>
@@ -319,7 +314,9 @@ export default async function RunbookPage() {
               {plan.map((step) => (
                 <li
                   key={step.sessionId}
-                  className="grid gap-x-5 gap-y-2 rounded-xl border border-line bg-surface p-4 sm:grid-cols-[9.5rem_1fr_auto] print:break-inside-avoid"
+                  className={cardClass(
+                    'grid gap-x-5 gap-y-2 sm:grid-cols-[9.5rem_1fr_auto] print:break-inside-avoid',
+                  )}
                 >
                   <span className="whitespace-nowrap font-mono text-base font-bold tabular-nums">
                     {step.time}
@@ -359,10 +356,7 @@ export default async function RunbookPage() {
         </Heading>
         <dl className="grid gap-3 md:grid-cols-2">
           {trouble.map((item) => (
-            <div
-              key={item.problem}
-              className="rounded-xl border border-line bg-surface p-4 print:break-inside-avoid"
-            >
+            <div key={item.problem} className={cardClass('print:break-inside-avoid')}>
               <dt className="flex items-start gap-2 text-lg font-bold">
                 <span aria-hidden="true" className="text-warning">
                   ⚠

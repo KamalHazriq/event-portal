@@ -1,0 +1,206 @@
+/* ------------------------------------------------------------------------
+ * The big screen backdrop: three slow glows drifting behind a faint
+ * honeycomb and a thin line that sweeps down now and then. Everything moves
+ * with transform or opacity only, so the projector laptop barely notices.
+ * ---------------------------------------------------------------------- */
+
+.screen-blob {
+  position: absolute;
+  border-radius: 50%;
+  width: 70vmax;
+  height: 70vmax;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--blob) 42%, transparent),
+    transparent
+  );
+  will-change: transform;
+}
+
+.screen-blob-a {
+  --blob: var(--c-primary);
+  left: -20vmax;
+  top: -25vmax;
+  animation: blob-a 20s ease-in-out infinite alternate;
+}
+
+.screen-blob-b {
+  --blob: var(--c-accent);
+  right: -25vmax;
+  bottom: -30vmax;
+  width: 60vmax;
+  height: 60vmax;
+  animation: blob-b 26s ease-in-out infinite alternate;
+}
+
+.screen-blob-c {
+  --blob: #0b3a9a;
+  left: 30vw;
+  top: 25vh;
+  width: 50vmax;
+  height: 50vmax;
+  opacity: 0.7;
+  animation: blob-c 32s ease-in-out infinite alternate;
+}
+
+@keyframes blob-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(48vw, 34vh, 0) scale(1.2);
+  }
+}
+
+@keyframes blob-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  to {
+    transform: translate3d(-52vw, -34vh, 0) scale(0.85);
+  }
+}
+
+@keyframes blob-c {
+  from {
+    transform: translate3d(-30vw, 16vh, 0) scale(0.85);
+  }
+  to {
+    transform: translate3d(32vw, -26vh, 0) scale(1.25);
+  }
+}
+
+/* The honeycomb takes the text colour, so it follows the theme. */
+.screen-hex {
+  position: absolute;
+  inset: 0;
+  background: var(--c-text);
+  opacity: 0.09;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E");
+  mask-size: 3.6vw auto;
+}
+
+/* A hairline that sweeps down the screen every so often. */
+.screen-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0.2vh;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--c-accent) 70%, transparent),
+    transparent
+  );
+  opacity: 0;
+  animation: screen-sweep 9s linear infinite;
+}
+
+@keyframes screen-sweep {
+  0%,
+  72% {
+    transform: translateY(-2vh);
+    opacity: 0;
+  }
+  76% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(104vh);
+    opacity: 0;
+  }
+}
+
+/* Small corner marks, like a viewfinder. */
+.screen-corner {
+  position: absolute;
+  width: 2.2vw;
+  height: 2.2vw;
+  border: 0 solid color-mix(in srgb, var(--c-accent) 55%, transparent);
+}
+.screen-corner-tl {
+  left: 2vw;
+  top: 2vh;
+  border-width: 0.18vw 0 0 0.18vw;
+}
+.screen-corner-tr {
+  right: 2vw;
+  top: 2vh;
+  border-width: 0.18vw 0.18vw 0 0;
+}
+.screen-corner-bl {
+  left: 2vw;
+  bottom: 2vh;
+  border-width: 0 0 0.18vw 0.18vw;
+}
+.screen-corner-br {
+  right: 2vw;
+  bottom: 2vh;
+  border-width: 0 0.18vw 0.18vw 0;
+}
+
+/* The calm Ruled style keeps the screen still. */
+[data-style='ruled'] .screen-blob,
+[data-style='ruled'] .screen-hex,
+[data-style='ruled'] .screen-sweep,
+[data-style='ruled'] .screen-corner {
+  display: none;
+}
+
+/* ------------------------------------------------------------------------
+ * The hexagon wipe between projector views (see ViewTransition.tsx).
+ * Each cell is a hexagon outline with a dark middle. Cells grow from the
+ * centre outwards to cover the screen, then shrink away the same way.
+ * ---------------------------------------------------------------------- */
+
+.hex-cell {
+  position: absolute;
+  width: var(--cw);
+  height: var(--ch);
+  background: var(--hex-img) center / 100% 100% no-repeat;
+  transform: scale(0);
+  will-change: transform;
+}
+
+.hex-wipe-cover .hex-cell {
+  animation: hex-wipe-in 360ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+.hex-wipe-reveal .hex-cell {
+  transform: scale(1.1);
+  animation: hex-wipe-out 360ms cubic-bezier(0.5, 0, 0.8, 0.4) both;
+}
+
+@keyframes hex-wipe-in {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes hex-wipe-out {
+  from {
+    transform: scale(1.1);
+  }
+  to {
+    transform: scale(0);
+  }
+}
+
+main:has(.hex-wipe) .screen-blob,
+main:has(.hex-wipe) .screen-sweep {
+  animation-play-state: paused;
+}
+
+/* Calm mode: the backdrop stands still, with no sweeping line. */
+.screen-calm .screen-blob,
+.screen-calm .screen-sweep {
+  animation: none !important;
+}
+.screen-calm .screen-sweep {
+  display: none;
+}

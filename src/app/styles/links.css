@@ -1,0 +1,38 @@
+/* ------------------------------------------------------------------------
+ * Links look like links: coloured and underlined, on every page.
+ *
+ * Buttons, tabs and cards are left alone: anything with a background, a
+ * border or the no-underline class. A link with no classes at all (a plain
+ * one inside a paragraph) gets the link colour too.
+ * ---------------------------------------------------------------------- */
+:where(main, footer, article)
+  a:not(.no-underline):not([class*='bg-']):not([class*='border']):not([class*='sr-only']) {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:where(main, footer, article)
+  a:not(.no-underline):not([class*='bg-']):not([class*='border']):not([class*='sr-only']):hover {
+  text-decoration-thickness: 2px;
+}
+
+:where(main, footer, article) a:not([class]) {
+  color: var(--c-primary-ink);
+}
+
+/* The secretariat's announcement across the foot of the projector: slides up once. */
+@keyframes screen-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(6vh);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.screen-banner {
+  animation: screen-banner-in var(--motion-slow) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
