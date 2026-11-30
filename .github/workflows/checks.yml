@@ -1,0 +1,82 @@
+name: Checks
+
+# Runs on every push and pull request: formatting, types, lint, unit tests and
+# a production build. App Hosting still deploys a push to main straight away,
+# so a red tick here means "look now", not "it was stopped". To have broken
+# commits never reach the live site, set the App Hosting live branch to a
+# release branch and merge into it only when this is green (docs/DEPLOYING.md).
+#
+# The browser tests take about five minutes, so they run only when started
+# by hand: Actions, Checks, Run workflow, and tick "Run the browser tests".
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      e2e:
+        description: 'Run the browser tests too'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Local SQLite only. These checks never touch the Neon database.
+  DATA_ADAPTER: sqlite
+  DATABASE_URL: file:./prisma/ci.db
+  DATABASE_URL_UNPOOLED: file:./prisma/ci.db
+  PHOTO_STORAGE: database
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - name: Formatting
+        run: npx prettier --check src tests
+      - name: Types
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm run test
+      - name: Production build
+        run: npx next build
+
+  browser-tests:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.e2e }}
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: file:./prisma/e2e.db
+      DATABASE_URL_UNPOOLED: file:./prisma/e2e.db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npx prisma db push
+      - run: npm run db:seed
+      - name: Browser tests
+        env:
+          CI: 'true'
+        run: npx playwright test --trace off

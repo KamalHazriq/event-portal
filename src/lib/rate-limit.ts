@@ -1,10 +1,11 @@
 /**
  * Basic rate limiting for write endpoints (brief section 7).
  *
- * In memory, so it holds for one running server. That is the right size for
- * this event, which runs on one instance behind one URL. If the portal ever
- * runs on several instances, this moves to the data adapter, which is why
- * nothing outside this file knows how it is stored.
+ * In memory, so each server copy counts on its own. That is enough for the
+ * spam guards (reactions, comments, uploads). The limits that guard against
+ * guessing (the admin PIN, the event code) and the lucky draw also count in
+ * the database through shared-rate-limit.ts, so up to four copies never mean
+ * four times the tries.
  */
 
 type Bucket = { count: number; resetAt: number };

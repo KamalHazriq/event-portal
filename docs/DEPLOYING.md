@@ -186,6 +186,23 @@ It holds nothing about the event, so it is open.
 - Local work and the tests run without a code. It only applies where
   `EVENT_PASS` is set.
 
+## Checks on every push
+
+`.github/workflows/checks.yml` runs formatting, types, lint, the unit tests and
+a production build on every push, on SQLite only. The browser tests run when
+started by hand (GitHub, Actions, Checks, Run workflow).
+
+App Hosting deploys a push to `main` straight away, whatever the checks say.
+To have only green commits reach the live site:
+
+1. Make a `release` branch from `main` and push it.
+2. Firebase console, App Hosting, backend `portal`, Settings, Deployment:
+   set the live branch to `release`.
+3. To ship: wait for the green tick on `main`, then merge `main` into
+   `release` and push.
+
+Leave it on `main` if one step per change matters more during the event.
+
 ## Before the event
 
 - [ ] Budget alert set.

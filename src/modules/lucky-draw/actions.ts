@@ -10,7 +10,8 @@ import { getData } from '@/data';
 import { requireAdminApi } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { newId } from '@/lib/ids';
-import { LIMITS, rateLimit } from '@/lib/rate-limit';
+import { LIMITS } from '@/lib/rate-limit';
+import { sharedRateLimit } from '@/lib/shared-rate-limit';
 import { plainText } from '@/lib/text';
 import { resolveEventNow } from '@/lib/time';
 import { SCREEN_KEYS } from '@/modules/big-screen/logic';
@@ -54,7 +55,7 @@ function done(): void {
 
 export async function drawLucky(formData: FormData): Promise<void> {
   const operator = await assertAdmin();
-  if (!rateLimit(`draw:${operator}`, LIMITS.luckyDraw).allowed) {
+  if (!(await sharedRateLimit(`draw:${operator}`, LIMITS.luckyDraw)).allowed) {
     throw new Error('Too many draws in a row. Wait a moment.');
   }
 
