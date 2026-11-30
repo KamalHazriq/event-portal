@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { AdminSidebarNav, AdminTabs } from './AdminNav';
+import { AdminPhoneSearch } from './AdminPhoneSearch';
 import { AdminSearch } from './AdminSearch';
 import { Icon } from './icons';
 
@@ -37,7 +38,8 @@ function SignOut({ operator }: { operator: string }) {
   return (
     <form method="post" action="/api/admin/sign-out" className="flex items-center gap-2">
       <span className="text-xs text-ink-soft">
-        Signed in as <span className="font-mono font-semibold text-ink">{operator}</span>
+        <span className="max-sm:sr-only">Signed in as </span>
+        <span className="font-mono font-semibold text-ink">{operator}</span>
       </span>
       <button
         type="submit"
@@ -50,32 +52,39 @@ function SignOut({ operator }: { operator: string }) {
   );
 }
 
-/** Phones and tablets: a sticky header with the tab row. Hidden from laptop width. */
+/**
+ * Phones and tablets: the name, sign out and search scroll away with the page,
+ * and only the tab row stays pinned at the top, so it never takes a third of
+ * the screen. Hidden from laptop width.
+ */
 export function AdminHeader({ shortName, operator, mark = null, hidden = [] }: Props) {
-  return (
-    <header
-      className={[
-        'sticky top-0 z-40 border-b border-line bg-canvas/95',
-        operator ? 'lg:hidden' : '',
-      ].join(' ')}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-2 pt-3">
-        <Brand shortName={shortName} mark={mark} />
-        {operator ? (
-          <SignOut operator={operator} />
-        ) : (
-          <Link href="/" className="text-xs font-semibold text-primary">
-            Back to the portal
-          </Link>
-        )}
-      </div>
+  const brandRow = (
+    <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-3">
+      <Brand shortName={shortName} mark={mark} />
       {operator ? (
-        <div className="px-4 pb-2">
-          <AdminSearch hidden={hidden} />
-        </div>
-      ) : null}
-      {operator ? <AdminTabs hidden={hidden} /> : null}
-    </header>
+        <SignOut operator={operator} />
+      ) : (
+        <Link href="/" className="text-xs font-semibold text-primary">
+          Back to the portal
+        </Link>
+      )}
+    </div>
+  );
+  if (!operator) {
+    return (
+      <header className="sticky top-0 z-40 border-b border-line bg-canvas/95">{brandRow}</header>
+    );
+  }
+  return (
+    <>
+      <header className="lg:hidden">
+        {brandRow}
+        <AdminPhoneSearch hidden={hidden} />
+      </header>
+      <div className="sticky top-0 z-40 border-b border-line bg-canvas/95 lg:hidden">
+        <AdminTabs hidden={hidden} />
+      </div>
+    </>
   );
 }
 

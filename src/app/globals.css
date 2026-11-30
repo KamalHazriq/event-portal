@@ -2051,6 +2051,12 @@ a.session-live.border {
 
 /* "That is me" on My points: a card per name with its initials, lifting a
  * little under the finger, and a pill that fills in on hover. */
+/* A photo on the wall whose comments are open takes the whole row, so the
+ * comment box has room on a phone, where photos sit two across. */
+.photo-card:has(details[open]) {
+  grid-column: 1 / -1;
+}
+
 .pick-me {
   display: flex;
   width: 100%;
@@ -2419,20 +2425,29 @@ select:focus-visible {
   background: color-mix(in srgb, var(--c-background) 70%, black);
 }
 
-/* -- Back and next buttons: one solid colour, the arrow part of the label,
- *    not a separate circle. */
-.nav-pill,
-.nav-step {
+/* -- Back and next buttons: one colour, the arrow part of the label, not a
+ *    separate circle. The back button is solid. Previous and next at the foot
+ *    of a page are outlined in the same blue, so the page's own action (rate,
+ *    comment) stays the one solid button down there. */
+.nav-pill {
   border-color: var(--c-primary);
   background: var(--c-primary);
   color: var(--c-primary-text);
 }
 .nav-pill:hover,
-.nav-step:hover,
-.nav-pill:focus-visible,
-.nav-step:focus-visible {
+.nav-pill:focus-visible {
   border-color: color-mix(in srgb, var(--c-primary) 82%, black);
   background: color-mix(in srgb, var(--c-primary) 82%, black);
+}
+.nav-step {
+  border: 2px solid var(--c-primary);
+  background: var(--c-surface);
+  color: var(--c-text);
+}
+.nav-step:hover,
+.nav-step:focus-visible {
+  border-color: var(--c-primary);
+  background: color-mix(in srgb, var(--c-primary) 14%, var(--c-surface));
 }
 .nav-pill,
 .nav-step {
@@ -2446,6 +2461,10 @@ select:focus-visible {
   background: color-mix(in srgb, var(--c-primary-text) 20%, transparent);
   color: inherit;
 }
+.nav-step .nav-arrow {
+  background: color-mix(in srgb, var(--c-primary) 18%, transparent);
+  color: var(--c-primary-ink);
+}
 .nav-pill .nav-arrow {
   width: 1.9rem;
   height: 1.9rem;
@@ -2453,13 +2472,6 @@ select:focus-visible {
 .nav-pill *,
 .nav-step * {
   text-decoration: none;
-}
-.nav-step :is(.text-ink, .text-ink-soft) {
-  color: inherit;
-}
-.nav-step .text-ink-soft {
-  /* Full strength: faded text on the blue fell below 4.5:1. */
-  opacity: 1;
 }
 /* A grid cell on a phone: never wider than the screen, the title truncates. */
 .nav-step {

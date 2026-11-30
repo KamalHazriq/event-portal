@@ -159,13 +159,15 @@ export function RuledFooter({ config }: { config: EventConfig }) {
   ];
 
   return (
-    <footer className="ruled-footer relative mt-20 overflow-hidden border-t border-line text-sm">
+    // On a phone the footer is short: the bottom bar already has the main pages,
+    // so the link columns show from tablet width up.
+    <footer className="ruled-footer relative mt-12 overflow-hidden border-t border-line text-sm sm:mt-20">
       <div aria-hidden="true" className="ruled-footer-glow" />
-      <div className={`${RULED_CONTAINER} relative py-14`}>
+      <div className={`${RULED_CONTAINER} relative py-8 sm:py-14`}>
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
             {branding.organisationLogoPath ? (
-              <span className="inline-flex rounded-lg bg-white px-3 py-2">
+              <span className="hidden rounded-lg bg-white px-3 py-2 sm:inline-flex">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={branding.organisationLogoPath}
@@ -174,7 +176,7 @@ export function RuledFooter({ config }: { config: EventConfig }) {
                 />
               </span>
             ) : null}
-            <p className="mt-5 font-display text-2xl font-medium leading-tight text-ink">
+            <p className="font-display text-2xl font-medium leading-tight text-ink sm:mt-5">
               {event.name}
             </p>
             <p className="mt-2 text-ink-soft">
@@ -195,9 +197,17 @@ export function RuledFooter({ config }: { config: EventConfig }) {
             ) : null}
           </div>
 
+          <p className="-mt-6 text-ink-soft sm:hidden">
+            {event.helpText || 'The registration desk, any time.'}{' '}
+            {config.info ? (
+              <Link href="/info" className="footer-link">
+                {config.info.title}
+              </Link>
+            ) : null}
+          </p>
           <FooterColumn title="Event" className={group} links={portalNavItems(config)} />
           <FooterColumn title="Taking part" className={group} links={takingPart} />
-          <div>
+          <div className="hidden sm:block">
             <FooterColumn title="Help" className={group} links={help} />
             <p className="mt-3 text-ink-soft">
               {event.helpText || 'The registration desk, any time.'}
@@ -233,7 +243,7 @@ function FooterColumn({
 }) {
   if (links.length === 0) return null;
   return (
-    <nav aria-label={title}>
+    <nav aria-label={title} className="hidden sm:block">
       <p className={className}>{title}</p>
       <ul className="mt-4 space-y-2.5">
         {links.map((item) => (
