@@ -43,7 +43,7 @@ export function UndoCheckInButton({
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="min-h-9 shrink-0 rounded border border-line px-3 py-1 text-sm font-semibold text-ink-soft hover:text-ink"
+        className="min-h-11 shrink-0 rounded border border-line px-3 py-1 text-sm font-semibold text-ink-soft hover:text-ink"
       >
         Undo
       </button>
@@ -61,14 +61,14 @@ export function UndoCheckInButton({
         type="button"
         disabled={busy}
         onClick={() => void undo()}
-        className="min-h-9 rounded bg-live px-3 py-1 text-sm font-bold text-canvas disabled:opacity-60"
+        className="min-h-11 rounded bg-live px-3 py-1 text-sm font-bold text-canvas disabled:opacity-60"
       >
         Yes
       </button>
       <button
         type="button"
         onClick={() => setConfirming(false)}
-        className="min-h-9 rounded border border-line px-3 py-1 text-sm font-semibold text-ink"
+        className="min-h-11 rounded border border-line px-3 py-1 text-sm font-semibold text-ink"
       >
         No
       </button>

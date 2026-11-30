@@ -73,7 +73,7 @@ export function WhenPicker({ timezone }: { timezone: string }) {
               if (input.current) input.current.value = localIn(q.minutes, timezone);
               setLater(true);
             }}
-            className="min-h-10 rounded-full border border-line px-4 text-sm font-semibold text-ink hover:border-primary"
+            className="min-h-11 rounded-full border border-line px-4 text-sm font-semibold text-ink hover:border-primary"
           >
             {q.label}
           </button>

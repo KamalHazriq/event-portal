@@ -38,7 +38,7 @@ export function PhotoField({ label = 'Photo' }: { label?: string }) {
         type="file"
         accept="image/*"
         onChange={(e) => void choose(e.target.files?.[0])}
-        className="mt-1 block w-full text-sm text-ink file:mr-3 file:min-h-10 file:rounded-lg file:border file:border-line file:bg-canvas file:px-3 file:font-semibold file:text-ink"
+        className="mt-1 block w-full text-sm text-ink file:mr-3 file:min-h-11 file:rounded-lg file:border file:border-line file:bg-canvas file:px-3 file:font-semibold file:text-ink"
       />
       {value ? <span className="mt-1 block text-xs text-success">Photo ready.</span> : null}
       {problem ? <span className="mt-1 block text-xs text-warning">{problem}</span> : null}

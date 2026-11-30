@@ -164,7 +164,8 @@
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--c-primary);
+    /* The text tint, never the raw blue: the raw blue is under 4.5:1 on the dark theme. */
+    color: var(--c-primary-ink);
   }
 
   .eyebrow::before {
@@ -2124,6 +2125,33 @@ a.session-live.border {
 select option {
   background-color: var(--c-surface);
   color: var(--c-text);
+}
+
+/* The edge of a text box or list box: 3:1 against the card (WCAG 1.4.11).
+ * The ordinary border colour is for dividing lines and is too faint to show
+ * where a box starts. Only boxes drawn with a border, and only at rest:
+ * hover and focus keep their own colours. Outside any layer on purpose, so
+ * it wins over the border-line utility. */
+:where(
+    input:not(
+      [type='checkbox'],
+      [type='radio'],
+      [type='submit'],
+      [type='button'],
+      [type='reset'],
+      [type='file'],
+      [type='range'],
+      [type='color'],
+      [type='hidden'],
+      [type='image']
+    ),
+    textarea,
+    select
+  ).border:not(:focus):not(:hover) {
+  border-color: var(
+    --c-field-border,
+    color-mix(in srgb, var(--c-text-muted) 60%, var(--c-surface))
+  );
 }
 
 /* Dropdowns: one look everywhere, with a chevron and a clear focus ring. */

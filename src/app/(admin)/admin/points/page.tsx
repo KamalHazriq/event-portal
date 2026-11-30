@@ -161,7 +161,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
                   <input type="hidden" name="id" value={b.id} />
                   <button
                     type="submit"
-                    className="min-h-9 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:border-primary"
+                    className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:border-primary"
                   >
                     Remove
                   </button>

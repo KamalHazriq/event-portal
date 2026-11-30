@@ -96,7 +96,7 @@ export default async function ScreensaverPage({
                   <button
                     type="submit"
                     disabled={missing === 0}
-                    className="min-h-10 rounded-lg bg-primary px-4 text-sm font-bold text-on-primary disabled:opacity-50"
+                    className="min-h-11 rounded-lg bg-primary px-4 text-sm font-bold text-on-primary disabled:opacity-50"
                   >
                     {missing === 0 ? 'All added' : `Add ${missing} riddles`}
                   </button>
@@ -114,7 +114,7 @@ export default async function ScreensaverPage({
               <input type="hidden" name="on" value={content.liveFacts ? 'no' : 'yes'} />
               <button
                 type="submit"
-                className="min-h-10 rounded-lg border border-line px-4 text-sm font-bold text-ink"
+                className="min-h-11 rounded-lg border border-line px-4 text-sm font-bold text-ink"
               >
                 {content.liveFacts ? 'On: turn off' : 'Off: turn on'}
               </button>
@@ -221,7 +221,7 @@ export default async function ScreensaverPage({
                   <div className="flex gap-2 sm:col-span-3">
                     <button
                       type="submit"
-                      className="min-h-10 rounded-lg bg-primary px-4 font-bold text-on-primary"
+                      className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary"
                     >
                       Save
                     </button>
@@ -231,7 +231,7 @@ export default async function ScreensaverPage({
                   <input type="hidden" name="id" value={lead.id} />
                   <button
                     type="submit"
-                    className="min-h-10 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
+                    className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-ink"
                   >
                     Remove {lead.name}
                   </button>

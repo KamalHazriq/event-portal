@@ -25,7 +25,7 @@ const BUTTON =
   'min-h-11 rounded-lg border border-line bg-surface px-4 font-semibold text-ink hover:border-primary';
 const PRIMARY = 'min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary';
 const LINK =
-  'inline-flex min-h-9 items-center rounded-lg border border-line bg-canvas px-3 text-sm font-semibold text-primary no-underline hover:border-primary';
+  'inline-flex min-h-11 items-center rounded-lg border border-line bg-canvas px-3 text-sm font-semibold text-primary no-underline hover:border-primary';
 
 const plus = (clock: string, minutes: number): string => {
   const [h = 0, m = 0] = clock.split(':').map(Number);

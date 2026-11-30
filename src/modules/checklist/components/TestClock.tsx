@@ -144,7 +144,7 @@ export function TestClock({ sessions, allowed }: { sessions: ClockSession[]; all
               <button
                 type="submit"
                 disabled={!allowed}
-                className="min-h-10 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:border-primary disabled:opacity-50"
+                className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:border-primary disabled:opacity-50"
               >
                 {jump.label}
               </button>
@@ -160,7 +160,7 @@ export function TestClock({ sessions, allowed }: { sessions: ClockSession[]; all
             href={link.href}
             target="_blank"
             rel="noopener"
-            className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-line bg-canvas px-3 text-sm font-semibold text-primary no-underline hover:border-primary"
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-line bg-canvas px-3 text-sm font-semibold text-primary no-underline hover:border-primary"
           >
             {link.label}
             <span aria-hidden="true">↗</span>

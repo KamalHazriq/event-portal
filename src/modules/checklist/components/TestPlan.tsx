@@ -233,7 +233,7 @@ export function TestPlan({ parts: allParts }: { parts: Part[] }) {
                           <span className="mt-2 flex flex-wrap gap-2 print:hidden">
                             {step.links.map((link) => {
                               const className =
-                                'inline-flex min-h-9 items-center gap-1 rounded-lg border border-line bg-canvas px-3 text-sm font-semibold text-primary no-underline hover:border-primary';
+                                'inline-flex min-h-11 items-center gap-1 rounded-lg border border-line bg-canvas px-3 text-sm font-semibold text-primary no-underline hover:border-primary';
                               // Anchors stay on this page; everything else opens beside it.
                               if (link.href.startsWith('#')) {
                                 return (
