@@ -6,7 +6,8 @@ import { cache } from 'react';
 
 import { getData, type Attendee } from '@/data';
 import { getEventConfig } from '@/lib/config';
-import { localDateTimeToInstant } from '@/lib/time';
+import { localDateTimeToInstant, wallClockInZone } from '@/lib/time';
+import { isPhotoSession } from '@/modules/photos/social';
 import { currentDeviceId } from '@/modules/backup/server';
 
 import {
@@ -96,13 +97,20 @@ async function computeScoreboard(): Promise<Scoreboard> {
       attendeeId: f.attendeeId,
     })),
     pollVotes: voteLists.flat().map((v) => ({ pollId: v.pollId, deviceId: v.deviceId })),
-    photos: photos.map((p) => ({ id: p.id, deviceId: p.deviceId })),
+    photos: photos.map((p) => ({
+      id: p.id,
+      deviceId: p.deviceId,
+      day: wallClockInZone(config.event.timezone, new Date(p.createdAt)).date,
+    })),
     questions: questionLists
       .flat()
       .filter((q) => q.status !== 'hidden')
-      .map((q) => ({ id: q.id, deviceId: q.deviceId })),
+      .map((q) => ({ id: q.id, deviceId: q.deviceId, sessionId: q.sessionId })),
     reactions,
-    comments: comments.map((c) => ({ id: c.id, deviceId: c.deviceId })),
+    // Comments on talks only: a comment under a photo is not a talk comment.
+    comments: comments
+      .filter((c) => !isPhotoSession(c.sessionId))
+      .map((c) => ({ id: c.id, deviceId: c.deviceId, sessionId: c.sessionId })),
     bonus: parseBonus(bonusRaw),
   });
 

@@ -5,7 +5,9 @@ import { AutoRefresh } from '@/components/AutoRefresh';
 import { getData } from '@/data';
 import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
-import { controlPoll, createPoll, loadPollsFromConfig } from '@/modules/backup/actions';
+import { controlPoll, createPoll, editPoll, loadPollsFromConfig } from '@/modules/backup/actions';
+import { scheduledPollTimes } from '@/modules/backup/poll-schedule-server';
+import { formatClock, formatShortDate } from '@/lib/time';
 import { BackupSwitch } from '@/modules/backup/BackupSwitch';
 import { readBackupMode } from '@/modules/backup/server';
 import { PollResultsView } from '@/modules/polls/components/PollResultsView';
@@ -37,7 +39,15 @@ export default async function PollsAdminPage() {
   if (!config.features.polls) notFound();
 
   const data = getData();
-  const [backupOn, polls] = await Promise.all([readBackupMode(), data.polls.list()]);
+  const [backupOn, polls, schedule] = await Promise.all([
+    readBackupMode(),
+    data.polls.list(),
+    scheduledPollTimes(),
+  ]);
+  const tz = config.event.timezone;
+  /** "Tue 15 Dec, 2:30 pm" from a local "2026-12-15T14:30". */
+  const when = (local: string) =>
+    `${formatShortDate(local.slice(0, 10), tz)}, ${formatClock(local.slice(11, 16))}`;
   const allVotes = await Promise.all(polls.map((poll) => data.polls.votes(poll.id)));
   const results = polls.map((poll, i) => tallyPoll(poll, allVotes[i] ?? []));
   // Nothing is anonymous: who voted, and for what.
@@ -85,10 +95,17 @@ export default async function PollsAdminPage() {
       <div>
         <h1 className="text-2xl font-bold text-ink">Polls</h1>
         <p className="mt-1 text-ink-soft">
-          The portal&apos;s own polls, for when Slido is unavailable. One poll is open at a time,
-          and each phone answers once.
+          Quick polls in the portal, as well as Slido. One poll is open at a time, and each phone
+          answers once. Opening a poll, by hand or at a set time, sends an alert to every phone with
+          alerts on.
         </p>
       </div>
+
+      <p className={cardClass('text-sm text-ink')}>
+        <strong>Suggested: 2 or 3 polls a day</strong>, about 8 over the event: one after a big talk
+        or breakout, and a light one at dinner. Each one sends an alert, and more than that makes
+        people turn alerts off.
+      </p>
 
       <BackupSwitch on={backupOn} />
 
@@ -130,6 +147,14 @@ export default async function PollsAdminPage() {
                   {STATUS[poll.status]}. {r?.voters ?? 0} answered.{' '}
                   {poll.revealed ? 'Results are showing.' : 'Results are hidden from the room.'}
                 </p>
+                {schedule.get(poll.id) && poll.status === 'draft' ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-primary/10 px-3 py-2 text-sm text-ink">
+                    <span>
+                      Opens by itself at <strong>{when(schedule.get(poll.id) ?? '')}</strong>
+                    </span>
+                    {button(poll.id, 'unschedule', 'Cancel the timer')}
+                  </div>
+                ) : null}
 
                 <div className="mt-3 flex-1">
                   {r ? <PollResultsView kind={poll.kind} results={r} /> : null}
@@ -163,6 +188,23 @@ export default async function PollsAdminPage() {
                   {button(poll.id, 'screen', 'Put on the big screen')}
                 </div>
 
+                {poll.status === 'draft' && (r?.voters ?? 0) === 0 ? (
+                  <details className="mt-3 rounded-lg border border-line p-3">
+                    <summary className="cursor-pointer text-sm font-semibold text-ink">
+                      Edit, or set a time to open
+                    </summary>
+                    <PollFields
+                      action={editPoll}
+                      id={poll.id}
+                      question={poll.question}
+                      kind={poll.kind}
+                      options={poll.options.join('\n')}
+                      openAt={schedule.get(poll.id) ?? ''}
+                      submit="Save changes"
+                    />
+                  </details>
+                ) : null}
+
                 {poll.status !== 'open' ? (
                   <details className="mt-3">
                     <summary className="cursor-pointer text-sm font-semibold text-ink-soft">
@@ -195,45 +237,84 @@ export default async function PollsAdminPage() {
 
       <section className={cardClass()}>
         <h2 className="text-lg font-bold text-ink">Write a new poll</h2>
-        <form action={createPoll} className="mt-3 space-y-3">
-          <FormPending label="Saving the poll" />
-          <label className="block text-sm font-semibold text-ink">
-            Question
-            <input
-              name="question"
-              type="text"
-              required
-              maxLength={MAX_POLL_QUESTION}
-              className={fieldClass('mt-1 block w-full font-normal')}
-            />
-          </label>
-          <label className="block text-sm font-semibold text-ink">
-            Type
-            <select
-              name="kind"
-              defaultValue="single"
-              className={fieldClass('mt-1 block w-full font-normal sm:w-auto')}
-            >
-              {POLL_KINDS.map((kind) => (
-                <option key={kind} value={kind}>
-                  {POLL_KIND_LABEL[kind]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-sm font-semibold text-ink">
-            Choices, one per line ({MIN_OPTIONS} to {MAX_OPTIONS}). Leave empty for a word cloud.
-            <textarea
-              name="options"
-              rows={4}
-              className={fieldClass('mt-1 block w-full py-2 font-normal')}
-            />
-          </label>
-          <button type="submit" className={buttonClass('primary', 'md')}>
-            Add the poll
-          </button>
-        </form>
+        <PollFields action={createPoll} submit="Add the poll" />
       </section>
     </div>
+  );
+}
+
+/** The fields of a poll, for writing a new one and for editing one not yet opened. */
+function PollFields({
+  action,
+  submit,
+  id,
+  question = '',
+  kind = 'single',
+  options = '',
+  openAt = '',
+}: {
+  action: (formData: FormData) => Promise<void>;
+  submit: string;
+  id?: string;
+  question?: string;
+  kind?: (typeof POLL_KINDS)[number];
+  options?: string;
+  openAt?: string;
+}) {
+  return (
+    <form action={action} className="mt-3 space-y-3">
+      <FormPending label="Saving the poll" />
+      {id ? <input type="hidden" name="id" value={id} /> : null}
+      <label className="block text-sm font-semibold text-ink">
+        Question
+        <input
+          name="question"
+          type="text"
+          required
+          defaultValue={question}
+          maxLength={MAX_POLL_QUESTION}
+          className={fieldClass('mt-1 block w-full font-normal')}
+        />
+      </label>
+      <label className="block text-sm font-semibold text-ink">
+        Type
+        <select
+          name="kind"
+          defaultValue={kind}
+          className={fieldClass('mt-1 block w-full font-normal sm:w-auto')}
+        >
+          {POLL_KINDS.map((k) => (
+            <option key={k} value={k}>
+              {POLL_KIND_LABEL[k]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block text-sm font-semibold text-ink">
+        Choices, one per line ({MIN_OPTIONS} to {MAX_OPTIONS}). Leave empty for a word cloud.
+        <textarea
+          name="options"
+          rows={4}
+          defaultValue={options}
+          className={fieldClass('mt-1 block w-full py-2 font-normal')}
+        />
+      </label>
+      <label className="block text-sm font-semibold text-ink">
+        Open by itself at (optional, event time)
+        <input
+          name="openAt"
+          type="datetime-local"
+          defaultValue={openAt}
+          className={fieldClass('mt-1 block w-full font-normal sm:w-auto')}
+        />
+        <span className="mt-1 block font-normal text-ink-soft">
+          Leave empty to open it by hand. At that time it opens, closes any other open poll, and
+          sends the alert.
+        </span>
+      </label>
+      <button type="submit" className={buttonClass('primary', 'md')}>
+        {submit}
+      </button>
+    </form>
   );
 }

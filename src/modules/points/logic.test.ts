@@ -11,6 +11,7 @@ import {
   type ScorePerson,
   type ScoreSources,
   findByName,
+  PHOTOS_PER_DAY,
   leaderboardView,
   type PersonRow,
 } from './logic';
@@ -73,13 +74,42 @@ describe('computeScores', () => {
     expect(scores.get('a')?.counts).toMatchObject({ joined: 1, poll: 1 });
   });
 
-  it('caps photos and questions', () => {
+  it('counts up to four photos on each day', () => {
     const scores = computeScores({
       ...empty,
       links: [{ deviceId: 'p', attendeeId: 'a' }],
-      photos: Array.from({ length: 10 }, (_, i) => ({ id: `ph${i}`, deviceId: 'p' })),
+      photos: [
+        ...Array.from({ length: 10 }, (_, i) => ({
+          id: `d1-${i}`,
+          deviceId: 'p',
+          day: '2026-12-14',
+        })),
+        ...Array.from({ length: 2 }, (_, i) => ({
+          id: `d2-${i}`,
+          deviceId: 'p',
+          day: '2026-12-15',
+        })),
+      ],
     });
-    expect(scores.get('a')?.counts.photo).toBe(4);
+    expect(scores.get('a')?.counts.photo).toBe(PHOTOS_PER_DAY + 2);
+  });
+
+  it('counts one question and one comment per talk, however many are sent', () => {
+    const scores = computeScores({
+      ...empty,
+      links: [{ deviceId: 'p', attendeeId: 'a' }],
+      questions: [
+        { id: 'q1', deviceId: 'p', sessionId: 's1' },
+        { id: 'q2', deviceId: 'p', sessionId: 's1' },
+        { id: 'q3', deviceId: 'p', sessionId: 's2' },
+      ],
+      comments: Array.from({ length: 12 }, (_, i) => ({
+        id: `c${i}`,
+        deviceId: 'p',
+        sessionId: `s${(i % 6) + 1}`,
+      })),
+    });
+    expect(scores.get('a')?.counts).toMatchObject({ question: 2, comment: 6 });
   });
 
   it('counts reacting once per talk, and approved comments', () => {

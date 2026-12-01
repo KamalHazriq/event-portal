@@ -11,8 +11,8 @@ import { cookies, headers } from 'next/headers';
 import { DEVICE_COOKIE, readDeviceId } from '@/lib/device';
 import { LIMITS, rateLimit } from '@/lib/rate-limit';
 import { findByName } from '@/modules/points/logic';
-import { CAPS, POINT_LABELS, POINTS, type PointKind } from '@/modules/points/logic';
-import { formatClock, formatShortDate } from '@/lib/time';
+import { POINT_LABELS, POINT_RULES, POINTS, type PointKind } from '@/modules/points/logic';
+import { formatClock, formatShortDate, resolveEventNow } from '@/lib/time';
 import {
   attendanceRules,
   currentPlayer,
@@ -23,6 +23,10 @@ import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { InstallApp } from '@/components/InstallApp';
 import { FormPending } from '@/components/FormPending';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { readBackupMode } from '@/modules/backup/server';
+import { PointsTips } from '@/modules/points/components/PointsTips';
+import { tipsFor } from '@/modules/points/tips-server';
+import { pageNowParam } from '@/lib/test-clock-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -86,6 +90,18 @@ export default async function MyPointsPage({
         }),
       )
     : null;
+  // The suggestions, without the rank: this page already leads with it.
+  const tips = me
+    ? (
+        await tipsFor(
+          me,
+          resolveEventNow({
+            timezone: config.event.timezone,
+            overrideParam: await pageNowParam(null),
+          }),
+        ).catch(() => [])
+      ).filter((t) => t.key !== 'rank')
+    : [];
   const score = me ? board?.scores.get(me.id) : undefined;
   const row = me ? board?.people.find((p) => p.attendeeId === me.id) : undefined;
 
@@ -106,6 +122,7 @@ export default async function MyPointsPage({
   const choices = searching && !tooManyFinds ? findByName(await data.attendees.list(), typed) : [];
   const taken = !me && state === 'taken' && who ? await data.attendees.get(who.slice(0, 64)) : null;
 
+  const backupOn = await readBackupMode().catch(() => false);
   // Only what is switched on is worth offering.
   // Arriving has its own card above, day by day, so it is not listed twice.
   const offered = EARN_ORDER.filter(
@@ -115,7 +132,11 @@ export default async function MyPointsPage({
       (kind !== 'feedback' || config.features.feedback) &&
       (kind !== 'poll' || config.features.polls) &&
       (kind !== 'photo' || config.features.photoWall) &&
-      (kind !== 'question' || config.features.qa) &&
+      // The portal's own Q&A is only open in backup mode (Slido is down). While
+      // Slido runs, questions there earn nothing here, so the row is left off,
+      // unless this person already has some from an earlier switch.
+      (kind !== 'question' ||
+        (config.features.qa && (backupOn || (score?.counts.question ?? 0) > 0))) &&
       (kind !== 'reaction' || config.features.reactions) &&
       (kind !== 'comment' || config.features.comments),
   );
@@ -324,6 +345,8 @@ export default async function MyPointsPage({
         </section>
       )}
 
+      <PointsTips tips={tips} />
+
       <section aria-labelledby="attend" className={cardClass('rounded-2xl p-5')}>
         <h2 id="attend" className="text-lg font-bold text-ink">
           Come every day: points for arriving
@@ -379,13 +402,18 @@ export default async function MyPointsPage({
         <ul className="stagger mt-3 grid gap-2 sm:grid-cols-2">
           {offered.map((kind) => {
             const done = score?.counts[kind] ?? 0;
-            const cap = CAPS[kind];
+            const rule = POINT_RULES[kind];
             return (
               <li key={kind} className={cardClass('flex items-center justify-between gap-3 p-3')}>
                 <span className="min-w-0">
                   <span className="block font-semibold text-ink">{POINT_LABELS[kind]}</span>
                   <span className="block text-sm text-ink-soft">
-                    {me ? `Done ${done}${cap ? ` of ${cap}` : ''}` : cap ? `Up to ${cap}` : ''}
+                    {[
+                      me ? `Done ${done}` : null,
+                      rule ? rule.charAt(0).toUpperCase() + rule.slice(1) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                 </span>
                 <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 font-bold tabular-nums text-primary">

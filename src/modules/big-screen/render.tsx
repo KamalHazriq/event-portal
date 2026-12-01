@@ -16,6 +16,7 @@ import { readNowParam } from '@/modules/schedule/logic';
 import { ScreenFrame } from './components/ScreenFrame';
 import { loadScreenReactions, loadScreenView, readScreenSettings } from './load';
 import { clockFromMinutes, type ScreenView } from './logic';
+import { dispatchDuePolls } from '@/modules/backup/poll-schedule-server';
 
 export async function renderScreen(options: {
   /** A fixed view, or null to follow whatever the MC picked. */
@@ -40,6 +41,7 @@ export async function renderScreen(options: {
   after(() => runFeedbackNudges(now).catch(() => 0));
   // And the scheduled reminders, in case the scheduler is not set up.
   after(() => dispatchDueReminders().catch(() => 0));
+  after(() => dispatchDuePolls().catch(() => 0));
   const settings = await readScreenSettings();
   // Announcements stay on phones: the projector is left as a calm screen.
   const [payload, reactions] = await Promise.all([

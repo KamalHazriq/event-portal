@@ -27,6 +27,9 @@ import {
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { InstallApp } from '@/components/InstallApp';
 import { buttonClass, cardClass } from '@/components/ui/classes';
+import { PointsTips } from '@/modules/points/components/PointsTips';
+import { tipsFor } from '@/modules/points/tips-server';
+import { currentPlayer } from '@/modules/points/server';
 
 // What this page shows depends on the current time, so it is never cached.
 export const dynamic = 'force-dynamic';
@@ -70,6 +73,11 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
       : (focusDay?.sessions ?? [])
   ).slice(0, HOME_SESSIONS);
 
+  // What this person can still do for points today (only what applies).
+  const tips = config.features.leaderboard
+    ? await tipsFor(await currentPlayer(), now).catch(() => [])
+    : [];
+
   if (usesRuledLayout(await readStyle())) {
     return (
       <>
@@ -82,6 +90,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
           eventFeedbackOpen={eventFeedbackOpen}
           eventFeedbackHref={`/feedback/${EVENT_FORM_SLUG}${linkSuffix}`}
           pollOpen={pollOpen}
+          tips={tips}
         />
       </>
     );
@@ -93,6 +102,8 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
       <AutoRefresh enabled={!now.isOverride} />
 
       <DevTimeNotice now={now} timezone={config.event.timezone} />
+
+      <PointsTips tips={tips} />
 
       {/*
         Phones get one column in reading order: the event, what is on, the
