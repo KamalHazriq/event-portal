@@ -169,6 +169,9 @@ export function RuledFooter({ config }: { config: EventConfig }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={branding.organisationLogoPath}
+                  // Hidden on phones and at the foot of the page: lazy.
+                  loading="lazy"
+                  decoding="async"
                   alt={branding.organisationName || 'Organiser logo'}
                   className="h-8 w-auto"
                 />

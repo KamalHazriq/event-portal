@@ -3,6 +3,7 @@
  * the phone's device id inside a route handler.
  */
 import { cookies } from 'next/headers';
+import { cache } from 'react';
 
 import { getData } from '@/data';
 import { getEventConfig } from '@/lib/config';
@@ -79,17 +80,24 @@ export async function startFreshDevice(): Promise<void> {
 export async function portalPollsAvailable(): Promise<boolean> {
   if (!getEventConfig().features.polls) return false;
   if (await readBackupMode().catch(() => false)) return true;
-  const polls = await getData()
-    .polls.list()
-    .catch(() => []);
+  const polls = await pollsThisRequest();
   return polls.some((p) => p.status === 'open' || (p.status === 'closed' && p.revealed));
 }
+
+/**
+ * The poll list, read once per page view: the header, the page and the home
+ * layout all ask, and a hundred phones opening Home should not mean three
+ * database reads each.
+ */
+export const pollsThisRequest = cache(async () =>
+  getData()
+    .polls.list()
+    .catch(() => []),
+);
 
 /** The poll that is open right now, if any. */
 export async function openPoll() {
   if (!getEventConfig().features.polls) return null;
-  const polls = await getData()
-    .polls.list()
-    .catch(() => []);
+  const polls = await pollsThisRequest();
   return polls.find((p) => p.status === 'open') ?? null;
 }

@@ -40,8 +40,11 @@ function send(bytes: Uint8Array, approved: boolean, saveAs: string | null = null
         ? { 'Content-Disposition': `attachment; filename="power-summit-${saveAs.slice(0, 8)}.jpg"` }
         : {}),
       'X-Content-Type-Options': 'nosniff',
-      // Short, so a photo rejected after approval disappears within minutes.
-      'Cache-Control': approved ? 'public, max-age=300' : 'private, no-store',
+      // A photo never changes once sent, so each phone keeps its copy for a day:
+      // the photo wall and the projector slideshow stop downloading it again.
+      // Private, so no shared cache holds it. A photo rejected later drops out
+      // of every list at once, so nothing asks for the kept copy again.
+      'Cache-Control': approved ? 'private, max-age=86400' : 'private, no-store',
     },
   });
 }
