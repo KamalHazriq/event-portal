@@ -147,7 +147,22 @@ model Photo {
   reviewedAt DateTime?
   reviewedBy String    @default("")
 
+  likes PhotoLike[]
+
   @@index([status, createdAt])
+  @@index([deviceId])
+}
+
+/// One phone liking one photo, once: the key makes a second like impossible,
+/// even from two server copies at the same moment.
+model PhotoLike {
+  photoId  String
+  deviceId String
+  at       DateTime @default(now())
+
+  photo Photo @relation(fields: [photoId], references: [id], onDelete: Cascade)
+
+  @@id([photoId, deviceId])
   @@index([deviceId])
 }
 

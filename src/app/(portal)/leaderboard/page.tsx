@@ -21,7 +21,13 @@ export default async function LeaderboardPage({
   const config = getEventConfig();
   if (!config.features.leaderboard) notFound();
 
-  const [board, me, params] = await Promise.all([loadScoreboard(), currentPlayer(), searchParams]);
+  // The shared copy (a few seconds old at most): every phone here refreshes
+  // every 20 seconds, and each fresh count is a dozen database reads.
+  const [board, me, params] = await Promise.all([
+    loadScoreboard({ shared: true }),
+    currentPlayer(),
+    searchParams,
+  ]);
   // Everyone with points, in order. Ties share a rank. The short view is the top
   // ten plus your own part of the list; ?all=1 shows everyone.
   const showAll = params.all === '1';

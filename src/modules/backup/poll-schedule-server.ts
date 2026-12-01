@@ -25,7 +25,9 @@ export async function openPollNow(id: string): Promise<boolean> {
   await data.settings.remove(POLL_OPEN_PREFIX + id).catch(() => false);
   const poll = await data.polls.get(id);
   if (poll) {
-    pushToAll({
+    // Waited for: the hosting may pause a server once it has answered, which
+    // would cut a send still running in the background short.
+    await pushToAll({
       title: `${getEventConfig().event.shortName}: a poll is open`,
       body: poll.question,
       url: '/poll',

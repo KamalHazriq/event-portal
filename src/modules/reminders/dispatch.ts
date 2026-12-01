@@ -15,6 +15,7 @@ import {
   parseReminders,
   REMINDERS_KEY,
   REMINDERS_PING_KEY,
+  REMINDER_SENT_PREFIX,
   type Reminder,
 } from './logic';
 
@@ -50,11 +51,22 @@ export async function dispatchDueReminders(now: Date = new Date()): Promise<numb
     const due = dueReminders(list, now, (local) => localDateTimeToInstant(local, timezone));
     if (due.length === 0) return 0;
 
-    // Mark first, then send.
-    const ids = new Set(due.map((r) => r.id));
-    await saveReminders(list.map((r) => (ids.has(r.id) ? { ...r, sentAt: now.toISOString() } : r)));
-    // Posted just like one sent by hand: a banner for everyone, a notification.
+    // Claim each one first: the cron job and the big screen can both get here
+    // in the same second, on different server copies, and only the copy whose
+    // claim succeeds sends it.
+    const mine: typeof due = [];
     for (const r of due) {
+      if (await settings.claim(`${REMINDER_SENT_PREFIX}${r.id}`, now.toISOString())) mine.push(r);
+    }
+    if (mine.length === 0) return 0;
+    // Shown as sent on the Announce page.
+    const ids = new Set(mine.map((r) => r.id));
+    const fresh = await loadReminders();
+    await saveReminders(
+      fresh.map((r) => (ids.has(r.id) ? { ...r, sentAt: now.toISOString() } : r)),
+    );
+    // Posted just like one sent by hand: a banner for everyone, a notification.
+    for (const r of mine) {
       await publishAnnouncement({
         text: r.text,
         href: r.href ?? '',
@@ -64,7 +76,7 @@ export async function dispatchDueReminders(now: Date = new Date()): Promise<numb
         operator: 'scheduled',
       }).catch(() => null);
     }
-    return due.length;
+    return mine.length;
   } finally {
     running = false;
   }

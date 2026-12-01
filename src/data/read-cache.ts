@@ -14,6 +14,17 @@ import type { DataAdapter } from './adapter';
 import type { Setting } from './types';
 
 export const SETTINGS_TTL_MS = 2_000;
+
+/**
+ * Settings rows that hold pictures (up to about a megabyte each). They are
+ * kept out of the shared copy every page reads, and read one at a time.
+ * Checked against the modules' own prefixes in read-cache.test.ts.
+ */
+export const LARGE_SETTING_PREFIXES = ['doorGift.image.', 'loop.photo.'] as const;
+
+export function isLargeSetting(key: string): boolean {
+  return LARGE_SETTING_PREFIXES.some((p) => key.startsWith(p));
+}
 export const DEPARTMENTS_TTL_MS = 10_000;
 
 type Entry<T> = { value: Promise<T>; at: number };
@@ -42,7 +53,10 @@ export function withReadCache(
 ): DataAdapter {
   const allSettings = (): Promise<Map<string, Setting>> => {
     if (state.settings && now() - state.settings.at < SETTINGS_TTL_MS) return state.settings.value;
-    const value = inner.settings.getAll().then((rows) => new Map(rows.map((r) => [r.key, r])));
+    // The pictures stay out of the shared copy: they are read one at a time.
+    const value = inner.settings
+      .getAll({ excludePrefixes: LARGE_SETTING_PREFIXES })
+      .then((rows) => new Map(rows.map((r) => [r.key, r])));
     // A failed read is not kept, so the next request tries again.
     value.catch(() => {
       if (state.settings?.value === value) state.settings = null;
@@ -63,10 +77,21 @@ export function withReadCache(
     settings: {
       ...inner.settings,
       async get(key) {
+        if (isLargeSetting(key)) return inner.settings.get(key);
         return (await allSettings()).get(key)?.value ?? null;
       },
-      async getAll() {
-        return [...(await allSettings()).values()];
+      async getAll(query) {
+        // A prefix is a targeted, fresh read: straight to the store.
+        if (query?.prefix) return inner.settings.getAll(query);
+        const rows = [...(await allSettings()).values()];
+        const skip = query?.excludePrefixes ?? [];
+        return skip.length ? rows.filter((r) => !skip.some((p) => r.key.startsWith(p))) : rows;
+      },
+      async claim(key, value) {
+        clearSettings();
+        const won = await inner.settings.claim(key, value);
+        clearSettings();
+        return won;
       },
       async set(key, value) {
         clearSettings();

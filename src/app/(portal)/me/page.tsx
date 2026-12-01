@@ -71,7 +71,9 @@ export default async function MyPointsPage({
   const { state, find, who, wrong } = await searchParams;
   const message = wrong ? MESSAGES['taken-wrong'] : state ? MESSAGES[state] : undefined;
   const me = await currentPlayer();
-  const board = me ? await loadScoreboard() : null;
+  // Fresh right after joining or acting (the page says what happened), so the
+  // new points show; otherwise the shared copy, a few seconds old at most.
+  const board = me ? await loadScoreboard({ shared: !state && !wrong }) : null;
   const rules = await attendanceRules();
   // This person's own scan each day, early or not, for the arrival card.
   const myArrivals = me

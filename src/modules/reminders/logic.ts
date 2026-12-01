@@ -5,6 +5,8 @@
  */
 export const REMINDERS_KEY = 'team.reminders';
 export const REMINDERS_PING_KEY = 'team.reminders.lastRun';
+/** One per reminder sent: claimed before sending, so only one server copy sends it. */
+export const REMINDER_SENT_PREFIX = 'team.reminders.sent.';
 
 /** A reminder this much late (the scheduler was down) is marked missed, not sent. */
 export const LATE_GRACE_MS = 3 * 60 * 60 * 1000;
