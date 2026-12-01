@@ -40,6 +40,8 @@ import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { isDivision, shortDepartment } from '@/lib/departments';
 import { InstallApp } from '@/components/InstallApp';
 import { buttonClass, capsLabelClass, cardClass } from '@/components/ui/classes';
+import { PointsTips } from '@/modules/points/components/PointsTips';
+import type { Tip } from '@/modules/points/tips';
 
 const SECTION = 'pt-16 pb-12 lg:pt-24 lg:pb-16';
 const H2 = 'font-display text-display-sm font-medium leading-[1.1] text-ink sm:text-display-lg';
@@ -99,6 +101,7 @@ export async function RuledHome({
   eventFeedbackHref,
   pollOpen,
   notice,
+  tips = [],
 }: {
   config: EventConfig;
   now: EventNow;
@@ -108,6 +111,8 @@ export async function RuledHome({
   pollOpen: boolean;
   /** The test clock notice, shown under the live panel rather than over the hero. */
   notice?: React.ReactNode;
+  /** What this person can still do for points today. */
+  tips?: Tip[];
 }) {
   const { event, features, branding } = config;
   const data = getData();
@@ -493,6 +498,8 @@ export async function RuledHome({
           </span>
         </Link>
       ) : null}
+
+      <PointsTips tips={tips} className="mt-6" />
 
       {/* Do this once: stands out from the rest of the page. Side by side on a laptop. */}
       <section

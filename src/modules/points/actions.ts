@@ -118,16 +118,32 @@ export async function addBonus(formData: FormData): Promise<void> {
   const typed = plainText(String(formData.get('person') ?? ''), 160);
   const staffNo = (/\(([^()]+)\)\s*$/.exec(typed)?.[1] ?? typed).replace(/\s+/g, '');
   const person = staffNo ? await data.attendees.findByStaffNo(staffNo) : null;
-  const points = parseBonusPoints(formData.get('points'));
+  // A typed amount wins over the suggested one picked.
+  const other = String(formData.get('pointsOther') ?? '').trim();
+  const points = parseBonusPoints(other || formData.get('points'));
+  const reason = plainText(String(formData.get('reason') ?? ''), 120);
   if (!person) redirect('/admin/points?bonus=person#bonus');
   if (points === null) redirect('/admin/points?bonus=points#bonus');
+
+  // Asked first, then given: the page shows "Give 20 points to …?" with a
+  // confirm button that sends the same form back with confirm=yes.
+  if (formData.get('confirm') !== 'yes') {
+    const q = new URLSearchParams({
+      bonus: 'confirm',
+      person: `${person.name} (${person.staffNo})`,
+      who: person.name,
+      points: String(points),
+      reason,
+    });
+    redirect(`/admin/points?${q.toString()}#bonus`);
+  }
 
   const entries = parseBonus(await data.settings.get(BONUS_KEY));
   entries.push({
     id: `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     attendeeId: person.id,
     points,
-    reason: plainText(String(formData.get('reason') ?? ''), 120),
+    reason,
     by: operator,
     at: new Date().toISOString(),
   });

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { requireAdmin } from '@/lib/admin-guard';
@@ -8,7 +9,8 @@ import { getData } from '@/data';
 import { addBonus, removeBonus, saveEarlyCutoffs } from '@/modules/points/actions';
 import {
   BONUS_KEY,
-  CAPS,
+  BONUS_PRESETS,
+  POINT_RULES,
   MAX_BONUS,
   parseBonus,
   POINT_LABELS,
@@ -46,6 +48,16 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
   const rules = await attendanceRules();
   const nameOf = new Map(attendees.map((a) => [a.id, a]));
   const who = typeof params.who === 'string' ? params.who : '';
+  const text = (key: string) => (typeof params[key] === 'string' ? (params[key] as string) : '');
+  // Waiting for "Yes, give the points" (see addBonus).
+  const confirming =
+    params.bonus === 'confirm'
+      ? {
+          person: text('person'),
+          points: text('points'),
+          reason: text('reason'),
+        }
+      : null;
   const notice =
     params.bonus === 'added'
       ? { good: true, text: `Gave bonus points to ${who}.` }
@@ -86,58 +98,105 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
             {notice.text}
           </p>
         ) : null}
-        <form
-          action={addBonus}
-          className="mt-3 grid gap-3 md:grid-cols-[2fr_8rem_2fr_auto] md:items-end"
-        >
-          <label className="block text-sm font-semibold text-ink">
-            Who
-            <input
-              name="person"
-              list="bonus-people"
-              required
-              autoComplete="off"
-              placeholder="Start typing a name"
-              className={fieldClass('mt-1 block w-full py-2')}
-            />
-            <datalist id="bonus-people">
-              {attendees.map((a) => (
-                <option key={a.id} value={`${a.name} (${a.staffNo})`} />
-              ))}
-            </datalist>
-          </label>
-          <label className="block text-sm font-semibold text-ink">
-            Points
-            <input
-              name="points"
-              type="number"
-              min={1}
-              max={MAX_BONUS}
-              step={1}
-              defaultValue={10}
-              required
-              className={fieldClass('mt-1 block w-full py-2')}
-            />
-          </label>
-          <label className="block text-sm font-semibold text-ink">
-            Why (optional)
-            <input
-              name="reason"
-              list="bonus-reasons"
-              maxLength={120}
-              className={fieldClass('mt-1 block w-full py-2')}
-            />
-            <datalist id="bonus-reasons">
-              <option value="Helped on the day" />
-              <option value="Great question on stage" />
-              <option value="Shared in the sharing round" />
-              <option value="Won an activity" />
-            </datalist>
-          </label>
-          <button type="submit" className={buttonClass('primary', 'lg')}>
-            Give bonus
-          </button>
-        </form>
+        {confirming ? (
+          <div role="alert" className="mt-3 rounded-lg border-2 border-primary bg-primary/10 p-4">
+            <p className="text-lg font-bold text-ink">
+              Give {confirming.points} points to {who}
+              {confirming.reason ? ` for “${confirming.reason}”` : ''}?
+            </p>
+            <p className="mt-1 text-sm text-ink-soft">
+              It adds to their total at once, on the leaderboard and the podium. You can take it
+              back later from the list below.
+            </p>
+            <form action={addBonus} className="mt-3 flex flex-wrap gap-2">
+              <input type="hidden" name="person" value={confirming.person} />
+              <input type="hidden" name="pointsOther" value={confirming.points} />
+              <input type="hidden" name="reason" value={confirming.reason} />
+              <input type="hidden" name="confirm" value="yes" />
+              <button type="submit" className={buttonClass('primary', 'md')}>
+                Yes, give the points
+              </button>
+              <Link href="/admin/points#bonus" className={buttonClass('secondary', 'md')}>
+                Cancel
+              </Link>
+            </form>
+          </div>
+        ) : (
+          <form action={addBonus} className="mt-3 space-y-4">
+            <label className="block text-sm font-semibold text-ink">
+              Who
+              <input
+                name="person"
+                list="bonus-people"
+                required
+                autoComplete="off"
+                placeholder="Start typing a name"
+                className={fieldClass('mt-1 block w-full py-2 md:max-w-md')}
+              />
+              <datalist id="bonus-people">
+                {attendees.map((a) => (
+                  <option key={a.id} value={`${a.name} (${a.staffNo})`} />
+                ))}
+              </datalist>
+            </label>
+            <fieldset>
+              <legend className="text-sm font-semibold text-ink">How many points</legend>
+              <div className="mt-1 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                {BONUS_PRESETS.map((preset) => (
+                  <label
+                    key={preset.points}
+                    className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-line p-3 has-[:checked]:border-2 has-[:checked]:border-primary"
+                  >
+                    <input
+                      type="radio"
+                      name="points"
+                      value={preset.points}
+                      defaultChecked={preset.points === 10}
+                      className="mt-1 size-5 shrink-0"
+                    />
+                    <span>
+                      <span className="block font-bold tabular-nums text-ink">
+                        +{preset.points}
+                      </span>
+                      <span className="block text-sm text-ink-soft">{preset.use}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div className="grid gap-3 md:grid-cols-[12rem_2fr_auto] md:items-end">
+              <label className="block text-sm font-semibold text-ink">
+                Or another amount (1 to {MAX_BONUS})
+                <input
+                  name="pointsOther"
+                  type="number"
+                  min={1}
+                  max={MAX_BONUS}
+                  step={1}
+                  className={fieldClass('mt-1 block w-full py-2')}
+                />
+              </label>
+              <label className="block text-sm font-semibold text-ink">
+                Why (optional)
+                <input
+                  name="reason"
+                  list="bonus-reasons"
+                  maxLength={120}
+                  className={fieldClass('mt-1 block w-full py-2')}
+                />
+                <datalist id="bonus-reasons">
+                  <option value="Helped on the day" />
+                  <option value="Great question on stage" />
+                  <option value="Shared in the sharing round" />
+                  <option value="Won an activity" />
+                </datalist>
+              </label>
+              <button type="submit" className={buttonClass('primary', 'lg')}>
+                Give bonus
+              </button>
+            </div>
+          </form>
+        )}
 
         {bonuses.length > 0 ? (
           <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
@@ -229,7 +288,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
               <span>{POINT_LABELS[kind]}</span>
               <span className="tabular-nums text-ink-soft">
                 +{POINTS[kind]}
-                {CAPS[kind] ? `, up to ${CAPS[kind]}` : ''}
+                {POINT_RULES[kind] ? `, ${POINT_RULES[kind]}` : ''}
               </span>
             </li>
           ))}

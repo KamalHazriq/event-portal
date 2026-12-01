@@ -23,6 +23,7 @@ import { buildAgenda, findNowAndNext } from '@/modules/schedule/logic';
 import { after } from 'next/server';
 import { runFeedbackNudges } from '@/modules/announce/nudges';
 import { buttonClass, cardClass } from '@/components/ui/classes';
+import { dispatchDuePolls } from '@/modules/backup/poll-schedule-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,6 +43,8 @@ export default async function LiveControlPage() {
   const now = resolveEventNow({ timezone: config.event.timezone });
   // Also sends any due feedback reminders, after the page has answered.
   after(() => runFeedbackNudges(now).catch(() => 0));
+  // Polls set to open by themselves, in case the big screen is not on yet.
+  after(() => dispatchDuePolls().catch(() => 0));
   const agenda = buildAgenda(config);
   const nowAndNext = findNowAndNext(agenda, now);
 

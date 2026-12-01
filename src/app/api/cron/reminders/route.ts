@@ -7,6 +7,7 @@ import { resolveEventNow } from '@/lib/time';
 import { runFeedbackNudges } from '@/modules/announce/nudges';
 import { dispatchDueReminders } from '@/modules/reminders/dispatch';
 import { secretMatches } from '@/modules/reminders/logic';
+import { dispatchDuePolls } from '@/modules/backup/poll-schedule-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,5 +28,7 @@ export async function POST(request: NextRequest) {
   const nudged = await runFeedbackNudges(
     resolveEventNow({ timezone: getEventConfig().event.timezone }),
   ).catch(() => 0);
-  return NextResponse.json({ ok: true, sent, nudged });
+  // Polls set to open by themselves, on the same minute.
+  const polls = await dispatchDuePolls().catch(() => 0);
+  return NextResponse.json({ ok: true, sent, nudged, polls });
 }

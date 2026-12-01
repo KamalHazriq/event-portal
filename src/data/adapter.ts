@@ -252,6 +252,14 @@ export interface PollRepository {
     kind: PollKind;
     options: string[];
   }): Promise<Poll>;
+  /**
+   * Changes the wording of a poll that has not been opened yet. Returns false
+   * when there is no such poll, or it has been opened before.
+   */
+  update(
+    id: string,
+    input: { question: string; kind: PollKind; options: string[] },
+  ): Promise<boolean>;
   /** Opening a poll closes whichever was open: one poll at a time. */
   setStatus(id: string, status: PollStatus): Promise<boolean>;
   setRevealed(id: string, revealed: boolean): Promise<boolean>;

@@ -26,9 +26,15 @@ test('bonus points are given by hand, count on the board, and can be taken back'
   await expect(page.getByRole('status')).toContainText('Pick a person');
 
   await page.getByLabel('Who', { exact: true }).fill('D10015');
-  await page.getByLabel('Points', { exact: true }).fill('12');
+  await page.getByLabel(/^Or another amount/).fill('12');
   await page.getByLabel('Why (optional)').fill('Helped on the day');
   await page.getByRole('button', { name: 'Give bonus' }).click();
+  // Asked first: nothing is given until it is confirmed.
+  await expect(page.getByRole('alert').filter({ hasText: 'Give 12 points' })).toContainText(
+    /Give 12 points to .+ for “Helped on the day”\?/,
+  );
+  await expect(page.getByText('Helped on the day', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Yes, give the points' }).click();
   await expect(page.getByRole('status')).toContainText('Gave bonus points');
   const row = page.getByRole('listitem').filter({ hasText: 'Helped on the day' });
   await expect(row).toContainText('+12');

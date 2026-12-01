@@ -1068,6 +1068,19 @@ export function createPrismaAdapter(
       return toPoll(row);
     },
 
+    async update(id, input) {
+      // Only a draft: once a poll has been open, its answers belong to its wording.
+      const updated = await prisma.poll.updateMany({
+        where: { id, status: 'draft' },
+        data: {
+          question: input.question,
+          kind: input.kind,
+          options: JSON.stringify(input.options),
+        },
+      });
+      return updated.count > 0;
+    },
+
     async setStatus(id, status) {
       if (status === 'open') {
         await prisma.$transaction([

@@ -9,7 +9,8 @@ import { plainText } from '@/lib/text';
 import { SCREEN_KEYS } from '@/modules/big-screen/logic';
 import { validatePollInput } from '@/modules/polls/logic';
 import { QA_KEYS } from '@/modules/qa/logic';
-import { pushToAll } from '@/modules/announce/push';
+import { openPollNow, schedulePoll } from './poll-schedule-server';
+import { parseOpenAt } from './poll-schedule';
 import { recordActivity } from '@/modules/admins/record';
 
 /**
@@ -95,8 +96,26 @@ export async function createPoll(formData: FormData): Promise<void> {
   });
   // The form has "required" on its fields; this is the safety net.
   if (!checked.ok) return;
-  await getData().polls.create(checked.value);
-  await recordActivity('Wrote a new poll');
+  const poll = await getData().polls.create(checked.value);
+  const at = parseOpenAt(formData.get('openAt'));
+  if (at) await schedulePoll(poll.id, at);
+  await recordActivity(at ? 'Wrote a new poll, set to open by itself' : 'Wrote a new poll');
+  done();
+}
+
+/** Changes the wording of a poll that has not been opened yet, and its timer. */
+export async function editPoll(formData: FormData): Promise<void> {
+  await assertAdmin();
+  const id = plainText(formData.get('id'), 64);
+  const checked = validatePollInput({
+    question: plainText(formData.get('question'), 400),
+    kind: String(formData.get('kind') ?? ''),
+    optionLines: String(formData.get('options') ?? '').slice(0, 4000),
+  });
+  if (!checked.ok) return;
+  if (!(await getData().polls.update(id, checked.value))) return;
+  await schedulePoll(id, parseOpenAt(formData.get('openAt')));
+  await recordActivity('Edited a poll');
   done();
 }
 
@@ -123,19 +142,10 @@ export async function controlPoll(formData: FormData): Promise<void> {
   const act = String(formData.get('act') ?? '');
   const data = getData();
   if (act === 'open') {
-    await data.polls.setStatus(id, 'open');
-    // Tell every phone with alerts on: a poll is waiting for a vote.
-    const poll = await data.polls.get(id);
-    if (poll) {
-      const shortName = getEventConfig().event.shortName;
-      pushToAll({
-        title: `${shortName}: a poll is open`,
-        body: poll.question,
-        url: '/poll',
-        tag: 'poll-open',
-      }).catch(() => undefined);
-    }
-  } else if (act === 'close') await data.polls.setStatus(id, 'closed');
+    // Also tells every phone with alerts on, and drops any timer it had.
+    await openPollNow(id);
+  } else if (act === 'unschedule') await schedulePoll(id, null);
+  else if (act === 'close') await data.polls.setStatus(id, 'closed');
   else if (act === 'reveal') await data.polls.setRevealed(id, true);
   else if (act === 'conceal') await data.polls.setRevealed(id, false);
   else if (act === 'delete' && formData.get('confirm') === 'yes') await data.polls.remove(id);
@@ -146,6 +156,7 @@ export async function controlPoll(formData: FormData): Promise<void> {
     reveal: 'Revealed poll results',
     conceal: 'Hid poll results',
     delete: 'Deleted a poll',
+    unschedule: 'Cancelled a poll timer',
     screen: 'Put the poll on the big screen',
   };
   if (did[act] && (act !== 'delete' || formData.get('confirm') === 'yes')) {

@@ -24,20 +24,38 @@ export const POINTS = {
   feedback: 5,
   /** A poll answered, per poll. */
   poll: 2,
-  /** A photo the secretariat approved for the wall. */
+  /** A photo the secretariat approved for the wall, up to PHOTOS_PER_DAY a day. */
   photo: 5,
-  /** A question asked in the backup Q&A that was not hidden. */
+  /** A question asked in the backup Q&A that was not hidden, one per talk. */
   question: 3,
   /** Reacting during a talk, once per talk. */
   reaction: 1,
-  /** A comment on a talk that the secretariat approved. */
+  /** A comment on a talk that the secretariat approved, one per talk. */
   comment: 3,
 } as const;
 
 export type PointKind = keyof typeof POINTS;
 
-/** Most that count, so nobody wins by uploading forty photos. */
-export const CAPS: Partial<Record<PointKind, number>> = { photo: 4, question: 4, comment: 4 };
+/**
+ * Photos that count each event day, so nobody wins by uploading forty, and
+ * every day is worth sharing. More can be shared; they just earn nothing.
+ */
+export const PHOTOS_PER_DAY = 4;
+
+/**
+ * The limit on each kind, in words, for the points lists. Questions and
+ * comments count once per talk: asking in every talk pays, piling into one
+ * does not. Only approved (or not hidden) ones count at all.
+ */
+export const POINT_RULES: Partial<Record<PointKind, string>> = {
+  checkIn: 'each day',
+  feedback: 'per form',
+  poll: 'per poll',
+  photo: `up to ${PHOTOS_PER_DAY} a day`,
+  question: 'one per talk',
+  reaction: 'once per talk',
+  comment: 'one per talk',
+};
 
 export const POINT_LABELS: Record<PointKind, string> = {
   joined: 'Signed in on your phone',
@@ -65,14 +83,14 @@ export type ScoreSources = {
   dayStarts: Record<string, string | undefined>;
   feedback: { formId: string; deviceId: string; attendeeId: string | null }[];
   pollVotes: { pollId: string; deviceId: string }[];
-  /** Approved photos only. */
-  photos: { id: string; deviceId: string }[];
-  /** Questions that were not hidden. */
-  questions: { id: string; deviceId: string }[];
+  /** Approved photos only, with the event day (YYYY-MM-DD) each was shared on. */
+  photos: { id: string; deviceId: string; day?: string }[];
+  /** Questions that were not hidden, with their talk. */
+  questions: { id: string; deviceId: string; sessionId?: string }[];
   /** Each phone that reacted in each talk, once. */
   reactions?: { sessionId: string; deviceId: string }[];
-  /** Approved comments only. */
-  comments?: { id: string; deviceId: string }[];
+  /** Approved comments on talks only (not on photos), with their talk. */
+  comments?: { id: string; deviceId: string; sessionId?: string }[];
   /** Extra points the secretariat gave by hand. */
   bonus?: { attendeeId: string; points: number }[];
 };
@@ -135,15 +153,19 @@ export function computeScores(sources: ScoreSources): Map<string, Score> {
     add(entry.attendeeId ?? ownerOf.get(entry.deviceId), 'feedback', entry.formId);
   }
   for (const vote of sources.pollVotes) add(ownerOf.get(vote.deviceId), 'poll', vote.pollId);
-  for (const photo of sources.photos) add(ownerOf.get(photo.deviceId), 'photo', photo.id);
+  // A photo's reference starts with its day, so the daily limit can be applied below.
+  for (const photo of sources.photos) {
+    add(ownerOf.get(photo.deviceId), 'photo', `${photo.day ?? 'any'}|${photo.id}`);
+  }
+  // One per talk: the talk is the reference, so a second question in it adds nothing.
   for (const question of sources.questions) {
-    add(ownerOf.get(question.deviceId), 'question', question.id);
+    add(ownerOf.get(question.deviceId), 'question', question.sessionId ?? question.id);
   }
   for (const reaction of sources.reactions ?? []) {
     add(ownerOf.get(reaction.deviceId), 'reaction', reaction.sessionId);
   }
   for (const comment of sources.comments ?? []) {
-    add(ownerOf.get(comment.deviceId), 'comment', comment.id);
+    add(ownerOf.get(comment.deviceId), 'comment', comment.sessionId ?? comment.id);
   }
 
   const bonusOf = new Map<string, number>();
@@ -159,7 +181,7 @@ export function computeScores(sources: ScoreSources): Map<string, Score> {
     const counts = emptyCounts();
     let total = 0;
     for (const [kind, refs] of kinds) {
-      const count = Math.min(refs.size, CAPS[kind] ?? Number.POSITIVE_INFINITY);
+      const count = kind === 'photo' ? photosCounted(refs) : refs.size;
       counts[kind] = count;
       total += count * POINTS[kind];
     }
@@ -167,6 +189,18 @@ export function computeScores(sources: ScoreSources): Map<string, Score> {
     scores.set(attendeeId, { attendeeId, total: total + bonus, bonus, counts });
   }
   return scores;
+}
+
+/** Photos that count: up to PHOTOS_PER_DAY on each day. */
+function photosCounted(refs: Set<string>): number {
+  const perDay = new Map<string, number>();
+  for (const ref of refs) {
+    const day = ref.slice(0, ref.indexOf('|'));
+    perDay.set(day, (perDay.get(day) ?? 0) + 1);
+  }
+  let total = 0;
+  for (const n of perDay.values()) total += Math.min(n, PHOTOS_PER_DAY);
+  return total;
 }
 
 export type PersonRow = {
@@ -320,7 +354,15 @@ export function findByName<T extends { name: string }>(people: T[], typed: strin
 
 /** Where the by-hand bonus points are kept (a settings row holding a list). */
 export const BONUS_KEY = 'points.bonus';
-export const MAX_BONUS = 100;
+export const MAX_BONUS = 50;
+
+/** The suggested amounts on Admin → Points, with when each fits. */
+export const BONUS_PRESETS: { points: number; use: string }[] = [
+  { points: 5, use: 'Helped out, a small thing' },
+  { points: 10, use: 'A good question or answer, a fun moment' },
+  { points: 20, use: 'Won a mini game or a challenge' },
+  { points: 50, use: 'Top prize: a group or game winner. Use rarely.' },
+];
 
 export type BonusEntry = {
   id: string;
@@ -349,7 +391,7 @@ export function parseBonus(raw: string | null): BonusEntry[] {
   }
 }
 
-/** A whole number from 1 to 100, or null. */
+/** A whole number from 1 to MAX_BONUS, or null. */
 export function parseBonusPoints(value: unknown): number | null {
   const n = Number(value);
   return Number.isInteger(n) && n >= 1 && n <= MAX_BONUS ? n : null;
