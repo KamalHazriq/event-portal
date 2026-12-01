@@ -127,6 +127,7 @@ describe('the event pass gate', () => {
     vi.stubEnv('EVENT_PASS', PASS);
     for (const path of [
       '/branding/d-logo.webp',
+      '/fonts/host-grotesk-latin-wght-normal.woff2',
       '/_next/static/chunk.js',
       '/favicon.ico',
       '/admin/app.webmanifest',

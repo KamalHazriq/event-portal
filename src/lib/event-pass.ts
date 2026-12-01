@@ -24,6 +24,8 @@ export function isOpenPath(pathname: string): boolean {
   return (
     pathname.startsWith('/_next/') ||
     pathname.startsWith('/branding/') ||
+    // The typefaces, so the page asking for the code looks right too.
+    pathname.startsWith('/fonts/') ||
     pathname === '/favicon.ico' ||
     // Holds the event name and icons only, so a phone can add it to its
     // home screen from the page that asks for the code.

@@ -43,6 +43,7 @@ self.addEventListener('fetch', (event) => {
   if (
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/branding/') ||
+    url.pathname.startsWith('/fonts/') ||
     url.pathname.startsWith('/door-gifts/')
   ) {
     event.respondWith(

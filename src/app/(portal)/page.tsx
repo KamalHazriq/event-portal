@@ -1,13 +1,12 @@
 import { pageNowParam } from '@/lib/test-clock-server';
 import Link from 'next/link';
 
-import { getData } from '@/data';
 import { getEventConfig } from '@/lib/config';
 import { isPlaceholderUrl } from '@/lib/placeholder';
 import { logoFor, resolveTheme } from '@/lib/theme';
 import { formatLongDate, formatShortDate, resolveEventNow } from '@/lib/time';
 import { AutoRefresh } from '@/components/AutoRefresh';
-import { readBackupMode } from '@/modules/backup/server';
+import { pollsThisRequest, readBackupMode } from '@/modules/backup/server';
 import { RuledHome } from '@/modules/look/RuledHome';
 import { readStyle } from '@/modules/look/server';
 import { usesRuledLayout } from '@/lib/look';
@@ -52,16 +51,26 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   // The whole-summit form is offered from the last day on, while it takes
   // answers. Before that, feedback is per session, on each session's page.
   const lastDay = config.days[config.days.length - 1]?.date ?? config.event.endDate;
-  const eventFeedbackOpen =
+  // The reads this page needs, side by side rather than one after another.
+  const [eventFeedbackOpen, pollOpen, tips, style] = await Promise.all([
     config.features.feedback && now.date >= lastDay
-      ? (await readFormSettings(EVENT_FORM_ID)).open
-      : false;
-  // Backup mode only: offer the open poll. Skipped entirely when polls are
-  // off, so the static schedule preview never needs a database.
-  const pollOpen =
-    config.features.polls && (await readBackupMode())
-      ? (await getData().polls.list()).some((poll) => poll.status === 'open')
-      : false;
+      ? readFormSettings(EVENT_FORM_ID).then((f) => f.open)
+      : false,
+    // Backup mode only: offer the open poll. Skipped entirely when polls are
+    // off, so the static schedule preview never needs a database.
+    config.features.polls
+      ? readBackupMode().then(async (on) =>
+          on ? (await pollsThisRequest()).some((poll) => poll.status === 'open') : false,
+        )
+      : false,
+    // What this person can still do for points today (only what applies).
+    config.features.leaderboard
+      ? currentPlayer()
+          .then((me) => tipsFor(me, now))
+          .catch(() => [])
+      : [],
+    readStyle(),
+  ]);
   const focusDay = nowAndNext.focusDay;
   const isToday = nowAndNext.today !== null;
   // The home page shows what is coming, not the whole day: on the day,
@@ -73,12 +82,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
       : (focusDay?.sessions ?? [])
   ).slice(0, HOME_SESSIONS);
 
-  // What this person can still do for points today (only what applies).
-  const tips = config.features.leaderboard
-    ? await tipsFor(await currentPlayer(), now).catch(() => [])
-    : [];
-
-  if (usesRuledLayout(await readStyle())) {
+  if (usesRuledLayout(style)) {
     return (
       <>
         <AutoRefresh enabled={!now.isOverride} />

@@ -7,6 +7,7 @@
  * docs/DESIGN-SYSTEM.md; the shared class helpers are in
  * src/components/ui/classes.ts.
  */
+@import './styles/fonts.css';
 @import './styles/tokens.css';
 @import './styles/base.css';
 @import './styles/print.css';

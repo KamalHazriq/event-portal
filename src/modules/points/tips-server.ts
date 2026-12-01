@@ -40,41 +40,43 @@ export async function tipsFor(me: Attendee | null, now: EventNow): Promise<Tip[]
   const ended = today.sessions.filter(
     (s) => s.feedbackEnabled && !s.hidden && toMinutes(s.end) <= now.minutes,
   );
-  const toRate: { id: string; title: string }[] = [];
-  if (config.features.feedback) {
-    for (const s of ended) {
-      const [settings, entries] = await Promise.all([
-        readFormSettings(s.id),
-        data.feedback.listByForm(s.id).catch(() => []),
-      ]);
-      if (!settings.open) continue;
-      const done = entries.some((e) => e.attendeeId === me.id || myDevices.has(e.deviceId));
-      if (!done) toRate.push({ id: s.id, title: s.title });
-    }
-  }
+  const nowInstant = localDateTimeToInstant(`${now.date}T${fromMinutes(now.minutes)}`, tz);
 
-  // Photos shared today from their phones, waiting or on the wall.
-  let photosToday: number | null = null;
-  if (config.features.photoWall) {
-    const photos = await data.photos.list().catch(() => []);
-    photosToday = photos.filter(
-      (p) =>
-        myDevices.has(p.deviceId) &&
-        p.status !== 'rejected' &&
-        wallClockInZone(tz, new Date(p.createdAt)).date === today.date,
-    ).length;
-  }
-
-  // Before today's early cut-off and not checked in yet.
-  let earlyBy: string | null = null;
-  const [cutoff, scans] = await Promise.all([
+  // Everything below is independent, so it is read side by side.
+  const [rated, photos, cutoff, scans] = await Promise.all([
+    config.features.feedback
+      ? Promise.all(
+          ended.map(async (s) => {
+            const [settings, entries] = await Promise.all([
+              readFormSettings(s.id),
+              data.feedback.listByForm(s.id).catch(() => []),
+            ]);
+            const done = entries.some((e) => e.attendeeId === me.id || myDevices.has(e.deviceId));
+            return settings.open && !done ? { id: s.id, title: s.title } : null;
+          }),
+        )
+      : Promise.resolve([]),
+    config.features.photoWall ? data.photos.list().catch(() => []) : Promise.resolve(null),
     earlyInstantFor(today.id),
     data.checkIns.listByDay(today.id).catch(() => []),
   ]);
-  const nowInstant = localDateTimeToInstant(`${now.date}T${fromMinutes(now.minutes)}`, tz);
+  const toRate = rated.filter((r): r is { id: string; title: string } => r !== null);
+
+  // Photos shared today from their phones, waiting or on the wall.
+  const photosToday =
+    photos === null
+      ? null
+      : photos.filter(
+          (p) =>
+            myDevices.has(p.deviceId) &&
+            p.status !== 'rejected' &&
+            wallClockInZone(tz, new Date(p.createdAt)).date === today.date,
+        ).length;
+
+  // Before today's early cut-off and not checked in yet.
+  let earlyBy: string | null = null;
   if (cutoff && nowInstant && nowInstant < cutoff && !scans.some((c) => c.attendeeId === me.id)) {
-    const at = wallClockInZone(tz, cutoff);
-    earlyBy = formatClock(fromMinutes(at.minutes));
+    earlyBy = formatClock(fromMinutes(wallClockInZone(tz, cutoff).minutes));
   }
 
   return pointsTips({ rank, toRate, photosToday, earlyBy });

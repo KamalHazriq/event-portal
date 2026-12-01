@@ -7,10 +7,8 @@ import { refreshConfigOverlay } from '@/lib/config-sync';
 import { refreshScheduleDelay } from '@/lib/schedule-delay';
 import { buildThemeCss, markFor, resolveTheme } from '@/lib/theme';
 
-// The Ruled style's typefaces, bundled with the site (nothing loads from an
-// outside service). A browser only downloads them when a page uses them.
-import '@fontsource-variable/host-grotesk';
-import '@fontsource-variable/instrument-sans';
+// The Ruled style's typefaces are in src/app/styles/fonts.css, served from
+// /fonts on this site (nothing loads from an outside service).
 import { readStyle } from '@/modules/look/server';
 import { baseStyle } from '@/lib/look';
 
@@ -92,6 +90,26 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" data-theme={theme} data-style={baseStyle(style)} data-look={style}>
       <head>
+        {/* The two typefaces every Ruled or Studio page uses, fetched straight away
+            instead of after the stylesheet (src/app/styles/fonts.css). */}
+        {baseStyle(style) === 'ruled' ? (
+          <>
+            <link
+              rel="preload"
+              href="/fonts/instrument-sans-latin-wght-normal.woff2"
+              as="font"
+              type="font/woff2"
+              crossOrigin="anonymous"
+            />
+            <link
+              rel="preload"
+              href="/fonts/host-grotesk-latin-wght-normal.woff2"
+              as="font"
+              type="font/woff2"
+              crossOrigin="anonymous"
+            />
+          </>
+        ) : null}
         {/* Theme tokens from config/event.json. See src/lib/theme.ts. */}
         <style>{buildThemeCss(config.branding)}</style>
         {/* The logo mark, for the hexagon loader and the big screen wipe. */}

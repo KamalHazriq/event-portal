@@ -132,8 +132,8 @@ export async function RuledHome({
     .slice(0, 4);
 
   // The database bits, each optional: the page still renders without them.
-  const poll = await openPoll();
-  const [departments, photos, liveTotals] = await Promise.all([
+  const [poll, departments, photos, liveTotals] = await Promise.all([
+    openPoll(),
     data.attendees
       .departments()
       .then((list) => list.filter((d) => !/secretariat/i.test(d) && !isDivision(config, d)))
@@ -296,6 +296,9 @@ export async function RuledHome({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={logoFor(branding, 'dark')}
+            // Hidden on phones: lazy, so phones never download it.
+            loading="lazy"
+            decoding="async"
             alt=""
             width={1000}
             height={318}
@@ -544,6 +547,8 @@ export async function RuledHome({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={`/api/photos/${p.id}?size=thumb`}
+                    loading="lazy"
+                    decoding="async"
                     alt={p.caption || 'A photo from the photo wall'}
                     className="aspect-[4/3] h-auto w-full object-cover"
                   />

@@ -27,13 +27,24 @@ export async function saveReminders(list: Reminder[]): Promise<void> {
 }
 
 let running = false;
+/** When this server copy last wrote the "scheduler is running" time. */
+let lastPing = 0;
+/**
+ * At most once a minute: the big screen calls this every few seconds, and each
+ * write would also empty this copy's settings cache for every page. Announce
+ * counts the scheduler as running if it was seen in the last three minutes.
+ */
+const PING_EVERY_MS = 60_000;
 
 export async function dispatchDueReminders(now: Date = new Date()): Promise<number> {
   if (running) return 0;
   running = true;
   try {
     const settings = getData().settings;
-    await settings.set(REMINDERS_PING_KEY, now.toISOString());
+    if (now.getTime() - lastPing >= PING_EVERY_MS) {
+      await settings.set(REMINDERS_PING_KEY, now.toISOString());
+      lastPing = now.getTime();
+    }
     const timezone = getEventConfig().event.timezone;
     const list = await loadReminders();
     const due = dueReminders(list, now, (local) => localDateTimeToInstant(local, timezone));
