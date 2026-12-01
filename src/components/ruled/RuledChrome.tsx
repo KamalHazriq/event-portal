@@ -90,7 +90,7 @@ export async function RuledHeader({ config, mark }: { config: EventConfig; mark:
           <div className="flex min-h-14 items-center gap-4 rounded-lg border border-line bg-surface py-2 pl-4 pr-2">
             {/* On a phone the logo mark stands alone, so the name is never cut to
                 "Power Sum…" beside the button. Screen readers still hear the name. */}
-            <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2.5 no-underline">
+            <Link href="/" className="flex min-h-11 min-w-11 items-center gap-2.5 no-underline">
               {mark ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={mark} alt="" className="h-7 w-auto shrink-0" />

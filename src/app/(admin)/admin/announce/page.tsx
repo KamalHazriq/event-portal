@@ -15,7 +15,6 @@ import {
   setFeedbackNudges,
 } from '@/modules/announce/actions';
 import {
-  ANNOUNCE_HOURS,
   ANNOUNCE_KEYS,
   ANNOUNCE_MAX_CHARS,
   isLive,
@@ -153,8 +152,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
       <header>
         <h1 className="text-2xl font-bold text-ink">Announcements</h1>
         <p className="mt-1 text-ink-soft">
-          One short message at the top of every attendee page, for {ANNOUNCE_HOURS} hours or until
-          you remove it. Tick the box to also send it as a notification to the{' '}
+          A short message at the top of every attendee page. Tick the box to also alert the{' '}
           <strong className="text-ink">
             {phones} {phones === 1 ? 'phone' : 'phones'}
           </strong>{' '}
@@ -459,9 +457,8 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
               Tell the team when something is waiting for approval: {teamAuto ? 'on' : 'off'}.
             </span>{' '}
             <span className="text-ink-soft">
-              When a photo (or a comment, if comments need approval) arrives, the secretariat phones
-              with team alerts on get one notification. After one, the next of the same kind waits
-              at least five minutes, so a burst of photos is one buzz, not twenty.
+              Team phones get one alert when a photo or comment waits, at most one every five
+              minutes.
             </span>
           </p>
           <button type="submit" className={buttonClass('secondary', 'md')}>

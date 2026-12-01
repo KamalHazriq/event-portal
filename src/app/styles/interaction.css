@@ -347,3 +347,28 @@ select:disabled {
   border-left: 3px solid var(--c-warning, #f5b84b);
   padding-left: 0.75rem;
 }
+
+/* -- Stage control's Previous and Next: the arrow in its own square, so the
+ *    two buttons read the same way round on a phone and a laptop. */
+.cue-arrow {
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--c-primary) 16%, transparent);
+  color: var(--c-primary-ink);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.cue-arrow-on-primary {
+  background: color-mix(in srgb, var(--c-primary-text) 20%, transparent);
+  color: inherit;
+}
+.cue-button:not(:disabled):hover {
+  border-color: var(--c-primary);
+}
+.cue-button:disabled {
+  opacity: 0.55;
+}

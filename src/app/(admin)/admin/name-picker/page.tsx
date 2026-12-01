@@ -47,12 +47,11 @@ export default async function NamePickerPage() {
       <header>
         <h1 className="text-2xl font-bold text-ink">Name picker</h1>
         <p className="mt-1 text-ink-soft">
-          Picks people at random to speak, answer or come up, and spins their names on the big
-          screen. It is separate from the{' '}
+          Picks people at random to speak or come up. It never uses up anyone&apos;s{' '}
           <Link href="/admin/lucky-draw" className="font-semibold text-primary">
             Lucky draw
-          </Link>
-          : being picked here never uses up anyone&apos;s chance of a prize.
+          </Link>{' '}
+          chance.
         </p>
       </header>
 

@@ -128,7 +128,7 @@ export default async function BigScreenControlPage() {
       .catch(() => [])
   )[0];
   const lastChange = lastEntry
-    ? `${lastEntry.operator}: ${lastEntry.action}, ${localClock(lastEntry.at, config.event.timezone)}`
+    ? `${lastEntry.action} by ${lastEntry.operator} at ${localClock(lastEntry.at, config.event.timezone)}`
     : null;
 
   return (
@@ -138,8 +138,8 @@ export default async function BigScreenControlPage() {
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-bold text-ink">Stage control</h1>
         <p className="text-sm text-ink-soft">
-          For the MC and the floor manager, on a phone or a laptop. Several people can have this
-          open: the screen follows whoever pressed last.
+          Runs the projector. Anyone with this page open can change it; the screen follows the last
+          press.
         </p>
       </header>
 
@@ -196,9 +196,8 @@ export default async function BigScreenControlPage() {
         <section className={cardClass()}>
           <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Podium reveal</h2>
           <p className="mt-1 text-sm text-ink-soft">
-            Reveals the winners one place at a time, from the bottom up, with confetti and a fanfare
-            for the winner. Pick how many places, then tap the Reveal button on stage. People with
-            the same points share a place, and a tie at the cut-off shows everyone tied.
+            Reveals the winners from the bottom up. Pick how many places, then press Reveal on
+            stage. Ties share a place.
           </p>
           <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="How many places">
             {PODIUM_SIZES.map((n) => (
@@ -344,9 +343,7 @@ export default async function BigScreenControlPage() {
             </button>
           </form>
           <p className="mt-2 text-sm text-ink-soft">
-            Each question and comment is sent from one talk&apos;s page, so it belongs to that talk.
-            The screen shows the ones of the talk chosen here, or of the talk running now when this
-            is on Automatic. Lunch, breaks and registration are not on the list: they have none.
+            Shows the comments of the talk chosen here, or of the talk on now when set to Automatic.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <form action={setCommentLayout}>
@@ -479,17 +476,13 @@ export default async function BigScreenControlPage() {
           <li>Press F11 for full screen. Leave it open all day.</li>
         </ol>
         <p className="mt-3 text-ink">
-          <span className="font-bold">A shortcut instead of a link:</span> on /screen, in Chrome or
-          Edge open the menu, choose Save and share (Chrome) or Apps (Edge), then Install this page
-          as an app. You get a desktop icon that opens the big screen full screen on its own. The
-          check in kiosk installs the same way from /kiosk.
+          <span className="font-bold">Shortcut:</span> on /screen, install it as an app from the
+          Chrome or Edge menu to get a desktop icon that opens full screen.
         </p>
         <p className="mt-3 text-ink">
-          <span className="font-bold">Using the same laptop for the secretariat?</span> Plug in the
-          projector, set the display to Extend (Windows key and P), open /screen in a new window,
-          drag that window onto the projector, then press F11. Keep this admin window on the laptop.
-          Signing in on /screen replaces this browser&apos;s desk name, so use a separate browser
-          (or a private window) for the projector if you want the names kept apart.
+          <span className="font-bold">One laptop for both?</span> Set the display to Extend (Windows
+          key and P), drag a /screen window onto the projector and press F11. Use a private window
+          for it to keep the desk names apart.
         </p>
         <p className="mt-3 text-ink-soft">
           A second screen that should always show one thing, such as a monitor by the registration

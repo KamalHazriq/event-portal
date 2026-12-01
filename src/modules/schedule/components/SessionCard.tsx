@@ -44,13 +44,15 @@ export function SessionCard({
         href={`/session/${session.id}${linkSuffix}`}
         className={[
           // The same height for every card, so the grid reads evenly.
-          'flex h-full min-h-[5.5rem] flex-col rounded-lg border bg-surface p-3 no-underline sm:p-4',
+          'flex h-full min-h-[5.5rem] flex-col rounded-lg border p-3 no-underline sm:p-4',
           'hover:border-primary focus-visible:border-primary',
+          // A finished session sits back on a plain background with a dashed edge, and
+          // says "Finished". Its text stays full strength, so it can still be read.
           status === 'live'
-            ? 'session-live border-live'
+            ? 'session-live border-live bg-surface'
             : status === 'past'
-              ? 'border-line opacity-60'
-              : 'border-line',
+              ? 'border-dashed border-line bg-transparent'
+              : 'border-line bg-surface',
         ].join(' ')}
       >
         <div className={`flex flex-wrap items-center gap-2 ${starrable ? 'pr-10' : ''}`}>

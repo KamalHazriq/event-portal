@@ -59,8 +59,8 @@ export default async function PhotosPage({
         <h1 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">Share a photo</h1>
         <p className="mt-3 text-ink-soft">
           Your photos play on the big screen during breaks and dinner
-          {moderated ? ', once an organiser has checked them' : ''}. Up to three at a time, each
-          with a caption. Tap Save under any photo to keep it in full quality.
+          {moderated ? ', once an organiser has checked them' : ''}. Up to three at a time. Tap Save
+          to keep any photo.
         </p>
       </div>
 
@@ -131,7 +131,9 @@ export default async function PhotosPage({
                       <a
                         href={`/api/photos/${photo.id}?download=1`}
                         download
-                        aria-label={`Download the photo ${photo.caption || ''}`.trim()}
+                        aria-label={
+                          photo.caption ? `Save the photo: ${photo.caption}` : 'Save the photo'
+                        }
                         className={buttonClass('secondary', 'sm', 'rounded-full px-3 text-primary')}
                       >
                         Save

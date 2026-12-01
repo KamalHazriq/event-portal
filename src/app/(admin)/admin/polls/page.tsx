@@ -95,16 +95,14 @@ export default async function PollsAdminPage() {
       <div>
         <h1 className="text-2xl font-bold text-ink">Polls</h1>
         <p className="mt-1 text-ink-soft">
-          Quick polls in the portal, as well as Slido. One poll is open at a time, and each phone
-          answers once. Opening a poll, by hand or at a set time, sends an alert to every phone with
-          alerts on.
+          One poll is open at a time, and each phone answers once. Opening one, by hand or on a
+          timer, alerts every phone.
         </p>
       </div>
 
       <p className={cardClass('text-sm text-ink')}>
-        <strong>Suggested: 2 or 3 polls a day</strong>, about 8 over the event: one after a big talk
-        or breakout, and a light one at dinner. Each one sends an alert, and more than that makes
-        people turn alerts off.
+        <strong>Suggested: 2 or 3 polls a day.</strong> Each sends an alert; more makes people turn
+        alerts off.
       </p>
 
       <BackupSwitch on={backupOn} />

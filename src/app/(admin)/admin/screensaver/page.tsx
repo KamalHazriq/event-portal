@@ -52,9 +52,8 @@ export default async function ScreensaverPage({
       <header>
         <h1 className="text-2xl font-bold text-ink">Screensaver</h1>
         <p className="mt-1 text-ink-soft">
-          What the projector plays during breaks: riddles (the answer appears after a pause), “Do
-          you know?” facts, and a welcome to the new leads and heads. They take turns. To show it,
-          choose Screensaver on Stage control.
+          Riddles, facts and a welcome that take turns on the projector during breaks. Show it from
+          Stage control.
         </p>
       </header>
 

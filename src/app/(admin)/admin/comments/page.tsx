@@ -100,9 +100,8 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
       <div>
         <h1 className="text-2xl font-bold text-ink">Comments and reactions</h1>
         <p className="mt-1 text-ink-soft">
-          Comments from every talk are in one list. With approval on, each waits here before anyone
-          sees it; with approval off (the default) they go straight up, always with the
-          writer&apos;s name, and you can hide any of them here. Reactions need no approval.
+          Every talk&apos;s comments in one list. With approval on, each waits here first; with it
+          off, they go straight up and you can hide any.
         </p>
       </div>
 

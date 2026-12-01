@@ -84,8 +84,7 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
       <div>
         <h1 className="text-2xl font-bold text-ink">Attendees</h1>
         <p className="mt-1 text-ink-soft">
-          The participant list. Upload it from Excel or CSV; upload a corrected one any time, and
-          people are updated by staff number, never duplicated.
+          Upload the list from Excel or CSV. Uploading again updates people by staff number.
         </p>
       </div>
 
@@ -123,11 +122,11 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
 
       {config.features.askNameFirst ? (
         <section className={cardClass('flex flex-wrap items-center gap-3')}>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 grow basis-60">
             <h2 className="font-bold text-ink">Ask new phones who they are</h2>
             <p className="text-sm text-ink-soft">
               {askFirst
-                ? 'On: a phone or laptop opening the portal for the first time types its name and confirms it, so everything it does links to that person. Signed in desks are never asked.'
+                ? 'On: a new phone types and confirms its name first. Desks are never asked.'
                 : 'Off: phones go straight in. People can still say who they are on My points.'}
             </p>
           </div>
@@ -143,10 +142,8 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
       <section className={cardClass()}>
         <h2 className="font-bold text-ink">Upload the list</h2>
         <p className="mt-1 text-sm text-ink-soft">
-          Columns are matched by name: <strong>Staff No</strong>, <strong>Name</strong>, and any of
-          Role, Dept, Remarks, Email. People with Secretariat in their role or department are left
-          out of the lucky draw and the leaderboard. Someone with no staff number gets one made from
-          their name. An Email column makes business card check in instant.
+          Needs <strong>Staff No</strong> and <strong>Name</strong> columns; Role, Dept, Remarks and
+          Email are used if there. An Email column makes business card check in instant.
         </p>
         <form
           action="/api/attendees/import"
@@ -204,12 +201,8 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
           The secretariat ({secretariat} marked)
         </summary>
         <p className="mt-1 text-sm text-ink-soft">
-          The secretariat are kept off the leaderboard only (they can still win the lucky draw and a
-          door gift, and are welcomed on the arrivals screen). Anyone whose department, role or
-          remark says Secretariat is found by itself, so there is nothing to do for them. Only if
-          someone is missed, paste their staff number here: it stays marked when you upload the list
-          again. Someone who is secretariat and a participant too: press Edit on their row and
-          untick Secretariat.
+          Kept off the leaderboard only. Anyone with Secretariat in their department, role or remark
+          is found by itself; paste a staff number here only for someone missed.
         </p>
         {params.secretariat === 'saved' ? (
           <p role="status" className="mt-2 font-semibold text-ink">

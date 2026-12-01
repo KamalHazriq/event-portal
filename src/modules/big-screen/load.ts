@@ -443,8 +443,8 @@ export async function loadScreenView(
         view,
         props: {
           people: board.people
-            // Ten fit a 1080p projector at a size the back row can read.
-            .slice(0, 10)
+            // Eight fit a 1080p projector, under the header, at a size the back row can read.
+            .slice(0, 8)
             .map((row) => ({
               id: row.attendeeId,
               rank: row.rank,
