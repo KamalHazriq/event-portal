@@ -58,7 +58,7 @@ async function computeScoreboard(): Promise<Scoreboard> {
       data.attendees.list(),
       data.players.links(),
       Promise.all(config.days.map((day) => data.checkIns.listByDay(day.id))),
-      config.features.feedback ? data.feedback.listAll() : Promise.resolve([]),
+      config.features.feedback ? data.feedback.listSenders() : Promise.resolve([]),
       config.features.polls ? data.polls.list() : Promise.resolve([]),
       config.features.photoWall ? data.photos.list('approved') : Promise.resolve([]),
       config.features.qa

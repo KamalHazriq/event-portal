@@ -571,6 +571,12 @@ export function createPrismaAdapter(
       return rows.map(toFeedback);
     },
 
+    async listSenders() {
+      return prisma.feedback.findMany({
+        select: { formId: true, deviceId: true, attendeeId: true },
+      });
+    },
+
     async summary(formId) {
       const entries = await this.listByForm(formId);
       return summarise(formId, entries);
@@ -596,8 +602,14 @@ export function createPrismaAdapter(
       return row?.value ?? null;
     },
 
-    async getAll() {
-      const rows = await prisma.setting.findMany({ orderBy: { key: 'asc' } });
+    async getAll(query) {
+      const where = {
+        AND: [
+          ...(query?.prefix ? [{ key: { startsWith: query.prefix } }] : []),
+          ...(query?.excludePrefixes ?? []).map((p) => ({ NOT: { key: { startsWith: p } } })),
+        ],
+      };
+      const rows = await prisma.setting.findMany({ where, orderBy: { key: 'asc' } });
       return rows.map((row): Setting => ({
         key: row.key,
         value: row.value,
@@ -617,6 +629,16 @@ export function createPrismaAdapter(
     async remove(key) {
       const deleted = await prisma.setting.deleteMany({ where: { key } });
       return deleted.count > 0;
+    },
+
+    async claim(key, value) {
+      try {
+        await prisma.setting.create({ data: { key, value } });
+        return true;
+      } catch (error) {
+        if (isUniqueClash(error)) return false;
+        throw error;
+      }
     },
   };
 
@@ -827,6 +849,31 @@ export function createPrismaAdapter(
 
     async countByDevice(deviceId) {
       return prisma.photo.count({ where: { deviceId } });
+    },
+
+    async like(photoId, deviceId) {
+      try {
+        await prisma.photoLike.create({ data: { photoId, deviceId } });
+        return true;
+      } catch (error) {
+        // Already liked (the key), or the photo has just been removed.
+        const code = (error as { code?: unknown }).code;
+        if (code === 'P2002' || code === 'P2003') return false;
+        throw error;
+      }
+    },
+
+    async likeCounts() {
+      const rows = await prisma.photoLike.groupBy({ by: ['photoId'], _count: { _all: true } });
+      return new Map(rows.map((r) => [r.photoId, r._count._all]));
+    },
+
+    async likedBy(deviceId) {
+      const rows = await prisma.photoLike.findMany({
+        where: { deviceId },
+        select: { photoId: true },
+      });
+      return rows.map((r) => r.photoId);
     },
 
     async image(id, size) {
@@ -1399,6 +1446,7 @@ export function createPrismaAdapter(
 
     async reset() {
       // Child rows first, so foreign keys stay happy.
+      await prisma.photoLike.deleteMany();
       await prisma.deviceLink.deleteMany();
       await prisma.pushSubscription.deleteMany();
       await prisma.commentLike.deleteMany();
@@ -1420,7 +1468,9 @@ export function createPrismaAdapter(
     },
 
     async clearActivity(clear) {
-      // Child rows first, so foreign keys stay happy.
+      // Child rows first, so foreign keys stay happy. Likes are activity, so
+      // they go even when the photos stay.
+      await prisma.photoLike.deleteMany();
       await prisma.deviceLink.deleteMany();
       await prisma.commentLike.deleteMany();
       await prisma.comment.deleteMany();

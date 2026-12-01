@@ -11,6 +11,7 @@ import {
   CLAIM_PREFIX,
   DOOR_GIFT_KEY,
   givenCounts,
+  claimsOverStock,
   parseClaim,
   parseDoorGiftConfig,
   safeImage,
@@ -52,8 +53,20 @@ export function itemById(state: DoorGiftState, id: string): GiftItem | undefined
   return state.config.items.find((i) => i.id === id);
 }
 
-// One spin at a time on this server, so two phones in the same instant can
-// never both take the last of a gift.
+/** Every claim, read straight from the database rather than the shared few-second copy. */
+async function freshClaims(): Promise<Map<string, GiftClaim>> {
+  const claims = new Map<string, GiftClaim>();
+  for (const row of await getData().settings.getAll({ prefix: CLAIM_PREFIX })) {
+    const claim = parseClaim(row.value);
+    if (claim) claims.set(row.key.slice(CLAIM_PREFIX.length), claim);
+  }
+  return claims;
+}
+
+// One spin at a time on this server. Across server copies, the database
+// decides: a person's claim is written only if they have none (so nobody
+// spins twice), and a gift given once more than its stock is taken back
+// from whoever claimed it last, who spins again.
 let queue: Promise<unknown> = Promise.resolve();
 
 /**
@@ -66,24 +79,35 @@ export function claimDoorGift(
 ): Promise<GiftItem | null> {
   const run = queue.then(async () => {
     const state = await loadDoorGifts();
-    const had = state.claims.get(person.id);
-    if (had) return itemById(state, had.item) ?? null;
-    if (!state.open || !giftFor(person, state)) return null;
-    const item = pickGift(
-      state.config.items,
-      givenCounts(state.claims.values()),
-      () => randomInt(0, 2 ** 32) / 2 ** 32,
-    );
-    if (!item) return null;
-    const claim: GiftClaim = {
-      item: item.id,
-      at: new Date().toISOString(),
-      by: 'spin',
-      collected: false,
-      ...(guest !== undefined ? { guest } : {}),
-    };
-    await getData().settings.set(`${CLAIM_PREFIX}${person.id}`, JSON.stringify(claim));
-    return item;
+    const key = `${CLAIM_PREFIX}${person.id}`;
+    const data = getData();
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const claims = await freshClaims();
+      const had = claims.get(person.id);
+      if (had) return itemById(state, had.item) ?? null;
+      if (!state.open || !giftFor(person, state)) return null;
+      const item = pickGift(
+        state.config.items,
+        givenCounts(claims.values()),
+        () => randomInt(0, 2 ** 32) / 2 ** 32,
+      );
+      if (!item) return null;
+      const claim: GiftClaim = {
+        item: item.id,
+        at: new Date().toISOString(),
+        by: 'spin',
+        collected: false,
+        ...(guest !== undefined ? { guest } : {}),
+      };
+      // Someone else (another desk, another server copy) spun for them a
+      // moment ago: the loop reads it back and returns that gift instead.
+      if (!(await data.settings.claim(key, JSON.stringify(claim)))) continue;
+      // Over the stock because of a spin at the same moment elsewhere?
+      const over = claimsOverStock(item, (await freshClaims()).entries());
+      if (!over.includes(person.id)) return item;
+      await data.settings.remove(key);
+    }
+    return null;
   });
   queue = run.catch(() => undefined);
   return run;
@@ -92,10 +116,9 @@ export function claimDoorGift(
 /** Every spin forgotten, for rehearsals and Clear test data. Not an action: callers check the PIN. */
 export async function removeAllClaims(): Promise<void> {
   const data = getData();
-  const all = await data.settings.getAll();
-  await Promise.all(
-    all.filter((s) => s.key.startsWith(CLAIM_PREFIX)).map((s) => data.settings.remove(s.key)),
-  );
+  // A fresh read, so a spin from another server copy a moment ago goes too.
+  const all = await data.settings.getAll({ prefix: CLAIM_PREFIX });
+  await Promise.all(all.map((s) => data.settings.remove(s.key)));
 }
 
 export type DeskGift =

@@ -126,6 +126,22 @@ export function givenCounts(claims: Iterable<GiftClaim>): Map<string, number> {
   return out;
 }
 
+/**
+ * When two server copies spin at the same moment, a gift can briefly be given
+ * once more than its stock. The earliest claims keep it; this returns the
+ * people whose claim came after the stock ran out, so they spin again.
+ * Ordered by time, then by id, so every copy reaches the same answer.
+ */
+export function claimsOverStock(
+  item: GiftItem,
+  claims: Iterable<[attendeeId: string, claim: GiftClaim]>,
+): string[] {
+  const forItem = [...claims]
+    .filter(([, c]) => c.item === item.id)
+    .sort(([a, ca], [b, cb]) => ca.at.localeCompare(cb.at) || a.localeCompare(b));
+  return forItem.slice(Math.max(0, item.stock)).map(([id]) => id);
+}
+
 export function remaining(items: GiftItem[], given: Map<string, number>): Map<string, number> {
   return new Map(items.map((i) => [i.id, Math.max(0, i.stock - (given.get(i.id) ?? 0))]));
 }

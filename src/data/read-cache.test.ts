@@ -1,12 +1,24 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { DataAdapter } from './adapter';
-import { DEPARTMENTS_TTL_MS, SETTINGS_TTL_MS, withReadCache } from './read-cache';
+import { GIFT_IMAGE_PREFIX } from '@/modules/door-gift/logic';
+import { LOOP_PHOTO_PREFIX } from '@/modules/loop/logic';
+
+import {
+  DEPARTMENTS_TTL_MS,
+  LARGE_SETTING_PREFIXES,
+  SETTINGS_TTL_MS,
+  withReadCache,
+} from './read-cache';
 
 function fakeAdapter() {
   const store = new Map<string, string>([['look.style', 'ruled']]);
-  const getAll = vi.fn(async () =>
-    [...store].map(([key, value]) => ({ key, value, updatedAt: '2026-12-14T00:00:00Z' })),
+  // Like the real store: honours a prefix and the prefixes to leave out.
+  const getAll = vi.fn(async (query?: { prefix?: string; excludePrefixes?: readonly string[] }) =>
+    [...store]
+      .filter(([key]) => !query?.prefix || key.startsWith(query.prefix))
+      .filter(([key]) => !(query?.excludePrefixes ?? []).some((p) => key.startsWith(p)))
+      .map(([key, value]) => ({ key, value, updatedAt: '2026-12-14T00:00:00Z' })),
   );
   const departments = vi.fn(async () => ['CS', 'TNS']);
   const inner = {
@@ -18,6 +30,11 @@ function fakeAdapter() {
         return { key, value, updatedAt: '' };
       }),
       remove: vi.fn(async (key: string) => store.delete(key)),
+      claim: vi.fn(async (key: string, value: string) => {
+        if (store.has(key)) return false;
+        store.set(key, value);
+        return true;
+      }),
     },
     attendees: {
       departments,
@@ -88,5 +105,46 @@ describe('shared across copies of the module', () => {
     await api.settings.set('look.style', 'classic');
     expect(await pages.settings.get('look.style')).toBe('classic');
     expect(getAll).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('large settings and claims', () => {
+  it('lists the same picture prefixes the modules use', () => {
+    expect(LARGE_SETTING_PREFIXES).toContain(GIFT_IMAGE_PREFIX);
+    expect(LARGE_SETTING_PREFIXES).toContain(LOOP_PHOTO_PREFIX);
+  });
+
+  it('keeps pictures out of the shared copy, and still reads one when asked', async () => {
+    const { inner } = fakeAdapter();
+    await inner.settings.set(`${GIFT_IMAGE_PREFIX}massager`, 'data:image/png;base64,AAAA');
+    const data = withReadCache(inner, () => 0, { settings: null, departments: null });
+    const keys = (await data.settings.getAll()).map((r) => r.key);
+    expect(keys).toContain('look.style');
+    expect(keys).not.toContain(`${GIFT_IMAGE_PREFIX}massager`);
+    expect(await data.settings.get(`${GIFT_IMAGE_PREFIX}massager`)).toBe(
+      'data:image/png;base64,AAAA',
+    );
+  });
+
+  it('reads a prefix fresh from the store, not from the shared copy', async () => {
+    const { inner, getAll } = fakeAdapter();
+    // The clock never moves, so the shared copy would never refresh by itself.
+    const data = withReadCache(inner, () => 0, { settings: null, departments: null });
+    await data.settings.get('look.style');
+    await inner.settings.set('doorGift.claim.a', '{}'); // written by another server copy
+    expect((await data.settings.getAll({ prefix: 'doorGift.claim.' })).length).toBe(1);
+    expect(getAll).toHaveBeenLastCalledWith({ prefix: 'doorGift.claim.' });
+  });
+
+  it('lets exactly one claim win, and shows it at once', async () => {
+    const { inner } = fakeAdapter();
+    const data = withReadCache(inner, () => 0, { settings: null, departments: null });
+    expect(await data.settings.get('reminder.sent.r1')).toBeNull();
+    const results = await Promise.all([
+      data.settings.claim('reminder.sent.r1', 'a'),
+      data.settings.claim('reminder.sent.r1', 'b'),
+    ]);
+    expect(results.filter(Boolean)).toHaveLength(1);
+    expect(await data.settings.get('reminder.sent.r1')).not.toBeNull();
   });
 });

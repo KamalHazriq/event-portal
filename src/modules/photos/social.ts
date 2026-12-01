@@ -2,7 +2,7 @@
  * Likes and comments on the photo wall. A comment is an ordinary comment
  * stored against the id "photo:<photo id>", so it follows the same approval
  * switch and shows in the secretariat's Comments list. A like is one phone,
- * once, kept as a list of phone ids in a settings row.
+ * once, in the PhotoLike table.
  *
  * Server only.
  */
@@ -10,7 +10,6 @@ import { getData } from '@/data';
 
 export const PHOTO_SESSION_PREFIX = 'photo:';
 export const PHOTO_LIKE_PREFIX = 'photolike.';
-const MAX_LIKERS = 5000;
 
 export const photoSessionId = (photoId: string): string => `${PHOTO_SESSION_PREFIX}${photoId}`;
 export const isPhotoSession = (sessionId: string): boolean =>
@@ -26,33 +25,51 @@ function parseLikers(raw: string | null | undefined): string[] {
   }
 }
 
+/**
+ * Likes used to be kept as a list of phones in one settings row per photo,
+ * where two likes at the same moment could overwrite each other. They now
+ * have their own table. Any old rows are moved over once per server copy,
+ * then removed. Safe to run twice: a like that is already there is skipped.
+ */
+let carried: Promise<void> | null = null;
+function carryOverOldLikes(): Promise<void> {
+  carried ??= (async () => {
+    const data = getData();
+    const rows = await data.settings.getAll({ prefix: PHOTO_LIKE_PREFIX });
+    for (const row of rows) {
+      const photoId = row.key.slice(PHOTO_LIKE_PREFIX.length);
+      for (const deviceId of parseLikers(row.value)) {
+        await data.photos.like(photoId, deviceId).catch(() => false);
+      }
+      await data.settings.remove(row.key);
+    }
+  })().catch(() => {
+    carried = null; // Try again on the next request.
+  });
+  return carried;
+}
+
 /** One like per phone. Returns false when this phone had already liked it. */
 export async function likePhoto(
   photoId: string,
   deviceId: string,
 ): Promise<{ counted: boolean; likes: number }> {
+  await carryOverOldLikes();
   const data = getData();
-  const key = `${PHOTO_LIKE_PREFIX}${photoId}`;
-  const likers = parseLikers(await data.settings.get(key));
-  if (likers.includes(deviceId)) return { counted: false, likes: likers.length };
-  if (likers.length >= MAX_LIKERS) return { counted: false, likes: likers.length };
-  likers.push(deviceId);
-  await data.settings.set(key, JSON.stringify(likers));
-  return { counted: true, likes: likers.length };
+  const counted = await data.photos.like(photoId, deviceId);
+  const likes = (await data.photos.likeCounts()).get(photoId) ?? 0;
+  return { counted, likes };
 }
 
 /** Likes per photo, and which of them this phone has liked. */
 export async function photoLikes(
   deviceId: string | null,
 ): Promise<{ counts: Map<string, number>; mine: Set<string> }> {
-  const counts = new Map<string, number>();
-  const mine = new Set<string>();
-  for (const row of await getData().settings.getAll()) {
-    if (!row.key.startsWith(PHOTO_LIKE_PREFIX)) continue;
-    const id = row.key.slice(PHOTO_LIKE_PREFIX.length);
-    const likers = parseLikers(row.value);
-    counts.set(id, likers.length);
-    if (deviceId && likers.includes(deviceId)) mine.add(id);
-  }
-  return { counts, mine };
+  await carryOverOldLikes();
+  const data = getData();
+  const [counts, mine] = await Promise.all([
+    data.photos.likeCounts(),
+    deviceId ? data.photos.likedBy(deviceId) : Promise.resolve([]),
+  ]);
+  return { counts, mine: new Set(mine) };
 }

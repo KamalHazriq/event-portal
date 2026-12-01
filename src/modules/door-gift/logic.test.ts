@@ -8,6 +8,7 @@ import {
   pickGift,
   safeImage,
   spinOpen,
+  claimsOverStock,
 } from './logic';
 
 const items = [
@@ -77,5 +78,35 @@ describe('door gifts', () => {
     expect(safeImage('/door-gifts/a.svg')).toBe('/door-gifts/a.svg');
     expect(safeImage('https://x.example/a.png')).toBe('https://x.example/a.png');
     expect(safeImage('javascript:alert(1)')).toBe('');
+  });
+});
+
+describe('claimsOverStock', () => {
+  const item = { id: 'pointer', name: 'Pointer', stock: 2, image: '' };
+  const claim = (item: string, at: string) => ({ item, at, by: 'spin', collected: false });
+
+  it('takes back only the claims after the stock ran out, latest first', () => {
+    const over = claimsOverStock(item, [
+      ['c', claim('pointer', '2026-12-14T02:00:03.000Z')],
+      ['a', claim('pointer', '2026-12-14T02:00:01.000Z')],
+      ['x', claim('massager', '2026-12-14T02:00:00.000Z')],
+      ['b', claim('pointer', '2026-12-14T02:00:02.000Z')],
+    ]);
+    expect(over).toEqual(['c']);
+  });
+
+  it('breaks a tie in time by id, so every server copy agrees', () => {
+    const at = '2026-12-14T02:00:00.000Z';
+    const over = claimsOverStock({ ...item, stock: 1 }, [
+      ['b', claim('pointer', at)],
+      ['a', claim('pointer', at)],
+    ]);
+    expect(over).toEqual(['b']);
+  });
+
+  it('takes back nothing while there is stock', () => {
+    expect(claimsOverStock(item, [['a', claim('pointer', '2026-12-14T02:00:00.000Z')]])).toEqual(
+      [],
+    );
   });
 });

@@ -1,11 +1,9 @@
 /**
  * Sends the automatic feedback reminders. Server only.
  *
- * There is no scheduler on the hosting, so this runs after the big screen
- * or the live control page has answered (both refresh every few seconds on
- * the event days). Each talk is marked as reminded before sending, so two
- * server copies rarely both send; if they do, the phone shows one, because
- * both use the same notification tag.
+ * Runs every minute from the scheduler (docs/CRON.md), and also after the
+ * big screen or the live control page has answered. Each talk is claimed before sending: the database lets exactly
+ * one server copy claim it, so a reminder goes out once.
  */
 import { getData } from '@/data';
 import { getEventConfig } from '@/lib/config';
@@ -33,7 +31,10 @@ export async function runFeedbackNudges(now: EventNow): Promise<number> {
   let count = 0;
   for (const session of due) {
     if (!(await readFormSettings(session.id)).open) continue;
-    await data.settings.set(NUDGE_KEYS.sentFor(session.id), new Date().toISOString());
+    // Only the server copy whose claim succeeds sends it.
+    if (!(await data.settings.claim(NUDGE_KEYS.sentFor(session.id), new Date().toISOString()))) {
+      continue;
+    }
     await pushToAll({
       title: `How was "${session.title}"?`,
       body: 'Rate it in under a minute. It helps the next summit.',
@@ -52,9 +53,9 @@ export async function runFeedbackNudges(now: EventNow): Promise<number> {
     lastEnd !== null &&
     (now.date > lastDay.date || (now.date === lastDay.date && now.minutes >= lastEnd)) &&
     (await readFormSettings(EVENT_FORM_ID)).open &&
-    (await data.settings.get(NUDGE_KEYS.eventSent)) === null
+    (await data.settings.get(NUDGE_KEYS.eventSent)) === null &&
+    (await data.settings.claim(NUDGE_KEYS.eventSent, new Date().toISOString()))
   ) {
-    await data.settings.set(NUDGE_KEYS.eventSent, new Date().toISOString());
     await pushToAll({
       title: `How was ${config.event.shortName}?`,
       body: 'Thank you for coming. Tell us what you thought: it takes a few minutes.',

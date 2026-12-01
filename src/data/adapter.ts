@@ -138,16 +138,36 @@ export interface FeedbackRepository {
   hasSubmitted(formId: string, deviceId: string): Promise<boolean>;
   listByForm(formId: string): Promise<FeedbackEntry[]>;
   listAll(): Promise<FeedbackEntry[]>;
+  /** Who sent which form, without the answers: all the points need. */
+  listSenders(): Promise<Pick<FeedbackEntry, 'formId' | 'deviceId' | 'attendeeId'>[]>;
   summary(formId: string): Promise<FeedbackSummary>;
   /** Every form that has at least one response, for the admin overview. */
   summaries(): Promise<FeedbackSummary[]>;
 }
 
+export type SettingsQuery = {
+  /** Only the keys that start with this. Read straight from the store, never a cached copy. */
+  prefix?: string;
+  /** Leave out the keys that start with any of these. */
+  excludePrefixes?: readonly string[];
+};
+
 export interface SettingsRepository {
   get(key: string): Promise<string | null>;
-  getAll(): Promise<Setting[]>;
+  /**
+   * Every setting, or those matching the query. Without a prefix, the large
+   * rows listed in LARGE_SETTING_PREFIXES (pictures) may be left out: read
+   * those one at a time with get().
+   */
+  getAll(query?: SettingsQuery): Promise<Setting[]>;
   set(key: string, value: string): Promise<Setting>;
   remove(key: string): Promise<boolean>;
+  /**
+   * Writes the key only if it does not exist yet. True for exactly one caller,
+   * across every server copy: the database's unique key decides. For "send
+   * this once" and "this person spins once".
+   */
+  claim(key: string, value: string): Promise<boolean>;
 }
 
 /**
@@ -214,6 +234,12 @@ export interface PhotoRepository {
   image(id: string, size: 'full' | 'thumb'): Promise<{ photo: Photo; bytes: Uint8Array } | null>;
   setStatus(ids: string[], status: PhotoStatus, byOperator: string): Promise<number>;
   remove(id: string): Promise<boolean>;
+  /** One like per phone per photo. False when this phone had already liked it. */
+  like(photoId: string, deviceId: string): Promise<boolean>;
+  /** Likes per photo id, for the photos that have any. */
+  likeCounts(): Promise<Map<string, number>>;
+  /** The photos this phone has liked. */
+  likedBy(deviceId: string): Promise<string[]>;
 }
 
 /** The backup Q&A (Module 2). */
