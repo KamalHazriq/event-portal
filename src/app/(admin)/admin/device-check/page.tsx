@@ -14,10 +14,8 @@ export default async function DeviceCheckPage() {
       <header>
         <h1 className="text-3xl font-bold text-ink">Device check</h1>
         <p className="mt-2 text-lg text-ink-soft">
-          Open this page on each real device you will use: the check in tablet, the projector
-          laptop, and the secretariat phones. It tests the camera, alerts, speed, clock and screen
-          in this browser and says what to fix. It cannot print or show the projector, so do those
-          in the Test plan.
+          Open this on each device you will use. It checks the camera, alerts, speed, clock and
+          screen, and says what to fix.
         </p>
       </header>
       <DeviceCheck />

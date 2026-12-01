@@ -74,9 +74,8 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
       <header>
         <h1 className="text-2xl font-bold text-ink">Points</h1>
         <p className="mt-1 text-ink-soft">
-          Where each person&apos;s points come from. Points are worked out from what people do in
-          the portal, so an undone check in or a rejected photo loses its points by itself. The
-          secretariat are left out.
+          Where each person&apos;s points come from. They update by themselves; the secretariat are
+          left out.
         </p>
       </header>
 
@@ -85,8 +84,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
           Bonus points
         </h2>
         <p className="mt-1 text-sm text-ink-soft">
-          For people who take part beyond the portal: helping on the day, a great question on stage.
-          They add to the total at once and count on the leaderboard and the podium.
+          For taking part beyond the portal. Counts on the leaderboard and the podium at once.
         </p>
         {notice ? (
           <p

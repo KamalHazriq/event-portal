@@ -64,7 +64,7 @@ export function DoorGiftTable({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search a name or department…"
-          className={fieldClass('w-full flex-1 sm:min-w-72')}
+          className={fieldClass('w-full grow basis-full sm:basis-72')}
         />
         {chip('all', `Everyone (${rows.length})`)}
         {chip('waiting', `To collect (${rows.filter((r) => r.item && !r.collected).length})`)}

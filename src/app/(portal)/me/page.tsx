@@ -394,10 +394,8 @@ export default async function MyPointsPage({
           More ways to earn points
         </h2>
         <p className="mt-1 text-sm text-ink-soft">
-          Points are added by themselves from what you do in the portal. The leaderboard ranks
-          everyone by their total, and people on the same points share a place. The secretariat are
-          not ranked. The secretariat may also add bonus points by hand for taking part beyond the
-          portal.
+          Points add up by themselves. People on the same points share a place, and the secretariat
+          may add bonus points.
         </p>
         <ul className="stagger mt-3 grid gap-2 sm:grid-cols-2">
           {offered.map((kind) => {
@@ -429,8 +427,7 @@ export default async function MyPointsPage({
           </p>
         ) : null}
         <p className="mt-3 text-sm text-ink-soft">
-          Your feedback answers stay as they were: points only count that you sent a form, never
-          what you wrote.
+          Points count that you sent a form, never what you wrote.
         </p>
       </section>
 

@@ -78,9 +78,8 @@ export default async function EventInfoEditorPage({
       <header>
         <h1 className="text-2xl font-bold text-ink">Event info</h1>
         <p className="mt-1 text-ink-soft">
-          The event details, the Know before you go page, the resource links and the department
-          short names. Changes show on phones and the big screen within a few seconds. The agenda
-          and speakers are on the Agenda page.
+          Event details, Know before you go, resources and department names. Changes show within
+          seconds.
         </p>
       </header>
 

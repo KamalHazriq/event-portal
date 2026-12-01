@@ -103,18 +103,13 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
         </summary>
         <div className="mt-2 space-y-2 text-ink">
           <p>
-            On a spare tablet, sign in here with the PIN, then open the kiosk. People hold up the
-            business card in their TNB app to the tablet&apos;s back camera (it focuses better) and
-            see a big welcome. Anyone it cannot match is sent to this desk; it never shows other
-            people&apos;s names.
+            On a spare tablet, signed in with the PIN. People hold their TNB business card up to the
+            back camera; anyone it cannot match is sent to this desk.
           </p>
           <p className="text-sm text-ink-soft">
-            <strong className="text-ink">Preview</strong> opens it on this device and changes
-            nothing. <strong className="text-ink">Open and lock</strong> is for the tablet on the
-            stand: from then on, any admin address on that tablet asks for the PIN, so nobody can
-            wander into the console. The Secretariat link at the foot of the kiosk, or /admin,
-            unlocks it with the PIN. Pin the screen too (screen pinning on Android, Guided Access on
-            an iPad) so the browser stays open on it.
+            <strong className="text-ink">Open and lock</strong> is for the tablet on the stand:
+            admin pages then ask for the PIN. Also pin the screen (screen pinning on Android, Guided
+            Access on iPad).
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href={`/kiosk?day=${day.id}`} className={buttonClass('secondary', 'md')}>
@@ -135,9 +130,8 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
         >
           <h2 className="font-bold text-ink">Test: pretend scan time</h2>
           <p className="mt-1 text-sm text-ink-soft">
-            To try early and late, pick any date and time. Scans on this desk are recorded at that
-            time until you switch back. The result shows Early or Late against the day&apos;s
-            cut-off (set on Points, Attendance). Clear the test scans afterwards.
+            Scans on this desk are recorded at this time until you switch back, to try early and
+            late. Clear the test scans afterwards.
           </p>
           <form action={setPretendScan} className="mt-3 flex flex-wrap items-end gap-2">
             <label className="text-sm font-semibold text-ink">

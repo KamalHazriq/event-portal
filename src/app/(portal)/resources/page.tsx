@@ -75,8 +75,9 @@ export default function ResourcesPage() {
               </li>
             ) : (
               <li key={resource.id} className="rounded-lg border border-line bg-surface">
+                {/* The title keeps at least 15rem: on a phone the button goes underneath. */}
                 <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 grow basis-60">
                     <p className="font-bold text-ink">{resource.title}</p>
                     {resource.description ? (
                       <p className="mt-1 text-sm text-ink-soft">{resource.description}</p>

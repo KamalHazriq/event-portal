@@ -75,8 +75,8 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
       <header>
         <h1 className="text-2xl font-bold text-ink">Agenda</h1>
         <p className="mt-1 text-ink-soft">
-          Change a session&apos;s title, time, room or speakers, hide one, or add one. It shows on
-          phones and the big screen within a few seconds. Times are 24 hour, like 14:30.
+          Edit, hide or add sessions. Changes show on phones and the big screen within seconds.
+          Times are 24 hour (14:30).
         </p>
       </header>
 

@@ -98,8 +98,8 @@ export default async function InsightsPage({ searchParams }: { searchParams: Sea
       <header>
         <h1 className="text-2xl font-bold text-ink">Insights</h1>
         <p className="mt-1 text-ink-soft">
-          {phaseLabel}. Worked out from simple rules on the live numbers (no AI), so each line says
-          why it is there. Refreshes every minute.
+          {phaseLabel}. Simple rules on the live numbers (no AI); each line says why. Refreshes
+          every minute.
         </p>
       </header>
 
@@ -124,7 +124,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Sea
                   >
                     {tone.mark}
                   </span>
-                  <p className="min-w-0 flex-1 text-ink">
+                  <p className="min-w-0 grow basis-48 text-ink">
                     <span className="font-bold">{tone.label}: </span>
                     {alert.text}
                   </p>
@@ -292,7 +292,13 @@ export default async function InsightsPage({ searchParams }: { searchParams: Sea
         {sessions.length === 0 ? (
           <p className={cardClass('text-ink-soft')}>No reactions, comments or ratings yet.</p>
         ) : (
-          <div className="relative overflow-x-auto rounded-xl border border-line bg-surface">
+          // Scrolls sideways on a phone, so it can be reached and scrolled with the keyboard.
+          <div
+            role="region"
+            aria-labelledby="sessions"
+            tabIndex={0}
+            className="relative overflow-x-auto rounded-xl border border-line bg-surface"
+          >
             <table className="w-full min-w-[34rem] text-left text-sm tabular-nums">
               <thead className="text-ink-soft">
                 <tr>

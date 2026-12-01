@@ -43,8 +43,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
       <div>
         <h1 className="text-2xl font-bold text-ink">Reports</h1>
         <p className="mt-1 text-ink-soft">
-          The whole event in one Excel file, one sheet per topic, and a short summary to print or
-          save as PDF. Both are built fresh each time, so they are always up to date.
+          The whole event in one Excel file, plus a summary to print. Always up to date.
         </p>
       </div>
 

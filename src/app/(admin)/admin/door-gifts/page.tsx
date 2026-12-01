@@ -72,9 +72,8 @@ export default async function DoorGiftsPage({
       <header>
         <h1 className="text-2xl font-bold text-ink">Door gifts</h1>
         <p className="mt-1 text-ink-soft">
-          The first time someone says who they are on their phone, they spin for one gift. The
-          chance of each follows how many are left, so no gift runs out early and none goes below
-          zero. You can change anyone&apos;s gift below.
+          Everyone spins once for a gift. The odds follow the stock, so nothing runs out early.
+          Change anyone&apos;s gift below.
         </p>
       </header>
 
