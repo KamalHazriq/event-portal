@@ -3,7 +3,8 @@
 Scheduled announcements (Announce page, "Later") and the feedback reminders
 after each session are sent by one address, `/api/cron/reminders`. Anyone
 could call it, so it only answers a request that carries a secret password,
-`CRON_SECRET`. A Google Cloud Scheduler job calls it once a minute.
+`CRON_SECRET`. A Google Cloud Scheduler job calls it once a minute, on the
+event days only (see "Only on the event days" below).
 
 Without this, the same things are sent whenever the big screen or Live
 control page is open. With it, they go out on time even if both are closed.
@@ -48,7 +49,7 @@ Replace `PASTE_THE_SECRET` with the text from step 1:
 gcloud scheduler jobs create http portal-reminders \
   --project powersummit-7d255 \
   --location asia-southeast1 \
-  --schedule "* * * * *" \
+  --schedule "* * 13-16 12 *" \
   --time-zone "Asia/Kuala_Lumpur" \
   --uri "https://portal--powersummit-7d255.asia-southeast1.hosted.app/api/cron/reminders" \
   --http-method POST \
@@ -57,6 +58,34 @@ gcloud scheduler jobs create http portal-reminders \
 
 The first time, `gcloud` may ask to switch on the Cloud Scheduler service:
 answer yes.
+
+### Only on the event days
+
+`* * 13-16 12 *` means every minute from 13 to 16 December, in Malaysia time.
+Do not run it every minute all year (`* * * * *`). Each call reads the
+database, which keeps the Neon database awake around the clock. That uses
+about 6 of the free plan's 100 compute hours a month every day, enough to run
+out during the event, and Neon then stops the database until the next month.
+
+While the job is off, scheduled announcements, feedback reminders and timed
+polls still go out whenever the big screen or the Live control page is open.
+
+If the job already exists with every minute, change it in Google Cloud Shell
+(console.cloud.google.com, project `powersummit-7d255`, the terminal button
+at the top right):
+
+```
+gcloud scheduler jobs update http portal-reminders \
+  --project powersummit-7d255 --location asia-southeast1 \
+  --schedule "* * 13-16 12 *" --time-zone "Asia/Kuala_Lumpur"
+```
+
+Or without a terminal: Google Cloud console, Cloud Scheduler, the job
+`portal-reminders`, Edit, then put `* * 13-16 12 *` in Frequency, keep the
+time zone Asia/Kuala_Lumpur, and save.
+
+For a later event, use that event's dates. Check the compute hours on the Neon
+project page a few days later: they should barely move outside the event days.
 
 ## 4. Check it works
 
@@ -72,7 +101,8 @@ differ: update the job with `gcloud scheduler jobs update http portal-reminders 
 
 ## After the event
 
-Pause the job so it stops calling the site:
+The schedule ends by itself after 16 December. To stop it sooner, or for good,
+pause it:
 
 ```
 gcloud scheduler jobs pause portal-reminders --project powersummit-7d255 --location asia-southeast1
