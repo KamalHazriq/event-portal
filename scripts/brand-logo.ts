@@ -9,15 +9,22 @@
  *              transparent background, ideally 2000 px wide or more.
  * --logo-dark  The same logo for dark backgrounds (usually white lettering).
  *              Without it, --logo is used on dark backgrounds too.
+ * --mark       The logo's symbol alone, for light backgrounds: the header,
+ *              the loading animation and the page change wipe.
+ * --mark-dark  The same symbol for dark backgrounds. Without it, --mark.
  * --icon       A square mark for the phone home screen icon and the browser
  *              tab. Without it, the icons stay as they are.
  * --icon-bg    Background colour behind the iPhone icon, which cannot be
  *              see-through (default #ffffff).
+ * --icon-solid Put --icon-bg behind every icon, not only the iPhone one, so
+ *              a light mark stays visible on any home screen.
  *
  * What it writes, in public/branding (the names config/event.json already
  * points at, so no settings change is needed):
  *   event-wordmark.webp, event-wordmark-on-dark.webp  the logo: phone header
  *       and banner, big screen, kiosk, name tags and QR assets.
+ *   d-logo.webp, d-logo-on-dark.webp                  the symbol: header,
+ *       loading animation and wipe.
  *   d-icon-32/192/512.png, d-icon-apple-180.png       the attendee app icon.
  *   d-icon-admin-*.png                                the Secretariat app icon,
  *       the same mark with the blue "S" badge.
@@ -39,6 +46,9 @@ const { values } = parseArgs({
     'logo-dark': { type: 'string' },
     icon: { type: 'string' },
     'icon-bg': { type: 'string', default: '#ffffff' },
+    'icon-solid': { type: 'boolean', default: false },
+    mark: { type: 'string' },
+    'mark-dark': { type: 'string' },
   },
 });
 
@@ -94,13 +104,24 @@ function badge(size: number): Buffer {
   return Buffer.from(svg);
 }
 
-async function icons(source: string, background: string): Promise<void> {
+/** The symbol, trimmed, 400 px on its longest side. */
+async function mark(source: string, file: string): Promise<void> {
+  await sharp(source, { density: 300 })
+    .trim()
+    .resize(400, 400, { fit: 'inside' })
+    .webp({ quality: 92, alphaQuality: 100 })
+    .toFile(join(OUT, file));
+  const { width, height } = await sharp(join(OUT, file)).metadata();
+  console.log(`  ${file}  ${width}x${height}`);
+}
+
+async function icons(source: string, background: string, solid: boolean): Promise<void> {
   for (const [name, admin] of [
     ['d-icon', false],
     ['d-icon-admin', true],
   ] as const) {
     for (const size of [32, 192, 512]) {
-      let png = await square(source, size);
+      let png = await square(source, size, solid ? background : undefined);
       if (admin) {
         png = await sharp(png)
           .composite([{ input: badge(size) }])
@@ -125,8 +146,8 @@ async function icons(source: string, background: string): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  if (!values.logo && !values.icon) {
-    throw new Error('Nothing to do. Give --logo, --icon, or both. See the top of this file.');
+  if (!values.logo && !values.icon && !values.mark) {
+    throw new Error('Nothing to do. Give --logo, --mark or --icon. See the top of this file.');
   }
   if (values.logo) {
     const light = need(values.logo, '--logo');
@@ -135,9 +156,20 @@ async function main(): Promise<void> {
     await wordmark(light, 'event-wordmark.webp');
     await wordmark(dark, 'event-wordmark-on-dark.webp');
   }
+  if (values.mark) {
+    const light = need(values.mark, '--mark');
+    const dark = values['mark-dark'] ? need(values['mark-dark'], '--mark-dark') : light;
+    console.log('Symbol:');
+    await mark(light, 'd-logo.webp');
+    await mark(dark, 'd-logo-on-dark.webp');
+  }
   if (values.icon) {
     console.log('App icons:');
-    await icons(need(values.icon, '--icon'), values['icon-bg'] ?? '#ffffff');
+    await icons(
+      need(values.icon, '--icon'),
+      values['icon-bg'] ?? '#ffffff',
+      Boolean(values['icon-solid']),
+    );
   }
   console.log('\nDone. Check the header, the big screen /screen/welcome and the home screen icon,');
   console.log('then commit public/branding.');
