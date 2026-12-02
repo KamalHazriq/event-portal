@@ -103,7 +103,7 @@ export const TEST_PLAN: Part[] = [
             rev: 2,
             do: 'Still in the private window, open any page (say the Agenda). Type "Test", tap Test Participant, then press "Yes, that is me".',
             expect:
-              'Before the page, it asks "Welcome! Who are you?" (a small "continue without a name" link is only a backup for someone not on the list). After a name is picked it asks "Are you Test Participant?". "No, that is not me" goes back. Once confirmed the phone goes on to the page it was opening, and is never asked again.',
+              'Before the page, it asks "Welcome! Who are you?" (someone not on the list asks at the registration desk). After a name is picked it asks "Are you Test Participant?". "No, that is not me" goes back. Once confirmed the phone goes on to the page it was opening, and is not asked again unless it is signed out.',
             links: [{ href: '/agenda', label: 'Agenda (in a private window)' }],
           },
           {
@@ -764,7 +764,7 @@ export const TEST_PLAN: Part[] = [
             rev: 2,
             do: 'At the top of Attendees, find "Ask new phones who they are". Turn it off, open the Agenda in a private window, then turn it back on.',
             expect:
-              'Off: the private window goes straight to the Agenda. On: it asks "Who are you?" first. Secretariat desks signed in with the PIN are never asked.',
+              'Off: the private window goes straight to the Agenda. On: it asks "Who are you?" first. A phone signed in with the PIN is asked too, and can tap "Secretariat: skip for this visit".',
             links: [
               { href: '/admin/attendees', label: 'Attendees' },
               { href: '/agenda', label: 'Agenda (private window)' },

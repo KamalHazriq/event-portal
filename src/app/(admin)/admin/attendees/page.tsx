@@ -126,7 +126,7 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
             <h2 className="font-bold text-ink">Ask new phones who they are</h2>
             <p className="text-sm text-ink-soft">
               {askFirst
-                ? 'On: a new phone types and confirms its name first. Desks are never asked.'
+                ? 'On: a new phone types and confirms its name first. Secretariat devices can skip it for one visit.'
                 : 'Off: phones go straight in. People can still say who they are on My points.'}
             </p>
           </div>
