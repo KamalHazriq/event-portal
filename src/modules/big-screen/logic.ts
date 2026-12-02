@@ -163,6 +163,8 @@ export function availableScreenViews(features: {
 }): ScreenView[] {
   return SCREEN_VIEWS.filter(
     (view) =>
+      // Slides is no longer offered: the projector laptop shows slides itself.
+      view !== 'slides' &&
       (view !== 'lucky-draw' || features.luckyDraw) &&
       (view !== 'photos' || features.photoWall) &&
       (view !== 'qa' || features.qa) &&

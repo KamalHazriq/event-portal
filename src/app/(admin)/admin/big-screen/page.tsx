@@ -150,7 +150,115 @@ export default async function BigScreenControlPage() {
         lastChange={lastChange}
       />
 
-      {/* The controls for what is on screen, straight under the cues, so a phone needs no scrolling. */}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start">
+        <section aria-label="Projector preview">
+          <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-ink-soft">
+            On the projector now: {SCREEN_VIEW_INFO[settings.view].title}
+          </h2>
+          {/* A new address per view, so the preview reloads at once on a switch. */}
+          <ScaledPreview src={`/screen?view=${settings.view}`} />
+        </section>
+
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {views.map((view, index) => {
+            const info = SCREEN_VIEW_INFO[view];
+            const active = view === settings.view;
+            const suggested = suggestion?.view === view && !active;
+            return (
+              <li key={view}>
+                <form action={setScreenView} className="h-full">
+                  <input type="hidden" name="view" value={view} />
+                  <button
+                    type="submit"
+                    aria-pressed={active}
+                    title={`${info.description} ${info.whenToUse}.`}
+                    data-tile-index={index < 9 ? index + 1 : undefined}
+                    className={[
+                      'relative block h-full min-h-14 w-full rounded-xl bg-surface px-3 py-2 text-left',
+                      active
+                        ? 'border-2 border-success'
+                        : suggested
+                          ? 'border-2 border-accent'
+                          : 'border border-line hover:border-primary',
+                    ].join(' ')}
+                  >
+                    <span className="block font-bold leading-tight text-ink">{info.title}</span>
+                    <span className="block text-xs font-semibold">
+                      {active ? (
+                        <span className="text-success">On screen: settings below</span>
+                      ) : suggested ? (
+                        <span className="text-accent">Suggested now</span>
+                      ) : (
+                        <span className="text-ink-soft">{info.whenToUse}</span>
+                      )}
+                    </span>
+                    {index < 9 ? (
+                      <kbd className="absolute right-2 top-2 rounded border border-line px-1.5 text-xs text-ink-soft">
+                        {index + 1}
+                      </kbd>
+                    ) : null}
+                  </button>
+                </form>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {/* Then the settings for what is on screen. */}
+      <h2 className="pt-2 text-lg font-bold text-ink">
+        Settings: {SCREEN_VIEW_INFO[settings.view].title}
+      </h2>
+      {settings.view === 'qa' || settings.view === 'comments' ? (
+        <section className={cardClass()}>
+          <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
+            {settings.view === 'qa' ? 'Which talk' : 'Comments and reactions'}
+          </h2>
+          <form action={setScreenTalk} className="mt-2 flex flex-wrap items-end gap-2">
+            <label className="min-w-0 flex-1 text-sm font-semibold text-ink">
+              {settings.view === 'qa'
+                ? 'The questions on screen are for'
+                : 'The comments on screen are for'}
+              <select
+                name="session"
+                defaultValue={chosenTalk}
+                className={fieldClass('mt-1 block w-full font-normal')}
+              >
+                <option value="auto">Automatic: the talk that is on now</option>
+                {(settings.view === 'qa' ? talks.filter((t) => t.qaEnabled) : talks).map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.dayLabel}, {t.start}: {t.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className={buttonClass('primary', 'md')}>
+              Use this talk
+            </button>
+          </form>
+          {settings.view === 'comments' ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <form action={setCommentLayout}>
+                <input
+                  type="hidden"
+                  name="layout"
+                  value={commentLayout === 'bubbles' ? 'list' : 'bubbles'}
+                />
+                <button type="submit" className={buttonClass('secondary', 'sm')}>
+                  Comments look: {commentLayout === 'bubbles' ? 'bubbles' : 'a list'} (switch to{' '}
+                  {commentLayout === 'bubbles' ? 'a list' : 'bubbles'})
+                </button>
+              </form>
+              <form action={setCommentApproval}>
+                <input type="hidden" name="mode" value={commentsApproval ? 'off' : 'on'} />
+                <button type="submit" className={buttonClass('secondary', 'sm')}>
+                  Comments need approval: {commentsApproval ? 'on' : 'off'}
+                </button>
+              </form>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
       {settings.view === 'countdown' ? <CountdownPanel /> : null}
       {settings.view === 'lucky-draw' && config.features.luckyDraw ? <DrawPanel /> : null}
       {settings.view === 'name-picker' ? <PickerPanel /> : null}
@@ -316,111 +424,6 @@ export default async function BigScreenControlPage() {
           </ul>
         </section>
       ) : null}
-
-      {settings.view === 'qa' || settings.view === 'comments' ? (
-        <section className={cardClass()}>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
-            Comments, questions and reactions
-          </h2>
-          <form action={setScreenTalk} className="mt-2 flex flex-wrap items-end gap-2">
-            <label className="min-w-0 flex-1 text-sm font-semibold text-ink">
-              Which talk the comments and questions are about
-              <select
-                name="session"
-                defaultValue={chosenTalk}
-                className={fieldClass('mt-1 block w-full font-normal')}
-              >
-                <option value="auto">Automatic: the talk that is on now</option>
-                {talks.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.dayLabel}, {t.start}: {t.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button type="submit" className={buttonClass('primary', 'md')}>
-              Use this talk
-            </button>
-          </form>
-          <p className="mt-2 text-sm text-ink-soft">
-            Shows the comments of the talk chosen here, or of the talk on now when set to Automatic.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <form action={setCommentLayout}>
-              <input
-                type="hidden"
-                name="layout"
-                value={commentLayout === 'bubbles' ? 'list' : 'bubbles'}
-              />
-              <button type="submit" className={buttonClass('secondary', 'sm')}>
-                Comments look: {commentLayout === 'bubbles' ? 'bubbles' : 'a list'} (switch to{' '}
-                {commentLayout === 'bubbles' ? 'a list' : 'bubbles'})
-              </button>
-            </form>
-            <form action={setCommentApproval}>
-              <input type="hidden" name="mode" value={commentsApproval ? 'off' : 'on'} />
-              <button type="submit" className={buttonClass('secondary', 'sm')}>
-                Comments need approval: {commentsApproval ? 'on' : 'off'}
-              </button>
-            </form>
-          </div>
-        </section>
-      ) : null}
-
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start">
-        <section aria-label="Projector preview">
-          <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-ink-soft">
-            On the projector now: {SCREEN_VIEW_INFO[settings.view].title}
-          </h2>
-          {/* A new address per view, so the preview reloads at once on a switch. */}
-          <ScaledPreview src={`/screen?view=${settings.view}`} />
-        </section>
-
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {views.map((view, index) => {
-            const info = SCREEN_VIEW_INFO[view];
-            const active = view === settings.view;
-            const suggested = suggestion?.view === view && !active;
-            return (
-              <li key={view}>
-                <form action={setScreenView} className="h-full">
-                  <input type="hidden" name="view" value={view} />
-                  <button
-                    type="submit"
-                    aria-pressed={active}
-                    title={`${info.description} ${info.whenToUse}.`}
-                    data-tile-index={index < 9 ? index + 1 : undefined}
-                    className={[
-                      'relative block h-full min-h-14 w-full rounded-xl bg-surface px-3 py-2 text-left',
-                      active
-                        ? 'border-2 border-success'
-                        : suggested
-                          ? 'border-2 border-accent'
-                          : 'border border-line hover:border-primary',
-                    ].join(' ')}
-                  >
-                    <span className="block font-bold leading-tight text-ink">{info.title}</span>
-                    <span className="block text-xs font-semibold">
-                      {active ? (
-                        <span className="text-success">On screen: controls at the top</span>
-                      ) : suggested ? (
-                        <span className="text-accent">Suggested now</span>
-                      ) : (
-                        <span className="text-ink-soft">{info.whenToUse}</span>
-                      )}
-                    </span>
-                    {index < 9 ? (
-                      <kbd className="absolute right-2 top-2 rounded border border-line px-1.5 text-xs text-ink-soft">
-                        {index + 1}
-                      </kbd>
-                    ) : null}
-                  </button>
-                </form>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
 
       <section className={cardClass()}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Effects</h2>

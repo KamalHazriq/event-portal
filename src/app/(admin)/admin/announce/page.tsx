@@ -9,6 +9,7 @@ import { DEVICE_COOKIE, readDeviceId } from '@/lib/device';
 import {
   clearAnnouncement,
   postAnnouncement,
+  removeAlertDevices,
   sendTestAlert,
   sendTestToTeam,
   setTeamAuto,
@@ -424,7 +425,11 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
           )}
         </details>
 
-        <details className="rounded-lg border border-line p-3">
+        <details
+          id="devices"
+          open={params.devices !== undefined}
+          className="scroll-mt-24 rounded-lg border border-line p-3"
+        >
           <summary className="cursor-pointer font-semibold text-ink">
             Devices with alerts on ({allSubs.length}: {teamPhones} team,{' '}
             {allSubs.length - teamPhones} attendee)
@@ -434,8 +439,11 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
           ) : (
             <ul className="mt-2 divide-y divide-line text-sm">
               {allSubs.map((sub) => (
-                <li key={sub.endpoint} className="flex flex-wrap justify-between gap-x-4 py-1.5">
-                  <span className="text-ink">
+                <li
+                  key={sub.endpoint}
+                  className="flex flex-wrap items-center justify-between gap-x-4 py-1"
+                >
+                  <span className="min-w-0 flex-1 basis-48 text-ink">
                     {ownerOf.get(sub.deviceId) ||
                       (sub.deviceId === deviceId ? 'This device' : 'Not signed in on My points')}
                   </span>
@@ -443,14 +451,60 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
                     {sub.team ? 'Secretariat team' : 'Attendee'} · since{' '}
                     {localDateTime(sub.createdAt, tz).replace('T', ' ')}
                   </span>
+                  <form action={removeAlertDevices}>
+                    <input type="hidden" name="scope" value="one" />
+                    <input type="hidden" name="endpoint" value={sub.endpoint} />
+                    <button
+                      type="submit"
+                      className="min-h-11 px-2 text-sm font-semibold text-primary underline"
+                    >
+                      Remove
+                    </button>
+                  </form>
                 </li>
               ))}
             </ul>
           )}
           <p className="mt-2 text-xs text-ink-soft">
-            A device shows a name once it has picked a name on My points. Signed in secretariat
-            desks are listed on the Admins page.
+            A device shows a name once it has picked a name on My points. Signing people out does
+            not turn their alerts off: alerts belong to the phone. Remove a device here and it stops
+            getting alerts, and shows Turn on alerts again.
           </p>
+          {params.devices === 'done' ? (
+            <p role="status" className="mt-2 text-sm font-semibold text-success">
+              ✓ Done. Those devices get no more alerts.
+            </p>
+          ) : params.devices === 'confirm' ? (
+            <p role="alert" className="mt-2 text-sm font-semibold text-ink">
+              Tick the box first.
+            </p>
+          ) : null}
+          {allSubs.length > 0 ? (
+            <form action={removeAlertDevices} className="mt-3 space-y-2 border-t border-line pt-3">
+              <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
+                <input type="checkbox" name="confirm" value="yes" className="size-5" />
+                Yes, after testing: turn alerts off on these devices
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="submit"
+                  name="scope"
+                  value="attendees"
+                  className={buttonClass('secondary', 'sm')}
+                >
+                  Every attendee phone ({allSubs.length - teamPhones})
+                </button>
+                <button
+                  type="submit"
+                  name="scope"
+                  value="all"
+                  className={buttonClass('secondary', 'sm')}
+                >
+                  Every device, team too ({allSubs.length})
+                </button>
+              </div>
+            </form>
+          ) : null}
         </details>
 
         <InstallApp laptopSteps />

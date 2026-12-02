@@ -37,6 +37,7 @@ export function unlockSound(): void {
       context.onstatechange = notify;
     }
     void context.resume().then(notify, () => undefined);
+    void loadDrumRoll();
   } catch {
     // No sound on this machine: the draw works the same without it.
   }
@@ -131,6 +132,10 @@ function thump(at: number, volume: number, from = 140, to = 45, length = 0.35) {
  * whoosh under it. The longer it is, the more it builds (the winner's is long).
  */
 export function playDrumRoll(seconds: number, big = false): void {
+  if (drumRoll && context && context.state === 'running') {
+    playRecordedRoll(drumRoll, seconds, big);
+    return;
+  }
   const hits = Math.round(seconds * 16);
   for (let i = 0; i < hits; i++) {
     const t = i / hits; // 0 to 1 along the roll
@@ -140,6 +145,42 @@ export function playDrumRoll(seconds: number, big = false): void {
     if (i % 4 === 0) thump(at, 0.05 + t * 0.06, 110, 70, 0.12);
   }
   burst(0, seconds, big ? 0.07 : 0.04, { type: 'highpass', from: 400, to: 6000 });
+}
+
+/**
+ * A recorded drum roll, when public/sounds/drum-roll.mp3 is there. Loaded once
+ * after the first click; without it the synthesised roll above plays instead.
+ */
+const DRUM_ROLL_URL = '/sounds/drum-roll.mp3';
+let drumRoll: AudioBuffer | null = null;
+let drumRollTried = false;
+
+async function loadDrumRoll(): Promise<void> {
+  if (drumRollTried || !context) return;
+  drumRollTried = true;
+  try {
+    const response = await fetch(DRUM_ROLL_URL);
+    if (!response.ok) return;
+    drumRoll = await context.decodeAudioData(await response.arrayBuffer());
+  } catch {
+    drumRoll = null; // Missing or unreadable: the synthesised roll plays.
+  }
+}
+
+/** The recording for `seconds`, fading out just before the hit. */
+function playRecordedRoll(buffer: AudioBuffer, seconds: number, big: boolean): void {
+  if (!context) return;
+  const start = context.currentTime;
+  const length = Math.min(seconds, buffer.duration);
+  const source = context.createBufferSource();
+  const gain = context.createGain();
+  source.buffer = buffer;
+  gain.gain.setValueAtTime(big ? 1 : 0.8, start);
+  gain.gain.setValueAtTime(big ? 1 : 0.8, start + Math.max(0, length - 0.15));
+  gain.gain.linearRampToValueAtTime(0.0001, start + length);
+  source.connect(gain).connect(context.destination);
+  source.start(start);
+  source.stop(start + length + 0.02);
 }
 
 /** The hit at the end of a roll: a big drum and a cymbal. The winner's is bigger. */

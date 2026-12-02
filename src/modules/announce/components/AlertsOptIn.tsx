@@ -71,12 +71,12 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
     currentSubscription()
       .then(async (sub) => {
         if (!sub) return setOn(false);
-        if (!team) return setOn(true);
-        // Team alerts: the server knows whether this device is a team phone.
+        // The server has the last word: the secretariat may have removed this
+        // device from the alerts list, and then it should offer to turn them on again.
         const status = (await (
           await fetch(`/api/push?endpoint=${encodeURIComponent(sub.endpoint)}`)
-        ).json()) as { team?: boolean };
-        setOn(status.team === true);
+        ).json()) as { on?: boolean; team?: boolean };
+        setOn(team ? status.team === true : status.on === true);
       })
       .catch(() => setOn(false));
   }, [support, team]);
