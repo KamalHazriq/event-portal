@@ -15,7 +15,7 @@ import { readStyle } from '@/modules/look/server';
 import { departmentsWithoutShortName } from '@/lib/departments';
 import { isPlaceholderUrl, looksUnconfirmed } from '@/lib/placeholder';
 import { formatClock, formatShortDate, resolveEventNow } from '@/lib/time';
-import { readBackupMode } from '@/modules/backup/server';
+import { questionsChannel, readBackupMode } from '@/modules/backup/server';
 import { arrivalRate, resolveCheckInDay } from '@/modules/check-in/logic';
 import { buildAgenda, findNowAndNext } from '@/modules/schedule/logic';
 import { loadInsightsInput } from '@/modules/insights/load';
@@ -237,7 +237,12 @@ export default async function AdminHomePage() {
       ? {
           label: 'Questions waiting',
           value: String(waitingQuestions),
-          note: 'Backup Q&A is on',
+          note:
+            questionsChannel() === 'portal'
+              ? waitingQuestions > 0
+                ? 'Approve them on Q&A'
+                : 'All caught up'
+              : 'Backup Q&A is on',
           href: '/admin/qa',
           icon: 'message',
           alert: waitingQuestions > 0,

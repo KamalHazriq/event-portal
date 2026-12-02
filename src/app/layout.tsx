@@ -5,7 +5,7 @@ import { FormLoader } from '@/components/FormLoader';
 import { tryLoadEventConfig } from '@/lib/config';
 import { refreshConfigOverlay } from '@/lib/config-sync';
 import { refreshScheduleDelay } from '@/lib/schedule-delay';
-import { buildThemeCss, markFor, resolveTheme } from '@/lib/theme';
+import { buildThemeCss, markCss, markFor, resolveTheme } from '@/lib/theme';
 
 // The Ruled style's typefaces are in src/app/styles/fonts.css, served from
 // /fonts on this site (nothing loads from an outside service).
@@ -54,13 +54,6 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: { index: false, follow: false },
     applicationName: event.shortName,
   };
-}
-
-/** CSS variables with the logo mark, safely quoted. */
-function markCss(mark: string | null, darkMark: string | null): string {
-  const url = (path: string | null) =>
-    path && /^\/[\w./-]+$/.test(path) ? `url("${path}")` : 'none';
-  return `:root{--brand-mark:${url(mark)};--brand-mark-dark:${url(darkMark ?? mark)};}`;
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
