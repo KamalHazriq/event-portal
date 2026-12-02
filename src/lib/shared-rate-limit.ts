@@ -119,3 +119,20 @@ export async function sharedRateLimit(
     return local;
   }
 }
+
+/**
+ * Forgets every shared count. For tests, which otherwise find the counts a
+ * previous run left in the same database. Does nothing if the database
+ * cannot be reached.
+ */
+export async function clearSharedRateLimits(
+  store?: Pick<SettingsRepository, 'getAll' | 'remove'>,
+): Promise<void> {
+  try {
+    const s = store ?? getData().settings;
+    const rows = await s.getAll({ prefix: SHARED_PREFIX });
+    await Promise.all(rows.map((row) => s.remove(row.key)));
+  } catch {
+    // No database: only the in-memory counts exist, and resetRateLimits() clears those.
+  }
+}

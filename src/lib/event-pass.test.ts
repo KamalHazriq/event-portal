@@ -1,11 +1,12 @@
 import { NextRequest } from 'next/server';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { proxy } from '@/proxy';
 
 import { displayUrl, isOpenPath, PASS_COOKIE, withPass } from './event-pass';
 import { digestMatches, passDigest } from './event-pass-server';
 import { resetRateLimits } from './rate-limit';
+import { clearSharedRateLimits } from './shared-rate-limit';
 import { ADMIN_COOKIE, createSessionValue } from './admin-session';
 
 const PASS = 'SUMMIT27';
@@ -13,6 +14,13 @@ const request = (path: string, cookie?: string) =>
   new NextRequest(`https://portal.example.com${path}`, {
     headers: cookie ? { cookie: `${PASS_COOKIE}=${cookie}` } : {},
   });
+
+// The guess counts are also kept in the database, so a test never sees the
+// counts an earlier run left behind there.
+beforeEach(async () => {
+  resetRateLimits();
+  await clearSharedRateLimits();
+});
 
 afterEach(() => {
   resetRateLimits();
