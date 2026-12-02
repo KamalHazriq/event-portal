@@ -25,6 +25,7 @@
     "preview:static": "next build && tsx scripts/build-static-preview.ts",
     "demo:seed": "tsx scripts/seed-demo.ts",
     "load:test": "tsx scripts/load-test.ts",
+    "load:social": "tsx scripts/load-test-social.ts",
     "rehearsal": "tsx scripts/rehearsal.ts"
   },
   "dependencies": {
