@@ -1415,7 +1415,7 @@ export const TEST_PLAN: Part[] = [
           },
           {
             id: 's-clean-board',
-            do: 'On Admins, under Resets, press Reset the leaderboard sign ins.',
+            do: 'On Admins, under Resets, tick the box and press Sign every participant out.',
             expect:
               'Every attendee phone is signed out of the leaderboard, so testers pick their name again.',
             links: [{ href: '/admin/admins', label: 'Admins, Resets' }],

@@ -86,3 +86,16 @@ export function pinnedMinutes(pin: ManualPin, nowMs: number): number {
   const elapsed = Math.floor((nowMs - pin.at) / 60_000);
   return pin.start + Math.max(0, Math.min(elapsed, pin.end - pin.start - 1));
 }
+
+/**
+ * True while a session put on by hand has run to (or past) its printed end:
+ * the clock is held, so a "minutes left" count would be stuck on 1.
+ */
+export function heldPastEnd(today: string, nowMs: number = Date.now()): boolean {
+  const pin = manualPin();
+  return (
+    pin !== null &&
+    pin.date === today &&
+    Math.floor((nowMs - pin.at) / 60_000) >= pin.end - pin.start - 1
+  );
+}

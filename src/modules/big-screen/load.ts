@@ -5,6 +5,7 @@
  * (which always shows one view), so both always agree.
  */
 import { getData } from '@/data';
+import { heldPastEnd } from '@/lib/schedule-delay-state';
 import { portalPollsAvailable } from '@/modules/backup/server';
 import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
@@ -172,7 +173,8 @@ export async function loadScreenView(
         view,
         props: {
           live: nn.live.slice(0, 3).map(toScreenSession),
-          minutesLeft: first ? minutesLeftInSession(first, now) : null,
+          // Held on a talk that runs late (manual mode): no stuck "1 min left".
+          minutesLeft: first && !heldPastEnd(now.date) ? minutesLeftInSession(first, now) : null,
           next: nn.next ? toScreenSession(nn.next) : null,
           minutesUntilNext: nn.minutesUntilNext,
           nextIsLaterDay: nn.next !== null && nn.next.date !== now.date,

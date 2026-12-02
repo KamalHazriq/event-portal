@@ -40,7 +40,7 @@ const config = {
 
 describe('suggestedMessages', () => {
   it('uses the day’s agenda for dinner and lunch, and the early cut-off', () => {
-    const list = suggestedMessages(config, '2026-12-14', '09:00');
+    const list = suggestedMessages(config, { date: '2026-12-14', minutes: 600 }, '09:00', false);
     const texts = list.map((s) => s.text);
     expect(texts).toContain(
       'Good morning! Check in at the desk or kiosk before 9:00 am for extra points.',
@@ -52,10 +52,34 @@ describe('suggestedMessages', () => {
   });
 
   it('promises no extra points without a cut-off, and thanks people on the last day', () => {
-    const list = suggestedMessages(config, '2026-12-15', null);
+    const list = suggestedMessages(config, { date: '2026-12-15', minutes: 600 }, null, true);
     expect(list[0]?.text).toBe('Good morning! Check in at the desk or kiosk as you arrive.');
     expect(list.some((s) => s.text.startsWith('Dinner'))).toBe(false);
     expect(list.find((s) => s.when === 'Last day')?.href).toBe('/feedback/event');
+    // Phones already get these alerts by themselves: banner only.
+    expect(list.find((s) => s.href === '/poll')?.push).toBe(false);
+    expect(list.find((s) => s.text.startsWith('How was'))?.push).toBe(false);
+  });
+
+  it('points "After a talk" at the form of the talk on now', () => {
+    const rated = {
+      ...config,
+      days: [
+        {
+          ...config.days[0]!,
+          sessions: [
+            session({ id: 'a', feedbackEnabled: true, title: 'Keynote' }),
+            session({ id: 'b', start: '10:00', feedbackEnabled: true }),
+          ],
+        },
+      ],
+    } as EventConfig;
+    const after = suggestedMessages(rated, { date: '2026-12-14', minutes: 590 }, null, false).find(
+      (s) => s.text.startsWith('How was'),
+    );
+    expect(after?.href).toBe('/feedback/a');
+    expect(after?.hrefLabel).toBe('Feedback: Keynote');
+    expect(after?.push).toBe(true);
   });
 
   it('picks the first day before the event and the last day after it', () => {

@@ -39,7 +39,7 @@ export async function resetLeaderboardSignIns(formData: FormData): Promise<void>
   const operator = await assertAdmin();
   if (formData.get('confirm') !== 'yes') redirect('/admin/admins?error=confirm#resets');
   const count = await getData().players.unlinkAll();
-  await recordActivity(`Reset the leaderboard sign ins (${count} phones)`, operator);
+  await recordActivity(`Signed every participant out (${count} phones)`, operator);
   revalidatePath('/', 'layout');
   redirect(`/admin/admins?reset=${count}#resets`);
 }
