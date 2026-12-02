@@ -205,7 +205,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
         />
 
         <form action={signEveryoneOut} className={cardClass('space-y-3')}>
-          <FormPending label="Signing everyone out" />
+          <FormPending label="Signing every desk out" />
           <p className="font-bold text-ink">Sign every desk out</p>
           <p className="text-ink-soft">
             Everyone on the secretariat side, you included, has to enter the PIN again. Use it for a
@@ -216,7 +216,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
             Yes, sign every desk out
           </label>
           <button type="submit" className="min-h-11 rounded-lg bg-live px-5 font-bold text-canvas">
-            Sign everyone out
+            Sign every desk out
           </button>
         </form>
 

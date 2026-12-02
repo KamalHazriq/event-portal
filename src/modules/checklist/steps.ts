@@ -645,7 +645,7 @@ export const TEST_PLAN: Part[] = [
           },
           {
             id: 's-login-out',
-            do: 'On Admins, under Resets, tick the box and press Sign everyone out. Then sign in again.',
+            do: 'On Admins, under Resets, tick the box and press Sign every desk out. Then sign in again.',
             expect:
               'Every desk, this one included, has to enter the PIN again. The PIN itself is unchanged.',
             links: [{ href: '/admin/admins', label: 'Admins, Resets' }],

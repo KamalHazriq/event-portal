@@ -150,7 +150,7 @@ test('reset the leaderboard sign ins, then sign every desk out', async ({ page, 
 
   // Sign every desk out: both desks need the PIN again.
   await page.getByLabel('Yes, sign every desk out').check();
-  await page.getByRole('button', { name: 'Sign everyone out' }).click();
+  await page.getByRole('button', { name: 'Sign every desk out' }).click();
   await expect(page).toHaveURL(/\/admin\/sign-in\?out=all/);
   await expect(page.getByText('Every desk was signed out.')).toBeVisible();
   await other.goto('/admin');

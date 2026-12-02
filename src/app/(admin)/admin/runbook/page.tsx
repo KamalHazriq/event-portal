@@ -186,7 +186,7 @@ export default async function RunbookPage() {
     },
     {
       problem: 'A phone was lost, or the PIN got out',
-      fix: 'Admins page, Resets: Sign everyone out, then change the PIN (the portal-admin-pin secret) and roll out. Everyone signs in again with the new one.',
+      fix: 'Admins page, Resets: Sign every desk out, then change the PIN (the portal-admin-pin secret) and roll out. Everyone signs in again with the new one.',
     },
     {
       problem: 'The self check in tablet is stuck or locked',
