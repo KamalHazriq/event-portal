@@ -16,6 +16,8 @@
  *              tab. Without it, the icons stay as they are.
  * --icon-bg    Background colour behind the iPhone icon, which cannot be
  *              see-through (default #ffffff).
+ * --admin-icon Also make the Secretariat icons from --icon. Without it they
+ *              stay as they are (the organiser's mark).
  * --icon-solid Put --icon-bg behind every icon, not only the iPhone one, so
  *              a light mark stays visible on any home screen.
  *
@@ -23,11 +25,13 @@
  * points at, so no settings change is needed):
  *   event-wordmark.webp, event-wordmark-on-dark.webp  the logo: phone header
  *       and banner, big screen, kiosk, name tags and QR assets.
- *   d-logo.webp, d-logo-on-dark.webp                  the symbol: header,
- *       loading animation and wipe.
+ *   event-mark.webp, event-mark-on-dark.webp          the symbol on the
+ *       attendee pages: header, loading animation and wipe. (The secretariat
+ *       pages keep the organiser's mark, d-logo*.webp.)
  *   d-icon-32/192/512.png, d-icon-apple-180.png       the attendee app icon.
- *   d-icon-admin-*.png                                the Secretariat app icon,
- *       the same mark with the blue "S" badge.
+ *   d-icon-admin-*.png                                the Secretariat app icon
+ *       with the blue "S" badge, only with --admin-icon (it keeps the
+ *       organiser's mark otherwise).
  * The browser tab icon for old browsers (public/favicon.ico) is not changed.
  */
 import { existsSync } from 'node:fs';
@@ -47,6 +51,7 @@ const { values } = parseArgs({
     icon: { type: 'string' },
     'icon-bg': { type: 'string', default: '#ffffff' },
     'icon-solid': { type: 'boolean', default: false },
+    'admin-icon': { type: 'boolean', default: false },
     mark: { type: 'string' },
     'mark-dark': { type: 'string' },
   },
@@ -115,11 +120,17 @@ async function mark(source: string, file: string): Promise<void> {
   console.log(`  ${file}  ${width}x${height}`);
 }
 
-async function icons(source: string, background: string, solid: boolean): Promise<void> {
-  for (const [name, admin] of [
-    ['d-icon', false],
-    ['d-icon-admin', true],
-  ] as const) {
+async function icons(
+  source: string,
+  background: string,
+  solid: boolean,
+  withAdmin: boolean,
+): Promise<void> {
+  const sets = [
+    ['d-icon', false] as const,
+    ...(withAdmin ? [['d-icon-admin', true] as const] : []),
+  ];
+  for (const [name, admin] of sets) {
     for (const size of [32, 192, 512]) {
       let png = await square(source, size, solid ? background : undefined);
       if (admin) {
@@ -160,8 +171,8 @@ async function main(): Promise<void> {
     const light = need(values.mark, '--mark');
     const dark = values['mark-dark'] ? need(values['mark-dark'], '--mark-dark') : light;
     console.log('Symbol:');
-    await mark(light, 'd-logo.webp');
-    await mark(dark, 'd-logo-on-dark.webp');
+    await mark(light, 'event-mark.webp');
+    await mark(dark, 'event-mark-on-dark.webp');
   }
   if (values.icon) {
     console.log('App icons:');
@@ -169,6 +180,7 @@ async function main(): Promise<void> {
       need(values.icon, '--icon'),
       values['icon-bg'] ?? '#ffffff',
       Boolean(values['icon-solid']),
+      Boolean(values['admin-icon']),
     );
   }
   console.log('\nDone. Check the header, the big screen /screen/welcome and the home screen icon,');

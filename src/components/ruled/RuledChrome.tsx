@@ -167,21 +167,31 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
             {branding.organisationLogoPath ? (
-              <span className="hidden rounded-lg bg-white px-3 py-2 sm:inline-flex">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={branding.organisationLogoPath}
-                  // Hidden on phones and at the foot of the page: lazy.
-                  loading="lazy"
-                  decoding="async"
-                  alt={branding.organisationName || 'Organiser logo'}
-                  className="h-8 w-auto"
-                />
-              </span>
+              // The organiser's credit, on phones too: the event logo is the app's own.
+              <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="text-meta text-ink-soft">
+                  Organised by
+                  {branding.organiserName ? (
+                    <>
+                      {' '}
+                      <span className="text-ink">{branding.organiserName}</span>
+                    </>
+                  ) : null}
+                </span>
+                <span className="inline-flex rounded-lg bg-white px-3 py-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={branding.organisationLogoPath}
+                    // At the foot of the page: lazy.
+                    loading="lazy"
+                    decoding="async"
+                    alt={branding.organisationName || 'Organiser logo'}
+                    className="h-7 w-auto sm:h-8"
+                  />
+                </span>
+              </div>
             ) : null}
-            <p className="font-display text-2xl font-medium leading-tight text-ink sm:mt-5">
-              {event.name}
-            </p>
+            <p className="font-display text-2xl font-medium leading-tight text-ink">{event.name}</p>
             <p className="mt-2 text-ink-soft">
               {dates} · {event.venue}
               {event.city ? `, ${event.city}` : ''}

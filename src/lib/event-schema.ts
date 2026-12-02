@@ -98,9 +98,22 @@ export const BrandingSchema = z.object({
   logoPath: z.string().default('/branding/event-wordmark.webp'),
   /** The same wordmark with light lettering, for dark backgrounds. */
   logoDarkPath: z.string().optional(),
-  /** A small mark for page headers, such as the organiser's monogram. */
+  /** A small mark for the attendee pages: the header, the loader and the wipe. */
   markPath: z.string().optional(),
   markDarkPath: z.string().optional(),
+  /**
+   * The mark on the secretariat pages, such as the organiser's monogram, so
+   * the team's tool carries the organiser's mark and the attendee app the
+   * event's. Without it, markPath is used there too.
+   */
+  adminMarkPath: z.string().optional(),
+  adminMarkDarkPath: z.string().optional(),
+  /**
+   * The team that runs the event, inside the organisation, such as
+   * "Strategy, Partnership & Transformation (SPTx)". Shown after
+   * "Organised by" in the footer, with the organisation's logo.
+   */
+  organiserName: z.string().max(120).optional(),
   /** The organiser's full logo, shown in the page footer on a white tile. */
   organisationLogoPath: z.string().optional(),
   /** A white version of the organiser's logo, for coloured backgrounds (the blue name tag). */

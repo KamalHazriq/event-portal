@@ -94,6 +94,22 @@ export function logoFor(branding: Branding, theme: ThemeName): string {
   return theme === 'dark' ? (branding.logoDarkPath ?? branding.logoPath) : branding.logoPath;
 }
 
+/** The mark on the secretariat pages: adminMarkPath, else the attendee mark. */
+export function adminMarkFor(branding: Branding, theme: ThemeName): string | null {
+  const own =
+    theme === 'dark'
+      ? (branding.adminMarkDarkPath ?? branding.adminMarkPath)
+      : branding.adminMarkPath;
+  return own ?? markFor(branding, theme);
+}
+
+/** CSS variables with the logo mark for the loader and the wipe, safely quoted. */
+export function markCss(mark: string | null, darkMark: string | null): string {
+  const url = (path: string | null) =>
+    path && /^\/[\w./-]+$/.test(path) ? `url("${path}")` : 'none';
+  return `:root{--brand-mark:${url(mark)};--brand-mark-dark:${url(darkMark ?? mark)};}`;
+}
+
 /** The small header mark for the given theme, or null if none is set. */
 export function markFor(branding: Branding, theme: ThemeName): string | null {
   return theme === 'dark'

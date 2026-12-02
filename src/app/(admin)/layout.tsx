@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { AdminHeader, AdminSidebar } from '@/components/AdminHeader';
 import { getAdminSession } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
-import { markFor, resolveTheme } from '@/lib/theme';
+import { adminMarkFor, markCss, resolveTheme } from '@/lib/theme';
 
 /** The secretariat installs as its own app, opening at /admin. */
 export const metadata: Metadata = {
@@ -35,7 +35,9 @@ export const metadata: Metadata = {
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const config = getEventConfig();
   const session = await getAdminSession();
-  const mark = markFor(config.branding, resolveTheme(config.branding, 'portal'));
+  // The secretariat's tool carries the organiser's mark, in the header and the loader.
+  const mark = adminMarkFor(config.branding, resolveTheme(config.branding, 'portal'));
+  const markStyle = markCss(mark, adminMarkFor(config.branding, 'dark'));
   const operator = session?.operator ?? null;
   const testMode = await testModeOn();
 
@@ -46,6 +48,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         operator ? 'lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] print:block' : '',
       ].join(' ')}
     >
+      {/* The organiser's mark in the loader too, in place of the event's. */}
+      <style>{markStyle}</style>
       {operator ? (
         <AdminSidebar
           shortName={config.event.shortName}
