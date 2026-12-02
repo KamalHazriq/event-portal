@@ -233,6 +233,12 @@ export default async function LiveControlPage() {
           </>
         )}
 
+        {pin && !choices.next ? (
+          <p className="text-sm font-semibold text-ink">
+            This is the last session today. When it ends, press Back to automatic: its feedback
+            reminder goes out, and the portal moves on to what comes next.
+          </p>
+        ) : null}
         {pin || delay !== 0 ? (
           <form action={setLiveSession}>
             <input type="hidden" name="mode" value="auto" />

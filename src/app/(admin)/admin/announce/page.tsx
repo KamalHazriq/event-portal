@@ -141,11 +141,12 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
   const live = isLive(current, new Date()) ? current : null;
   const history = parseHistory(historyRaw);
 
-  const today = resolveEventNow({ timezone: tz }).date;
+  const portalNow = resolveEventNow({ timezone: tz });
   const suggestions = suggestedMessages(
     config,
-    today,
-    parseEarlyCutoffs(earlyRaw)[suggestionDay(config, today).id] ?? null,
+    portalNow,
+    parseEarlyCutoffs(earlyRaw)[suggestionDay(config, portalNow.date).id] ?? null,
+    nudging,
   );
 
   const links = [
@@ -219,6 +220,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
           suggestions={suggestions}
           textId="announce-text"
           linkId="announce-link"
+          pushId="announce-push"
         />
         <div>
           <label htmlFor="announce-text" className="block font-semibold text-ink">
@@ -297,7 +299,13 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
         </div>
         <WhenPicker timezone={tz} />
         <label className="flex items-start gap-3 text-ink">
-          <input type="checkbox" name="push" defaultChecked className="mt-1 size-5" />
+          <input
+            id="announce-push"
+            type="checkbox"
+            name="push"
+            defaultChecked
+            className="mt-1 size-5"
+          />
           <span>
             Also send it as a notification to the {phones} {phones === 1 ? 'phone' : 'phones'} that
             turned on alerts

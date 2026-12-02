@@ -186,7 +186,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
             className="rounded-lg border border-success bg-success/10 p-3 font-semibold text-ink"
           >
             Done. {String(params.reset)} {params.reset === '1' ? 'phone was' : 'phones were'} signed
-            out of the leaderboard.
+            out. Each one picks their name again.
           </p>
         ) : null}
         {params.error ? (
@@ -220,26 +220,23 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
           </button>
         </form>
 
-        {config.features.leaderboard ? (
-          <form action={resetLeaderboardSignIns} className={cardClass('space-y-3')}>
-            <FormPending label="Resetting" />
-            <p className="font-bold text-ink">Reset the leaderboard sign ins</p>
-            <p className="text-ink-soft">
-              Every attendee phone that joined the leaderboard is signed out, so people pick their
-              name again. Their points come back when they join. Use it after testing.
-            </p>
-            <label className="flex min-h-11 items-center gap-3 text-ink">
-              <input type="checkbox" name="confirm" value="yes" className="size-5" />
-              Yes, sign every phone out of the leaderboard
-            </label>
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg bg-live px-5 font-bold text-canvas"
-            >
-              Reset the leaderboard sign ins
-            </button>
-          </form>
-        ) : null}
+        {/* The welcome sign in ("That is me") is the same phone link, so this is for everyone. */}
+        <form action={resetLeaderboardSignIns} className={cardClass('space-y-3')}>
+          <FormPending label="Resetting" />
+          <p className="font-bold text-ink">Sign every participant out</p>
+          <p className="text-ink-soft">
+            Every participant phone goes back to &ldquo;Welcome! Who are you?&rdquo; and people pick
+            their name again. Their points, photos and feedback stay, and come back when they pick
+            their name. They keep the event code. Use it after testing, before the event.
+          </p>
+          <label className="flex min-h-11 items-center gap-3 text-ink">
+            <input type="checkbox" name="confirm" value="yes" className="size-5" />
+            Yes, sign every participant phone out
+          </label>
+          <button type="submit" className="min-h-11 rounded-lg bg-live px-5 font-bold text-canvas">
+            Sign every participant out
+          </button>
+        </form>
       </section>
 
       <section className={cardClass()}>

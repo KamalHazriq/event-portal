@@ -138,13 +138,13 @@ test('reset the leaderboard sign ins, then sign every desk out', async ({ page, 
 
   // Not without the box ticked.
   await page.goto('/admin/admins');
-  await page.getByRole('button', { name: 'Reset the leaderboard sign ins' }).click();
+  await page.getByRole('button', { name: 'Sign every participant out' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Tick the box' })).toBeVisible();
 
   // Reset the leaderboard: the phone has to pick its name again.
-  await page.getByLabel('Yes, sign every phone out of the leaderboard').check();
-  await page.getByRole('button', { name: 'Reset the leaderboard sign ins' }).click();
-  await expect(page.getByText(/phones? (was|were) signed out of the leaderboard/)).toBeVisible();
+  await page.getByLabel('Yes, sign every participant phone out').check();
+  await page.getByRole('button', { name: 'Sign every participant out' }).click();
+  await expect(page.getByText(/phones? (was|were) signed out\. Each one picks/)).toBeVisible();
   await phone.goto('/me');
   await expect(phone.getByLabel('Type your name')).toBeVisible();
 
