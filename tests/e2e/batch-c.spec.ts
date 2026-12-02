@@ -25,19 +25,20 @@ test('the projector can show a feedback QR, and the welcome says to scan', async
   await expect(page.getByText('Scan to access the portal')).toBeVisible();
 });
 
-test('live control moves the agenda with the room, and goes back to the clock', async ({
+test('live control starts on the printed times, with the agenda as a suggestion', async ({
   page,
 }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'the delay is shared by everyone');
+  test.skip(testInfo.project.name !== 'desktop', 'one run is enough');
   await signIn(page);
   await page.goto('/admin/live');
-  await expect(page.getByRole('heading', { name: 'Move the agenda with the room' })).toBeVisible();
-  await page.getByRole('button', { name: '+5 min later' }).click();
+  await expect(page.getByRole('heading', { name: 'What is on now' })).toBeVisible();
+  await expect(page.getByText('Automatic: follows the printed times')).toBeVisible();
+  // Manual mode only takes today's sessions, and the test agenda is not on today.
   await expect(
-    page.getByRole('status').filter({ hasText: 'behind the printed times' }),
+    page.getByText(
+      /By the printed times|Nothing more on the printed agenda today|No sessions today/,
+    ),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Back to the clock' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Following the clock' })).toBeVisible();
 });
 
 test('the whole-event form has the extra questions and takes a name from the sign in', async ({

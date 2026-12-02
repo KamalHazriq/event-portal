@@ -9,7 +9,7 @@
  * bundle small). Intl, which is built into Node and every browser, is enough.
  */
 
-import { scheduleDelayMinutes } from './schedule-delay-state';
+import { manualPin, pinnedMinutes, scheduleDelayMinutes } from './schedule-delay-state';
 
 /** A moment, expressed the way the agenda is written. */
 export type EventNow = {
@@ -125,6 +125,14 @@ export function resolveEventNow(options: {
     if (fromUrl) return fromUrl;
     const fromEnv = parseTimeOverride(process.env.DEV_FAKE_NOW);
     if (fromEnv) return fromEnv;
+  }
+  // Manual mode (Live control): held inside the session put on by hand, on its day only.
+  const pin = options.at ? null : manualPin();
+  if (pin) {
+    const real = wallClockInZone(options.timezone);
+    if (real.date === pin.date) {
+      return { date: pin.date, minutes: pinnedMinutes(pin, Date.now()), isOverride: false };
+    }
   }
   // Running late (set on Live control): the agenda follows the room.
   const at = options.at ?? new Date();

@@ -129,6 +129,13 @@ export const ADMIN_GROUPS: AdminGroup[] = [
           'Each person spins for one door gift when they first sign in. Stock, who got what, and changes.',
         icon: 'gift',
       },
+      {
+        href: '/admin/insights',
+        label: 'Insights',
+        title: 'Insights',
+        description: 'What needs attention, peak arrival times, and the liveliest sessions.',
+        icon: 'chart',
+      },
     ],
   },
   {
@@ -210,13 +217,6 @@ export const ADMIN_GROUPS: AdminGroup[] = [
         icon: 'star',
       },
       {
-        href: '/admin/insights',
-        label: 'Insights',
-        title: 'Insights',
-        description: 'What needs attention, peak arrival times, and the liveliest sessions.',
-        icon: 'chart',
-      },
-      {
         href: '/admin/feedback',
         label: 'Feedback',
         title: 'Feedback',
@@ -250,6 +250,13 @@ export const ADMIN_GROUPS: AdminGroup[] = [
         title: 'Committee summary',
         description: 'Upload a committee Excel and choose who can see its summary.',
         icon: 'folder',
+      },
+      {
+        href: '/admin/notifications',
+        label: 'Test notifications',
+        title: 'Test notifications',
+        description: 'Send any alert to this device only, to check its words and where it opens.',
+        icon: 'bell',
       },
       {
         href: '/admin/admins',

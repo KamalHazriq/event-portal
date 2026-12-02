@@ -27,6 +27,7 @@ const KEYWORDS: Record<string, string> = {
   '/admin/name-tags': 'print badge qr',
   '/admin/qr-assets': 'table tent slide qr print',
   '/admin/points': 'leaderboard score breakdown',
+  '/admin/notifications': 'alert push notification test feedback reminder phone',
   '/admin/insights': 'attention numbers liveliest',
   '/admin/feedback': 'rating stars results form',
   '/admin/qa': 'questions backup slido',

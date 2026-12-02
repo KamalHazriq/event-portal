@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { isPlaceholderUrl, looksUnconfirmed } from './placeholder';
+import {
+  isPlaceholderUrl,
+  linkForEditor,
+  linkOrComingSoon,
+  looksUnconfirmed,
+  resourceHasSomethingReady,
+} from './placeholder';
 
 describe('placeholders in the config', () => {
   it('spots example and replace-me links', () => {
@@ -20,5 +26,24 @@ describe('placeholders in the config', () => {
     expect(looksUnconfirmed('Two senior general managers, to confirm')).toBe(true);
     expect(looksUnconfirmed('Speaker TBC')).toBe(true);
     expect(looksUnconfirmed('Head of SPTx')).toBe(false);
+  });
+});
+
+describe('downloads not ready yet', () => {
+  it('turns "soon", "TBA" or no link into Coming soon, and shows it back as soon', () => {
+    for (const typed of ['', 'soon', 'Coming soon', 'TBA', ' - ']) {
+      const saved = linkOrComingSoon(typed);
+      expect(isPlaceholderUrl(saved)).toBe(true);
+      expect(linkForEditor(saved)).toBe('soon');
+    }
+    expect(linkOrComingSoon(' https://a.test/x.pdf ')).toBe('https://a.test/x.pdf');
+  });
+
+  it('counts a download as ready when it or one of its files can open', () => {
+    const soon = linkOrComingSoon('soon');
+    expect(resourceHasSomethingReady({ url: soon, files: [{ url: soon }] })).toBe(false);
+    expect(resourceHasSomethingReady({ url: soon, files: [{ url: 'https://a.test/1.pdf' }] })).toBe(
+      true,
+    );
   });
 });

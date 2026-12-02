@@ -15,6 +15,7 @@ import { pushToAll } from '@/modules/announce/push';
 import { recordActivity } from '@/modules/admins/record';
 
 import { duePolls, POLL_OPEN_PREFIX, scheduledPolls } from './poll-schedule';
+import { pollOpenAlert } from '@/modules/announce/messages';
 
 /** Opens a poll (closing any other) and tells every phone with alerts on. */
 export async function openPollNow(id: string): Promise<boolean> {
@@ -27,12 +28,9 @@ export async function openPollNow(id: string): Promise<boolean> {
   if (poll) {
     // Waited for: the hosting may pause a server once it has answered, which
     // would cut a send still running in the background short.
-    await pushToAll({
-      title: `${getEventConfig().event.shortName}: a poll is open`,
-      body: poll.question,
-      url: '/poll',
-      tag: 'poll-open',
-    }).catch(() => undefined);
+    await pushToAll(pollOpenAlert(getEventConfig().event.shortName, poll.question)).catch(
+      () => undefined,
+    );
   }
   return true;
 }

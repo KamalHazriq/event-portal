@@ -202,3 +202,38 @@ test('scheduled reminders: the scheduler call needs its secret, and a due one is
   }
   await expect(scheduled.getByText(text2)).toHaveCount(0);
 });
+
+test('a suggested message fills in the form, and test alerts go to this device only', async ({
+  browser,
+}) => {
+  const admin = await (await browser.newContext()).newPage();
+  await admin.goto('/admin/sign-in');
+  await admin.getByLabel('Which desk is this?').fill('desk-suggest');
+  await admin.getByLabel('Admin PIN').fill(PIN);
+  await admin.getByRole('button', { name: 'Sign in' }).click();
+  await expect(
+    admin.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 }),
+  ).toBeVisible();
+
+  await admin.goto('/admin/announce');
+  await admin.getByText('Suggested messages').click();
+  await admin.getByRole('button', { name: /Check where you stand on the leaderboard/ }).click();
+  await expect(admin.getByLabel('Message')).toHaveValue(
+    'Check where you stand on the leaderboard.',
+  );
+  await expect(admin.getByLabel('Tapping it opens')).toHaveValue('/leaderboard');
+  await expect(admin.getByRole('status').filter({ hasText: 'Filled in' })).toBeVisible();
+
+  // This browser never turned alerts on, so a test send says so.
+  await admin.goto('/admin/notifications');
+  await expect(admin.getByRole('heading', { name: 'Test notifications', level: 1 })).toBeVisible();
+  await expect(admin.getByText('Alerts are off.')).toBeVisible();
+  await admin
+    .locator('section[aria-labelledby="feedback"]')
+    .getByRole('button', { name: 'Send to this device' })
+    .first()
+    .click();
+  await expect(
+    admin.getByRole('alert').filter({ hasText: 'This device does not have alerts on' }),
+  ).toBeVisible();
+});

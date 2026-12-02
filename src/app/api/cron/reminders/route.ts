@@ -3,6 +3,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { getEventConfig } from '@/lib/config';
+import { refreshScheduleDelay } from '@/lib/schedule-delay';
 import { resolveEventNow } from '@/lib/time';
 import { runFeedbackNudges } from '@/modules/announce/nudges';
 import { dispatchDueReminders } from '@/modules/reminders/dispatch';
@@ -24,6 +25,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Not allowed' }, { status: 401 });
   }
   const sent = await dispatchDueReminders();
+  // This copy of the server may serve no pages, so read the live agenda state here.
+  await refreshScheduleDelay();
   // The feedback reminders ride on the same minute, so they never depend on a screen being open.
   const nudged = await runFeedbackNudges(
     resolveEventNow({ timezone: getEventConfig().event.timezone }),

@@ -16,6 +16,7 @@ const pages = [
   '/admin',
   '/admin/desk',
   '/admin/announce',
+  '/admin/notifications',
   '/admin/attendees',
   '/admin/test-plan',
   '/admin/device-check',

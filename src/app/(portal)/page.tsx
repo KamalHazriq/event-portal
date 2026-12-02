@@ -2,7 +2,7 @@ import { pageNowParam } from '@/lib/test-clock-server';
 import Link from 'next/link';
 
 import { getEventConfig } from '@/lib/config';
-import { isPlaceholderUrl } from '@/lib/placeholder';
+import { resourceHasSomethingReady } from '@/lib/placeholder';
 import { logoFor, resolveTheme } from '@/lib/theme';
 import { formatLongDate, formatShortDate, resolveEventNow } from '@/lib/time';
 import { AutoRefresh } from '@/components/AutoRefresh';
@@ -251,7 +251,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
             </section>
           ) : null}
 
-          {config.features.resources && config.resources.some((r) => !isPlaceholderUrl(r.url)) ? (
+          {config.features.resources && config.resources.some(resourceHasSomethingReady) ? (
             <section className="rounded-xl border border-line bg-muted p-4">
               <h2 className="text-base font-bold text-ink">Take aways</h2>
               <p className="mt-1 text-sm text-ink-soft">

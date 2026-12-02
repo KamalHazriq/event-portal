@@ -3,7 +3,7 @@ import { pageNowParam } from '@/lib/test-clock-server';
 import Link from 'next/link';
 
 import type { EventConfig } from '@/lib/event-schema';
-import { isPlaceholderUrl } from '@/lib/placeholder';
+import { isPlaceholderUrl, resourceHasSomethingReady } from '@/lib/placeholder';
 import { formatClock, formatShortDate, resolveEventNow } from '@/lib/time';
 import { announcement } from '@/modules/look/announce';
 import { buildAgenda, findNowAndNext } from '@/modules/schedule/logic';
@@ -19,7 +19,7 @@ export function portalNavItems(config: EventConfig): NavItem[] {
   const { features } = config;
   const items: NavItem[] = [{ href: '/', label: 'Home' }];
   if (features.schedule) items.push({ href: '/agenda', label: 'Agenda' });
-  if (features.resources && config.resources.some((r) => !isPlaceholderUrl(r.url))) {
+  if (features.resources && config.resources.some(resourceHasSomethingReady)) {
     items.push({ href: '/resources', label: 'Resources' });
   }
   if (features.photoWall) items.push({ href: '/photos', label: 'Photos' });
@@ -33,7 +33,7 @@ export function portalTabItems(config: EventConfig): TabItem[] {
   const items: TabItem[] = [{ href: '/', label: 'Home', icon: 'home' }];
   if (features.schedule) items.push({ href: '/agenda', label: 'Agenda', icon: 'calendar' });
   if (features.photoWall) items.push({ href: '/photos', label: 'Photos', icon: 'image' });
-  if (features.resources && config.resources.some((r) => !isPlaceholderUrl(r.url))) {
+  if (features.resources && config.resources.some(resourceHasSomethingReady)) {
     items.push({ href: '/resources', label: 'Resources', icon: 'folder' });
   }
   if (features.leaderboard) items.push({ href: '/me', label: 'My points', icon: 'medal' });

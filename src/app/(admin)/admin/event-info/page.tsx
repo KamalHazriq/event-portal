@@ -1,3 +1,4 @@
+import { linkForEditor } from '@/lib/placeholder';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -394,11 +395,11 @@ export default async function EventInfoEditorPage({
                       />
                     </label>
                     <label className={label}>
-                      Link (https://… or /file inside the portal)
+                      Link (https://…, or soon if not ready yet)
                       <input
                         name={`${r.key}.url`}
                         maxLength={600}
-                        defaultValue={r.url}
+                        defaultValue={r.url ? linkForEditor(r.url) : ''}
                         className={input}
                       />
                     </label>
@@ -408,13 +409,16 @@ export default async function EventInfoEditorPage({
                     <textarea
                       name={`${r.key}.files`}
                       rows={Math.min(8, Math.max(3, r.files.length + 1))}
-                      defaultValue={r.files.map((f) => `${f.title} | ${f.url}`).join('\n')}
+                      defaultValue={r.files
+                        .map((f) => `${f.title} | ${linkForEditor(f.url)}`)
+                        .join('\n')}
                       placeholder={'Opening remarks | https://…\nKeynote | https://…'}
                       className={`${input} font-mono text-sm`}
                     />
                     <span className="mt-1 block text-xs font-normal text-ink-soft">
                       The main link above is then &ldquo;everything in one go&rdquo;, a folder or a
-                      zip. These are the files one at a time. Put the link after the last |.
+                      zip. These are the files one at a time. Put the link after the last |, or soon
+                      for one not ready yet: it shows as Coming soon.
                     </span>
                   </label>
                   <label className={label}>

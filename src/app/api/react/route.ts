@@ -6,6 +6,7 @@ import { getData } from '@/data';
 import { getEventConfig } from '@/lib/config';
 import { LIMITS, rateLimit } from '@/lib/rate-limit';
 import { plainText } from '@/lib/text';
+import { refreshScheduleDelay } from '@/lib/schedule-delay';
 import { resolveEventNow } from '@/lib/time';
 import { deviceIdOrNew } from '@/modules/backup/server';
 import { isReactionKind, reactionsOpen } from '@/modules/talk/logic';
@@ -21,6 +22,7 @@ export async function POST(request: Request): Promise<Response> {
   const session = findSession(sessionId);
   if (!session || !isReactionKind(kind)) return Response.json({ ok: false }, { status: 400 });
 
+  await refreshScheduleDelay();
   const now = resolveEventNow({
     timezone: config.event.timezone,
     overrideParam: typeof body?.now === 'string' ? body.now : null,
