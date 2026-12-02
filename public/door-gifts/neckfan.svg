@@ -1,22 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Neck fan">
   <defs>
-    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
-    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+    <linearGradient id="nf-body" x1="0" y1="56" x2="0" y2="206" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#1e40af"/>
+    </linearGradient>
+    <!-- one fan: a hub and three curved blades -->
+    <g id="nf-fan">
+      <circle r="14" fill="#1e3a8a" opacity=".55"/>
+      <g fill="#bfdbfe">
+        <path d="M0 0C-2-6 1-11 6-11 4-7 4-3 0 0z"/>
+        <path d="M0 0C-2-6 1-11 6-11 4-7 4-3 0 0z" transform="rotate(120)"/>
+        <path d="M0 0C-2-6 1-11 6-11 4-7 4-3 0 0z" transform="rotate(240)"/>
+      </g>
+      <circle r="2.5" fill="#1e3a8a"/>
+    </g>
   </defs>
   <circle cx="120" cy="120" r="112" fill="#0b1b3a" opacity=".06"/>
-  <!-- the band that rests around the neck -->
-  <path d="M58 70c-34 14-42 56-28 92 4 10 18 12 26 4l10-10c6-6 6-14 2-22-6-12-4-26 10-34 14-9 40-9 54 0 14 8 16 22 10 34-4 8-4 16 2 22l10 10c8 8 22 6 26-4 14-36 6-78-28-92-36-14-84-14-120 0z" fill="url(#b)" stroke="#94a3b8" stroke-width="3"/>
-  <!-- the fan housings at each end -->
-  <circle cx="52" cy="168" r="26" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/>
-  <circle cx="188" cy="168" r="26" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/>
-  <g stroke="#64748b" stroke-width="3" stroke-linecap="round">
-    <path d="M40 160h24M38 168h28M40 176h24"/>
-    <path d="M176 160h24M174 168h28M176 176h24"/>
+  <!-- the band that sits around the neck: one even U -->
+  <path d="M64 76v52a56 56 0 0 0 112 0V76" fill="none" stroke="url(#nf-body)" stroke-width="36" stroke-linecap="round"/>
+  <!-- a soft shine along the outside of the band -->
+  <path d="M50 80v48a70 70 0 0 0 26 54" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".28"/>
+  <!-- a fan at the top of each arm -->
+  <use href="#nf-fan" x="64" y="76"/>
+  <use href="#nf-fan" x="176" y="76"/>
+  <!-- the air outlets along each arm -->
+  <g fill="#1e3a8a" opacity=".55">
+    <rect x="56" y="102" width="16" height="5" rx="2.5"/>
+    <rect x="56" y="115" width="16" height="5" rx="2.5"/>
+    <rect x="56" y="128" width="16" height="5" rx="2.5"/>
+    <rect x="168" y="102" width="16" height="5" rx="2.5"/>
+    <rect x="168" y="115" width="16" height="5" rx="2.5"/>
+    <rect x="168" y="128" width="16" height="5" rx="2.5"/>
   </g>
-  <!-- a blue power button on the back -->
-  <rect x="104" y="44" width="32" height="16" rx="8" fill="url(#a)"/>
-  <!-- little air streaks -->
-  <g stroke="#60a5fa" stroke-width="4" stroke-linecap="round" opacity=".8">
-    <path d="M20 200c8 4 14 4 22 0M198 200c8 4 14 4 22 0"/>
+  <!-- the power button at the back -->
+  <circle cx="120" cy="184" r="8" fill="#93c5fd"/>
+  <!-- a breeze from each end, sweeping in towards the face -->
+  <g fill="none" stroke="#3b82f6" stroke-width="4" stroke-linecap="round">
+    <path d="M58 46c4-14 18-22 34-22"/>
+    <path d="M74 52c4-10 12-15 22-15"/>
+    <path d="M182 46c-4-14-18-22-34-22"/>
+    <path d="M166 52c-4-10-12-15-22-15"/>
   </g>
 </svg>
