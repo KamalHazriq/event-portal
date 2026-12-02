@@ -1,15 +1,11 @@
 import { getData } from '@/data';
 import { getEventConfig } from '@/lib/config';
 import { resolveEventNow } from '@/lib/time';
-import {
-  moderateQuestion,
-  setPremoderation,
-  showQuestionsOnScreen,
-} from '@/modules/backup/actions';
+import { moderateQuestion, setPremoderation } from '@/modules/backup/actions';
 import { premoderationOn, QA_KEYS, QUESTION_STATUS_LABEL, rankQuestions } from '@/modules/qa/logic';
 import { buildAgenda, findNowAndNext } from '@/modules/schedule/logic';
 import { isInteractiveSession } from '@/modules/talk/logic';
-import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 function Act({
   id,
@@ -68,26 +64,10 @@ export async function QaPanel() {
   return (
     <section className={cardClass('space-y-3')}>
       <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Top questions</h2>
-      <form action={showQuestionsOnScreen} className="flex flex-wrap items-end gap-2">
-        <label className="min-w-0 flex-1 text-sm font-semibold text-ink">
-          Talk
-          <select
-            name="sessionId"
-            defaultValue={session.id}
-            className={fieldClass('mt-1 block w-full font-normal')}
-          >
-            {sessions.map((s) => (
-              <option key={s.id} value={s.id}>
-                {live.some((l) => l.id === s.id) ? 'On now: ' : `${s.dayLabel}: `}
-                {s.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" className={buttonClass('primary', 'md')}>
-          Show this talk&apos;s questions
-        </button>
-      </form>
+      <p className="text-ink">
+        Questions for <strong>{session.title}</strong>
+        {live.some((l) => l.id === session.id) ? ' (on now)' : ''}. Change the talk above.
+      </p>
 
       <form action={setPremoderation} className="flex flex-wrap items-center gap-3">
         <input type="hidden" name="sessionId" value={session.id} />

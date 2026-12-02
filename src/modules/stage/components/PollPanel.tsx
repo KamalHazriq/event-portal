@@ -31,7 +31,7 @@ function Press({
 
 const STATUS = { draft: 'Ready', open: 'Open for answers', closed: 'Closed' } as const;
 
-/** Polls on the stage console: open, close, reveal the results, put one on the screen. */
+/** Polls on the stage console, shown while the projector is on Poll: open, close, reveal. */
 export async function PollPanel() {
   const data = getData();
   const polls = await data.polls.list();
@@ -41,6 +41,10 @@ export async function PollPanel() {
   return (
     <section className={cardClass('space-y-3')}>
       <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Polls</h2>
+      <p className="text-sm text-ink-soft">
+        The projector shows the open poll, so opening one puts it on screen straight away. After you
+        close it, Reveal results shows the answers.
+      </p>
       {polls.length === 0 ? (
         <p className="text-ink-soft">No polls yet. Write or load them on the Polls page.</p>
       ) : (
@@ -76,12 +80,11 @@ export async function PollPanel() {
                       primary
                     />
                   )}
-                  {poll.revealed ? (
+                  {poll.status === 'draft' ? null : poll.revealed ? (
                     <Press id={poll.id} act="conceal" label="Hide results" />
                   ) : (
                     <Press id={poll.id} act="reveal" label="Reveal results" />
                   )}
-                  <Press id={poll.id} act="screen" label="Put on the screen" />
                 </div>
               </li>
             );

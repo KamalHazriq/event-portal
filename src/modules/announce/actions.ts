@@ -135,3 +135,30 @@ export async function sendTestAlert(): Promise<void> {
     `/admin/announce?test=${result.sent > 0 ? 'sent' : result.failed > 0 ? 'failed' : 'none'}`,
   );
 }
+
+/**
+ * Takes devices off the alerts list: one ("one" with its endpoint), every
+ * attendee phone, or every device. The phone itself then shows alerts as off
+ * and can turn them on again.
+ */
+export async function removeAlertDevices(formData: FormData): Promise<void> {
+  await assertAdmin();
+  const scope = String(formData.get('scope') ?? '');
+  const data = getData();
+  if (scope === 'one') {
+    const endpoint = String(formData.get('endpoint') ?? '');
+    if (endpoint) await data.push.remove(endpoint);
+    await recordActivity('Removed a device from the alerts list');
+  } else if ((scope === 'attendees' || scope === 'all') && formData.get('confirm') === 'yes') {
+    const subs = await data.push.list();
+    const gone = subs.filter((p) => scope === 'all' || !p.team);
+    for (const sub of gone) await data.push.remove(sub.endpoint);
+    await recordActivity(
+      `Turned alerts off on ${gone.length} ${scope === 'all' ? 'devices' : 'attendee phones'}`,
+    );
+  } else {
+    redirect('/admin/announce?devices=confirm#devices');
+  }
+  revalidatePath('/admin/announce');
+  redirect('/admin/announce?devices=done#devices');
+}

@@ -20,7 +20,6 @@ export const CUE_ORDER: readonly ScreenView[] = [
   'podium',
   'feedback',
   'loop',
-  'slides',
 ];
 
 /** The views either side of the one on screen, in cue order, skipping views that are off. */
