@@ -9,7 +9,7 @@ import { controlPoll, createPoll, editPoll, loadPollsFromConfig } from '@/module
 import { scheduledPollTimes } from '@/modules/backup/poll-schedule-server';
 import { formatClock, formatShortDate } from '@/lib/time';
 import { BackupSwitch } from '@/modules/backup/BackupSwitch';
-import { readBackupMode } from '@/modules/backup/server';
+import { questionsChannel, readBackupMode } from '@/modules/backup/server';
 import { PollResultsView } from '@/modules/polls/components/PollResultsView';
 import {
   MAX_OPTIONS,
@@ -105,7 +105,7 @@ export default async function PollsAdminPage() {
         alerts off.
       </p>
 
-      <BackupSwitch on={backupOn} />
+      <BackupSwitch on={backupOn} primary={questionsChannel()} />
 
       {notLoaded > 0 ? (
         <section className={cardClass('flex flex-wrap items-center justify-between gap-3')}>

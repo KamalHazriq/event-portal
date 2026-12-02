@@ -1,4 +1,4 @@
-import { portalPollsAvailable } from '@/modules/backup/server';
+import { portalPollsAvailable, readBackupMode } from '@/modules/backup/server';
 import { pageNowParam } from '@/lib/test-clock-server';
 import Link from 'next/link';
 
@@ -139,10 +139,12 @@ export async function RuledHeader({ config, mark }: { config: EventConfig; mark:
 }
 
 /** The foot of every attendee page in the Ruled style. */
-export function RuledFooter({ config }: { config: EventConfig }) {
+export async function RuledFooter({ config }: { config: EventConfig }) {
   const { event, branding } = config;
   const slido = config.integrations.slido;
-  const slidoHref = slidoLink(config);
+  // While the portal takes the questions and polls, Slido is not offered.
+  const onPortal = await readBackupMode().catch(() => false);
+  const slidoHref = onPortal ? null : slidoLink(config);
   const year = event.endDate.slice(0, 4);
   const dates = `${formatShortDate(event.startDate, event.timezone)} to ${formatShortDate(event.endDate, event.timezone)}`;
   const group = 'text-label font-semibold uppercase tracking-label-wide text-ink-soft';

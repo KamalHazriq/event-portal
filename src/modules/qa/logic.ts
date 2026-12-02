@@ -25,8 +25,20 @@ export const QA_KEYS = {
   screenSession: 'qa.screenSession',
 } as const;
 
-export function isBackupOn(stored: string | null): boolean {
-  return stored === 'on';
+/**
+ * Whether attendees use the portal's own Q&A and polls. With Slido first,
+ * only the stored "on" does. With the portal first, it is the portal unless
+ * the secretariat switched to Slido ("slido"); older stored values such as
+ * "off" from rehearsals do not move attendees to Slido by accident.
+ */
+export function isBackupOn(stored: string | null, primary: 'slido' | 'portal' = 'slido'): boolean {
+  return primary === 'portal' ? stored !== 'slido' : stored === 'on';
+}
+
+/** The value to store for "use the portal" (on) or "use Slido" (off). */
+export function backupValue(on: boolean, primary: 'slido' | 'portal' = 'slido'): string {
+  if (primary === 'portal') return on ? 'portal' : 'slido';
+  return on ? 'on' : 'off';
 }
 
 /** Questions wait for approval unless an admin switched that off for the session. */

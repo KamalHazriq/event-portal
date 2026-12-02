@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  backupValue,
   countByStatus,
   isBackupOn,
   isPublic,
@@ -24,6 +25,21 @@ const q = (id: string, votes: number, status: QuestionStatus = 'approved', pinne
 describe('switches', () => {
   it('backup mode is off unless switched on', () => {
     expect([isBackupOn(null), isBackupOn('off'), isBackupOn('on')]).toEqual([false, false, true]);
+  });
+
+  it('with the portal first, attendees use the portal unless switched to Slido', () => {
+    const portal = (stored: string | null) => isBackupOn(stored, 'portal');
+    // A stored "off" left over from a rehearsal does not send anyone to Slido.
+    expect([portal(null), portal('off'), portal('on'), portal('portal')]).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(portal('slido')).toBe(false);
+    expect(portal(backupValue(false, 'portal'))).toBe(false);
+    expect(portal(backupValue(true, 'portal'))).toBe(true);
+    expect([backupValue(true), backupValue(false)]).toEqual(['on', 'off']);
   });
 
   it('questions wait for approval unless switched off', () => {
