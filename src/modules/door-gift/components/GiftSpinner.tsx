@@ -13,8 +13,8 @@ export type GiftOffer =
   | { state: 'spin'; items: GiftItemView[] }
   | { state: 'has'; item: GiftItemView; collected: boolean };
 
-/** How long the reel turns: long enough to build up, short enough for a queue. */
-const SPIN_MS = 6500;
+/** How long the reel turns (about 4 s): long enough to build up, short enough for a queue. */
+const SPIN_MS = 4200;
 
 /**
  * The door gift at the registration desk (or the kiosk): a full screen card
