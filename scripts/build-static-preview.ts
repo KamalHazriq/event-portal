@@ -303,7 +303,9 @@ async function buildDemo(days: string[]): Promise<number> {
       file: `screen/${view}/index.html`,
     })),
     ...forms.map((slug) => ({ url: `/feedback/${slug}`, file: `feedback/${slug}/index.html` })),
-    { url: '/guide', file: 'guide/index.html' },
+    // /guide only redirects to the Tour now, so the Tour is saved under both.
+    { url: '/admin/tour', file: 'admin/tour/index.html' },
+    { url: '/admin/tour', file: 'guide/index.html' },
     { url: '/photos', file: 'photos/index.html' },
     { url: '/poll', file: 'poll/index.html' },
     { url: '/leaderboard', file: 'leaderboard/index.html' },
