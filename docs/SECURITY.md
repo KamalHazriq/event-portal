@@ -12,7 +12,7 @@ Who can reach what, what protects it, and what to do before the event.
 | The database | Only the server talks to it. Nothing in the browser can, so there are no database rules to forget. |
 | Secrets (database, PIN, event code, alert keys) | Only on the server (Secret Manager). Nothing is sent to the browser except the public alert key. No `NEXT_PUBLIC_` values exist. |
 | Every page | Security headers: no framing, no type guessing, a tight referrer, camera for this site only, HTTPS only, forms post back here only. |
-| Lost phone | Admins page, Resets, Sign everyone out. |
+| Lost phone | Admins page, Resets, Sign every desk out. |
 
 ## Do these before the event
 
@@ -32,7 +32,7 @@ Who can reach what, what protects it, and what to do before the event.
 ## Known and accepted
 
 - The sign in cookie is signed with the PIN. Someone who got hold of a cookie could guess a weak PIN offline, so
-  keep the PIN strong. A lost phone is handled by Sign everyone out.
+  keep the PIN strong. A lost phone is handled by Sign every desk out.
 - The rate limits are kept in memory on each server copy, so a determined attacker gets a few more tries
   than the number shown. With an 8 character PIN or a random code that is still hopeless.
 - `npm audit` reports three high findings in a build-time tool (Prisma's command line, a slow regular

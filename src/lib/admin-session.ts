@@ -43,7 +43,7 @@ export type AdminSession = {
   operator: string;
   expiresAt: number;
   /**
-   * Which "sign in round" this belongs to. "Sign everyone out" starts a new
+   * Which "sign in round" this belongs to. "Sign every desk out" starts a new
    * round, so every cookie from an earlier one stops working (see
    * admin-guard.ts). Cookies from before this existed are round 0.
    */

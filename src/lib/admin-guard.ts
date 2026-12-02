@@ -34,7 +34,7 @@ async function notePresence(operator: string, page: string): Promise<void> {
 }
 
 /**
- * The current sign in round: 0 until someone presses "Sign everyone out".
+ * The current sign in round: 0 until someone presses "Sign every desk out".
  * Null when the database could not be asked (waking up, a dropped
  * connection): callers must not treat that as round 0, or everyone is
  * signed out by a blip.
@@ -61,7 +61,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   const store = await cookies();
   const session = readSessionValue(store.get(ADMIN_COOKIE)?.value);
   if (!session) return null;
-  // A cookie from before the last "Sign everyone out" is no longer good. If the
+  // A cookie from before the last "Sign every desk out" is no longer good. If the
   // round cannot be read right now, the signed, unexpired cookie is trusted.
   const round = await currentGenerationOrNull();
   return round === null || session.generation === round ? session : null;
