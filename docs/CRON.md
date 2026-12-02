@@ -101,8 +101,8 @@ differ: update the job with `gcloud scheduler jobs update http portal-reminders 
 
 ## After the event
 
-The schedule ends by itself after 16 December. To stop it sooner, or for good,
-pause it:
+The schedule goes quiet after 16 December, but it would start again next
+December. So after the event, pause it:
 
 ```
 gcloud scheduler jobs pause portal-reminders --project powersummit-7d255 --location asia-southeast1
