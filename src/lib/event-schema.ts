@@ -317,7 +317,15 @@ export const EventConfigSchema = z
     features: FeaturesSchema.prefault({}),
     integrations: z
       .object({
-        slido: SlidoRefSchema.extend({ enabled: z.boolean().default(false) }).optional(),
+        slido: SlidoRefSchema.extend({
+          enabled: z.boolean().default(false),
+          /**
+           * Where attendees ask questions and vote by default. "slido": the
+           * portal's own Q&A and polls are the backup if Slido fails.
+           * "portal": the portal is used, and Slido is the backup.
+           */
+          primary: z.enum(['slido', 'portal']).default('slido'),
+        }).optional(),
       })
       .prefault({}),
     days: z.array(DaySchema).min(1, 'the event needs at least one day'),

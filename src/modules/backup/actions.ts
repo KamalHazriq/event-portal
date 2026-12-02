@@ -8,7 +8,8 @@ import { getEventConfig } from '@/lib/config';
 import { plainText } from '@/lib/text';
 import { SCREEN_KEYS } from '@/modules/big-screen/logic';
 import { validatePollInput } from '@/modules/polls/logic';
-import { QA_KEYS } from '@/modules/qa/logic';
+import { backupValue, QA_KEYS } from '@/modules/qa/logic';
+import { questionsChannel } from './server';
 import { openPollNow, schedulePoll } from './poll-schedule-server';
 import { parseOpenAt } from './poll-schedule';
 import { recordActivity } from '@/modules/admins/record';
@@ -32,9 +33,9 @@ function done(): void {
 export async function setBackupMode(formData: FormData): Promise<void> {
   await assertAdmin();
   const on = formData.get('mode') === 'on';
-  await getData().settings.set(QA_KEYS.backupMode, on ? 'on' : 'off');
+  await getData().settings.set(QA_KEYS.backupMode, backupValue(on, questionsChannel()));
   await recordActivity(
-    on ? 'Switched attendees to the portal Q&A and polls' : 'Switched attendees back to Slido',
+    on ? 'Switched attendees to the portal Q&A and polls' : 'Switched attendees to Slido',
   );
   done();
 }

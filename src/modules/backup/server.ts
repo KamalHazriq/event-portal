@@ -12,7 +12,12 @@ import { isBackupOn, QA_KEYS } from '@/modules/qa/logic';
 
 /** True while the portal's own Q&A and polls stand in for Slido. */
 export async function readBackupMode(): Promise<boolean> {
-  return isBackupOn(await getData().settings.get(QA_KEYS.backupMode));
+  return isBackupOn(await getData().settings.get(QA_KEYS.backupMode), questionsChannel());
+}
+
+/** Where questions and polls go by default: Slido, or the portal itself. */
+export function questionsChannel(): 'slido' | 'portal' {
+  return getEventConfig().integrations.slido?.primary ?? 'slido';
 }
 
 /** The phone's id, without issuing one. For pages. */

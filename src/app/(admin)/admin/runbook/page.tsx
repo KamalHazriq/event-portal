@@ -7,7 +7,9 @@ import { displayUrl } from '@/lib/event-pass';
 import { eventPass } from '@/lib/event-pass-server';
 import { formatLongDate } from '@/lib/time';
 import { SCREEN_VIEW_INFO } from '@/modules/big-screen/logic';
+import { questionsChannel } from '@/modules/backup/server';
 import { planDay } from '@/modules/runbook/logic';
+import { testModeOn } from '@/modules/test-mode/server';
 import { cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
@@ -52,10 +54,18 @@ function Steps({ steps }: { steps: { title: React.ReactNode; body?: React.ReactN
   );
 }
 
+/** One role on the day: who, the pages they keep open, and what they do. */
+type Role = {
+  id: string;
+  who: string;
+  pages: { href: string; label: string }[];
+  does: React.ReactNode[];
+};
+
 /**
- * One printable page for the secretariat: the key facts, the morning
- * checklist, who does what, a session by session plan for each day worked
- * out from the agenda, and what to do when something goes wrong.
+ * One printable page for the secretariat: the key facts, the morning set up
+ * for each device, a card for each role, a session by session plan for each
+ * day worked out from the agenda, and what to do when something goes wrong.
  */
 export default async function RunbookPage() {
   await requireAdmin('/admin/runbook');
@@ -66,80 +76,142 @@ export default async function RunbookPage() {
 
   const surprise = config.surprise?.enabled ? config.surprise.targetAt : null;
   const lastDayId = config.days[config.days.length - 1]?.id;
-
-  const moderation = [
-    features.comments ? 'approve comments' : null,
-    features.photoWall ? 'approve photos' : null,
-    features.qa ? 'the backup Q&A if Slido fails' : null,
-  ].filter(Boolean);
+  const questions = questionsChannel();
+  const portalFirst = questions === 'portal';
+  const testing = await testModeOn().catch(() => false);
 
   const morning = [
     {
       title: 'Projector laptop',
       body: (
         <>
-          Open <code>{address}/screen</code> (or the installed Big screen app), sign in as{' '}
-          <code>screen</code>, press F11 for full screen. It follows the view chosen on the Big
-          screen page. If it stutters, switch on calm mode there.
+          Open <code>{address}/screen</code> (or the installed Big screen app) and press F11 for
+          full screen. Click the screen once so it may play sound (the podium drum roll). It follows
+          what Stage control picks; while nothing is picked it plays the screensaver.
         </>
       ),
     },
     ...(features.checkIn
       ? [
           {
-            title: 'Desk phones or laptops',
+            title: 'Desk phones',
             body: (
               <>
                 Sign in at <code>/admin</code> as <code>desk-1</code>, <code>desk-2</code> and so
-                on, then open On the day, then Desk. Test one business card scan and one name
-                search. Keep the Desk page open all day: it keeps working if the Wi-Fi drops.
+                on, and open Desk. Try one business card scan and one name search. Keep Desk open
+                all day: it keeps working if the Wi-Fi drops.
+              </>
+            ),
+          },
+          {
+            title: 'Self check in tablet',
+            body: (
+              <>
+                Sign in once, then open <code>{address}/kiosk?lock=1</code> on the stand. It stays
+                on the kiosk until someone enters the PIN.
               </>
             ),
           },
         ]
       : []),
     {
-      title: 'MC phone',
+      title: 'MC or floor manager phone',
       body: (
         <>
-          Sign in as <code>mc</code>, keep Live and Big screen open.
+          Sign in as <code>mc</code> and open Stage control. A laptop with a presentation clicker
+          works too: → or Page Down for the next cue.
         </>
       ),
     },
     {
-      title: 'Open the Test plan',
-      body: 'Set up, then Test plan: every line of the Ready check should have a tick.',
+      title: 'Secretariat lead',
+      body: 'Sign in and keep Live control and Announce open. Check that the projector, a desk and the kiosk all answer.',
     },
     {
       title: 'Check the Wi-Fi and the mobile data',
       body: 'Open the portal on one phone on the hotel Wi-Fi and one on mobile data, and check the agenda loads.',
     },
-    {
-      title: 'Day 1 only: the dress rehearsal',
-      body: 'Run it (docs/DEPLOYING.md) and check the dashboard Storage card says ready.',
-    },
   ];
 
-  const roles = [
-    {
-      who: 'MC / live control',
-      does: 'Live page and Stage control (countdown, lucky draw, cues).',
-    },
+  const roles: Role[] = [
     ...(features.checkIn
       ? [
           {
-            who: 'Registration desks',
-            does: 'Desk page. Scan the business card in the TNB app; if it will not scan, search by name or pick from the whole list. A wrong check in is undone on Headcount.',
+            id: 'desk',
+            who: 'Registration desk',
+            pages: [
+              { href: '/admin/desk', label: 'Desk' },
+              { href: '/admin/headcount', label: 'Headcount' },
+            ],
+            does: [
+              'Scan the business card in the TNB app or the name tag. "Checked in" shows Early or Late.',
+              'No card? Search by name or staff number, then Check in.',
+              'Not on the list? Add them on the Desk page, then check them in.',
+              ...(features.doorGift
+                ? ['First check in opens the door gift spin: Spin, hand it over, Mark collected.']
+                : []),
+              'Checked in the wrong person? Undo it on Headcount.',
+            ],
+          },
+          {
+            id: 'kiosk',
+            who: 'Self check in (kiosk)',
+            pages: [{ href: '/kiosk?lock=1', label: 'Kiosk' }],
+            does: [
+              'Guests hold up their business card, or tap "No card? Type your name".',
+              'Stay near it at busy times to help.',
+              'Stuck or locked? Tap the Secretariat link at its foot and enter the PIN.',
+            ],
           },
         ]
       : []),
     {
-      who: 'Moderator',
-      does: `${moderation.join(', ')}. Check every 15 minutes or so.`,
+      id: 'stage',
+      who: 'MC or floor manager',
+      pages: [
+        { href: '/admin/big-screen', label: 'Stage control' },
+        { href: '/admin/live', label: 'Live control' },
+      ],
+      does: [
+        'Stage control: Next and Previous move through the cues; the tiles pick any view. The settings for the view on screen sit under them.',
+        'A talk runs over? Live control keeps it on until you press Start next. "Back to automatic" follows the printed times again.',
+        ...(features.luckyDraw
+          ? ['Lucky draw: Draw. Not in the room? Not here, then draw again. Nobody wins twice.']
+          : []),
+        'Name picker for a volunteer; the Podium view for the top three, with the drum roll.',
+        'Between talks the screensaver plays riddles and facts: Reveal and Next on Stage control.',
+      ],
     },
     {
-      who: 'Everyone',
-      does: 'Never share the admin PIN outside the secretariat.',
+      id: 'lead',
+      who: 'Secretariat lead and moderator',
+      pages: [
+        { href: '/admin/announce', label: 'Announce' },
+        ...(features.photoWall ? [{ href: '/admin/photos', label: 'Photos' }] : []),
+        ...(features.comments ? [{ href: '/admin/comments', label: 'Comments' }] : []),
+        ...(features.qa ? [{ href: '/admin/qa', label: 'Q&A' }] : []),
+        ...(features.polls ? [{ href: '/admin/polls', label: 'Polls' }] : []),
+        { href: '/admin/insights', label: 'Insights' },
+      ],
+      does: [
+        'Announce: tap a suggested message or type one, then Post. It reaches every phone with alerts on.',
+        `Every 15 minutes or so, approve what is waiting: ${[
+          features.photoWall ? 'photos' : null,
+          features.comments ? 'comments' : null,
+          features.qa && portalFirst ? 'questions' : null,
+        ]
+          .filter(Boolean)
+          .join(', ')}.`,
+        ...(features.polls
+          ? [
+              portalFirst
+                ? 'Polls: Open a poll and it goes on the projector and to every phone. Reveal shows the results.'
+                : 'Polls run on Slido. The portal polls are the backup (see below).',
+            ]
+          : []),
+        'Insights shows who has arrived and how the talks are rated.',
+        'Never share the admin PIN outside the secretariat.',
+      ],
     },
   ];
 
@@ -166,10 +238,15 @@ export default async function RunbookPage() {
     },
     ...(features.qa || features.polls
       ? [
-          {
-            problem: 'Slido is down',
-            fix: 'Polls page: “Slido is down, switch to the portal”. Session pages then show the portal’s own Q&A and polls. Switch back the same way.',
-          },
+          portalFirst
+            ? {
+                problem: 'Questions or polls are not working',
+                fix: 'Q&A or Polls page: “The portal has trouble, switch to Slido”. Session pages then show the Slido button. Switch back the same way.',
+              }
+            : {
+                problem: 'Slido is down',
+                fix: 'Polls page: “Slido is down, switch to the portal”. Session pages then show the portal’s own Q&A and polls. Switch back the same way.',
+              },
         ]
       : []),
     {
@@ -214,6 +291,23 @@ export default async function RunbookPage() {
         </p>
       </div>
 
+      {testing ? (
+        <div
+          role="note"
+          className="mt-6 rounded-xl border-2 border-warning bg-surface p-4 print:hidden"
+        >
+          <p className="font-bold text-ink">Test mode is still on</p>
+          <p className="mt-1 text-ink-soft">
+            The day before Day 1, on the{' '}
+            <Link href="/admin/admins" className="font-semibold text-primary">
+              Admins
+            </Link>{' '}
+            page: clear everything except photos (delete rehearsal photos on Photos), sign every
+            participant out, then turn test mode off.
+          </p>
+        </div>
+      ) : null}
+
       {/* The three things people ask for most, big enough to read across a desk. */}
       <dl className="mt-6 grid gap-3 sm:grid-cols-3 print:break-inside-avoid">
         <div className={cardClass()}>
@@ -241,6 +335,7 @@ export default async function RunbookPage() {
         {[
           ['#morning', 'Morning'],
           ['#roles', 'Who does what'],
+          ...roles.map((r): [string, string] => [`#role-${r.id}`, r.who]),
           ...config.days.map((d): [string, string] => [`#plan-${d.id}`, d.label]),
           ['#trouble', 'If something goes wrong'],
           ['#after', 'After'],
@@ -267,15 +362,36 @@ export default async function RunbookPage() {
       </section>
 
       <section aria-labelledby="roles" className="mt-12 scroll-mt-24 print:mt-6">
-        <Heading id="roles">Who does what</Heading>
-        <dl className="grid gap-3 sm:grid-cols-2">
+        <Heading id="roles" hint="One card per job. Print the card for each person.">
+          Who does what
+        </Heading>
+        <div className="grid gap-3 md:grid-cols-2">
           {roles.map((role) => (
-            <div key={role.who} className={cardClass('print:break-inside-avoid')}>
-              <dt className="text-lg font-bold">{role.who}</dt>
-              <dd className="mt-1 text-ink-soft">{role.does}</dd>
-            </div>
+            <section
+              key={role.id}
+              id={`role-${role.id}`}
+              aria-labelledby={`role-${role.id}-h`}
+              className={cardClass('scroll-mt-24 print:break-inside-avoid')}
+            >
+              <h3 id={`role-${role.id}-h`} className="text-xl font-bold">
+                {role.who}
+              </h3>
+              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                <span className="text-ink-soft">Keep open:</span>
+                {role.pages.map((page) => (
+                  <Link key={page.href} href={page.href} className="font-semibold text-primary">
+                    {page.label}
+                  </Link>
+                ))}
+              </p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-soft">
+                {role.does.map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </dl>
+        </div>
       </section>
 
       {config.days.map((day) => {
@@ -294,6 +410,7 @@ export default async function RunbookPage() {
           features,
           {
             isLastDay: day.id === lastDayId,
+            questions,
             surpriseAt:
               surprise && surprise.startsWith(day.date) ? surprise.slice(11, 16) : undefined,
           },
@@ -338,7 +455,9 @@ export default async function RunbookPage() {
                         : 'border border-line text-ink-soft'
                     }`}
                   >
-                    {step.view ? `Screen: ${SCREEN_VIEW_INFO[step.view].title}` : 'Slides'}
+                    {step.view
+                      ? `Screen: ${SCREEN_VIEW_INFO[step.view].title}`
+                      : "Speaker's slides"}
                   </span>
                 </li>
               ))}
@@ -375,11 +494,17 @@ export default async function RunbookPage() {
           steps={[
             {
               title: 'Reports page',
-              body: 'Download the Excel report, and upload the Slido export into it.',
+              body: portalFirst
+                ? 'Download the PDF summary and the Excel report. If Slido was used as the backup, upload its export into the report.'
+                : 'Download the Excel report, and upload the Slido export into it.',
             },
             ...(features.photoWall
               ? [{ title: 'Photos page', body: 'Download the approved photos as a zip.' }]
               : []),
+            {
+              title: 'Pause the reminder job',
+              body: 'Google Cloud Shell: gcloud scheduler jobs pause portal-reminders (see docs/CRON.md). Its schedule would start again next December.',
+            },
             {
               title: 'Close the portal',
               body: 'Change the event code (the portal-event-pass secret) and the PIN so the portal closes to everyone.',
@@ -388,8 +513,8 @@ export default async function RunbookPage() {
               title: 'Clean up',
               body: (
                 <>
-                  When the reports are safe, delete the Neon project and the Firebase backend. See{' '}
-                  <Link href="/admin/tour">the tour</Link> for what each page did.
+                  When the reports and photos are safe, delete the Neon project and the Firebase
+                  backend.
                 </>
               ),
             },

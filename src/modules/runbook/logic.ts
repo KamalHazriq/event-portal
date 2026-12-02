@@ -46,7 +46,12 @@ const EVENING = '18:00';
 export function planDay(
   sessions: PlanSession[],
   features: PlanFeatures,
-  options: { isLastDay: boolean; surpriseAt?: string } = { isLastDay: false },
+  options: {
+    isLastDay: boolean;
+    surpriseAt?: string;
+    /** Where questions go: Slido, or the portal's own Q&A (integrations.slido.primary). */
+    questions?: 'slido' | 'portal';
+  } = { isLastDay: false },
 ): PlanStep[] {
   const ordered = [...sessions].sort((a, b) => a.start.localeCompare(b.start));
   const lastTalk = [...ordered].reverse().find((s) => s.type === 'talk' || s.type === 'panel');
@@ -65,14 +70,16 @@ export function planDay(
       if (features.reactions) actions.push('Reactions are open while it runs');
       if (s.qaEnabled)
         actions.push(
-          "Q&A on Slido: moderator approves and tags each question with this talk's label",
+          options.questions === 'portal'
+            ? 'Questions in the portal: the moderator approves them on the Q&A page; at the end put Top questions on the screen'
+            : "Q&A on Slido: moderator approves and tags each question with this talk's label",
         );
       if (features.comments && s.qaEnabled) {
         actions.push('Afterwards: approve comments, show the Comments view in the changeover');
       }
       if (features.feedback && s.feedbackEnabled) actions.push('Remind people: rate this session');
       if (options.isLastDay && lastTalk?.id === s.id && features.leaderboard) {
-        actions.push('After it: Leaderboard view, announce the top people and department');
+        actions.push('After it: Leaderboard view, then the Podium reveal for the top three');
       }
     } else if (s.type === 'breakout') {
       view = 'now-next';

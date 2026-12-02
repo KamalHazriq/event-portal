@@ -15,7 +15,7 @@ import {
   showQuestionsOnScreen,
 } from '@/modules/backup/actions';
 import { BackupSwitch } from '@/modules/backup/BackupSwitch';
-import { readBackupMode } from '@/modules/backup/server';
+import { questionsChannel, readBackupMode } from '@/modules/backup/server';
 import {
   countByStatus,
   premoderationOn,
@@ -98,7 +98,7 @@ export default async function QaQueuePage({ searchParams }: { searchParams: Sear
         </p>
       </div>
 
-      <BackupSwitch on={backupOn} />
+      <BackupSwitch on={backupOn} primary={questionsChannel()} />
 
       {!session ? (
         <p className={cardClass('text-ink-soft')}>

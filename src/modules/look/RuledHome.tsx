@@ -35,7 +35,7 @@ import {
   type ResolvedSession,
 } from '@/modules/schedule/logic';
 import { REACTIONS } from '@/modules/talk/logic';
-import { openPoll } from '@/modules/backup/server';
+import { openPoll, readBackupMode } from '@/modules/backup/server';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { isDivision, shortDepartment } from '@/lib/departments';
 import { InstallApp } from '@/components/InstallApp';
@@ -118,7 +118,9 @@ export async function RuledHome({
   const data = getData();
   const tz = event.timezone;
   const linkSuffix = nowLinkSuffix(now);
-  const slido = slidoLink(config);
+  // While the portal takes the questions and polls, the live talk links to its own Q&A.
+  const onPortal = await readBackupMode().catch(() => false);
+  const slido = onPortal ? null : slidoLink(config);
   const slidoCode = config.integrations.slido?.eventCode ?? '';
 
   const live = nowAndNext.live[0] ?? null;
@@ -426,7 +428,12 @@ export async function RuledHome({
                       Ask on Slido
                     </a>
                   ) : null}
-                  {live?.slidoLink && slidoCode ? (
+                  {onPortal && live?.qaEnabled && features.qa ? (
+                    <Link href={`/qa/${live.id}`} className={buttonClass('primary', 'sm')}>
+                      Ask a question
+                    </Link>
+                  ) : null}
+                  {live?.slidoLink && slido && slidoCode ? (
                     <span className="rounded-full border border-line px-2.5 py-1 text-meta text-ink-soft">
                       Code {slidoCode}
                     </span>

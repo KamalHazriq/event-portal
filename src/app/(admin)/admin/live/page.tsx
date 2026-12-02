@@ -6,7 +6,7 @@ import { getData } from '@/data';
 import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { formatClock, formatTimeRange, resolveEventNow } from '@/lib/time';
-import { readBackupMode } from '@/modules/backup/server';
+import { questionsChannel, readBackupMode } from '@/modules/backup/server';
 import { setLiveSession } from '@/modules/admin/actions';
 import { liveChoices, minutesOnFor } from '@/modules/admin/live-control';
 import { manualPin, scheduleDelayMinutes } from '@/lib/schedule-delay-state';
@@ -378,15 +378,33 @@ export default async function LiveControlPage() {
             ) : null}
           </div>
           <p className="mt-3 text-sm text-ink-soft">
-            If Slido is down, switch to the portal&apos;s own{' '}
-            <Link href="/admin/qa" className="font-semibold text-primary">
-              Q&A
-            </Link>{' '}
-            and{' '}
-            <Link href="/admin/polls" className="font-semibold text-primary">
-              polls
-            </Link>
-            . Backup mode is {backupOn ? 'on' : 'off'}.
+            {questionsChannel() === 'portal' ? (
+              <>
+                Questions and polls are in the portal; Slido is the backup. Attendees are using{' '}
+                <strong className="text-ink">{backupOn ? 'the portal' : 'Slido'}</strong>. Switch on
+                the{' '}
+                <Link href="/admin/qa" className="font-semibold text-primary">
+                  Q&A
+                </Link>{' '}
+                or{' '}
+                <Link href="/admin/polls" className="font-semibold text-primary">
+                  polls
+                </Link>{' '}
+                page.
+              </>
+            ) : (
+              <>
+                If Slido is down, switch to the portal&apos;s own{' '}
+                <Link href="/admin/qa" className="font-semibold text-primary">
+                  Q&A
+                </Link>{' '}
+                and{' '}
+                <Link href="/admin/polls" className="font-semibold text-primary">
+                  polls
+                </Link>
+                . Backup mode is {backupOn ? 'on' : 'off'}.
+              </>
+            )}
           </p>
         </section>
       ) : null}

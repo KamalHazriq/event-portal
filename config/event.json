@@ -144,8 +144,9 @@
   ],
   "integrations": {
     "slido": {
-      "_readme": "Live polls and Q&A run on Slido under the company licence. Event Power Summit 2027, one Q&A with a label per talk, moderation on.",
+      "_readme": "Questions and polls run in the portal (primary: portal), so they earn points and show on the big screen. Slido (company licence, event Power Summit 2027, one Q&A with a label per talk, moderation on) is the backup: the Q&A or Polls page switches attendees to it in one tap.",
       "enabled": true,
+      "primary": "portal",
       "eventUrl": "https://app.sli.do/event/cc2aPfvwYGG3TAiZ3XpA1h",
       "eventCode": "#1521990",
       "label": "Join Slido"

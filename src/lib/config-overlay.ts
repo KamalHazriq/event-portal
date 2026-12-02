@@ -120,6 +120,7 @@ export function applyOverlay(base: EventConfig, overlay: ConfigOverlay): EventCo
         ...base.integrations,
         slido: {
           label: slido?.label ?? 'Join Slido',
+          primary: slido?.primary ?? 'slido',
           ...slido,
           // A link typed in on the secretariat pages turns Slido on.
           enabled: slido?.enabled ?? Boolean(overlay.slido.eventUrl),
