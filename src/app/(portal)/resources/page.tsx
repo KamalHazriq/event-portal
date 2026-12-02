@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { getEventConfig } from '@/lib/config';
-import { isPlaceholderUrl } from '@/lib/placeholder';
+import { isPlaceholderUrl, resourceHasSomethingReady } from '@/lib/placeholder';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 
 export const metadata: Metadata = { title: 'Resources' };
@@ -59,7 +59,7 @@ export default function ResourcesPage() {
                   </span>
                 </Link>
               </li>
-            ) : isPlaceholderUrl(resource.url) ? (
+            ) : !resourceHasSomethingReady(resource) ? (
               // Not published yet: shown, so people know it is coming, but
               // not a link to a page that does not exist.
               <li key={resource.id} className={cardClass('block border-dashed')}>
@@ -84,22 +84,26 @@ export default function ResourcesPage() {
                     ) : null}
                     {resource.files.length > 0 ? (
                       <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-ink-soft">
-                        {resource.files.length} {resource.files.length === 1 ? 'file' : 'files'}
+                        {readyCount(resource) < resource.files.length
+                          ? `${readyCount(resource)} of ${resource.files.length} files ready`
+                          : `${resource.files.length} ${resource.files.length === 1 ? 'file' : 'files'}`}
                       </p>
                     ) : null}
                   </div>
-                  <a
-                    href={resource.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={buttonClass('primary', 'md', 'shrink-0 gap-2')}
-                  >
-                    <span aria-hidden="true">⬇</span>
-                    {resource.files.length > 0 || resource.kind === 'file'
-                      ? 'Download all'
-                      : 'Open'}
-                    <span className="sr-only"> {resource.title} (opens in a new tab)</span>
-                  </a>
+                  {isPlaceholderUrl(resource.url) ? null : (
+                    <a
+                      href={resource.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonClass('primary', 'md', 'shrink-0 gap-2')}
+                    >
+                      <span aria-hidden="true">⬇</span>
+                      {resource.files.length > 0 || resource.kind === 'file'
+                        ? 'Download all'
+                        : 'Open'}
+                      <span className="sr-only"> {resource.title} (opens in a new tab)</span>
+                    </a>
+                  )}
                 </div>
                 {resource.files.length > 0 ? (
                   <details className="border-t border-line">
@@ -107,21 +111,33 @@ export default function ResourcesPage() {
                       Pick one file ({resource.files.length})
                     </summary>
                     <ul className="divide-y divide-line px-4 pb-2">
-                      {resource.files.map((f) => (
-                        <li key={`${f.title}-${f.url}`}>
-                          <a
-                            href={f.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center justify-between gap-3 py-2.5 text-ink no-underline hover:text-primary"
+                      {resource.files.map((f) =>
+                        isPlaceholderUrl(f.url) ? (
+                          <li
+                            key={`${f.title}-soon`}
+                            className="flex items-center justify-between gap-3 py-2.5 text-ink-soft"
                           >
                             <span className="min-w-0">{f.title}</span>
-                            <span aria-hidden="true" className="shrink-0 text-ink-soft">
-                              ↗
+                            <span className="shrink-0 text-xs font-semibold uppercase">
+                              Coming soon
                             </span>
-                          </a>
-                        </li>
-                      ))}
+                          </li>
+                        ) : (
+                          <li key={`${f.title}-${f.url}`}>
+                            <a
+                              href={f.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center justify-between gap-3 py-2.5 text-ink no-underline hover:text-primary"
+                            >
+                              <span className="min-w-0">{f.title}</span>
+                              <span aria-hidden="true" className="shrink-0 text-ink-soft">
+                                ↗
+                              </span>
+                            </a>
+                          </li>
+                        ),
+                      )}
                     </ul>
                   </details>
                 ) : null}
@@ -132,4 +148,8 @@ export default function ResourcesPage() {
       )}
     </div>
   );
+}
+
+function readyCount(resource: { files: { url: string }[] }): number {
+  return resource.files.filter((f) => !isPlaceholderUrl(f.url)).length;
 }

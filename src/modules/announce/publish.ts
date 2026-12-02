@@ -19,6 +19,7 @@ import {
   type Announcement,
 } from './logic';
 import { pushToAll, pushToTeam } from './push';
+import { announcementAlert } from './messages';
 
 export async function publishAnnouncement(input: {
   text: string;
@@ -36,12 +37,7 @@ export async function publishAnnouncement(input: {
 
   let pushed: number | null = null;
   if (send) {
-    const message = {
-      title: teamOnly ? `Team: ${shortName}` : shortName,
-      body: text,
-      url: href || (teamOnly ? '/admin' : '/'),
-      tag: teamOnly ? 'team-message' : 'announcement',
-    };
+    const message = announcementAlert({ shortName, text, href, teamOnly });
     pushed = (teamOnly ? await pushToTeam(message) : await pushToAll(message)).sent;
   }
 

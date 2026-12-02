@@ -6,8 +6,12 @@ import { getData } from '@/data';
 import { requireAdminApi } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { plainText } from '@/lib/text';
-import { storeScheduleDelay } from '@/lib/schedule-delay';
-import { parseDelay, scheduleDelayMinutes } from '@/lib/schedule-delay-state';
+import { storeManualPin, storeScheduleDelay } from '@/lib/schedule-delay';
+import { manualPin, parseDelay, scheduleDelayMinutes } from '@/lib/schedule-delay-state';
+import { liveChoices } from './live-control';
+import { JUST_ENDED_KEY } from '@/modules/announce/logic';
+import { runFeedbackNudges } from '@/modules/announce/nudges';
+import { after } from 'next/server';
 import { buildAgenda } from '@/modules/schedule/logic';
 import { resolveEventNow } from '@/lib/time';
 
@@ -87,6 +91,55 @@ export async function moveAgenda(formData: FormData): Promise<void> {
   revalidatePath('/admin/live');
   revalidatePath('/admin/big-screen');
   revalidatePath('/', 'layout');
+}
+
+/**
+ * Manual mode on Live control. "on": put this session on now (today's
+ * sessions only), and the agenda stays on it until another is picked.
+ * "auto": back to the printed times.
+ */
+export async function setLiveSession(formData: FormData): Promise<void> {
+  await assertAdmin();
+  const config = getEventConfig();
+  const real = resolveEventNow({ timezone: config.event.timezone, at: new Date() });
+  const id = String(formData.get('sessionId') ?? '');
+  const agenda = buildAgenda(config);
+  const session = formData.get('mode') === 'auto' ? null : agenda.byId.get(id);
+  // What was on until now. Moving on from it makes its feedback reminder due.
+  const outgoing = liveChoices(agenda.sessions, real, manualPin()?.sessionId ?? null).current;
+  if (
+    outgoing &&
+    outgoing.id !== session?.id &&
+    (!session || session.startMinutes >= outgoing.startMinutes)
+  ) {
+    await getData().settings.set(
+      JUST_ENDED_KEY,
+      JSON.stringify({ id: outgoing.id, date: real.date, at: new Date().toISOString() }),
+    );
+  }
+
+  if (session && session.date === real.date && !session.hidden) {
+    await storeManualPin({
+      sessionId: session.id,
+      date: session.date,
+      start: session.startMinutes,
+      end: session.endMinutes,
+      at: Date.now(),
+    });
+    await recordActivity(`Put “${session.title}” on now`);
+  } else {
+    await storeManualPin(null);
+    await recordActivity('Set the agenda back to the printed times');
+  }
+  // One control at a time: manual mode replaces any "running late" offset.
+  await storeScheduleDelay(0);
+  revalidatePath('/admin/live');
+  revalidatePath('/admin/big-screen');
+  revalidatePath('/', 'layout');
+  // Send that reminder now rather than on the next minute.
+  after(() =>
+    runFeedbackNudges(resolveEventNow({ timezone: config.event.timezone })).catch(() => 0),
+  );
 }
 
 export async function updateCountdown(formData: FormData): Promise<void> {

@@ -9,6 +9,7 @@
 import { getData } from '@/data';
 
 import { pushToTeam } from './push';
+import { TEAM_WAITING, teamWaitingAlert } from './messages';
 
 export const TEAM_AUTO_KEY = 'team.autoAlerts';
 /** The gap between two alerts of the same kind. */
@@ -25,23 +26,10 @@ export function alertDue(lastSentAt: number | undefined, now: number): boolean {
 
 const lastSent = new Map<string, number>();
 
-const WAITING = {
-  photo: {
-    title: 'Photo waiting',
-    body: 'A shared photo is waiting for approval.',
-    url: '/admin/photos',
-  },
-  comment: {
-    title: 'Comment waiting',
-    body: 'A comment is waiting for approval.',
-    url: '/admin/comments',
-  },
-} as const;
-
-export async function notifyTeamWaiting(kind: keyof typeof WAITING): Promise<void> {
+export async function notifyTeamWaiting(kind: keyof typeof TEAM_WAITING): Promise<void> {
   if (!teamAutoOn(await getData().settings.get(TEAM_AUTO_KEY))) return;
   const now = Date.now();
   if (!alertDue(lastSent.get(kind), now)) return;
   lastSent.set(kind, now);
-  await pushToTeam({ ...WAITING[kind], tag: `team-${kind}` });
+  await pushToTeam(teamWaitingAlert(kind));
 }

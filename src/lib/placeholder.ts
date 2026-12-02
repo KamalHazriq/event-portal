@@ -20,3 +20,28 @@ export function isPlaceholderUrl(url: string | null | undefined): boolean {
 export function looksUnconfirmed(text: string | null | undefined): boolean {
   return /\b(to confirm|tbc|tba|to be confirmed|placeholder)\b/i.test(text ?? '');
 }
+
+/**
+ * The link saved for a download that is not ready yet. The secretariat types
+ * "soon" (or leaves the link empty) in Admin → Event info; the portal then
+ * shows "Coming soon" rather than a link.
+ */
+export const COMING_SOON_URL = 'https://example.invalid/coming-soon';
+
+/** What the admin typed as a link, with "soon", "TBA" or nothing meaning not ready yet. */
+export function linkOrComingSoon(typed: string): string {
+  return /^(|soon|coming soon|tba|tbc|-)$/i.test(typed.trim()) ? COMING_SOON_URL : typed.trim();
+}
+
+/** How a saved link is shown back in the editor: "soon" for one not ready yet. */
+export function linkForEditor(url: string): string {
+  return isPlaceholderUrl(url) ? 'soon' : url;
+}
+
+/** True when a download, or at least one of its files, can be opened. */
+export function resourceHasSomethingReady(resource: {
+  url: string;
+  files: { url: string }[];
+}): boolean {
+  return !isPlaceholderUrl(resource.url) || resource.files.some((f) => !isPlaceholderUrl(f.url));
+}

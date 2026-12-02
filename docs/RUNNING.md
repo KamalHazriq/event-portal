@@ -528,6 +528,14 @@ It shows what is on now and how many minutes are left, what is next, how full
 the room is, the Slido link for the running session, and the countdown
 control. It refreshes itself every twenty seconds.
 
+**What is on now** is automatic until someone takes over. Press "Start next",
+"Back to previous" or pick any of today's sessions, and that session stays on
+until another is picked, however long it runs: Happening now, the big screen,
+reactions and feedback reminders all follow it (a session's feedback reminder
+goes when the next one is started). The printed agenda only suggests: a box
+says what the printed times expect, with "Put it on now". "Back to automatic"
+follows the printed times again. Manual mode only lasts for the day it was set.
+
 ## The surprise countdown
 
 Set in `config/event.json`, but an admin moves it from the live page during

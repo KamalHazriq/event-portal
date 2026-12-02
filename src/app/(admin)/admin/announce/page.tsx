@@ -38,6 +38,10 @@ import { localClock, localDateTime } from '@/modules/reports/logic';
 import { ALERT_LOG_KEY, parseAlertLog } from '@/modules/announce/alert-log';
 import { localDateTimeToInstant } from '@/lib/time';
 import { WhenPicker } from '@/modules/announce/components/WhenPicker';
+import { SuggestedMessages } from '@/modules/announce/components/SuggestedMessages';
+import { suggestedMessages, suggestionDay } from '@/modules/announce/suggestions';
+import { EARLY_KEY, parseEarlyCutoffs } from '@/modules/points/logic';
+import { resolveEventNow } from '@/lib/time';
 import { DEFAULT_DURATION, DURATION_CHOICES } from '@/modules/announce/logic';
 import { FormPending } from '@/components/FormPending';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
@@ -100,6 +104,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
     deviceLinks,
     people,
     alertLogRaw,
+    earlyRaw,
   ] = await Promise.all([
     data.settings.get(ANNOUNCE_KEYS.current),
     data.settings.get(ANNOUNCE_KEYS.history),
@@ -112,6 +117,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
     data.players.links(),
     data.attendees.list(),
     data.settings.get(ALERT_LOG_KEY),
+    data.settings.get(EARLY_KEY),
   ]);
   const alertLog = parseAlertLog(alertLogRaw);
   // Whose phone is whose: the name a phone signed in as on My points, if any.
@@ -135,13 +141,26 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
   const live = isLive(current, new Date()) ? current : null;
   const history = parseHistory(historyRaw);
 
+  const today = resolveEventNow({ timezone: tz }).date;
+  const suggestions = suggestedMessages(
+    config,
+    today,
+    parseEarlyCutoffs(earlyRaw)[suggestionDay(config, today).id] ?? null,
+  );
+
   const links = [
     { href: '', label: 'No link' },
     { href: '/', label: 'Home' },
     ...(config.features.schedule ? [{ href: '/agenda', label: 'Agenda' }] : []),
     ...(config.info ? [{ href: '/info', label: config.info.title }] : []),
     ...(config.features.photoWall ? [{ href: '/photos', label: 'Photos' }] : []),
-    ...(config.features.leaderboard ? [{ href: '/leaderboard', label: 'Leaderboard' }] : []),
+    ...(config.features.leaderboard
+      ? [
+          { href: '/leaderboard', label: 'Leaderboard' },
+          { href: '/me', label: 'My points' },
+        ]
+      : []),
+    ...(config.features.polls ? [{ href: '/poll', label: 'Poll' }] : []),
     ...(config.features.feedback
       ? [{ href: `/feedback/${EVENT_FORM_SLUG}`, label: 'Summit feedback' }]
       : []),
@@ -196,6 +215,11 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
 
       <form id="compose" action={postAnnouncement} className={cardClass('scroll-mt-24 space-y-4')}>
         <FormPending label="Posting" />
+        <SuggestedMessages
+          suggestions={suggestions}
+          textId="announce-text"
+          linkId="announce-link"
+        />
         <div>
           <label htmlFor="announce-text" className="block font-semibold text-ink">
             Message
@@ -469,8 +493,9 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
 
       {config.features.feedback ? (
         <form
+          id="nudges"
           action={setFeedbackNudges}
-          className={cardClass('flex flex-wrap items-center justify-between gap-3')}
+          className={cardClass('scroll-mt-24 flex flex-wrap items-center justify-between gap-3')}
         >
           <input type="hidden" name="mode" value={nudging ? 'off' : 'on'} />
           <p className="min-w-0 flex-1 text-ink">

@@ -11,8 +11,9 @@ import { toMinutes, type EventNow } from '@/lib/time';
 import { EVENT_FORM_ID } from '@/modules/feedback/logic';
 import { readFormSettings } from '@/modules/feedback/settings';
 
-import { dueFeedbackNudges, NUDGE_KEYS } from './logic';
+import { dueFeedbackNudges, JUST_ENDED_KEY, justEndedId, NUDGE_KEYS } from './logic';
 import { pushToAll } from './push';
+import { eventFeedbackReminder, feedbackReminder } from './messages';
 
 export async function runFeedbackNudges(now: EventNow): Promise<number> {
   if (now.isOverride) return 0; // Never from a test clock.
@@ -27,6 +28,12 @@ export async function runFeedbackNudges(now: EventNow): Promise<number> {
     sent.set(s.id, (await data.settings.get(NUDGE_KEYS.sentFor(s.id))) !== null);
   }
   const due = dueFeedbackNudges(days, now, (id) => sent.get(id) ?? false, toMinutes);
+  // Moved on from by hand on Live control: due now, even if it ran past its printed end.
+  const ended = justEndedId(await data.settings.get(JUST_ENDED_KEY), now.date, Date.now());
+  const endedSession = days
+    .find((d) => d.date === now.date)
+    ?.sessions.find((s) => s.id === ended && s.feedbackEnabled && !s.hidden && !sent.get(s.id));
+  if (endedSession && !due.some((s) => s.id === endedSession.id)) due.push(endedSession);
 
   let count = 0;
   for (const session of due) {
@@ -35,12 +42,7 @@ export async function runFeedbackNudges(now: EventNow): Promise<number> {
     if (!(await data.settings.claim(NUDGE_KEYS.sentFor(session.id), new Date().toISOString()))) {
       continue;
     }
-    await pushToAll({
-      title: `How was "${session.title}"?`,
-      body: 'Rate it in under a minute. It helps the next summit.',
-      url: `/feedback/${session.id}`,
-      tag: `feedback-${session.id}`,
-    }).catch(() => undefined);
+    await pushToAll(feedbackReminder(session)).catch(() => undefined);
     count++;
   }
   // The summit itself is over: one nudge for the whole-event form.
@@ -56,12 +58,7 @@ export async function runFeedbackNudges(now: EventNow): Promise<number> {
     (await data.settings.get(NUDGE_KEYS.eventSent)) === null &&
     (await data.settings.claim(NUDGE_KEYS.eventSent, new Date().toISOString()))
   ) {
-    await pushToAll({
-      title: `How was ${config.event.shortName}?`,
-      body: 'Thank you for coming. Tell us what you thought: it takes a few minutes.',
-      url: '/feedback/event',
-      tag: 'feedback-event',
-    }).catch(() => undefined);
+    await pushToAll(eventFeedbackReminder(config.event.shortName)).catch(() => undefined);
     count++;
   }
   return count;

@@ -7,8 +7,9 @@ import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { formatClock, formatTimeRange, resolveEventNow } from '@/lib/time';
 import { readBackupMode } from '@/modules/backup/server';
-import { moveAgenda } from '@/modules/admin/actions';
-import { scheduleDelayMinutes } from '@/lib/schedule-delay-state';
+import { setLiveSession } from '@/modules/admin/actions';
+import { liveChoices, minutesOnFor } from '@/modules/admin/live-control';
+import { manualPin, scheduleDelayMinutes } from '@/lib/schedule-delay-state';
 import { CountdownClock } from '@/modules/admin/components/CountdownClock';
 import {
   minutesLeftInSession,
@@ -69,9 +70,14 @@ export default async function LiveControlPage() {
 
   const slido = live?.slidoLink ?? null;
   const delay = scheduleDelayMinutes();
-  // The real date, whatever the agenda's idea of now is: moving only makes sense on the day.
-  const realToday = resolveEventNow({ timezone: config.event.timezone, at: new Date() }).date;
-  const sameDay = (date: string) => date === realToday;
+  // The real time, ignoring manual mode: what the printed agenda suggests.
+  const realNow = resolveEventNow({ timezone: config.event.timezone, at: new Date() });
+  const storedPin = manualPin();
+  const pin = storedPin && storedPin.date === realNow.date ? storedPin : null;
+  const choices = liveChoices(agenda.sessions, realNow, pin?.sessionId ?? null);
+  const suggestionDiffers = !!choices.byClock && choices.byClock.id !== choices.current?.id;
+  // In manual mode, how long the session has really been on.
+  const onFor = pin ? minutesOnFor(pin.at) : null;
 
   return (
     // Two columns from a wide laptop up: the session on the left, the room
@@ -90,75 +96,151 @@ export default async function LiveControlPage() {
         </p>
       </header>
 
-      {/* ------------------------------------------------ agenda control */}
-      <section className={cardClass('xl:col-span-2')}>
+      {/* ------------------------------------------------ what is on now */}
+      <section aria-labelledby="on-now-control" className={cardClass('space-y-4 xl:col-span-2')}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
-            Move the agenda with the room
+          <h2 id="on-now-control" className="text-lg font-bold text-ink">
+            What is on now
           </h2>
           <p
-            role="status"
             className={[
               'rounded-full px-3 py-1 text-sm font-bold',
-              delay === 0 ? 'bg-success/15 text-success' : 'bg-live/15 text-live',
+              pin ? 'bg-primary/10 text-primary' : 'bg-success/15 text-success',
             ].join(' ')}
           >
-            {delay === 0
-              ? 'Following the clock'
-              : delay > 0
-                ? `Running ${delay} min behind the printed times`
-                : `Running ${-delay} min ahead of the printed times`}
+            {pin ? 'Manual: you choose' : 'Automatic: follows the printed times'}
           </p>
         </div>
-        <p className="mt-1 text-sm text-ink-soft">
-          No need to count minutes. When the room moves on, press the button: “Happening now”, what
-          is next, reactions, feedback reminders and the big screen all follow. The printed times
-          never change.
+        <p className="text-sm text-ink-soft">
+          {pin
+            ? 'It stays on until you pick another, however long it runs. Happening now, the big screen, reactions and feedback reminders all follow.'
+            : 'Press Next or pick a session to take over. It then stays on until you move it, so a talk that runs late is no problem.'}
         </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {nowAndNext.next && sameDay(nowAndNext.next.date) ? (
-            <form action={moveAgenda}>
-              <input type="hidden" name="kind" value="start" />
-              <input type="hidden" name="sessionId" value={nowAndNext.next.id} />
-              <button type="submit" className={buttonClass('primary', 'lg')}>
-                Start “{nowAndNext.next.title}” now
-              </button>
-            </form>
-          ) : null}
-          {live && sameDay(live.date) ? (
-            <form action={moveAgenda}>
-              <input type="hidden" name="kind" value="end" />
-              <input type="hidden" name="sessionId" value={live.id} />
-              <button type="submit" className={buttonClass('secondary', 'lg')}>
-                End “{live.title}” now
-              </button>
-            </form>
-          ) : null}
-          {[-5, 5, 10].map((minutes) => (
-            <form key={minutes} action={moveAgenda}>
-              <input type="hidden" name="kind" value="nudge" />
-              <input type="hidden" name="minutes" value={minutes} />
-              <button
-                type="submit"
-                className={buttonClass('secondary', 'lg')}
-                title={minutes > 0 ? 'The room is running later' : 'The room is running earlier'}
-              >
-                {minutes > 0 ? `+${minutes} min later` : `${minutes} min earlier`}
-              </button>
-            </form>
-          ))}
-          {delay !== 0 ? (
-            <form action={moveAgenda}>
-              <input type="hidden" name="kind" value="clock" />
-              <button
-                type="submit"
-                className="min-h-12 rounded-lg border border-success px-4 font-bold text-success"
-              >
-                Back to the clock
-              </button>
-            </form>
-          ) : null}
-        </div>
+
+        {/* The agenda only suggests. */}
+        {choices.today.length > 0 ? (
+          <div
+            className={[
+              'rounded-lg border p-3',
+              suggestionDiffers ? 'border-accent bg-accent/10' : 'border-line bg-muted',
+            ].join(' ')}
+          >
+            {choices.byClock ? (
+              <p className="text-ink">
+                <span className="text-sm text-ink-soft">By the printed times it should be </span>
+                <strong>{choices.byClock.title}</strong>{' '}
+                <span className="text-sm text-ink-soft">
+                  ({formatTimeRange(choices.byClock.start, choices.byClock.end)})
+                </span>
+              </p>
+            ) : choices.byClockNext ? (
+              <p className="text-ink">
+                <span className="text-sm text-ink-soft">By the printed times: a gap. Next is </span>
+                <strong>{choices.byClockNext.title}</strong>{' '}
+                <span className="text-sm text-ink-soft">
+                  at {formatClock(choices.byClockNext.start)}
+                </span>
+              </p>
+            ) : (
+              <p className="text-sm text-ink-soft">Nothing more on the printed agenda today.</p>
+            )}
+            {suggestionDiffers && choices.byClock ? (
+              <form action={setLiveSession} className="mt-2">
+                <input type="hidden" name="sessionId" value={choices.byClock.id} />
+                <button type="submit" className={buttonClass('secondary', 'md', 'border-accent')}>
+                  Put it on now
+                </button>
+              </form>
+            ) : choices.byClock ? (
+              <p className="mt-1 text-sm font-semibold text-success">✓ That is what is on.</p>
+            ) : null}
+          </div>
+        ) : null}
+
+        {choices.today.length === 0 ? (
+          <p className="text-ink-soft">No sessions today.</p>
+        ) : (
+          <>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <form action={setLiveSession}>
+                <input type="hidden" name="sessionId" value={choices.previous?.id ?? ''} />
+                <button
+                  type="submit"
+                  disabled={!choices.previous}
+                  className="cue-button flex min-h-16 w-full items-center gap-3 rounded-xl border-2 border-line px-3 text-left text-ink disabled:cursor-not-allowed"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-sm text-ink-soft">Back to previous</span>
+                    <span className="block font-bold leading-tight break-words">
+                      {choices.previous?.title ?? 'None'}
+                    </span>
+                  </span>
+                </button>
+              </form>
+              <form action={setLiveSession}>
+                <input type="hidden" name="sessionId" value={choices.next?.id ?? ''} />
+                <button
+                  type="submit"
+                  disabled={!choices.next}
+                  className={buttonClass(
+                    'primary',
+                    'lg',
+                    'cue-button flex min-h-16 w-full justify-start rounded-xl border-2 border-primary px-3 text-left',
+                  )}
+                >
+                  <span className="min-w-0">
+                    <span className="block text-sm font-normal">Start next</span>
+                    <span className="block leading-tight break-words">
+                      {choices.next?.title ?? 'None'}
+                    </span>
+                  </span>
+                </button>
+              </form>
+            </div>
+
+            <details className="rounded-lg border border-line">
+              <summary className="flex min-h-11 cursor-pointer items-center px-3 font-semibold text-ink">
+                Pick any session today
+              </summary>
+              <ul className="divide-y divide-line border-t border-line">
+                {choices.today.map((session) => {
+                  const isOn = session.id === choices.current?.id;
+                  return (
+                    <li key={session.id}>
+                      <form action={setLiveSession}>
+                        <input type="hidden" name="sessionId" value={session.id} />
+                        <button
+                          type="submit"
+                          aria-current={isOn ? 'true' : undefined}
+                          className="pressable flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left hover:bg-muted"
+                        >
+                          <span className="w-20 shrink-0 font-mono text-sm text-ink-soft">
+                            {formatClock(session.start)}
+                          </span>
+                          <span className="min-w-0 flex-1 break-words text-ink">
+                            {session.title}
+                          </span>
+                          {isOn ? (
+                            <span className="shrink-0 text-sm font-bold text-success">On now</span>
+                          ) : null}
+                        </button>
+                      </form>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          </>
+        )}
+
+        {pin || delay !== 0 ? (
+          <form action={setLiveSession}>
+            <input type="hidden" name="mode" value="auto" />
+            <button type="submit" className={buttonClass('secondary', 'md')}>
+              Back to automatic (printed times)
+            </button>
+          </form>
+        ) : null}
       </section>
 
       {/* ---------------------------------------------------------- now */}
@@ -182,14 +264,25 @@ export default async function LiveControlPage() {
               {live.room ? ` / ${live.room}` : ''}
             </p>
 
-            <p className="mt-2 text-lg font-bold text-ink">
-              {state ? runningStateLabel(state) : ''}
-              {minutesLeft !== null ? (
+            {onFor !== null && pin ? (
+              <p className="mt-2 text-lg font-bold text-ink">
+                On for {onFor} {onFor === 1 ? 'minute' : 'minutes'}
                 <span className="ml-2 font-normal text-ink-soft">
-                  {minutesLeft} {minutesLeft === 1 ? 'minute' : 'minutes'} left
+                  {onFor > pin.end - pin.start
+                    ? `${onFor - (pin.end - pin.start)} min over its printed length`
+                    : `of ${pin.end - pin.start} printed`}
                 </span>
-              ) : null}
-            </p>
+              </p>
+            ) : (
+              <p className="mt-2 text-lg font-bold text-ink">
+                {state ? runningStateLabel(state) : ''}
+                {minutesLeft !== null ? (
+                  <span className="ml-2 font-normal text-ink-soft">
+                    {minutesLeft} {minutesLeft === 1 ? 'minute' : 'minutes'} left
+                  </span>
+                ) : null}
+              </p>
+            )}
 
             {nowAndNext.live.length > 1 ? (
               <p className="mt-2 text-sm text-ink-soft">

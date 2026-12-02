@@ -137,6 +137,32 @@ export const NUDGE_KEYS = {
 export const NUDGE_WINDOW_MINUTES = 15;
 
 /**
+ * Manual mode on Live control: the session someone just moved on from. Its
+ * reminder is due then, whatever its printed end, so a talk that ran late
+ * still gets one. {"id":"s1","date":"2026-12-14","at":"<ISO time>"}.
+ */
+export const JUST_ENDED_KEY = 'announce.justEnded';
+
+export function justEndedId(raw: string | null, today: string, nowMs: number): string | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as { id?: unknown; date?: unknown; at?: unknown };
+    const at = typeof v.at === 'string' ? Date.parse(v.at) : NaN;
+    if (
+      typeof v.id === 'string' &&
+      v.date === today &&
+      Number.isFinite(at) &&
+      nowMs - at < NUDGE_WINDOW_MINUTES * 60_000
+    ) {
+      return v.id;
+    }
+  } catch {
+    // Not readable: nothing just ended.
+  }
+  return null;
+}
+
+/**
  * Talks whose feedback reminder is due now: feedback on, ended within the
  * last NUDGE_WINDOW_MINUTES today, and not reminded yet. A projector or
  * admin page that was closed for a while does not send old reminders.

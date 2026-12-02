@@ -1,5 +1,6 @@
 'use server';
 
+import { linkOrComingSoon } from '@/lib/placeholder';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
@@ -214,15 +215,15 @@ export async function saveInfo(formData: FormData): Promise<void> {
 
 /* ----------------------------------------------------------------- resources */
 
-/** "Title | https://link", one per line. A line with no link is kept out. */
+/** "Title | https://link", one per line. "soon" or no link: shown as Coming soon. */
 function parseResourceFiles(text: unknown): { title: string; url: string }[] {
   const out: { title: string; url: string }[] = [];
   for (const line of String(text ?? '').split(/\r?\n/)) {
     const cut = line.lastIndexOf('|');
     if (cut < 0) continue;
     const title = plainText(line.slice(0, cut), 160);
-    const url = plainText(line.slice(cut + 1), 600);
-    if (title && url) out.push({ title, url });
+    const url = linkOrComingSoon(plainText(line.slice(cut + 1), 600));
+    if (title) out.push({ title, url });
     if (out.length >= 80) break;
   }
   return out;
@@ -245,8 +246,9 @@ export async function saveResources(formData: FormData): Promise<void> {
     if (typeof id !== 'string') break;
     if (formData.get(`r${j}.remove`) === 'on') continue;
     const title = plainText(formData.get(`r${j}.title`), 160);
-    const url = plainText(formData.get(`r${j}.url`), 600);
-    if (!title && !url) continue;
+    const typed = plainText(formData.get(`r${j}.url`), 600);
+    if (!title && !typed) continue;
+    const url = linkOrComingSoon(typed);
     taken.add(id);
     kept.push({
       id,
@@ -259,8 +261,9 @@ export async function saveResources(formData: FormData): Promise<void> {
   }
   for (let j = 0; j < 5; j += 1) {
     const title = plainText(formData.get(`n${j}.title`), 160);
-    const url = plainText(formData.get(`n${j}.url`), 600);
-    if (!title && !url) continue;
+    const typed = plainText(formData.get(`n${j}.url`), 600);
+    if (!title && !typed) continue;
+    const url = linkOrComingSoon(typed);
     kept.push({
       id: uniqueId(title || 'resource', taken),
       title,

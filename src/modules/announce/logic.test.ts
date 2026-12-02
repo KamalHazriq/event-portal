@@ -5,6 +5,7 @@ import {
   cleanAnnouncementText,
   dueFeedbackNudges,
   isPushServiceUrl,
+  justEndedId,
   isLive,
   parseAnnouncement,
   parseHistory,
@@ -124,5 +125,16 @@ describe('screenAnnouncement', () => {
     expect(screenAnnouncement({ ...base, audience: 'team' }, now)).toBeNull();
     expect(screenAnnouncement(base, new Date('2026-12-15T05:00:00Z'))).toBeNull();
     expect(screenAnnouncement(null, now)).toBeNull();
+  });
+});
+
+describe('justEndedId', () => {
+  const raw = JSON.stringify({ id: 'talk', date: '2026-12-14', at: '2026-12-14T03:00:00.000Z' });
+  const at = Date.parse('2026-12-14T03:00:00.000Z');
+  it('names the session moved on from, for a quarter of an hour, on its day', () => {
+    expect(justEndedId(raw, '2026-12-14', at + 60_000)).toBe('talk');
+    expect(justEndedId(raw, '2026-12-14', at + 16 * 60_000)).toBeNull();
+    expect(justEndedId(raw, '2026-12-15', at + 60_000)).toBeNull();
+    expect(justEndedId('nonsense', '2026-12-14', at)).toBeNull();
   });
 });

@@ -11,7 +11,7 @@ import { LuckyWinBanner } from '@/modules/lucky-draw/components/LuckyWinBanner';
 import { readStyle } from '@/modules/look/server';
 import { usesRuledLayout } from '@/lib/look';
 import { getEventConfig } from '@/lib/config';
-import { isPlaceholderUrl } from '@/lib/placeholder';
+import { resourceHasSomethingReady } from '@/lib/placeholder';
 import { markFor, resolveTheme } from '@/lib/theme';
 
 /** The shell every attendee page sits in. */
@@ -57,7 +57,7 @@ export default async function PortalLayout({ children }: { children: React.React
         event={config.event}
         features={config.features}
         mark={markFor(branding, theme)}
-        hasResources={config.resources.some((r) => !isPlaceholderUrl(r.url))}
+        hasResources={config.resources.some(resourceHasSomethingReady)}
       />
 
       <main
