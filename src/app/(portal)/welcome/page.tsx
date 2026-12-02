@@ -9,6 +9,8 @@ import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
 import { DEVICE_COOKIE, readDeviceId } from '@/lib/device';
 import { LIMITS, rateLimit } from '@/lib/rate-limit';
+import { ADMIN_COOKIE, readSessionValue } from '@/lib/admin-session';
+import { skipNameForVisit } from '@/modules/identity/actions';
 import { safeNext } from '@/modules/identity/logic';
 import { joinAsPerson } from '@/modules/points/actions';
 import { findByName } from '@/modules/points/logic';
@@ -78,6 +80,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
       !rateLimit(`find-ip:${address}`, LIMITS.nameFindAddress).allowed;
   }
   const choices = searching && !tooMany ? findByName(await data.attendees.list(), typed) : [];
+  const secretariat = Boolean(readSessionValue((await cookies()).get(ADMIN_COOKIE)?.value));
 
   return (
     <div className="space-y-5">
@@ -223,6 +226,15 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
         Cannot find your name? Ask at the registration desk: they will add you to the list, then you
         can try again.
       </p>
+
+      {secretariat ? (
+        <form action={skipNameForVisit} className="text-center">
+          <input type="hidden" name="next" value={next} />
+          <button type="submit" className={buttonClass('secondary', 'md')}>
+            Secretariat: skip for this visit
+          </button>
+        </form>
+      ) : null}
     </div>
   );
 }
