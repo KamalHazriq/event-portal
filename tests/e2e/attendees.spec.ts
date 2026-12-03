@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { readXlsx } from '../../src/lib/xlsx/read';
 import { writeXlsx } from '../../src/lib/xlsx/write';
 
 /** Uploading the participant list on the secretariat's Attendees page. */
@@ -83,6 +84,55 @@ test('an Excel list uploads, shows up, and a second upload duplicates nobody', a
   await expect(page.getByText('Saved. The changes show everywhere now.')).toBeVisible();
   await page.getByLabel('Search the list').fill(tag);
   await expect(page.getByRole('cell', { name: `Fixed role ${tag}` })).toBeVisible();
+});
+
+// Added as secretariat, so the guest counts other tests check never change.
+test('a person is added by hand, a taken staff number is refused, and the list downloads', async ({
+  page,
+}) => {
+  const tag = Math.random().toString(36).slice(2, 7).toUpperCase();
+  await signIn(page);
+  await page.goto('/admin/attendees');
+
+  const add = async (name: string, staffNo: string) => {
+    const form = page.locator('#add');
+    await form.getByText('Add a person').click();
+    await form.getByLabel('Full name').fill(name);
+    await form.getByLabel(/^Staff number/).fill(staffNo);
+    await form.getByLabel('Title').fill('Analyst');
+    await form.getByLabel(/^Secretariat/).check();
+    await form.getByRole('button', { name: 'Add to the list' }).click();
+  };
+
+  await add(`Hand Added ${tag}`, `H${tag}`);
+  await expect(page.getByText(`Added Hand Added ${tag} to the list.`)).toBeVisible();
+  await page.getByLabel('Search the list').fill(tag);
+  await expect(page.getByRole('cell', { name: new RegExp(`^Hand Added ${tag}`) })).toBeVisible();
+
+  // The same staff number again: refused, with a link to who has it.
+  await add(`Someone Else ${tag}`, `H${tag}`);
+  await expect(page.getByText(`That staff number is already Hand Added ${tag}.`)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open their details' })).toBeVisible();
+
+  // The download has the upload's columns and the new person.
+  const response = await page.request.get('/api/attendees/export');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-disposition']).toMatch(/attendees-.*\.xlsx/);
+  const [sheet] = readXlsx(Buffer.from(await response.body()));
+  expect(sheet?.rows[0]?.slice(0, 7)).toEqual([
+    'no',
+    'staff_no',
+    'name',
+    'title',
+    'department',
+    'remark',
+    'email',
+  ]);
+  expect(sheet?.rows.some((row) => row[2] === `Hand Added ${tag}`)).toBe(true);
+});
+
+test('the attendee download needs the PIN', async ({ request }) => {
+  expect((await request.get('/api/attendees/export')).status()).toBe(401);
 });
 
 test('removing everyone needs the box ticked', async ({ page }) => {
