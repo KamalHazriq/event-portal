@@ -108,12 +108,6 @@ export const BrandingSchema = z.object({
    */
   adminMarkPath: z.string().optional(),
   adminMarkDarkPath: z.string().optional(),
-  /**
-   * The team that runs the event, inside the organisation, such as
-   * "Strategy, Partnership & Transformation (SPTx)". Shown after
-   * "Organised by" in the footer, with the organisation's logo.
-   */
-  organiserName: z.string().max(120).optional(),
   /** The organiser's full logo, shown in the page footer on a white tile. */
   organisationLogoPath: z.string().optional(),
   /** A white version of the organiser's logo, for coloured backgrounds (the blue name tag). */

@@ -1,11 +1,15 @@
 /* ------------------------------------------------------------------------
- * Links look like links: coloured and underlined, on every page.
+ * Links are coloured on every page. Inside a sentence they are underlined
+ * too, so they never depend on colour alone (WCAG 1.4.1). A link that stands
+ * on its own (a list of links, a menu, the footer, "Full agenda") is clear
+ * from its colour and place, and is underlined only on hover.
  *
  * Buttons, tabs and cards are left alone: anything with a background, a
  * border or the no-underline class. A link with no classes at all (a plain
  * one inside a paragraph) gets the link colour too.
  * ---------------------------------------------------------------------- */
 :where(main, footer, article)
+  :where(p, dd, td, figcaption, blockquote, li:not(nav li, footer li))
   a:not(.no-underline):not([class*='bg-']):not([class*='border']):not([class*='sr-only']) {
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
@@ -13,8 +17,12 @@
 }
 
 :where(main, footer, article)
-  a:not(.no-underline):not([class*='bg-']):not([class*='border']):not([class*='sr-only']):hover {
+  a:not(.no-underline):not(.footer-link):not([class*='bg-']):not([class*='border']):not(
+    [class*='sr-only']
+  ):hover {
+  text-decoration-line: underline;
   text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 :where(main, footer, article) a:not([class]) {

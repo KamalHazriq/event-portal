@@ -167,17 +167,8 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
             {branding.organisationLogoPath ? (
-              // The organiser's credit, on phones too: the event logo is the app's own.
-              <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="text-meta text-ink-soft">
-                  Organised by
-                  {branding.organiserName ? (
-                    <>
-                      {' '}
-                      <span className="text-ink">{branding.organiserName}</span>
-                    </>
-                  ) : null}
-                </span>
+              // The organiser's logo, on phones too; the copyright line names the team.
+              <div className="mb-5">
                 <span className="inline-flex rounded-lg bg-white px-3 py-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
