@@ -31,6 +31,29 @@ describe('department short names', () => {
     expect(departmentsWithoutShortName(config, ['Cores'])).toEqual([]);
   });
 
+  it('knows a department by another name it is listed with', () => {
+    const withAliases = {
+      departments: [
+        ...config.departments,
+        {
+          name: 'Cyber Security',
+          short: 'CS',
+          aliases: ['Chief Cybersecurity Operations Office', 'CCOO'],
+        },
+        {
+          name: 'Chief Digital & Information Officer Office',
+          short: 'CDIOO',
+          aliases: ['CDIO Office'],
+        },
+      ],
+    };
+    expect(findShortName(withAliases, 'CCOO')).toBe('CS');
+    expect(findShortName(withAliases, 'chief cybersecurity operations office')).toBe('CS');
+    expect(findShortName(withAliases, 'CDIO office')).toBe('CDIOO');
+    // A real name or short name always wins over an alias.
+    expect(findShortName(withAliases, 'Cores')).toBe('CORES');
+  });
+
   it('shows anything else as written', () => {
     expect(shortDepartment(config, 'New Unit')).toBe('New Unit');
     expect(shortDepartment(config, '')).toBe('');

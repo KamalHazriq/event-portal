@@ -510,7 +510,7 @@
           "type": "talk",
           "room": "Theatre hall",
           "description": "A sharing session with our guest speaker.",
-                    "qaEnabled": true,
+          "qaEnabled": true,
           "feedbackEnabled": true
         },
         {
@@ -793,8 +793,14 @@
       "division": true
     },
     {
-      "name": "Chief Cybersecurity Operations Office",
-      "short": "CS"
+      "name": "Chief Digital & Information Officer Office",
+      "short": "CDIOO",
+      "aliases": ["CDIO Office", "CDIO"]
+    },
+    {
+      "name": "Cyber Security",
+      "short": "CS",
+      "aliases": ["Chief Cybersecurity Operations Office", "CCOO", "Cybersecurity"]
     },
     {
       "name": "Chief Information Security Office",
@@ -823,6 +829,10 @@
     {
       "name": "Enterprise Resource Planning",
       "short": "ERP"
+    },
+    {
+      "name": "ERP of the Future",
+      "short": "EOTF"
     },
     {
       "name": "Center of Delivery & Operation Services",

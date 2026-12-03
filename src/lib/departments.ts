@@ -22,11 +22,15 @@ export function departmentKey(name: string): string {
     .trim();
 }
 
-type Entry = { name: string; short: string; division?: boolean };
+type Entry = { name: string; short: string; division?: boolean; aliases?: string[] };
 
-/** By full name, and by the short name itself ("Cores" in an HR column is CORES). */
+/**
+ * By full name, by the short name itself ("Cores" in an HR column is CORES),
+ * and by any other name listed for it ("CCOO" is Cyber Security).
+ */
 function lookup(config: WithDepartments): Map<string, Entry> {
   const map = new Map<string, Entry>();
+  for (const d of config.departments) for (const a of d.aliases ?? []) map.set(departmentKey(a), d);
   for (const d of config.departments) map.set(departmentKey(d.short), d);
   for (const d of config.departments) map.set(departmentKey(d.name), d);
   return map;

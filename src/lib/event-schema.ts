@@ -355,6 +355,11 @@ export const EventConfigSchema = z
            * the department leaderboard. Its people still take part.
            */
           division: z.boolean().optional(),
+          /**
+           * Other names the Excel may use for this department, such as the
+           * head's title ("CCOO" for Cyber Security). Matched like the name.
+           */
+          aliases: z.array(z.string().min(1).max(120)).max(10).optional(),
         }),
       )
       .default([]),
