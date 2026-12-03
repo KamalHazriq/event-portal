@@ -5,7 +5,8 @@ import { shortDepartment } from '@/lib/departments';
 import { getData } from '@/data';
 import { requireAdmin } from '@/lib/admin-guard';
 import { FormPending } from '@/components/FormPending';
-import { saveSecretariatList, setAskNameFirst } from '@/modules/attendees/actions';
+import Link from 'next/link';
+import { addAttendee, saveSecretariatList, setAskNameFirst } from '@/modules/attendees/actions';
 import { ASK_FIRST_KEY } from '@/modules/identity/logic';
 import { readSecretariatList } from '@/modules/attendees/secretariat';
 import { AttendeeTable, type AttendeeRow } from '@/modules/attendees/components/AttendeeTable';
@@ -29,6 +30,8 @@ const MESSAGES: Record<string, { text: string; good: boolean }> = {
   nothing: { text: 'Nobody could be read from that file.', good: false },
   'too-many': { text: 'Too many uploads. Wait a few minutes.', good: false },
   'not-confirmed': { text: 'Tick the box to confirm, then press Remove everyone.', good: false },
+  'add-name': { text: 'Type the full name (at least three letters).', good: false },
+  'add-error': { text: 'Could not add them. Try again.', good: false },
   'has-check-ins': {
     text: 'Not removed: people have already checked in. Fix individual rows by uploading a corrected list instead.',
     good: false,
@@ -67,24 +70,37 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
   const problems = one(params.problems)
     .split(' | ')
     .filter((p) => p.length > 0);
+  const takenBy = result === 'add-taken' ? everyone.find((p) => p.id === one(params.who)) : null;
   const message =
-    result === 'imported'
-      ? {
-          text: `Uploaded: ${one(params.created)} added, ${one(params.updated)} updated, ${one(params.unchanged)} unchanged${
-            one(params.skipped) !== '0' ? `, ${one(params.skipped)} rows skipped` : ''
-          }.`,
-          good: true,
-        }
-      : result === 'cleared'
-        ? { text: `Removed all ${one(params.removed)} people. Upload the right list.`, good: true }
-        : MESSAGES[result];
+    result === 'added'
+      ? { text: `Added ${one(params.name)} to the list.`, good: true }
+      : takenBy
+        ? {
+            text: `That staff number is already ${takenBy.name}. Nobody was added.`,
+            good: false,
+            href: `/admin/attendees/${takenBy.id}`,
+          }
+        : result === 'imported'
+          ? {
+              text: `Uploaded: ${one(params.created)} added, ${one(params.updated)} updated, ${one(params.unchanged)} unchanged${
+                one(params.skipped) !== '0' ? `, ${one(params.skipped)} rows skipped` : ''
+              }.`,
+              good: true,
+            }
+          : result === 'cleared'
+            ? {
+                text: `Removed all ${one(params.removed)} people. Upload the right list.`,
+                good: true,
+              }
+            : MESSAGES[result];
 
   return (
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold text-ink">Attendees</h1>
         <p className="mt-1 text-ink-soft">
-          Upload the list from Excel or CSV. Uploading again updates people by staff number.
+          Upload the list from Excel or CSV, download it, add someone by hand, or tap a name to edit
+          it. Uploading again updates people by staff number.
         </p>
       </div>
 
@@ -95,7 +111,17 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
             message.good ? 'border-success bg-success/10' : 'border-warning bg-warning/10'
           }`}
         >
-          <p className="font-semibold">{message.text}</p>
+          <p className="font-semibold">
+            {message.text}
+            {'href' in message && message.href ? (
+              <>
+                {' '}
+                <Link href={message.href} className="text-primary">
+                  Open their details
+                </Link>
+              </>
+            ) : null}
+          </p>
           {problems.length > 0 ? (
             <ul className="mt-2 list-disc pl-5 text-sm">
               {problems.map((p) => (
@@ -167,6 +193,78 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
           </button>
         </form>
       </section>
+
+      <section className={cardClass('flex flex-wrap items-center justify-between gap-3')}>
+        <div className="min-w-0">
+          <h2 className="font-bold text-ink">Download the list</h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            An Excel file with the same columns as the upload. Correct it in Excel and upload it
+            again: people are matched by staff number, never added twice.
+          </p>
+        </div>
+        <a
+          href="/api/attendees/export"
+          download
+          className={buttonClass('secondary', 'md', 'shrink-0')}
+        >
+          Download Excel
+        </a>
+      </section>
+
+      <details id="add" className={cardClass('scroll-mt-24 p-0')}>
+        <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-5 font-bold text-ink">
+          Add a person
+          <span className="font-normal text-ink-soft">(someone missing from the list)</span>
+        </summary>
+        <form action={addAttendee} className="grid gap-3 border-t border-line p-5 sm:grid-cols-2">
+          <FormPending label="Adding" />
+          <label className="flex flex-col gap-1 text-sm font-semibold text-ink sm:col-span-2">
+            Full name
+            <input name="name" required minLength={3} maxLength={120} className={fieldClass()} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+            Staff number
+            <span className="font-normal text-ink-soft">Leave empty if you do not know it</span>
+            <input name="staffNo" maxLength={40} autoComplete="off" className={fieldClass()} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+            Work email
+            <span className="font-normal text-ink-soft">For business card check in</span>
+            <input name="email" type="email" maxLength={200} className={fieldClass()} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+            Title
+            <input name="title" maxLength={120} className={fieldClass()} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+            Department
+            <input
+              name="department"
+              maxLength={120}
+              list="department-options"
+              className={fieldClass()}
+            />
+            <datalist id="department-options">
+              {[...new Set(everyone.map((p) => p.department).filter(Boolean))].sort().map((d) => (
+                <option key={d} value={d} />
+              ))}
+            </datalist>
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-semibold text-ink sm:col-span-2">
+            Remark
+            <input name="remark" maxLength={120} className={fieldClass()} />
+          </label>
+          <label className="flex min-h-11 items-center gap-3 text-ink sm:col-span-2">
+            <input type="checkbox" name="secretariat" className="size-5" />
+            Secretariat (left out of the lucky draw and the leaderboard)
+          </label>
+          <div className="sm:col-span-2">
+            <button type="submit" className={buttonClass('primary', 'md')}>
+              Add to the list
+            </button>
+          </div>
+        </form>
+      </details>
 
       <section aria-labelledby="who">
         <h2 id="who" className="font-bold text-ink">

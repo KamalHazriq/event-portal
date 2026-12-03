@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 
 import { getData } from '@/data';
 import { requireAdminApi } from '@/lib/admin-guard';
+import { plainText } from '@/lib/text';
 import { recordActivity } from '@/modules/admins/record';
 
 import { applySecretariatList } from './secretariat';
@@ -77,4 +78,56 @@ export async function setAskNameFirst(formData: FormData): Promise<void> {
     auth.session.operator,
   );
   revalidatePath('/', 'layout');
+}
+
+/**
+ * Adds one person to the list by hand, for someone missing from the
+ * uploaded file. Without a staff number they get one that cannot clash with
+ * a real one (ADD plus four digits). A staff number already on the list is
+ * refused, with a link to that person, so nobody is added twice.
+ */
+export async function addAttendee(formData: FormData): Promise<void> {
+  const auth = await requireAdminApi();
+  if (!auth.ok) throw new Error('Not signed in.');
+  const field = (key: string, max = 120) => plainText(String(formData.get(key) ?? ''), max).trim();
+
+  const name = field('name');
+  if (name.length < 3) redirect('/admin/attendees?result=add-name#add');
+  const data = getData();
+
+  let staffNo = field('staffNo', 40).replace(/\s+/g, '').toUpperCase();
+  if (staffNo) {
+    const existing = await data.attendees.findByStaffNo(staffNo);
+    if (existing) redirect(`/admin/attendees?result=add-taken&who=${existing.id}#add`);
+  } else {
+    for (let i = 0; i < 20 && !staffNo; i++) {
+      const candidate = `ADD${String(Math.floor(1000 + Math.random() * 9000))}`;
+      if (!(await data.attendees.findByStaffNo(candidate))) staffNo = candidate;
+    }
+    if (!staffNo) redirect('/admin/attendees?result=add-error#add');
+  }
+
+  const email = field('email', 200).toLowerCase();
+  const secretariat = formData.get('secretariat') === 'on';
+  await data.attendees.importRows([
+    {
+      no: null,
+      staffNo,
+      name,
+      title: field('title'),
+      department: field('department'),
+      remark: field('remark') || 'Added by hand',
+      ...(email ? { email } : {}),
+      isSecretariat: secretariat,
+    },
+  ]);
+  // Keep the secretariat lists in step, as editing a person does.
+  if (secretariat) {
+    const list = parseStaffNos(await data.settings.get(SECRETARIAT_KEY));
+    await data.settings.set(SECRETARIAT_KEY, [...new Set([...list, staffNo])].join('\n'));
+    await applySecretariatList();
+  }
+  await recordActivity(`Added ${name} to the list`, auth.session.operator);
+  revalidatePath('/', 'layout');
+  redirect(`/admin/attendees?result=added&name=${encodeURIComponent(name)}#who`);
 }
