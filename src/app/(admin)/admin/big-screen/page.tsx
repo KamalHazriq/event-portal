@@ -1,5 +1,6 @@
 import { CuePanel } from '@/modules/stage/components/CuePanel';
-import { SideTvPanel } from '@/modules/side-tv/components/SideTvPanel';
+import Link from 'next/link';
+import { SideScreenControl } from '@/modules/side-tv/components/SideScreenControl';
 import { readSideTvSettings } from '@/modules/side-tv/server';
 import { CountdownPanel } from '@/modules/stage/components/CountdownPanel';
 import { DrawPanel } from '@/modules/stage/components/DrawPanel';
@@ -67,10 +68,60 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Stage control' };
 
-export default async function BigScreenControlPage() {
+/** Primary screen (the projector) or Side screen (the TV beside the stage). */
+function ScreenTabs({ side }: { side: boolean }) {
+  const tab = (active: boolean) =>
+    [
+      'pressable inline-flex min-h-11 items-center rounded-lg px-4 font-semibold no-underline',
+      active ? 'bg-primary text-on-primary' : 'text-ink hover:bg-muted',
+    ].join(' ');
+  return (
+    <nav aria-label="Which screen" className="inline-flex gap-1 rounded-xl border border-line p-1">
+      <Link
+        href="/admin/big-screen"
+        aria-current={side ? undefined : 'page'}
+        className={tab(!side)}
+      >
+        Primary screen
+      </Link>
+      <Link
+        href="/admin/big-screen?screen=side"
+        aria-current={side ? 'page' : undefined}
+        className={tab(side)}
+      >
+        Side screen
+      </Link>
+    </nav>
+  );
+}
+
+export default async function BigScreenControlPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireAdmin('/admin/big-screen');
 
   const config = getEventConfig();
+  if (!config.features.bigScreen) notFound();
+
+  // The side screen has its own tab, laid out like the projector's.
+  if ((await searchParams).screen === 'side') {
+    return (
+      <div className="space-y-5">
+        <AutoRefresh intervalMs={30_000} />
+        <header className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="text-2xl font-bold text-ink">Stage control</h1>
+          <p className="text-sm text-ink-soft">
+            The side screen shows its own views; the projector carries on as it is.
+          </p>
+        </header>
+        <ScreenTabs side />
+        <SideScreenControl settings={await readSideTvSettings()} />
+      </div>
+    );
+  }
+
   const settings = await readScreenSettings();
   const views = availableScreenViews(config.features);
   const photoLayout = resolvePhotoLayout(await getData().settings.get(PHOTO_KEYS.layout));
@@ -144,6 +195,8 @@ export default async function BigScreenControlPage() {
           press.
         </p>
       </header>
+
+      <ScreenTabs side={false} />
 
       <CuePanel
         current={settings.view}
@@ -426,8 +479,6 @@ export default async function BigScreenControlPage() {
           </ul>
         </section>
       ) : null}
-
-      <SideTvPanel settings={await readSideTvSettings()} />
 
       <section className={cardClass()}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Effects</h2>
