@@ -1,7 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
-import { createPortal } from 'react-dom';
+import { useSyncExternalStore } from 'react';
 
 import {
   installSnapshot,
@@ -46,7 +45,6 @@ export function InstallApp({
     installSnapshot,
     () => 'unknown',
   );
-  const [pointing, setPointing] = useState(false);
 
   if (state === 'unknown' || state === 'unavailable' || state === 'installed') return null;
 
@@ -124,9 +122,10 @@ export function InstallApp({
   }
 
   if (state === 'ios-steps') {
-    const where = sharePosition();
-    const top = where === 'top';
-    const menu = where === 'menu';
+    // No pointer at Safari's buttons: they sit outside the page and move
+    // between iOS versions, so an arrow could only guess. Short steps that
+    // cover both layouts instead.
+    const top = sharePosition() === 'top';
     return (
       <section
         aria-label="Add to home screen"
@@ -136,81 +135,25 @@ export function InstallApp({
         <p className="mt-1 text-sm text-ink-soft">
           Opens full screen, like an app, and lets alerts reach your iPhone.
         </p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setPointing(true)}
-            className={buttonClass('primary', 'sm')}
-          >
-            Show me where Share is
-          </button>
-        </div>
-        <details className="mt-2">
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-primary">
-            All the steps
-          </summary>
-          <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm text-ink-soft">
-            <li>
-              Tap <strong className="text-ink">Share</strong> (the square with an arrow
-              {top ? ', at the top right' : ''}).
-              {top ? null : (
-                <>
-                  {' '}
-                  On newer iPhones it is inside the <strong className="text-ink">⋯</strong> menu at
-                  the bottom.
-                </>
-              )}
-            </li>
-            <li>
-              Choose <strong className="text-ink">Add to Home Screen</strong> (tap View More or
-              scroll if you do not see it). Leave Open as Web App on, then tap Add.
-            </li>
-            <li>Open the app from its new icon. This is also needed for alerts on an iPhone.</li>
-          </ol>
-        </details>
-
-        {/* Drawn over the whole page (a portal): inside the card a parent's
-            transform or overflow would clip it, and nothing showed. */}
-        {pointing && typeof document !== 'undefined'
-          ? createPortal(
-              <div
-                role="dialog"
-                aria-label="Where to tap"
-                className={`fixed z-[80] flex flex-col items-center gap-1 ${
-                  top
-                    ? 'top-2 right-3 items-end'
-                    : menu
-                      ? 'right-3 bottom-2 items-end'
-                      : 'inset-x-0 bottom-2'
-                }`}
-              >
-                {top ? (
-                  <span aria-hidden="true" className="animate-bounce pr-4 text-4xl text-primary">
-                    ↗
-                  </span>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => setPointing(false)}
-                  className={buttonClass('primary', 'md', 'shadow-lg')}
-                >
-                  {menu
-                    ? 'Tap ⋯, then Share, then Add to Home Screen'
-                    : 'Tap Share, then Add to Home Screen'}
-                  <span className="block text-sm font-normal ">Tap here to hide this</span>
-                </button>
-                {top ? null : (
-                  <span
-                    aria-hidden="true"
-                    className={`animate-bounce text-4xl text-primary ${menu ? 'pr-4' : ''}`}
-                  >
-                    {menu ? '↘' : '↓'}
-                  </span>
-                )}
-              </div>,
-              document.body,
-            )
-          : null}
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-ink-soft">
+          <li>
+            {top ? (
+              <>
+                Tap <strong className="text-ink">Share</strong> at the top right.
+              </>
+            ) : (
+              <>
+                Tap <strong className="text-ink">Share</strong> (square with an arrow) at the
+                bottom, or tap <strong className="text-ink">⋯</strong> first if you do not see it.
+              </>
+            )}
+          </li>
+          <li>
+            Tap <strong className="text-ink">Add to Home Screen</strong> (under View More if
+            hidden), then <strong className="text-ink">Add</strong>.
+          </li>
+          <li>Open it from the new icon.</li>
+        </ol>
       </section>
     );
   }
