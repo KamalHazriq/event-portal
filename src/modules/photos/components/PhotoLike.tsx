@@ -4,7 +4,10 @@ import { Icon } from '@/components/icons';
 import { useState } from 'react';
 import { buttonClass } from '@/components/ui/classes';
 
-/** The heart under a photo: counts at once, tells the server in the background. */
+/**
+ * The heart under a photo: tap to like, tap again to take it back. The count
+ * changes at once; the server is told in the background and its count wins.
+ */
 export function PhotoLike({
   photoId,
   likes,
@@ -15,7 +18,8 @@ export function PhotoLike({
   liked: boolean;
 }) {
   const [count, setCount] = useState(likes);
-  const [done, setDone] = useState(liked);
+  const [on, setOn] = useState(liked);
+  const [busy, setBusy] = useState(false);
 
   return (
     <form
@@ -23,11 +27,14 @@ export function PhotoLike({
       method="post"
       onSubmit={async (event) => {
         event.preventDefault();
-        if (done) return;
-        setDone(true);
-        setCount((n) => n + 1);
+        if (busy) return;
+        const next = !on;
+        setBusy(true);
+        setOn(next);
+        setCount((n) => Math.max(0, n + (next ? 1 : -1)));
         try {
           const body = new FormData(event.currentTarget);
+          body.set('action', next ? 'like' : 'unlike');
           const res = await fetch('/api/photos/social', {
             method: 'POST',
             body,
@@ -37,22 +44,25 @@ export function PhotoLike({
           if (typeof json.likes === 'number') setCount(json.likes);
         } catch {
           // The tap still counted on this screen; the next refresh will say.
+        } finally {
+          setBusy(false);
         }
       }}
     >
-      <input type="hidden" name="action" value="like" />
+      {/* Without JavaScript the form likes; taking a like back needs the script. */}
+      <input type="hidden" name="action" value={on ? 'unlike' : 'like'} />
       <input type="hidden" name="photoId" value={photoId} />
       <button
         type="submit"
-        disabled={done}
-        aria-label={`Like this photo, ${count} so far`}
+        aria-pressed={on}
+        aria-label={`${on ? 'Liked' : 'Like'} this photo, ${count} so far`}
         className={buttonClass(
           'secondary',
           'sm',
-          'gap-1.5 rounded-full disabled:border-primary disabled:text-primary',
+          `gap-1.5 rounded-full ${on ? 'border-primary text-primary' : ''}`,
         )}
       >
-        <Icon name="heart" filled={done} className="size-4" />
+        <Icon name="heart" filled={on} className="size-4" />
         <span className="tabular-nums">{count}</span>
       </button>
     </form>

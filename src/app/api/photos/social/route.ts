@@ -7,7 +7,7 @@ import { getEventConfig } from '@/lib/config';
 import { LIMITS, rateLimit } from '@/lib/rate-limit';
 import { multilineText, plainText } from '@/lib/text';
 import { deviceIdOrNew } from '@/modules/backup/server';
-import { likePhoto, photoSessionId } from '@/modules/photos/social';
+import { likePhoto, photoSessionId, unlikePhoto } from '@/modules/photos/social';
 import {
   COMMENT_KEYS,
   commentsNeedApproval,
@@ -42,12 +42,15 @@ export async function POST(request: Request): Promise<Response> {
   const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
   const action = plainText(form.get('action'), 12);
 
-  if (action === 'like') {
+  if (action === 'like' || action === 'unlike') {
     if (!rateLimit(`photo-like:${deviceId}`, LIMITS.commentLike).allowed) {
       return wantsJson ? Response.json({ ok: false }, { status: 429 }) : back(photoId, 'slow-down');
     }
-    const result = await likePhoto(photoId, deviceId);
-    return wantsJson ? Response.json({ ok: true, ...result }) : back(photoId, 'liked');
+    const result =
+      action === 'like' ? await likePhoto(photoId, deviceId) : await unlikePhoto(photoId, deviceId);
+    return wantsJson
+      ? Response.json({ ok: true, ...result })
+      : back(photoId, action === 'like' ? 'liked' : 'unliked');
   }
 
   if (action === 'comment') {

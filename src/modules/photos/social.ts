@@ -61,6 +61,18 @@ export async function likePhoto(
   return { counted, likes };
 }
 
+/** Takes this phone's like back; returns the new count. */
+export async function unlikePhoto(
+  photoId: string,
+  deviceId: string,
+): Promise<{ counted: boolean; likes: number }> {
+  await carryOverOldLikes();
+  const data = getData();
+  const counted = await data.photos.unlike(photoId, deviceId);
+  const likes = (await data.photos.likeCounts()).get(photoId) ?? 0;
+  return { counted, likes };
+}
+
 /** Likes per photo, and which of them this phone has liked. */
 export async function photoLikes(
   deviceId: string | null,
