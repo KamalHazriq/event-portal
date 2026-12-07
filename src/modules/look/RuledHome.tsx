@@ -5,10 +5,11 @@
  *  1. Hero: the event name over the brand field. Dates and venue only before
  *     the event; during it, a compact bar so what is on comes sooner.
  *  2. Now: the live talk with its actions, what is next and later.
- *  3. Tiles: one tap to each main page, the open poll first.
+ *  3. Tiles: one tap to each main page, the open poll first. On a phone only
+ *     the ones the bottom tab bar does not have.
  *  4. Get the app and alerts: one slim bar that opens.
  *  5. Did you know: a forward-looking fact that changes every few minutes.
- *  6. Who's here: the people in the room, by role and by department.
+ *  5. Who's here: the people in the room, by role and by department.
  *  7. The photo wall, the only "Share a photo" on the page.
  *
  * The general Q&A lives on the venue info page.
@@ -102,7 +103,8 @@ export async function RuledHome({
     ? config.days.findIndex((d) => d.id === nowAndNext.today?.id) + 1
     : 0;
 
-  const tiles: { href: string; label: string; icon: IconName; hot?: boolean }[] = [
+  // On a phone, tiles that repeat the bottom tab bar (tab: true) are left out.
+  const tiles: { href: string; label: string; icon: IconName; hot?: boolean; tab?: boolean }[] = [
     ...(pollOpen
       ? [{ href: '/poll', label: 'Vote in the poll', icon: 'vote' as const, hot: true }]
       : []),
@@ -110,15 +112,17 @@ export async function RuledHome({
       ? [{ href: eventFeedbackHref, label: 'Give feedback', icon: 'thumb' as const, hot: true }]
       : []),
     ...(features.schedule
-      ? [{ href: `/agenda${linkSuffix}`, label: 'Agenda', icon: 'calendar' as const }]
+      ? [{ href: `/agenda${linkSuffix}`, label: 'Agenda', icon: 'calendar' as const, tab: true }]
       : []),
-    ...(features.photoWall ? [{ href: '/photos', label: 'Photos', icon: 'image' as const }] : []),
+    ...(features.photoWall
+      ? [{ href: '/photos', label: 'Photos', icon: 'image' as const, tab: true }]
+      : []),
     ...(features.leaderboard
-      ? [{ href: '/leaderboard', label: 'Leaderboard', icon: 'crown' as const }]
+      ? [{ href: '/leaderboard', label: 'Leaderboard', icon: 'crown' as const, tab: true }]
       : []),
     ...(config.info ? [{ href: '/info', label: 'Venue info', icon: 'pin' as const }] : []),
     ...(features.resources && config.resources.some(resourceHasSomethingReady)
-      ? [{ href: '/resources', label: 'Slides', icon: 'folder' as const }]
+      ? [{ href: '/resources', label: 'Slides', icon: 'folder' as const, tab: true }]
       : []),
   ];
 
@@ -163,7 +167,7 @@ export async function RuledHome({
             </p>
           ) : dayNumber > 0 ? (
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-on-brand-label">
-              <span aria-hidden="true" className="size-2 rounded-full bg-live" />
+              <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
               Day {dayNumber} of {config.days.length}
             </p>
           ) : null}
@@ -320,12 +324,15 @@ export async function RuledHome({
 
       {/* 3. Tiles: one tap to each main page. */}
       <nav aria-label="Go to" className="mt-6">
-        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
           {tiles.map((t) => (
-            <li key={t.href} className={t.hot ? 'col-span-3 sm:col-span-2' : ''}>
+            <li
+              key={t.href}
+              className={`${t.hot ? 'col-span-2' : ''} ${t.tab ? 'hidden sm:block' : ''}`}
+            >
               <Link
                 href={t.href}
-                className={`flex h-full flex-col items-center justify-center gap-2 rounded-2xl border p-4 text-center text-sm font-semibold no-underline transition hover:-translate-y-0.5 ${
+                className={`flex h-full flex-col items-center justify-center gap-2 rounded-2xl border p-4 text-center text-sm font-semibold no-underline transition hover:-translate-y-0.5 active:scale-95 ${
                   t.hot
                     ? 'announce-card border-primary bg-primary text-on-primary sm:flex-row sm:text-base'
                     : 'border-line bg-surface text-ink hover:border-primary'
@@ -344,8 +351,8 @@ export async function RuledHome({
         </ul>
       </nav>
 
-      {/* 4. Get the app and alerts, folded into one bar. */}
-      <details className="group mt-6 rounded-2xl border border-line bg-surface">
+      {/* 4. Get the app and alerts: open before the event, when people set up; folded after. */}
+      <details open={beforeEvent} className="group mt-6 rounded-2xl border border-line bg-surface">
         <summary className="flex cursor-pointer list-none items-center gap-3 p-4 font-semibold text-ink">
           <span
             aria-hidden="true"
@@ -353,10 +360,16 @@ export async function RuledHome({
           >
             <Icon name="bell" className="size-5" />
           </span>
-          <span className="grow">Install the app and turn on alerts</span>
-          <span aria-hidden="true" className="text-ink-soft transition group-open:rotate-45">
-            +
+          <span className="grow">
+            <span className="block">Install the app and turn on alerts</span>
+            <span className="block text-sm font-normal text-ink-soft">
+              Get a ping when a poll opens.
+            </span>
           </span>
+          <Icon
+            name="arrow"
+            className="size-5 shrink-0 rotate-90 text-ink-soft transition group-open:-rotate-90"
+          />
         </summary>
         <div className="grid items-stretch gap-3 px-3 pb-3 md:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
           <InstallApp className="h-full" />
@@ -366,26 +379,7 @@ export async function RuledHome({
 
       {notice ? <div className="mt-6">{notice}</div> : null}
 
-      {/* 5. Did you know: one forward-looking fact, changing every few minutes. */}
-      <section
-        aria-labelledby="fact-h"
-        className="mt-6 flex gap-4 rounded-2xl border border-primary/40 bg-primary/10 p-5"
-      >
-        <span
-          aria-hidden="true"
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-on-primary"
-        >
-          <Icon name="bulb" className="size-5" />
-        </span>
-        <div>
-          <h2 id="fact-h" className="text-sm font-bold text-primary">
-            Did you know? <span className="font-semibold text-ink-soft">· {fact.topic}</span>
-          </h2>
-          <p className="mt-1 text-lg leading-snug text-ink">{fact.text}</p>
-        </div>
-      </section>
-
-      {/* 6. Who's here: by the numbers, by role and by department. */}
+      {/* 5. Who's here: by the numbers, by role and by department. */}
       {who && who.total > 0 ? (
         <section aria-labelledby="who-h" className={SECTION}>
           <h2 id="who-h" className={H2}>
@@ -412,7 +406,7 @@ export async function RuledHome({
                 <span className="mt-2 font-display text-3xl font-medium tabular-nums text-ink sm:text-4xl">
                   {s.value}
                 </span>
-                <span className="text-xs font-semibold text-ink-soft sm:text-sm">{s.label}</span>
+                <span className="text-sm font-semibold text-ink">{s.label}</span>
               </li>
             ))}
           </ul>
@@ -431,10 +425,10 @@ export async function RuledHome({
                     </span>
                     <span>
                       <span className="block font-display text-2xl font-medium tabular-nums text-ink">
-                        {r.percent}%
+                        {r.count}
                       </span>
-                      <span className="block text-xs text-ink-soft">
-                        {r.label} · {r.count}
+                      <span className="block text-sm text-ink">
+                        {r.label} <span className="text-ink-soft">· {r.percent}%</span>
                       </span>
                     </span>
                   </li>
@@ -464,7 +458,7 @@ export async function RuledHome({
                 ))}
               </ul>
               {who.departments.length > TOP_DEPARTMENTS ? (
-                <p className="mt-3 text-xs text-ink-soft">
+                <p className="mt-3 text-sm text-ink-soft">
                   and {who.departments.length - TOP_DEPARTMENTS} more
                 </p>
               ) : null}
@@ -472,6 +466,25 @@ export async function RuledHome({
           </div>
         </section>
       ) : null}
+
+      {/* 6. Did you know: one forward-looking fact, changing every few minutes. */}
+      <section
+        aria-labelledby="fact-h"
+        className={`${SECTION} flex gap-4 rounded-2xl border border-primary/40 bg-primary/10 p-5`}
+      >
+        <span
+          aria-hidden="true"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-on-primary"
+        >
+          <Icon name="bulb" className="size-5" />
+        </span>
+        <div>
+          <h2 id="fact-h" className="text-sm font-bold text-primary">
+            Did you know? <span className="font-semibold text-ink-soft">· {fact.topic}</span>
+          </h2>
+          <p className="mt-1 text-base leading-snug text-ink">{fact.text}</p>
+        </div>
+      </section>
 
       {/* 7. The photo wall: the newest approved photos. */}
       {features.photoWall ? (

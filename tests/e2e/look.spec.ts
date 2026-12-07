@@ -51,7 +51,10 @@ test('the secretariat switches the whole portal between styles', async ({ page }
   await expect(page.getByRole('region', { name: 'On now and next' })).toBeVisible();
   // "How to take part" and the three days are left out to keep Home short.
   await expect(page.getByRole('heading', { name: /How to take\s*part/ })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: /General\s*Q&A/ })).toBeVisible();
+  // The general Q&A moved to Venue info; Home has the facts and Who's here.
+  await expect(page.getByRole('heading', { name: /General\s*Q&A/ })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /Did you know/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: "Who's here" })).toBeVisible();
   // One way to the agenda on Home (the live panel), no repeated buttons.
   await expect(page.getByRole('link', { name: 'Full agenda' }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Join the leaderboard' })).toHaveCount(0);
