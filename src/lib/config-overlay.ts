@@ -77,6 +77,14 @@ const KNOWN_KEYS = [
 ] as const;
 
 /** Reads the stored text. Anything that is not an object of known keys is dropped. */
+/** An empty slides link or label in a session edit means "removed". */
+function withoutEmptyLinks<T extends { slidesUrl?: string; slidesLabel?: string }>(session: T): T {
+  const out = { ...session };
+  if (out.slidesUrl === '') delete out.slidesUrl;
+  if (out.slidesLabel === '') delete out.slidesLabel;
+  return out;
+}
+
 export function parseOverlay(raw: string | null): ConfigOverlay {
   if (!raw) return {};
   try {
@@ -140,7 +148,7 @@ export function applyOverlay(base: EventConfig, overlay: ConfigOverlay): EventCo
     days: base.days.map((day) => ({
       ...day,
       sessions: [
-        ...day.sessions.map((s) => ({ ...s, ...sessionPatches[s.id] })),
+        ...day.sessions.map((s) => withoutEmptyLinks({ ...s, ...sessionPatches[s.id] })),
         ...(addedByDay.get(day.id) ?? []),
       ],
     })),

@@ -5,9 +5,9 @@ import { notFound } from 'next/navigation';
 import { AutoRefresh } from '@/components/AutoRefresh';
 import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
-import { leaderboardView, type PersonRow } from '@/modules/points/logic';
+import { filterBoard, leaderboardView, pageOf, type PersonRow } from '@/modules/points/logic';
 import { currentPlayer, loadScoreboard } from '@/modules/points/server';
-import { buttonClass, cardClass } from '@/components/ui/classes';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,9 +30,28 @@ export default async function LeaderboardPage({
   ]);
   // Everyone with points, in order. Ties share a rank. The short view is the top
   // ten plus your own part of the list; ?all=1 shows everyone.
-  const showAll = params.all === '1';
+  const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v.slice(0, 60) : '');
+  const query = one(params.q).trim();
+  const department = one(params.dept).trim();
+  const searching = Boolean(query || department);
+  const showAll = params.all === '1' || searching;
   const view = leaderboardView(board.people, me?.id);
   const shortView = !showAll && view.hidden > 0;
+  const departmentOf = (d: string) => shortDepartment(config, d);
+  const departments = [...new Set(board.people.map((p) => departmentOf(p.department)))]
+    .filter(Boolean)
+    .sort();
+  const matches = searching
+    ? filterBoard(board.people, { query, department, departmentOf })
+    : board.people;
+  const paged = pageOf(matches, Number(one(params.page)) || 1);
+  const pageLink = (page: number) => {
+    const qs = new URLSearchParams({ all: '1' });
+    if (query) qs.set('q', query);
+    if (department) qs.set('dept', department);
+    if (page > 1) qs.set('page', String(page));
+    return `/leaderboard?${qs}`;
+  };
   const tiedAt = (rank: number) => board.people.filter((r) => r.rank === rank).length > 1;
   const row = (r: PersonRow) => (
     <Row
@@ -46,7 +65,8 @@ export default async function LeaderboardPage({
 
   return (
     <div className="space-y-8">
-      <AutoRefresh intervalMs={20_000} enabled />
+      {/* No refresh while someone is searching: it would reset what they typed. */}
+      <AutoRefresh intervalMs={20_000} enabled={!searching} />
 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -61,10 +81,64 @@ export default async function LeaderboardPage({
         </Link>
       </header>
 
+      {board.people.length > 0 ? (
+        <form
+          method="get"
+          action="/leaderboard"
+          role="search"
+          aria-label="Find someone on the leaderboard"
+          className="grid gap-2 sm:grid-cols-[1fr_auto_auto]"
+        >
+          <input type="hidden" name="all" value="1" />
+          <label className="sr-only" htmlFor="lb-q">
+            Name
+          </label>
+          <input
+            id="lb-q"
+            name="q"
+            type="search"
+            defaultValue={query}
+            placeholder="Search a name"
+            autoComplete="off"
+            className={fieldClass('w-full')}
+          />
+          <label className="sr-only" htmlFor="lb-dept">
+            Department
+          </label>
+          <select
+            id="lb-dept"
+            name="dept"
+            defaultValue={department}
+            className={fieldClass('w-full sm:w-auto')}
+          >
+            <option value="">All departments</option>
+            {departments.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className={buttonClass('primary', 'md')}>
+            Search
+          </button>
+        </form>
+      ) : null}
+
       <section aria-labelledby="people">
-        <h2 id="people" className="mb-3 text-sm font-semibold text-ink-soft">
-          {shortView ? 'Top 10, by points' : 'Everyone, by points'}
-        </h2>
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="people" className="text-sm font-semibold text-ink-soft">
+            {searching
+              ? `${matches.length} ${matches.length === 1 ? 'match' : 'matches'}`
+              : shortView
+                ? 'Top 10, by points'
+                : 'Everyone, by points'}
+          </h2>
+          {searching ? (
+            <Link href="/leaderboard" className="text-sm font-semibold text-primary">
+              Clear the search
+            </Link>
+          ) : null}
+        </div>
         {board.people.length === 0 ? (
           <p className={cardClass('text-ink-soft')}>
             No points yet. Be the first: join, then send a feedback form or answer a poll.
@@ -88,10 +162,36 @@ export default async function LeaderboardPage({
               Show everyone ({board.people.length})
             </Link>
           </>
+        ) : matches.length === 0 ? (
+          <p className={cardClass('text-ink-soft')}>Nobody matches. Try part of a name.</p>
         ) : (
           <>
-            <ol className="stagger space-y-2">{board.people.map(row)}</ol>
-            {view.hidden > 0 ? (
+            <ol className="stagger space-y-2">{paged.items.map(row)}</ol>
+            {paged.pages > 1 ? (
+              <nav
+                aria-label="Pages"
+                className="mt-4 flex flex-wrap items-center justify-between gap-2"
+              >
+                {paged.page > 1 ? (
+                  <Link href={pageLink(paged.page - 1)} className={buttonClass('secondary', 'md')}>
+                    Previous
+                  </Link>
+                ) : (
+                  <span />
+                )}
+                <span className="text-sm tabular-nums text-ink-soft">
+                  Page {paged.page} of {paged.pages}
+                </span>
+                {paged.page < paged.pages ? (
+                  <Link href={pageLink(paged.page + 1)} className={buttonClass('secondary', 'md')}>
+                    Next
+                  </Link>
+                ) : (
+                  <span />
+                )}
+              </nav>
+            ) : null}
+            {!searching && view.hidden > 0 ? (
               <Link href="/leaderboard" className={buttonClass('secondary', 'md', 'mt-4')}>
                 Show the top 10 only
               </Link>

@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { EventEndedBanner } from '@/components/EventEndedBanner';
 import { OfflineSupport } from '@/components/OfflineSupport';
@@ -92,13 +90,6 @@ export default async function PortalLayout({ children }: { children: React.React
               {config.event.city ? `, ${config.event.city}` : ''}
             </p>
             {config.event.helpText ? <p className="mt-2">{config.event.helpText}</p> : null}
-            {config.info ? (
-              <p className="mt-2">
-                <Link href="/info" className="text-primary">
-                  {config.info.title}
-                </Link>
-              </p>
-            ) : null}
             {branding.footerText ? <p className="mt-4 text-xs">{branding.footerText}</p> : null}
           </div>
         </div>

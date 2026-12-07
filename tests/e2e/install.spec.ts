@@ -14,8 +14,11 @@ test.describe('on an iPhone', () => {
     await page.goto('/');
     const card = page.getByRole('region', { name: 'Add to home screen' });
     await expect(card).toBeVisible();
-    await expect(card).toContainText('Apple does not allow an install button');
-    await expect(card).toContainText('Add to Home Screen');
+    await expect(card).toContainText('Opens full screen, like an app');
+    // The steps are folded until asked for.
+    await expect(card.getByText('Add to Home Screen').first()).toBeHidden();
+    await card.getByText('All the steps').click();
+    await expect(card.getByText('Add to Home Screen').first()).toBeVisible();
 
     await card.getByRole('button', { name: 'Show me where Share is' }).click();
     const pointer = page.getByRole('dialog', { name: 'Where to tap' });

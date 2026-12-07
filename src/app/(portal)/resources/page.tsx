@@ -27,9 +27,7 @@ export default function ResourcesPage() {
     <div className="space-y-4">
       <header>
         <h1 className="text-2xl font-bold text-ink">Resources</h1>
-        <p className="mt-1 text-ink-soft">
-          Slides, guides and photos to take back to your team. Links open in a new tab.
-        </p>
+        <p className="mt-1 text-ink-soft">Slides and files from the summit.</p>
       </header>
 
       {config.resources.length === 0 ? (
@@ -69,9 +67,6 @@ export default function ResourcesPage() {
                     Coming soon
                   </span>
                 </span>
-                {resource.description ? (
-                  <span className="mt-1 block text-sm text-ink-soft">{resource.description}</span>
-                ) : null}
               </li>
             ) : (
               <li key={resource.id} className="rounded-lg border border-line bg-surface">
@@ -79,14 +74,9 @@ export default function ResourcesPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3 p-4">
                   <div className="min-w-0 grow basis-60">
                     <p className="font-bold text-ink">{resource.title}</p>
-                    {resource.description ? (
-                      <p className="mt-1 text-sm text-ink-soft">{resource.description}</p>
-                    ) : null}
-                    {resource.files.length > 0 ? (
+                    {readyCount(resource) > 0 ? (
                       <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-ink-soft">
-                        {readyCount(resource) < resource.files.length
-                          ? `${readyCount(resource)} of ${resource.files.length} files ready`
-                          : `${resource.files.length} ${resource.files.length === 1 ? 'file' : 'files'}`}
+                        {readyCount(resource)} {readyCount(resource) === 1 ? 'file' : 'files'}
                       </p>
                     ) : null}
                   </div>
@@ -105,24 +95,16 @@ export default function ResourcesPage() {
                     </a>
                   )}
                 </div>
-                {resource.files.length > 0 ? (
+                {readyCount(resource) > 0 ? (
                   <details className="border-t border-line">
                     <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-ink">
-                      Pick one file ({resource.files.length})
+                      Pick one file ({readyCount(resource)})
                     </summary>
                     <ul className="divide-y divide-line px-4 pb-2">
-                      {resource.files.map((f) =>
-                        isPlaceholderUrl(f.url) ? (
-                          <li
-                            key={`${f.title}-soon`}
-                            className="flex items-center justify-between gap-3 py-2.5 text-ink-soft"
-                          >
-                            <span className="min-w-0">{f.title}</span>
-                            <span className="shrink-0 text-xs font-semibold uppercase">
-                              Coming soon
-                            </span>
-                          </li>
-                        ) : (
+                      {/* Only the files that can be opened: the rest are not out yet. */}
+                      {resource.files
+                        .filter((f) => !isPlaceholderUrl(f.url))
+                        .map((f) => (
                           <li key={`${f.title}-${f.url}`}>
                             <a
                               href={f.url}
@@ -136,8 +118,7 @@ export default function ResourcesPage() {
                               </span>
                             </a>
                           </li>
-                        ),
-                      )}
+                        ))}
                     </ul>
                   </details>
                 ) : null}

@@ -343,8 +343,10 @@ export async function saveSession(formData: FormData): Promise<void> {
     if (clearLabel) delete added.session.slidesLabel;
   } else if (getEventConfig().days.some((d) => d.sessions.some((s) => s.id === id))) {
     const merged: SessionPatch = { ...overlay.sessions?.[id], ...patch };
-    if (clearSlides) delete merged.slidesUrl;
-    if (clearLabel) delete merged.slidesLabel;
+    // An empty value, not a missing one: the event file may have a link of
+    // its own, and leaving the key out would let that link come back.
+    if (clearSlides) merged.slidesUrl = '';
+    if (clearLabel) merged.slidesLabel = '';
     overlay.sessions = { ...overlay.sessions, [id]: merged };
   } else {
     back(AGENDA_PATH, { error: 'That session no longer exists.' });

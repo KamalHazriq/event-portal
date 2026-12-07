@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  filterBoard,
+  pageOf,
   computeScores,
   POINTS,
   rankDepartments,
@@ -290,5 +292,55 @@ describe('leaderboardView', () => {
   it('keeps a tie for tenth, but never more than 15 rows at the top', () => {
     const tied = rows(30).map((r, i) => (i >= 9 ? { ...r, rank: 10, points: 50 } : r));
     expect(leaderboardView(tied, null).top).toHaveLength(15);
+  });
+});
+
+describe('leaderboard search, department and pages', () => {
+  const people = [
+    {
+      rank: 1,
+      attendeeId: 'a',
+      name: 'Aisyah Rahman',
+      department: 'Enterprise Cloud Services',
+      points: 50,
+    },
+    {
+      rank: 2,
+      attendeeId: 'b',
+      name: 'Mei Ling Nathan',
+      department: 'Digital, Data & AI',
+      points: 40,
+    },
+    {
+      rank: 2,
+      attendeeId: 'c',
+      name: 'Rahman Ali',
+      department: 'Enterprise Cloud Services',
+      points: 40,
+    },
+  ];
+  const short = (d: string) => (d === 'Enterprise Cloud Services' ? 'ECS' : 'DDAI');
+
+  it('finds people by any part of the name, keeping their overall rank', () => {
+    expect(filterBoard(people, { query: 'rahman' }).map((p) => p.attendeeId)).toEqual(['a', 'c']);
+    expect(filterBoard(people, { query: 'mei nathan' }).map((p) => p.rank)).toEqual([2]);
+    expect(filterBoard(people, {})).toHaveLength(3);
+  });
+
+  it('narrows to one department by its short name, and both together', () => {
+    expect(filterBoard(people, { department: 'ECS', departmentOf: short })).toHaveLength(2);
+    expect(
+      filterBoard(people, { department: 'ECS', query: 'ali', departmentOf: short }).map(
+        (p) => p.attendeeId,
+      ),
+    ).toEqual(['c']);
+  });
+
+  it('pages the list, and a page past the end shows the last one', () => {
+    const list = Array.from({ length: 45 }, (_, i) => i);
+    expect(pageOf(list, 1)).toMatchObject({ page: 1, pages: 3 });
+    expect(pageOf(list, 3).items).toEqual([40, 41, 42, 43, 44]);
+    expect(pageOf(list, 9).page).toBe(3);
+    expect(pageOf([], 1)).toEqual({ items: [], page: 1, pages: 1 });
   });
 });

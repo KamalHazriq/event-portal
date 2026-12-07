@@ -49,7 +49,8 @@ test('the secretariat switches the whole portal between styles', async ({ page }
   await expect(page.locator('html')).toHaveAttribute('data-style', 'ruled');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Power Summit');
   await expect(page.getByRole('region', { name: 'On now and next' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /How to take\s*part/ })).toBeVisible();
+  // "How to take part" and the three days are left out to keep Home short.
+  await expect(page.getByRole('heading', { name: /How to take\s*part/ })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: /General\s*Q&A/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'See the agenda' }).first()).toBeVisible();
 
@@ -65,7 +66,7 @@ test('the secretariat switches the whole portal between styles', async ({ page }
   await useStyle(page, 'Classic');
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-style', 'classic');
-  await expect(page.getByRole('heading', { name: /How to take\s*part/ })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /General\s*Q&A/ })).toHaveCount(0);
 });
 
 test('Studio is Ruled underneath, with its own finish on top', async ({ page }, testInfo) => {

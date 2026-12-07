@@ -102,3 +102,44 @@ test('a pretend scan time shows Early or Late without the real date', async ({
   await page.getByRole('button', { name: 'Back to real time' }).click();
   await expect(page.getByText('Using real time.')).toBeVisible();
 });
+
+test('the side TV holds or rotates its own views, and the projector is not affected', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Changes a shared setting, so runs once.');
+  await signIn(page);
+  await page.goto('/admin/big-screen');
+  // The projector on Welcome.
+  await page.getByRole('button', { name: /^Welcome/ }).click();
+
+  const panel = page.locator('#side-tv');
+  await panel.getByLabel('Hold one view').check();
+  await panel.getByLabel('View to hold').selectOption({ label: 'Leaderboard' });
+  await panel.getByRole('button', { name: 'Save the side TV' }).click();
+  await expect(panel).toContainText('Holding Leaderboard');
+
+  const tv = await page.context().newPage();
+  await tv.goto('/screen/side');
+  await expect(tv.getByRole('heading', { name: 'Leaderboard', level: 2 })).toBeVisible();
+  // The projector still shows Welcome.
+  const projector = await page.context().newPage();
+  await projector.goto('/screen');
+  await expect(projector.getByRole('heading', { name: 'Leaderboard', level: 2 })).toHaveCount(0);
+
+  // Rotate with only the comments ticked: the TV follows within a refresh.
+  for (const box of await panel.getByRole('checkbox').all()) await box.uncheck();
+  await panel.getByRole('checkbox', { name: 'Comments' }).check();
+  await panel.getByLabel('Rotate through the ticked views').check();
+  await panel.getByRole('button', { name: 'Save the side TV' }).click();
+  await expect(panel).toContainText('Rotating 1 view');
+  await expect(tv.getByRole('heading', { name: 'What people are saying' })).toBeVisible({
+    timeout: 15_000,
+  });
+
+  // Back to the default loop for other tests: photos, agenda, questions, comments.
+  for (const name of ['Photo wall', 'Now and next', 'Top questions']) {
+    await panel.getByRole('checkbox', { name }).check();
+  }
+  await panel.getByRole('button', { name: 'Save the side TV' }).click();
+  await expect(panel).toContainText('Rotating 4 views');
+});
