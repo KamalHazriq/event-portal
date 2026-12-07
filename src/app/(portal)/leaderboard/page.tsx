@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+
+import { Icon } from '@/components/icons';
 import { notFound } from 'next/navigation';
 
 import { AutoRefresh } from '@/components/AutoRefresh';
@@ -93,12 +95,12 @@ export default async function LeaderboardPage({
         {me ? (
           <>
             <span className="grid size-14 shrink-0 place-items-center rounded-full bg-primary font-display text-xl font-bold tabular-nums text-on-primary">
-              {mine ? `#${mine.rank}` : '–'}
+              {mine ? `#${mine.rank}` : <Icon name="star" className="size-6" />}
             </span>
             <span className="min-w-0 grow">
               <span className="block font-semibold text-ink">{me.name}</span>
               <span className="block text-sm text-ink-soft">
-                {mine ? `${mine.points} points` : 'No points yet'}
+                {mine ? `${mine.points} points` : 'Not ranked yet: earn your first points below.'}
               </span>
             </span>
             <Link href="/me" className={buttonClass('primary', 'md')}>

@@ -36,7 +36,12 @@ export function portalTabItems(config: EventConfig): TabItem[] {
     items.push({ href: '/resources', label: 'Resources', icon: 'folder' });
   }
   if (features.leaderboard) {
-    items.push({ href: '/leaderboard', label: 'Leaderboard', icon: 'crown' });
+    // "Points" when five tabs share a small phone, so the label is not cut.
+    items.push({
+      href: '/leaderboard',
+      label: items.length >= 4 ? 'Points' : 'Leaderboard',
+      icon: 'crown',
+    });
   }
   return items;
 }
