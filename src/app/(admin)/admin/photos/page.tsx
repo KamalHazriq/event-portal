@@ -1,3 +1,4 @@
+import { PhotoOpen } from '@/modules/photos/components/PhotoOpen';
 import { ClearAllButPhotos } from '@/modules/checklist/components/ClearAllButPhotos';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -141,7 +142,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {shown.map((photo) => (
             <li key={photo.id} className="overflow-hidden rounded-xl border border-line bg-surface">
-              <a href={`/api/photos/${photo.id}`} target="_blank" rel="noopener" className="block">
+              <PhotoOpen photoId={photo.id} caption={photo.caption}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`/api/photos/${photo.id}?size=thumb`}
@@ -149,7 +150,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
                   loading="lazy"
                   className="aspect-[4/3] w-full bg-muted object-cover"
                 />
-              </a>
+              </PhotoOpen>
               <div className="p-2">
                 <p className="truncate text-sm font-semibold text-ink">
                   {photo.caption || 'No caption'}
