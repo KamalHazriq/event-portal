@@ -10,13 +10,14 @@ import { readStyle } from '@/modules/look/server';
 import { usesRuledLayout } from '@/lib/look';
 import { getEventConfig } from '@/lib/config';
 import { resourceHasSomethingReady } from '@/lib/placeholder';
-import { markFor, resolveTheme } from '@/lib/theme';
+import { markFor } from '@/lib/theme';
+import { readPortalTheme } from '@/lib/theme-server';
 
 /** The shell every attendee page sits in. */
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const config = getEventConfig();
   const { branding } = config;
-  const theme = resolveTheme(branding, 'portal');
+  const theme = await readPortalTheme(branding);
 
   if (usesRuledLayout(await readStyle())) {
     return (
@@ -27,7 +28,7 @@ export default async function PortalLayout({ children }: { children: React.React
         <OfflineSupport />
         <ConnectionBanner />
         <NameGate />
-        <RuledHeader config={config} mark={markFor(branding, theme)} />
+        <RuledHeader config={config} mark={markFor(branding, theme)} theme={theme} />
         <main
           id="main"
           // Reading pages keep a comfortable width; the home page opts out.
@@ -41,7 +42,7 @@ export default async function PortalLayout({ children }: { children: React.React
           </div>
           {children}
         </main>
-        <RuledFooter config={config} />
+        <RuledFooter config={config} theme={theme} />
       </div>
     );
   }

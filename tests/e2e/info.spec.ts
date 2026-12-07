@@ -10,6 +10,10 @@ test('the info page shows the details, with unconfirmed ones as coming soon', as
   await expect(page.getByRole('heading', { name: 'Know before you go', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Getting there' })).toBeVisible();
   await expect(page.getByText('Grand Ballroom, Level 2', { exact: true })).toBeVisible();
-  await expect(page.getByText('Coming soon')).toBeVisible();
+  await expect(page.getByText('Coming soon').first()).toBeVisible();
+  // Placeholders until the secretariat adds them, and the general Q&A.
+  await expect(page.getByText('Nearest surau')).toBeVisible();
+  await expect(page.getByText('Floor plan')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'General Q&A' })).toBeVisible();
   await expect(page.getByText('To confirm')).toHaveCount(0);
 });

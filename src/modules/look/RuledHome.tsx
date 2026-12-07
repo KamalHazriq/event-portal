@@ -1,78 +1,54 @@
 /**
- * The home page in the Ruled style. Same content, routes and behaviour as
- * the Classic home, set as an editorial page in this order:
+ * The home page in the Ruled style: the most important things first, with
+ * few words and big targets.
  *
- *  3. Hero: the event over a full-bleed brand field, with the live panel
- *  4. Departments (the "logo cloud"): the teams in the room, in a ruled grid
- *  5. Gallery: the newest photos from the photo wall
- *  6. Process: how to take part, five connected steps
- *  7. Team: who people will hear from, as round initials
- *  8. The three days (the "plan rows"), smallest date first
- *  9. FAQ: six practical answers, two columns, all open
- * 10. Closing: an inverted banner with two actions
+ *  1. Hero: the event name over the brand field. Dates and venue only before
+ *     the event; during it, a compact bar so what is on comes sooner.
+ *  2. Now: the live talk with its actions, what is next and later.
+ *  3. Tiles: one tap to each main page, the open poll first.
+ *  4. Get the app and alerts: one slim bar that opens.
+ *  5. Did you know: a forward-looking fact that changes every few minutes.
+ *  6. Who's here: the people in the room, by role and by department.
+ *  7. The photo wall, the only "Share a photo" on the page.
  *
- * The announcement, header and footer come from the layout. Every section
- * but the hero and the closing opens with a two-line heading and its one
- * control on the same row.
- *
- * There is no event photography, so the hero's full-bleed picture is the
- * brand field and the event wordmark; a venue photo can replace it later.
+ * The general Q&A lives on the venue info page.
  */
-import { isInteractiveSession } from '@/modules/talk/logic';
-import { Icon } from '@/components/icons';
 import Link from 'next/link';
 
+import { Icon, type IconName } from '@/components/icons';
 import { StudioGem } from '@/components/studio/StudioGem';
-
+import { RULED_CONTAINER, slidoLink } from '@/components/ruled/RuledChrome';
+import { InstallApp } from '@/components/InstallApp';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 import { getData } from '@/data';
 import type { EventConfig } from '@/lib/event-schema';
+import { resourceHasSomethingReady } from '@/lib/placeholder';
 import { logoFor } from '@/lib/theme';
 import { formatClock, formatLongDate, formatShortDate, type EventNow } from '@/lib/time';
-import { RULED_CONTAINER, slidoLink } from '@/components/ruled/RuledChrome';
+import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
+import { readBackupMode } from '@/modules/backup/server';
 import {
   nowLinkSuffix,
   sessionStatus,
   type NowAndNext,
   type ResolvedSession,
 } from '@/modules/schedule/logic';
-import { REACTIONS } from '@/modules/talk/logic';
-import { openPoll, readBackupMode } from '@/modules/backup/server';
-import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
-import { isDivision, shortDepartment } from '@/lib/departments';
-import { InstallApp } from '@/components/InstallApp';
-import { buttonClass, cardClass } from '@/components/ui/classes';
-import { PointsTips } from '@/modules/points/components/PointsTips';
-import type { Tip } from '@/modules/points/tips';
+import { isInteractiveSession } from '@/modules/talk/logic';
+import { factFor } from '@/modules/trivia/facts';
 
-const SECTION = 'pt-16 pb-12 lg:pt-24 lg:pb-16';
-const H2 = 'font-display text-display-sm font-medium leading-[1.1] text-ink sm:text-display-lg';
-const SMALL_BUTTON = buttonClass('secondary', 'sm', 'shrink-0 whitespace-nowrap');
+import type { Role } from './who';
+import { readWhoIsHere } from './who-server';
 
-/** A section opener: the two-line heading at the left, its one control on the same row. */
-function Opener({
-  id,
-  lines,
-  control,
-}: {
-  id: string;
-  lines: [string, string];
-  control: { href: string; label: string } | null;
-}) {
-  return (
-    <div className="flex items-end justify-between gap-4 border-b border-line pb-5">
-      <h2 id={id} className={H2}>
-        {lines[0]}
-        <br />
-        {lines[1]}
-      </h2>
-      {control ? (
-        <Link href={control.href} className={SMALL_BUTTON}>
-          {control.label}
-        </Link>
-      ) : null}
-    </div>
-  );
-}
+const SECTION = 'mt-12 lg:mt-16';
+const H2 = 'font-display text-2xl font-medium leading-tight text-ink sm:text-3xl';
+const ROLE_ICONS: Record<Role, IconName> = {
+  chief: 'crown',
+  head: 'star',
+  lead: 'users',
+  other: 'sparkle',
+};
+/** Departments shown as bars before the rest fold into "and N more". */
+const TOP_DEPARTMENTS = 8;
 
 export async function RuledHome({
   config,
@@ -82,7 +58,6 @@ export async function RuledHome({
   eventFeedbackHref,
   pollOpen,
   notice,
-  tips = [],
 }: {
   config: EventConfig;
   now: EventNow;
@@ -92,8 +67,6 @@ export async function RuledHome({
   pollOpen: boolean;
   /** The test clock notice, shown under the live panel rather than over the hero. */
   notice?: React.ReactNode;
-  /** What this person can still do for points today. */
-  tips?: Tip[];
 }) {
   const { event, features, branding } = config;
   const data = getData();
@@ -105,9 +78,7 @@ export async function RuledHome({
   const slidoCode = config.integrations.slido?.eventCode ?? '';
 
   const live = nowAndNext.live[0] ?? null;
-  // On an event day the page leads with what is on now: a smaller banner on a
-  // phone, and the explanations folded away.
-  const duringEvent = Boolean(nowAndNext.today) && !nowAndNext.afterEventEnds;
+  const beforeEvent = !nowAndNext.today && !nowAndNext.afterEventEnds;
   const next = nowAndNext.next;
   const focusDay = nowAndNext.focusDay;
   const later = (focusDay?.sessions ?? [])
@@ -115,88 +86,52 @@ export async function RuledHome({
     .slice(0, 4);
 
   // The database bits, each optional: the page still renders without them.
-  const [poll, departments, photos, liveTotals] = await Promise.all([
-    openPoll(),
-    data.attendees
-      .departments()
-      .then((list) => list.filter((d) => !/secretariat/i.test(d) && !isDivision(config, d)))
-      .catch(() => [] as string[]),
+  const [photos, who] = await Promise.all([
     features.photoWall
       ? data.photos
           .list('approved')
           .then((list) => list.slice(0, 4))
           .catch(() => [])
       : Promise.resolve([]),
-    live && features.reactions
-      ? data.reactions.totals(live.id).catch(() => null)
-      : Promise.resolve(null),
+    readWhoIsHere(config, nowAndNext.today?.id ?? null).catch(() => null),
   ]);
 
-  // One tile per department, by short name ("Cores" and "Corporate &
-  // Engineering Services" are the same team).
-  const teams = [...new Set(departments.map((d) => shortDepartment(config, d)))];
   const dates = `${formatShortDate(event.startDate, tz)} to ${formatShortDate(event.endDate, tz)}`;
+  const fact = factFor(now.date, now.minutes);
+  const dayNumber = nowAndNext.today
+    ? config.days.findIndex((d) => d.id === nowAndNext.today?.id) + 1
+    : 0;
 
-  const faqs: [string, React.ReactNode][] = [
-    [
-      'Where do I ask the speakers a question?',
-      slido ? (
-        <>
-          On Slido:{' '}
-          <a href={slido} target="_blank" rel="noopener noreferrer">
-            open Slido
-          </a>
-          {slidoCode ? (
-            <>
-              {' '}
-              and enter <strong className="text-ink">{slidoCode}</strong>
-            </>
-          ) : null}
-          . Each session page has a Join Slido button too.
-        </>
-      ) : (
-        <>
-          Open the session on the <Link href={`/agenda${linkSuffix}`}>agenda</Link>: sessions that
-          take questions have a button on their page during the talk.
-        </>
-      ),
-    ],
-    [
-      'How do points work?',
-      features.leaderboard ? (
-        <>
-          Pick your name once on <Link href="/me">My points</Link>. Arriving early, feedback, polls,
-          photos and reactions then earn points for you and your department.
-        </>
-      ) : (
-        'There are no points at this event.'
-      ),
-    ],
-    [
-      'Can I share photos?',
-      <>
-        Yes, from the <Link href="/photos">Photos</Link> page. They appear on the big screen once
-        the secretariat has approved them.
-      </>,
-    ],
-    [
-      'Is my feedback anonymous?',
-      'No. Every answer carries the name you signed in with, so the team can follow up. Points only count that you sent a form, never what you wrote.',
-    ],
-    [
-      'Can I use it on my laptop too?',
-      'Yes. It works on any phone, tablet or laptop, and you can install it on each one.',
-    ],
-    ['Who do I ask for help?', event.helpText || 'Anyone at the registration desk.'],
+  const tiles: { href: string; label: string; icon: IconName; hot?: boolean }[] = [
+    ...(pollOpen
+      ? [{ href: '/poll', label: 'Vote in the poll', icon: 'vote' as const, hot: true }]
+      : []),
+    ...(eventFeedbackOpen
+      ? [{ href: eventFeedbackHref, label: 'Give feedback', icon: 'thumb' as const, hot: true }]
+      : []),
+    ...(features.schedule
+      ? [{ href: `/agenda${linkSuffix}`, label: 'Agenda', icon: 'calendar' as const }]
+      : []),
+    ...(features.photoWall ? [{ href: '/photos', label: 'Photos', icon: 'image' as const }] : []),
+    ...(features.leaderboard
+      ? [{ href: '/leaderboard', label: 'Leaderboard', icon: 'crown' as const }]
+      : []),
+    ...(config.info ? [{ href: '/info', label: 'Venue info', icon: 'pin' as const }] : []),
+    ...(features.resources && config.resources.some(resourceHasSomethingReady)
+      ? [{ href: '/resources', label: 'Slides', icon: 'folder' as const }]
+      : []),
   ];
 
   return (
     <div className="!max-w-none">
-      {/* 3. Hero: copy over a full-bleed brand field. */}
+      {/* 1. Hero: the event over a full-bleed brand field. */}
       <section
         aria-labelledby="hero-title"
         className="relative -mt-8 ml-[calc(50%-50vw)] w-screen overflow-hidden border-y border-line lg:-mt-12"
-        style={{ backgroundColor: branding.brand.navy }}
+        style={{
+          backgroundColor: branding.brand.navy,
+          backgroundImage: `radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 55%, transparent) 0%, transparent 60%)`,
+        }}
       >
         <div
           aria-hidden="true"
@@ -211,58 +146,39 @@ export async function RuledHome({
           <StudioGem className="absolute right-0 top-6 hidden w-[260px] md:block lg:right-16 lg:top-10 lg:w-[300px]" />
         </div>
         <div
-          className={`${RULED_CONTAINER} relative ${duringEvent ? 'pb-6 pt-6' : 'pb-10 pt-10'} sm:pb-12 sm:pt-16 lg:pb-[88px] lg:pt-24`}
+          className={`${RULED_CONTAINER} relative ${beforeEvent ? 'pb-12 pt-12 sm:pb-16 sm:pt-20 lg:pb-24 lg:pt-28' : 'pb-7 pt-7 sm:pb-10 sm:pt-12'}`}
         >
-          <p className="studio-only mb-4">
-            <span className="code-tag">
-              <b>
-                {event.shortName
-                  .split(/\s+/)
-                  .map((w) => w[0])
-                  .join('')
-                  .toUpperCase()}
-              </b>
-              {`${String(config.days.length).padStart(2, '0')}-DAY`}
-            </span>{' '}
-            <span className="code-tag code-tag-soft">{branding.organisationName || 'D&I'}</span>
-          </p>
-          <p className="text-sm font-semibold text-on-brand-label">
-            {dates}
-            {event.city ? ` · ${event.city}` : ''}
-          </p>
+          {beforeEvent ? (
+            <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-on-brand-label sm:text-base">
+              <span className="inline-flex items-center gap-2">
+                <Icon name="calendar" className="size-4" />
+                {dates}
+              </span>
+              {event.venue || event.city ? (
+                <span className="inline-flex items-center gap-2">
+                  <Icon name="pin" className="size-4" />
+                  {event.venue || event.city}
+                </span>
+              ) : null}
+            </p>
+          ) : dayNumber > 0 ? (
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-on-brand-label">
+              <span aria-hidden="true" className="size-2 rounded-full bg-live" />
+              Day {dayNumber} of {config.days.length}
+            </p>
+          ) : null}
           <h1
             id="hero-title"
             // Wraps by width, not balanced, so "Power Summit" stays on one line.
-            className={`${duringEvent ? 'mt-2 text-display-md' : 'mt-4 text-display-xl'} max-w-[12ch] font-display font-medium leading-[1.04] text-white [text-wrap:wrap] sm:mt-4 sm:text-display-2xl`}
+            className={`${beforeEvent ? 'mt-5 text-display-xl sm:text-display-2xl lg:text-[5.5rem]' : 'mt-3 text-display-md sm:text-display-xl'} max-w-[12ch] font-display font-medium leading-[1.02] text-white [text-wrap:wrap]`}
           >
             {event.name}
           </h1>
-          {event.tagline ? (
-            <p
-              className={`${duringEvent ? 'hidden sm:block' : ''} mt-5 max-w-[36ch] text-lg leading-normal text-on-brand sm:text-xl`}
-            >
+          {beforeEvent && event.tagline ? (
+            <p className="mt-5 max-w-[32ch] text-lg leading-normal text-on-brand sm:text-xl">
               {event.tagline}
             </p>
           ) : null}
-          {/* On an event day the live panel and the bottom bar already link to both. */}
-          <div
-            className={`${duringEvent ? 'hidden sm:flex' : 'flex'} mt-7 flex-wrap gap-3 sm:mt-9`}
-          >
-            {features.photoWall ? (
-              <Link href="/photos" className={buttonClass('primary', 'lg', 'whitespace-nowrap')}>
-                Share a photo
-              </Link>
-            ) : null}
-          </div>
-          {/* Repeats the dates line above: left off on a phone, so what is on now comes sooner. */}
-          <p className="mt-7 hidden flex-wrap gap-x-6 gap-y-2 text-sm text-on-brand-soft sm:flex">
-            {[event.venue, dates, branding.organisationName].filter(Boolean).map((item) => (
-              <span key={item} className="inline-flex items-center gap-2">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
-                {item}
-              </span>
-            ))}
-          </p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={logoFor(branding, 'dark')}
@@ -272,36 +188,13 @@ export async function RuledHome({
             alt=""
             width={1000}
             height={318}
-            className="mt-9 hidden h-auto w-56 sm:block lg:absolute lg:bottom-[88px] lg:right-6 lg:mt-0 lg:w-[300px]"
+            className={`hidden h-auto sm:block ${beforeEvent ? 'mt-10 w-56 lg:absolute lg:bottom-24 lg:right-6 lg:mt-0 lg:w-[300px]' : 'absolute bottom-10 right-6 w-40 lg:w-52'}`}
           />
         </div>
       </section>
 
-      {/* Studio: the event in four numbers, as square tiles. */}
-      <div className="studio-only">
-        <ul aria-label="The summit in numbers" className="studio-stats mt-12">
-          {[
-            [config.days.length, config.days.length === 1 ? 'day' : 'days', 'D'],
-            [
-              config.days.flatMap((d) => d.sessions).filter((x) => !x.hidden).length,
-              'sessions',
-              'S',
-            ],
-            [teams.length, 'departments', 'T'],
-            [config.speakers.length, 'speakers and hosts', 'P'],
-          ].map(([value, label, code]) => (
-            <li key={String(label)}>
-              <span className="code-tag code-tag-soft">{`${code}-${String(value).padStart(2, '0')}`}</span>
-              <span className="studio-stat-value">{value}</span>
-              <span className="studio-stat-label">{label}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* The product: what is on now, next and later, framed. */}
-      <section aria-labelledby="now-next-h" className="mt-12">
-        {/* For screen readers, so the session titles below sit under a heading. */}
+      {/* 2. Now: what is on now, next and later. */}
+      <section aria-labelledby="now-next-h" className="mt-8 lg:mt-12">
         <h2 id="now-next-h" className="sr-only">
           On now and next
         </h2>
@@ -311,10 +204,6 @@ export async function RuledHome({
             <p className="text-sm font-bold text-accent">That is a wrap</p>
             <p className="mt-2 font-display text-2xl font-medium leading-tight text-ink">
               Thank you for coming to {event.shortName}
-            </p>
-            <p className="mt-2 text-ink-soft">
-              The slides and take aways stay here, with the photos from the {config.days.length}{' '}
-              days.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               {eventFeedbackOpen ? (
@@ -333,22 +222,18 @@ export async function RuledHome({
                   See the photos
                 </Link>
               ) : null}
-              <Link
-                href="/resources"
-                className={buttonClass('secondary', 'lg', 'whitespace-nowrap')}
-              >
-                Slides and resources
-              </Link>
             </div>
           </div>
         ) : (
-          <div className="rounded-lg border border-line bg-surface">
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface">
             <div className="flex items-center justify-between border-b border-line px-5 py-3 text-meta text-ink-soft">
               <span>
                 <span className="font-semibold text-ink">
-                  {nowAndNext.today ? 'Live' : 'Coming up'}
+                  {nowAndNext.today ? 'Today' : 'Coming up'}
                 </span>
-                {focusDay ? ` · ${focusDay.label}, ${formatLongDate(focusDay.date, tz)}` : ''}
+                {focusDay && !nowAndNext.today
+                  ? ` · ${focusDay.label}, ${formatLongDate(focusDay.date, tz)}`
+                  : ''}
               </span>
               <Link
                 href={`/agenda${linkSuffix}`}
@@ -364,82 +249,52 @@ export async function RuledHome({
                 session={live ?? next}
                 linkSuffix={linkSuffix}
               >
-                {live && liveTotals ? (
-                  <Link
-                    href={`/session/${live.id}${linkSuffix}`}
-                    aria-label="React live on the session page"
-                    className="mt-4 grid grid-cols-4 gap-2 no-underline"
-                  >
-                    {REACTIONS.map((r) => (
-                      <span
-                        key={r.kind}
-                        className="rounded-lg border border-line py-2 text-center text-xl"
+                {live ? (
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    {live.slidoLink && slido ? (
+                      <a
+                        href={slido}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={buttonClass('primary', 'sm')}
                       >
-                        <span aria-hidden="true">{r.emoji}</span>
-                        <span
-                          className={`block text-xs tabular-nums text-ink-soft ${liveTotals[r.kind] === 0 ? 'invisible' : ''}`}
-                        >
-                          {liveTotals[r.kind]}
-                        </span>
-                      </span>
-                    ))}
-                  </Link>
+                        Ask on Slido{slidoCode ? ` · ${slidoCode}` : ''}
+                      </a>
+                    ) : null}
+                    {/* Straight to the box on the talk's page, opened and ready to type. */}
+                    {features.comments && isInteractiveSession(live) ? (
+                      <Link
+                        href={`/session/${live.id}#comment-write`}
+                        className={buttonClass('primary', 'sm')}
+                      >
+                        <Icon name="message" className="size-4" />
+                        Write a comment
+                      </Link>
+                    ) : null}
+                    {onPortal && live.qaEnabled && features.qa ? (
+                      <Link
+                        href={`/session/${live.id}#question-write`}
+                        className={buttonClass('secondary', 'sm')}
+                      >
+                        Ask a question
+                      </Link>
+                    ) : null}
+                  </div>
                 ) : null}
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  {live?.slidoLink && slido ? (
-                    <a
-                      href={slido}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={buttonClass('primary', 'sm')}
-                    >
-                      Ask on Slido
-                    </a>
-                  ) : null}
-                  {/* Straight to the box on the talk's page, opened and ready to type. */}
-                  {live && features.comments && isInteractiveSession(live) ? (
-                    <Link
-                      href={`/session/${live.id}#comment-write`}
-                      className={buttonClass('primary', 'sm')}
-                    >
-                      Write a comment
-                    </Link>
-                  ) : null}
-                  {onPortal && live?.qaEnabled && features.qa ? (
-                    <Link
-                      href={`/session/${live.id}#question-write`}
-                      className={buttonClass('primary', 'sm')}
-                    >
-                      Ask a question
-                    </Link>
-                  ) : null}
-                  {live?.slidoLink && slido && slidoCode ? (
-                    <span className="rounded-full border border-line px-2.5 py-1 text-meta text-ink-soft">
-                      Code {slidoCode}
-                    </span>
-                  ) : null}
-                  {pollOpen ? (
-                    <Link href="/poll" className={buttonClass('primary', 'sm')}>
-                      Answer the poll
-                    </Link>
-                  ) : null}
-                </div>
               </PanelCell>
               <PanelCell
                 tag={
                   live && next
                     ? nowAndNext.minutesUntilNext !== null
-                      ? `Next, in ${nowAndNext.minutesUntilNext} minutes`
+                      ? `Next, in ${nowAndNext.minutesUntilNext} min`
                       : 'Next'
                     : 'Then'
                 }
                 session={live ? next : (later[0] ?? null)}
                 linkSuffix={linkSuffix}
               />
-              <div className="border-t border-line p-6 md:border-t-0">
-                <p className="text-sm font-semibold text-ink-soft">
-                  Later {nowAndNext.today ? 'today' : `on ${focusDay?.label ?? 'the day'}`}
-                </p>
+              <div className="hidden border-t border-line p-6 md:block md:border-t-0">
+                <p className="text-sm font-semibold text-ink-soft">Later</p>
                 {later.length === 0 ? (
                   <p className="mt-3 text-sm text-ink-soft">That is all for the day.</p>
                 ) : (
@@ -463,127 +318,197 @@ export async function RuledHome({
         )}
       </section>
 
-      {/* A poll is open: the first thing to see, with one tap to vote. */}
-      {poll ? (
-        <Link
-          href="/poll"
-          className="announce-card mt-6 flex flex-wrap items-center gap-4 rounded-2xl border-2 border-primary bg-primary p-4 text-on-primary no-underline shadow-lg"
-        >
+      {/* 3. Tiles: one tap to each main page. */}
+      <nav aria-label="Go to" className="mt-6">
+        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+          {tiles.map((t) => (
+            <li key={t.href} className={t.hot ? 'col-span-3 sm:col-span-2' : ''}>
+              <Link
+                href={t.href}
+                className={`flex h-full flex-col items-center justify-center gap-2 rounded-2xl border p-4 text-center text-sm font-semibold no-underline transition hover:-translate-y-0.5 ${
+                  t.hot
+                    ? 'announce-card border-primary bg-primary text-on-primary sm:flex-row sm:text-base'
+                    : 'border-line bg-surface text-ink hover:border-primary'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`grid size-11 place-items-center rounded-full ${t.hot ? 'announce-icon bg-on-primary/20' : 'bg-primary/15 text-primary'}`}
+                >
+                  <Icon name={t.icon} className="size-5" />
+                </span>
+                {t.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {/* 4. Get the app and alerts, folded into one bar. */}
+      <details className="group mt-6 rounded-2xl border border-line bg-surface">
+        <summary className="flex cursor-pointer list-none items-center gap-3 p-4 font-semibold text-ink">
           <span
             aria-hidden="true"
-            className="announce-icon grid size-12 shrink-0 place-items-center rounded-xl bg-on-primary/20 text-2xl"
+            className="grid size-9 place-items-center rounded-full bg-primary/15 text-primary"
           >
-            <Icon name="vote" className="size-6" />
+            <Icon name="bell" className="size-5" />
           </span>
-          {/* The question keeps at least 13rem: on a phone the button goes underneath
-              instead of squeezing the question to one word per line. */}
-          <span className="min-w-0 grow basis-52">
-            <span className="block text-sm font-semibold">A poll is open</span>
-            <span className="mt-0.5 block text-lg font-bold leading-snug">{poll.question}</span>
+          <span className="grow">Install the app and turn on alerts</span>
+          <span aria-hidden="true" className="text-ink-soft transition group-open:rotate-45">
+            +
           </span>
-          {/* The full-strength blue: the lighter tint text-primary uses on dark pages
-              fails contrast on this white button. */}
-          <span className="w-full shrink-0 rounded-lg bg-on-primary px-4 py-2.5 text-center font-bold text-[color:var(--c-primary)] sm:ml-auto sm:w-auto">
-            Vote now
-          </span>
-        </Link>
-      ) : null}
-
-      <PointsTips tips={tips} className="mt-6" />
-
-      {/* Do this once: stands out from the rest of the page. Side by side on a laptop. */}
-      <section
-        aria-label="Install the app and turn on alerts"
-        className="mt-6 rounded-2xl border-2 border-primary bg-primary/10 p-3 sm:p-4"
-      >
-        <p className="mb-3 flex items-center gap-2 font-bold text-primary">
-          <span
-            aria-hidden="true"
-            className="announce-icon grid size-6 place-items-center rounded-full bg-primary text-xs text-on-primary"
-          >
-            !
-          </span>
-          Do this once, so you do not miss anything
-        </p>
-        <div className="grid items-stretch gap-3 md:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
+        </summary>
+        <div className="grid items-stretch gap-3 px-3 pb-3 md:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
           <InstallApp className="h-full" />
           <AlertsOptIn />
         </div>
-      </section>
+      </details>
 
       {notice ? <div className="mt-6">{notice}</div> : null}
 
-      {/* 4. The departments in the room, in a ruled grid. */}
+      {/* 5. Did you know: one forward-looking fact, changing every few minutes. */}
+      <section
+        aria-labelledby="fact-h"
+        className="mt-6 flex gap-4 rounded-2xl border border-primary/40 bg-primary/10 p-5"
+      >
+        <span
+          aria-hidden="true"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-on-primary"
+        >
+          <Icon name="bulb" className="size-5" />
+        </span>
+        <div>
+          <h2 id="fact-h" className="text-sm font-bold text-primary">
+            Did you know? <span className="font-semibold text-ink-soft">· {fact.topic}</span>
+          </h2>
+          <p className="mt-1 text-lg leading-snug text-ink">{fact.text}</p>
+        </div>
+      </section>
 
-      {/* 5. Gallery: the newest approved photos. */}
+      {/* 6. Who's here: by the numbers, by role and by department. */}
+      {who && who.total > 0 ? (
+        <section aria-labelledby="who-h" className={SECTION}>
+          <h2 id="who-h" className={H2}>
+            Who&apos;s here
+          </h2>
+          <ul className="mt-5 grid grid-cols-3 gap-3">
+            {[
+              { icon: 'users' as const, value: who.total, label: 'Participants' },
+              { icon: 'building' as const, value: who.departments.length, label: 'Departments' },
+              who.arrived !== null
+                ? { icon: 'check' as const, value: who.arrived, label: 'Arrived today' }
+                : { icon: 'calendar' as const, value: config.days.length, label: 'Days' },
+            ].map((s) => (
+              <li
+                key={s.label}
+                className="flex flex-col items-center rounded-2xl border border-line bg-surface p-4 text-center"
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid size-10 place-items-center rounded-full bg-primary/15 text-primary"
+                >
+                  <Icon name={s.icon} className="size-5" />
+                </span>
+                <span className="mt-2 font-display text-3xl font-medium tabular-nums text-ink sm:text-4xl">
+                  {s.value}
+                </span>
+                <span className="text-xs font-semibold text-ink-soft sm:text-sm">{s.label}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <div className={cardClass('p-5')}>
+              <h3 className="font-semibold text-ink">By role</h3>
+              <ul className="mt-4 grid grid-cols-2 gap-4">
+                {who.roles.map((r) => (
+                  <li key={r.role} className="flex items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/15 text-accent"
+                    >
+                      <Icon name={ROLE_ICONS[r.role]} className="size-5" />
+                    </span>
+                    <span>
+                      <span className="block font-display text-2xl font-medium tabular-nums text-ink">
+                        {r.percent}%
+                      </span>
+                      <span className="block text-xs text-ink-soft">
+                        {r.label} · {r.count}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className={cardClass('p-5')}>
+              <h3 className="font-semibold text-ink">By department</h3>
+              <ul className="mt-4 space-y-2.5">
+                {who.departments.slice(0, TOP_DEPARTMENTS).map((d) => (
+                  <li
+                    key={d.name}
+                    className="grid grid-cols-[minmax(0,7rem)_1fr_2.5rem] items-center gap-3 text-sm"
+                  >
+                    <span className="truncate text-ink">{d.name}</span>
+                    <span aria-hidden="true" className="h-2.5 rounded-full bg-line">
+                      <span
+                        className="block h-full rounded-full bg-primary"
+                        // Against the biggest department, so the bars use the full width.
+                        style={{
+                          width: `${Math.max(4, Math.round((d.count / (who.departments[0]?.count || 1)) * 100))}%`,
+                        }}
+                      />
+                    </span>
+                    <span className="text-right tabular-nums text-ink-soft">{d.count}</span>
+                  </li>
+                ))}
+              </ul>
+              {who.departments.length > TOP_DEPARTMENTS ? (
+                <p className="mt-3 text-xs text-ink-soft">
+                  and {who.departments.length - TOP_DEPARTMENTS} more
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* 7. The photo wall: the newest approved photos. */}
       {features.photoWall ? (
-        <section aria-labelledby="gallery" className={SECTION}>
-          <Opener
-            id="gallery"
-            lines={['From the', 'photo wall']}
-            control={{ href: '/photos', label: 'Share a photo' }}
-          />
+        <section aria-labelledby="gallery" className={`${SECTION} mb-8`}>
+          <div className="flex items-end justify-between gap-4">
+            <h2 id="gallery" className={H2}>
+              Photo wall
+            </h2>
+            <Link
+              href="/photos"
+              className={buttonClass('primary', 'sm', 'shrink-0 whitespace-nowrap')}
+            >
+              Share a photo
+            </Link>
+          </div>
           {photos.length === 0 ? (
-            <p className="mt-8 rounded-lg border border-dashed border-line p-8 text-center text-ink-soft">
-              No photos yet. The first approved ones appear here and on the big screen.
+            <p className="mt-5 rounded-2xl border border-dashed border-line p-8 text-center text-ink-soft">
+              No photos yet. Be the first.
             </p>
           ) : (
-            <ul className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <ul className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
               {photos.map((p) => (
-                <li key={p.id} className="overflow-hidden rounded-lg border border-line">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={`/api/photos/${p.id}?size=thumb`}
-                    loading="lazy"
-                    decoding="async"
-                    alt={p.caption || 'A photo from the photo wall'}
-                    className="aspect-[4/3] h-auto w-full object-cover"
-                  />
+                <li key={p.id} className="overflow-hidden rounded-2xl border border-line">
+                  <Link href="/photos" className="block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/api/photos/${p.id}?size=thumb`}
+                      loading="lazy"
+                      decoding="async"
+                      alt={p.caption || 'A photo from the photo wall'}
+                      className="aspect-[4/3] h-auto w-full object-cover"
+                    />
+                  </Link>
                 </li>
               ))}
             </ul>
           )}
-        </section>
-      ) : null}
-
-      {/* "How to take part" and the three days were here: left out to keep Home short. */}
-
-      {/* 9. General Q&A: tap a question to open its answer. */}
-      <section aria-labelledby="faq" className={SECTION}>
-        <Opener id="faq" lines={['General', 'Q&A']} control={null} />
-        <div className="mt-8 grid items-start gap-x-12 gap-y-2 md:grid-cols-2">
-          {faqs.map(([q, a]) => (
-            <details key={q} className="group border-t border-line py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-medium text-ink">
-                {q}
-                <span aria-hidden="true" className="text-ink-soft transition group-open:rotate-45">
-                  +
-                </span>
-              </summary>
-              <div className="mt-3 text-ink-soft">{a}</div>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      {/* Closing: only when there is something to do, the event feedback. */}
-      {eventFeedbackOpen ? (
-        <section
-          aria-labelledby="closing"
-          className="mb-4 mt-8 flex flex-col gap-6 rounded-lg bg-ink p-8 text-canvas sm:p-12 lg:flex-row lg:items-center lg:justify-between"
-        >
-          <h2
-            id="closing"
-            className="font-display text-3xl font-medium leading-tight sm:text-display-lg"
-          >
-            Tell us how it went
-          </h2>
-          <Link
-            href={eventFeedbackHref}
-            className={buttonClass('primary', 'lg', 'whitespace-nowrap')}
-          >
-            Give feedback on the summit
-          </Link>
         </section>
       ) : null}
     </div>
@@ -629,9 +554,6 @@ function PanelCell({
           <p className="mt-1.5 text-body-sm text-ink-soft">
             {formatClock(session.start)} to {formatClock(session.end)}
             {session.room ? ` · ${session.room}` : ''}
-            {session.speakers.length > 0
-              ? ` · ${session.speakers.map((s) => s.name).join(', ')}`
-              : ''}
           </p>
         </>
       ) : null}

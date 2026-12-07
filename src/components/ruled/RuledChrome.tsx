@@ -1,4 +1,4 @@
-import { openPoll, portalPollsAvailable, readBackupMode } from '@/modules/backup/server';
+import { readBackupMode } from '@/modules/backup/server';
 import Link from 'next/link';
 
 import type { EventConfig } from '@/lib/event-schema';
@@ -8,6 +8,8 @@ import { formatShortDate } from '@/lib/time';
 import { BottomTabs, type TabItem } from '../BottomTabs';
 import { SiteNav, type NavItem } from '../SiteNav';
 import { buttonClass } from '@/components/ui/classes';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
+import type { ThemeName } from '@/lib/theme';
 
 /** The page's container in the Ruled style: 1200 px of content, 24 px margins. */
 export const RULED_CONTAINER = 'mx-auto w-full max-w-[1248px] px-6';
@@ -24,7 +26,7 @@ export function portalNavItems(config: EventConfig): NavItem[] {
   return items;
 }
 
-/** The phone's bottom bar: the main pages, each with an icon. My points stands in for the leaderboard. */
+/** The phone's bottom bar: the main pages, each with an icon. My points opens from the leaderboard. */
 export function portalTabItems(config: EventConfig): TabItem[] {
   const { features } = config;
   const items: TabItem[] = [{ href: '/', label: 'Home', icon: 'home' }];
@@ -33,7 +35,9 @@ export function portalTabItems(config: EventConfig): TabItem[] {
   if (features.resources && config.resources.some(resourceHasSomethingReady)) {
     items.push({ href: '/resources', label: 'Resources', icon: 'folder' });
   }
-  if (features.leaderboard) items.push({ href: '/me', label: 'My points', icon: 'medal' });
+  if (features.leaderboard) {
+    items.push({ href: '/leaderboard', label: 'Leaderboard', icon: 'crown' });
+  }
   return items;
 }
 
@@ -50,23 +54,23 @@ export function slidoLink(config: EventConfig): string | null {
  * matters now, then the brand, menu and actions in a solid bar inset from
  * the page edges. On a phone the menu runs under the bar.
  */
-export async function RuledHeader({ config, mark }: { config: EventConfig; mark: string | null }) {
+export async function RuledHeader({
+  config,
+  mark,
+  theme,
+}: {
+  config: EventConfig;
+  mark: string | null;
+  theme: ThemeName;
+}) {
   const items = portalNavItems(config);
   const slido = slidoLink(config);
-  // The poll button only while a poll is actually open: with questions in the
-  // portal, "available" is true all day, which left the button up with no poll.
-  const portalPolls =
-    config.features.polls &&
-    (await portalPollsAvailable().catch(() => false)) &&
-    Boolean(await openPoll().catch(() => null));
 
   return (
     <>
-      {/* On a phone the bar only carries the poll button (the bottom tabs have the
-          pages), so it shows only while a poll is open. Always on from laptop width. */}
-      <header
-        className={`sticky top-0 z-40 bg-canvas pt-3 ${portalPolls ? '' : 'hidden lg:block'}`}
-      >
+      {/* Laptops only: on a phone the bottom tabs carry the pages, and an open
+          poll is the first tile on Home. */}
+      <header className="sticky top-0 z-40 hidden bg-canvas pt-3 lg:block">
         <div className={RULED_CONTAINER}>
           <div className="flex min-h-14 items-center gap-4 rounded-lg border border-line bg-surface py-2 pl-4 pr-2">
             {/* On a phone the logo mark stands alone, so the name is never cut to
@@ -86,6 +90,7 @@ export async function RuledHeader({ config, mark }: { config: EventConfig; mark:
               <SiteNav items={items} />
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-2">
+              <ThemeSwitch theme={theme} />
               {config.features.leaderboard ? (
                 <Link
                   href="/me"
@@ -94,12 +99,7 @@ export async function RuledHeader({ config, mark }: { config: EventConfig; mark:
                   My points
                 </Link>
               ) : null}
-              {portalPolls ? (
-                // Slido is down: the portal's own polls and questions stand in for it.
-                <Link href="/poll" className={buttonClass('primary', 'sm')}>
-                  Vote in the poll
-                </Link>
-              ) : slido ? (
+              {slido ? (
                 <a
                   href={slido}
                   target="_blank"
@@ -112,7 +112,6 @@ export async function RuledHeader({ config, mark }: { config: EventConfig; mark:
             </div>
           </div>
         </div>
-        <div className="mt-3 border-b border-line lg:hidden" />
       </header>
       <BottomTabs items={portalTabItems(config)} />
     </>
@@ -120,7 +119,7 @@ export async function RuledHeader({ config, mark }: { config: EventConfig; mark:
 }
 
 /** The foot of every attendee page in the Ruled style. */
-export async function RuledFooter({ config }: { config: EventConfig }) {
+export async function RuledFooter({ config, theme }: { config: EventConfig; theme: ThemeName }) {
   const { event, branding } = config;
   const slido = config.integrations.slido;
   // While the portal takes the questions and polls, Slido is not offered.
@@ -134,8 +133,10 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
     ...(config.features.leaderboard ? [{ href: '/me', label: 'My points' }] : []),
     ...(config.features.photoWall ? [{ href: '/photos', label: 'Share a photo' }] : []),
   ];
-  // "Know before you go" (/info) is left out of the menus to keep them short.
-  const help = [{ href: '/#faq', label: 'General Q&A' }];
+  const help = [
+    ...(config.info ? [{ href: '/info', label: 'Venue info' }] : []),
+    { href: '/info#faq', label: 'General Q&A' },
+  ];
 
   return (
     // On a phone the footer is short: the bottom bar already has the main pages,
@@ -178,6 +179,8 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
                 <span aria-hidden="true">↗</span>
               </a>
             ) : null}
+            {/* Phones have no header bar, so the switch is here for them. */}
+            <ThemeSwitch theme={theme} className="mt-5 flex w-fit lg:hidden" />
           </div>
 
           <p className="-mt-6 text-ink-soft sm:hidden">
