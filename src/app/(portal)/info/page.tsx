@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getEventConfig } from '@/lib/config';
 import { looksUnconfirmed } from '@/lib/placeholder';
 import { cardClass } from '@/components/ui/classes';
+import { GeneralQA } from '@/modules/look/GeneralQA';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,13 +13,20 @@ export function generateMetadata(): Metadata {
 }
 
 /**
- * "Know before you go": practical details from the event config. A line
- * still marked "to confirm" reads "Coming soon", so nobody acts on a guess.
+ * Venue info: practical details from the event config, then the general
+ * Q&A. A line still marked "to confirm" reads "Coming soon", so nobody acts
+ * on a guess. The nearest surau and the floor plan show as "Coming soon"
+ * until the secretariat adds a line for each (Event info, Know before you go).
  */
 export default function InfoPage() {
   const config = getEventConfig();
   const info = config.info;
   if (!info) notFound();
+  const labels = info.sections.flatMap((s) => [s.heading, ...s.items.map((i) => i.label)]);
+  const missing = [
+    { label: 'Nearest surau', match: /surau|prayer/i },
+    { label: 'Floor plan', match: /floor plan|map/i },
+  ].filter((m) => !labels.some((l) => m.match.test(l)));
 
   return (
     <div className="space-y-6">
@@ -59,6 +67,24 @@ export default function InfoPage() {
           ) : null}
         </section>
       ))}
+      {missing.length > 0 ? (
+        <section aria-labelledby="info-around" className={cardClass('sm:p-5')}>
+          <h2 id="info-around" className="text-lg font-bold text-ink">
+            Around the venue
+          </h2>
+          <dl className="mt-3 divide-y divide-line">
+            {missing.map((m) => (
+              <div key={m.label} className="grid gap-1 py-2.5 sm:grid-cols-[10rem_1fr]">
+                <dt className="font-semibold text-ink">{m.label}</dt>
+                <dd className="italic text-ink-soft">Coming soon</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
+      <div className={cardClass('sm:p-5')}>
+        <GeneralQA config={config} />
+      </div>
     </div>
   );
 }

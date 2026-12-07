@@ -7,6 +7,11 @@ import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
 import { filterBoard, leaderboardView, pageOf, type PersonRow } from '@/modules/points/logic';
 import { currentPlayer, loadScoreboard } from '@/modules/points/server';
+import { PointsTips } from '@/modules/points/components/PointsTips';
+import { tipsFor } from '@/modules/points/tips-server';
+import { pageNowParam } from '@/lib/test-clock-server';
+import { resolveEventNow } from '@/lib/time';
+import { readNowParam } from '@/modules/schedule/logic';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
@@ -36,6 +41,13 @@ export default async function LeaderboardPage({
   const searching = Boolean(query || department);
   const showAll = params.all === '1' || searching;
   const view = leaderboardView(board.people, me?.id);
+  // Your own place, at the top, with what you can still do for points today.
+  const mine = me ? (board.people.find((p) => p.attendeeId === me.id) ?? null) : null;
+  const now = resolveEventNow({
+    timezone: config.event.timezone,
+    overrideParam: await pageNowParam(readNowParam(params.now)),
+  });
+  const tips = await tipsFor(me, now).catch(() => []);
   const shortView = !showAll && view.hidden > 0;
   const departmentOf = (d: string) => shortDepartment(config, d);
   const departments = [...new Set(board.people.map((p) => departmentOf(p.department)))]
@@ -68,18 +80,44 @@ export default async function LeaderboardPage({
       {/* No refresh while someone is searching: it would reset what they typed. */}
       <AutoRefresh intervalMs={20_000} enabled={!searching} />
 
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Taking part</p>
-          <h1 className="mt-1 text-2xl font-bold text-ink">Leaderboard</h1>
-          <p className="mt-1 text-ink-soft">
-            Points for arriving, feedback, polls and photos. Updates as you go.
-          </p>
-        </div>
-        <Link href="/me" className={buttonClass('primary', 'md')}>
-          {me ? 'My points' : 'Join the leaderboard'}
-        </Link>
+      <header>
+        <h1 className="text-2xl font-bold text-ink">Leaderboard</h1>
+        <p className="mt-1 text-ink-soft">Points for arriving, feedback, polls and photos.</p>
       </header>
+
+      {/* You, first. */}
+      <section
+        aria-label="Your place"
+        className="flex flex-wrap items-center gap-4 rounded-2xl border-2 border-primary bg-primary/10 p-4"
+      >
+        {me ? (
+          <>
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-primary font-display text-xl font-bold tabular-nums text-on-primary">
+              {mine ? `#${mine.rank}` : '–'}
+            </span>
+            <span className="min-w-0 grow">
+              <span className="block font-semibold text-ink">{me.name}</span>
+              <span className="block text-sm text-ink-soft">
+                {mine ? `${mine.points} points` : 'No points yet'}
+              </span>
+            </span>
+            <Link href="/me" className={buttonClass('primary', 'md')}>
+              My points
+            </Link>
+          </>
+        ) : (
+          <>
+            <span className="min-w-0 grow font-semibold text-ink">
+              Pick your name to earn points for you and your department.
+            </span>
+            <Link href="/me" className={buttonClass('primary', 'md')}>
+              Join the leaderboard
+            </Link>
+          </>
+        )}
+      </section>
+
+      <PointsTips tips={tips} />
 
       {board.people.length > 0 ? (
         <form

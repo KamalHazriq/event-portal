@@ -94,7 +94,6 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
           eventFeedbackOpen={eventFeedbackOpen}
           eventFeedbackHref={`/feedback/${EVENT_FORM_SLUG}${linkSuffix}`}
           pollOpen={pollOpen}
-          tips={tips}
         />
       </>
     );

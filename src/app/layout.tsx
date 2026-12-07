@@ -6,6 +6,7 @@ import { tryLoadEventConfig } from '@/lib/config';
 import { refreshConfigOverlay } from '@/lib/config-sync';
 import { refreshScheduleDelay } from '@/lib/schedule-delay';
 import { buildThemeCss, markCss, markFor, resolveTheme } from '@/lib/theme';
+import { readPortalTheme } from '@/lib/theme-server';
 
 // The Ruled style's typefaces are in src/app/styles/fonts.css, served from
 // /fonts on this site (nothing loads from an outside service).
@@ -76,7 +77,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
 
   const config = result.config;
-  const theme = resolveTheme(config.branding, 'portal');
+  // This phone's own light or dark choice, else the event's default.
+  const theme = await readPortalTheme(config.branding);
   // The style layer over the colours: see src/lib/look.ts.
   const style = await readStyle();
 
