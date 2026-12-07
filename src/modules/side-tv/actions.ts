@@ -8,27 +8,40 @@ import { recordActivity } from '@/modules/admins/record';
 
 import { isSideTvView, MAX_SECONDS, MIN_SECONDS, SIDE_TV_KEYS, SIDE_TV_VIEWS } from './logic';
 
-/** Saves the side TV: rotate or hold, the view to hold, and the loop. */
-export async function saveSideTv(formData: FormData): Promise<void> {
+async function signedIn(): Promise<string> {
   const auth = await requireAdminApi();
   if (!auth.ok) throw new Error('Not signed in.');
-  const data = getData();
+  return auth.session.operator;
+}
 
-  const mode = formData.get('mode') === 'hold' ? 'hold' : 'rotate';
-  const hold = String(formData.get('hold') ?? '');
+function done(): void {
+  revalidatePath('/admin/big-screen');
+}
+
+/** A tile on the Side screen tab: hold that view until told otherwise. */
+export async function holdSideView(formData: FormData): Promise<void> {
+  const operator = await signedIn();
+  const view = String(formData.get('view') ?? '');
+  if (!isSideTvView(view)) return;
+  const data = getData();
+  await data.settings.set(SIDE_TV_KEYS.hold, view);
+  await data.settings.set(SIDE_TV_KEYS.mode, 'hold');
+  await recordActivity(`Side screen: holding ${view}`, operator);
+  done();
+}
+
+/** The rotation: the ticked views with their seconds, and start rotating. */
+export async function rotateSideViews(formData: FormData): Promise<void> {
+  const operator = await signedIn();
   const loop = SIDE_TV_VIEWS.filter((view) => formData.get(`on-${view}`) === 'on').map((view) => {
     const n = Math.round(Number(formData.get(`sec-${view}`)));
     const seconds = Number.isFinite(n) ? Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, n)) : 15;
     return { view, seconds };
   });
-
-  await data.settings.set(SIDE_TV_KEYS.mode, mode);
-  if (isSideTvView(hold)) await data.settings.set(SIDE_TV_KEYS.hold, hold);
-  // An empty loop is kept as the default, rather than a blank TV.
+  const data = getData();
+  // An empty list keeps the last rotation, rather than a blank screen.
   if (loop.length > 0) await data.settings.set(SIDE_TV_KEYS.loop, JSON.stringify(loop));
-  await recordActivity(
-    mode === 'hold' ? `Side TV: holding ${hold}` : `Side TV: rotating ${loop.length} views`,
-    auth.session.operator,
-  );
-  revalidatePath('/admin/big-screen');
+  await data.settings.set(SIDE_TV_KEYS.mode, 'rotate');
+  await recordActivity(`Side screen: rotating ${loop.length || 'the saved'} views`, operator);
+  done();
 }

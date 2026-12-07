@@ -103,7 +103,7 @@ test('a pretend scan time shows Early or Late without the real date', async ({
   await expect(page.getByText('Using real time.')).toBeVisible();
 });
 
-test('the side TV holds or rotates its own views, and the projector is not affected', async ({
+test('the side screen tab holds or rotates its own views, and the projector is not affected', async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Changes a shared setting, so runs once.');
@@ -112,11 +112,18 @@ test('the side TV holds or rotates its own views, and the projector is not affec
   // The projector on Welcome.
   await page.getByRole('button', { name: /^Welcome/ }).click();
 
-  const panel = page.locator('#side-tv');
-  await panel.getByLabel('Hold one view').check();
-  await panel.getByLabel('View to hold').selectOption({ label: 'Leaderboard' });
-  await panel.getByRole('button', { name: 'Save the side TV' }).click();
-  await expect(panel).toContainText('Holding Leaderboard');
+  // The Side screen tab: a tile holds its view.
+  await page.getByRole('link', { name: 'Side screen' }).click();
+  await expect(page).toHaveURL(/screen=side/);
+  const tiles = page.getByRole('list', { name: 'Hold one view' });
+  await tiles.getByRole('button', { name: /^Leaderboard/ }).click();
+  await expect(tiles.getByRole('button', { name: /^Leaderboard/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(
+    page.getByRole('heading', { name: 'On the side screen now: Leaderboard' }),
+  ).toBeVisible();
 
   const tv = await page.context().newPage();
   await tv.goto('/screen/side');
@@ -127,19 +134,23 @@ test('the side TV holds or rotates its own views, and the projector is not affec
   await expect(projector.getByRole('heading', { name: 'Leaderboard', level: 2 })).toHaveCount(0);
 
   // Rotate with only the comments ticked: the TV follows within a refresh.
-  for (const box of await panel.getByRole('checkbox').all()) await box.uncheck();
-  await panel.getByRole('checkbox', { name: 'Comments' }).check();
-  await panel.getByLabel('Rotate through the ticked views').check();
-  await panel.getByRole('button', { name: 'Save the side TV' }).click();
-  await expect(panel).toContainText('Rotating 1 view');
+  const rotate = page.getByRole('region', { name: /^Rotate/ });
+  for (const box of await rotate.getByRole('checkbox').all()) await box.uncheck();
+  await rotate.getByRole('checkbox', { name: 'Comments' }).check();
+  await rotate.getByRole('button', { name: 'Start rotating' }).click();
+  await expect(page.getByRole('heading', { name: /rotating 1 view$/ })).toBeVisible();
   await expect(tv.getByRole('heading', { name: 'What people are saying' })).toBeVisible({
     timeout: 15_000,
   });
 
-  // Back to the default loop for other tests: photos, agenda, questions, comments.
+  // Back to the default rotation for other tests: photos, agenda, questions, comments.
   for (const name of ['Photo wall', 'Now and next', 'Top questions']) {
-    await panel.getByRole('checkbox', { name }).check();
+    await rotate.getByRole('checkbox', { name }).check();
   }
-  await panel.getByRole('button', { name: 'Save the side TV' }).click();
-  await expect(panel).toContainText('Rotating 4 views');
+  await rotate.getByRole('button', { name: 'Save the rotation' }).click();
+  await expect(page.getByRole('heading', { name: /rotating 4 views/ })).toBeVisible();
+
+  // And back to the projector's own controls.
+  await page.getByRole('link', { name: 'Primary screen' }).click();
+  await expect(page.getByRole('heading', { name: /On the projector now/ })).toBeVisible();
 });
