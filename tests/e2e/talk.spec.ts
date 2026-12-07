@@ -93,6 +93,7 @@ test('a comment waits for approval, then shows, can be liked, and reaches the pr
 
   // Now the room sees it, and can like it once.
   await page.goto('/session/d1-panel');
+  await page.getByRole('button', { name: /^See all comments/ }).click();
   const mine = page.locator('li', { hasText: text });
   await expect(mine).toBeVisible();
   await mine.getByRole('button', { name: 'Like, 0 so far' }).click();

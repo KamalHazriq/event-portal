@@ -116,3 +116,24 @@ export function countByStatus(list: Pick<Question, 'status'>[]): Record<Question
   for (const q of list) counts[q.status] += 1;
   return counts;
 }
+
+/** The note shown after asking or voting, from the short state code in the address. */
+export function questionNotice(state: string | null): { ok: boolean; text: string } | null {
+  if (!state) return null;
+  if (state === 'waiting')
+    return { ok: true, text: 'Thank you. Your question appears once a moderator has approved it.' };
+  if (state === 'asked') return { ok: true, text: 'Thank you. Your question is in.' };
+  if (state === 'voted') return { ok: true, text: 'Vote counted.' };
+  if (state === 'already') return { ok: true, text: 'You have already voted for that one.' };
+  if (state === 'slow-down')
+    return { ok: false, text: 'That was a lot at once. Wait a minute and try again.' };
+  if (state === 'who')
+    return {
+      ok: false,
+      text: 'Please choose your name first, so your question carries your name.',
+    };
+  if (state === 'gone') return { ok: false, text: 'That question is no longer on the list.' };
+  if (['empty', 'too-long', 'too-many', 'closed'].includes(state))
+    return { ok: false, text: questionProblemMessage(state as QuestionProblem) };
+  return null;
+}

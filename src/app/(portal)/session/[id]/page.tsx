@@ -9,6 +9,7 @@ import { AutoRefresh } from '@/components/AutoRefresh';
 import { NavChevron } from '@/components/NavChevron';
 import { getData } from '@/data';
 import { currentDeviceId, readBackupMode } from '@/modules/backup/server';
+import { AskQuestion } from '@/modules/talk/components/AskQuestion';
 import { CommentsWall } from '@/modules/talk/components/CommentsWall';
 import { ReactionBar } from '@/modules/talk/components/ReactionBar';
 import {
@@ -57,7 +58,8 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
   const linkSuffix = nowLinkSuffix(now);
   // Passed back with each reaction and comment, so a test clock agrees.
   const nowParam = now.isOverride ? await pageNowParam(readNowParam(query.now)) : null;
-  const state = typeof query.state === 'string' ? query.state : null;
+  // A state from asking a question belongs to the questions card, not the comments.
+  const state = typeof query.state === 'string' && query.ask !== '1' ? query.state : null;
 
   const data = getData();
   const deviceId =
@@ -81,18 +83,17 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
 
   // Registration, meals, breaks and free time: nothing to react to or comment on.
   const interactive = isInteractiveSession(session);
-  const me = interactive && config.features.comments ? await currentPlayer() : null;
+  const me =
+    interactive && (config.features.comments || config.features.qa) ? await currentPlayer() : null;
   // With the comments card on the page, "Ask a question" sits beside "Write a comment".
   const askInPortal = interactive && backupOn && session.qaEnabled;
-  const commentsShown = config.features.comments && interactive;
+  const askState = query.ask === '1' && typeof query.state === 'string' ? query.state : null;
   // Slido (or the backup Q&A) and the reaction buttons, kept together.
   const takePart = (
     <>
-      {!interactive || (askInPortal && commentsShown) ? null : askInPortal ? (
-        // Backup mode: the portal's own Q&A stands in for the Slido button.
-        <Link href={`/qa/${session.id}`} className={buttonClass('primary', 'md')}>
-          Ask a question
-        </Link>
+      {!interactive ? null : askInPortal ? (
+        // Questions in the portal: their own card, with the box right here.
+        <AskQuestion sessionId={session.id} signedInAs={me?.name ?? null} state={askState} />
       ) : (session.qaEnabled || session.type === 'activity') && session.slidoLink ? (
         <SlidoButton slido={session.slidoLink} />
       ) : session.qaEnabled && config.integrations.slido?.enabled ? (
@@ -143,7 +144,6 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
         deviceId={deviceId}
         signedInAs={me?.name ?? null}
         needsApproval={commentsNeedApproval(approvalSetting)}
-        askHref={askInPortal ? `/qa/${session.id}` : null}
       />
     ) : null;
 

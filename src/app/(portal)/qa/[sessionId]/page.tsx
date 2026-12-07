@@ -12,9 +12,9 @@ import {
   isPublic,
   MAX_QUESTION,
   MAX_QUESTIONS_PER_DEVICE,
+  questionNotice,
   questionProblemMessage,
   rankQuestions,
-  type QuestionProblem,
 } from '@/modules/qa/logic';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
@@ -24,28 +24,6 @@ export const metadata: Metadata = { title: 'Questions' };
 
 type Params = Promise<{ sessionId: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
-const PROBLEMS: readonly string[] = ['empty', 'too-long', 'too-many', 'closed'];
-
-function notice(state: string | null): { ok: boolean; text: string } | null {
-  if (!state) return null;
-  if (state === 'waiting')
-    return { ok: true, text: 'Thank you. Your question appears once a moderator has approved it.' };
-  if (state === 'asked') return { ok: true, text: 'Thank you. Your question is in.' };
-  if (state === 'voted') return { ok: true, text: 'Vote counted.' };
-  if (state === 'already') return { ok: true, text: 'You have already voted for that one.' };
-  if (state === 'slow-down')
-    return { ok: false, text: 'That was a lot at once. Wait a minute and try again.' };
-  if (state === 'who')
-    return {
-      ok: false,
-      text: 'Please choose your name first, so your question carries your name.',
-    };
-  if (state === 'gone') return { ok: false, text: 'That question is no longer on the list.' };
-  if (PROBLEMS.includes(state))
-    return { ok: false, text: questionProblemMessage(state as QuestionProblem) };
-  return null;
-}
 
 /** Attendees ask and upvote questions for one session (Module 2). */
 export default async function QuestionsPage({
@@ -76,7 +54,7 @@ export default async function QuestionsPage({
   const waiting = mine.filter((q) => q.status === 'pending').length;
   const left = Math.max(0, MAX_QUESTIONS_PER_DEVICE - mine.length);
   const votedSet = new Set(voted);
-  const message = notice(typeof query.state === 'string' ? query.state : null);
+  const message = questionNotice(typeof query.state === 'string' ? query.state : null);
 
   return (
     <div className="space-y-5 py-2">
