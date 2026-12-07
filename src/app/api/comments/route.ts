@@ -37,10 +37,7 @@ export async function POST(request: Request): Promise<Response> {
   const ownerId = await data.players.ownerOf(deviceId);
   const owner = ownerId ? await data.attendees.get(ownerId) : null;
   if (!owner) return backToComments(sessionId, 'who', now);
-  const checked = validateComment({
-    text,
-    alreadyPosted: await data.comments.countByDevice(sessionId, deviceId),
-  });
+  const checked = validateComment({ text });
   if (!checked.ok) return backToComments(sessionId, checked.problem, now);
 
   const waits = commentsNeedApproval(await data.settings.get(COMMENT_KEYS.approval));

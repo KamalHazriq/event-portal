@@ -60,10 +60,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!owner) return back(photoId, 'who');
     const text = multilineText(form.get('text'), MAX_COMMENT + 1).replace(/\s*\n\s*/g, ' ');
     const sessionId = photoSessionId(photoId);
-    const checked = validateComment({
-      text,
-      alreadyPosted: await data.comments.countByDevice(sessionId, deviceId),
-    });
+    const checked = validateComment({ text });
     if (!checked.ok) return back(photoId, checked.problem);
     const waits = commentsNeedApproval(await data.settings.get(COMMENT_KEYS.approval));
     await data.comments.add({

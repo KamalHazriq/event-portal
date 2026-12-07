@@ -18,6 +18,7 @@ import type { PhotoLayout } from '@/modules/photos/logic';
 import { PollResultsView } from '@/modules/polls/components/PollResultsView';
 import type { PollResults } from '@/modules/polls/logic';
 
+import { commentStarter } from '@/modules/talk/logic';
 import { arrivalMilestone, type ArrivalCard } from '../logic';
 import { CountdownDigits } from './CountdownDigits';
 
@@ -706,6 +707,20 @@ export function FeedbackQrView({
 
 /* --------------------------------------------------------------- comments */
 
+/** The quick start a comment opens with, as a small tag: 👍 I like, 💭 I wish, ❓ I wonder. */
+function StarterTag({ text, className = '' }: { text: string; className?: string }) {
+  const starter = commentStarter(text);
+  if (!starter) return null;
+  return (
+    <span
+      className={`inline-flex items-center gap-[0.4vw] rounded-full border border-line bg-muted px-[0.8vw] py-[0.2vh] text-[clamp(0.8rem,1.1vw,1.6rem)] font-semibold text-ink-soft ${className}`}
+    >
+      <span aria-hidden="true">{starter.emoji}</span>
+      {starter.name}
+    </span>
+  );
+}
+
 export function CommentsView({
   sessionTitle,
   comments,
@@ -747,6 +762,7 @@ export function CommentsView({
                     } as React.CSSProperties
                   }
                 >
+                  <StarterTag text={c.text} className="mb-[0.6vh] self-start" />
                   <span className="bubble-text">{c.text}</span>
                   <span className="bubble-name">
                     {c.name}
@@ -785,6 +801,7 @@ export function CommentsView({
                 key={c.id}
                 className="rounded-[1vw] border border-line bg-surface px-[1.6vw] py-[1.4vh]"
               >
+                <StarterTag text={c.text} className="mb-[0.6vh]" />
                 <p className="text-[clamp(1.1rem,1.9vw,2.6rem)] font-semibold leading-snug text-ink">
                   {c.text}
                 </p>

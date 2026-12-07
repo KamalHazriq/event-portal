@@ -119,6 +119,25 @@ test('a comment waits for approval, then shows, can be liked, and reaches the pr
   await expect(page.locator('li', { hasText: straight })).not.toContainText('waiting for approval');
 });
 
+test('the quick starts fill in the comment box, and a bare start is not posted', async ({
+  page,
+}) => {
+  await asAttendee(page);
+  await page.goto('/session/d1-panel');
+  const box = page.getByLabel('Your comment');
+  await page.getByRole('button', { name: 'I wish…' }).click();
+  await expect(box).toHaveValue('I wish ');
+  await expect(box).toBeFocused();
+  // Another start replaces the first, keeping anything already typed.
+  await box.pressSequentially('more examples');
+  await page.getByRole('button', { name: 'I like the fact…' }).click();
+  await expect(box).toHaveValue('I like the fact that more examples');
+  // Only the opening words: asked to finish the sentence.
+  await box.fill('I wonder ');
+  await page.getByRole('button', { name: 'Post comment' }).click();
+  await expect(page.getByText('Finish your sentence first.')).toBeVisible();
+});
+
 test('the comments page needs the PIN', async ({ page }) => {
   await page.goto('/admin/comments');
   await expect(page).toHaveURL(/\/admin\/sign-in/);
