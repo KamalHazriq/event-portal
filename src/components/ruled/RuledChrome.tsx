@@ -153,10 +153,8 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
     ...(config.features.leaderboard ? [{ href: '/me', label: 'My points' }] : []),
     ...(config.features.photoWall ? [{ href: '/photos', label: 'Share a photo' }] : []),
   ];
-  const help = [
-    ...(config.info ? [{ href: '/info', label: config.info.title }] : []),
-    { href: '/#faq', label: 'General Q&A' },
-  ];
+  // "Know before you go" (/info) is left out of the menus to keep them short.
+  const help = [{ href: '/#faq', label: 'General Q&A' }];
 
   return (
     // On a phone the footer is short: the bottom bar already has the main pages,
@@ -202,12 +200,7 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
           </div>
 
           <p className="-mt-6 text-ink-soft sm:hidden">
-            {event.helpText || 'The registration desk, any time.'}{' '}
-            {config.info ? (
-              <Link href="/info" className="footer-link">
-                {config.info.title}
-              </Link>
-            ) : null}
+            {event.helpText || 'The registration desk, any time.'}
           </p>
           <FooterColumn title="Event" className={group} links={portalNavItems(config)} />
           <FooterColumn title="Taking part" className={group} links={takingPart} />

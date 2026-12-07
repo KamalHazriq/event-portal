@@ -1,4 +1,6 @@
 import { CuePanel } from '@/modules/stage/components/CuePanel';
+import { SideTvPanel } from '@/modules/side-tv/components/SideTvPanel';
+import { readSideTvSettings } from '@/modules/side-tv/server';
 import { CountdownPanel } from '@/modules/stage/components/CountdownPanel';
 import { DrawPanel } from '@/modules/stage/components/DrawPanel';
 import { PickerPanel } from '@/modules/stage/components/PickerPanel';
@@ -424,6 +426,8 @@ export default async function BigScreenControlPage() {
           </ul>
         </section>
       ) : null}
+
+      <SideTvPanel settings={await readSideTvSettings()} />
 
       <section className={cardClass()}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Effects</h2>

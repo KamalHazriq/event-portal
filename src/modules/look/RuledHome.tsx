@@ -39,7 +39,7 @@ import { openPoll, readBackupMode } from '@/modules/backup/server';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { isDivision, shortDepartment } from '@/lib/departments';
 import { InstallApp } from '@/components/InstallApp';
-import { buttonClass, capsLabelClass, cardClass } from '@/components/ui/classes';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 import { PointsTips } from '@/modules/points/components/PointsTips';
 import type { Tip } from '@/modules/points/tips';
 
@@ -70,26 +70,6 @@ function Opener({
         </Link>
       ) : null}
     </div>
-  );
-}
-
-/**
- * A section folded to one row: used on event days, when people want what is on
- * now and the explanations are only a tap away.
- */
-function Fold({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
-  return (
-    <details className="group mt-6 border-y border-line">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3">
-        <h2 id={id} className="font-display text-xl font-medium text-ink">
-          {title}
-        </h2>
-        <span aria-hidden="true" className="text-xl text-ink-soft transition group-open:rotate-45">
-          +
-        </span>
-      </summary>
-      <div className="pb-6">{children}</div>
-    </details>
   );
 }
 
@@ -207,13 +187,6 @@ export async function RuledHome({
       'Yes. It works on any phone, tablet or laptop, and you can install it on each one.',
     ],
     ['Who do I ask for help?', event.helpText || 'Anyone at the registration desk.'],
-  ];
-
-  const steps: [string, string][] = [
-    ['Follow the day', 'The agenda shows what is on now and what is next.'],
-    ['Ask and react', 'Questions on Slido, reactions on the big screen.'],
-    ['Share the moments', 'Photos go up on the wall once approved.'],
-    ['Rate each session', 'A rating and a sentence is plenty.'],
   ];
 
   return (
@@ -566,133 +539,11 @@ export async function RuledHome({
         </section>
       ) : null}
 
-      {/* 6. Process: how to take part. Folded on an event day. */}
-      {duringEvent ? (
-        <Fold id="how" title="How to take part">
-          <ol className="mt-2 grid gap-0 sm:grid-cols-2 lg:grid-cols-5">
-            {steps.map(([title, text], i) => (
-              <li key={title} className="relative border-line py-5 pr-5 lg:border-t-0 lg:py-0">
-                <div className="flex items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line font-display text-sm font-medium tabular-nums text-ink">
-                    {i + 1}
-                  </span>
-                  {i < steps.length - 1 ? (
-                    <span aria-hidden="true" className="hidden h-px flex-1 bg-line lg:block" />
-                  ) : null}
-                </div>
-                <h3 className="mt-4 font-display text-lg font-medium text-ink">{title}</h3>
-                <p className="mt-1 text-sm text-ink-soft">{text}</p>
-              </li>
-            ))}
-          </ol>
-        </Fold>
-      ) : (
-        <section aria-labelledby="how" className={SECTION}>
-          <Opener id="how" lines={['How to take', 'part']} control={null} />
-          <ol className="mt-8 grid gap-0 sm:grid-cols-2 lg:grid-cols-5">
-            {steps.map(([title, text], i) => (
-              <li key={title} className="relative border-line py-5 pr-5 lg:border-t-0 lg:py-0">
-                <div className="flex items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line font-display text-sm font-medium tabular-nums text-ink">
-                    {i + 1}
-                  </span>
-                  {i < steps.length - 1 ? (
-                    <span aria-hidden="true" className="hidden h-px flex-1 bg-line lg:block" />
-                  ) : null}
-                </div>
-                <h3 className="mt-4 font-display text-lg font-medium text-ink">{title}</h3>
-                <p className="mt-1 text-sm text-ink-soft">{text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      {/* 7. Team: who people will hear from. */}
-
-      {/* 8. The three days, as full-width rows. Folded on an event day: the Agenda tab has them. */}
-      {duringEvent ? (
-        <Fold id="days" title={`The ${config.days.length} days`}>
-          <ol className="mt-2 border-t border-line">
-            {config.days.map((day) => {
-              const isToday = nowAndNext.today?.id === day.id;
-              return (
-                <li key={day.id} className="border-b border-line">
-                  <Link
-                    href={`/agenda?day=${day.id}${nowLinkSuffix(now, '&')}`}
-                    className="grid gap-2 py-6 no-underline hover:text-primary sm:grid-cols-[10rem_1fr_auto] sm:items-baseline sm:gap-8"
-                  >
-                    <span className="font-display text-2xl font-medium text-ink">
-                      {day.label}
-                      {isToday ? (
-                        <span className={capsLabelClass('ml-3 align-middle text-live')}>Today</span>
-                      ) : null}
-                    </span>
-                    <span>
-                      <span className="block font-semibold text-ink">
-                        {formatLongDate(day.date, tz)}
-                      </span>
-                      {day.subtitle ? (
-                        <span className="mt-1 block text-ink-soft">{day.subtitle}</span>
-                      ) : null}
-                    </span>
-                    <span aria-hidden="true" className="text-xl text-ink-soft">
-                      →
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        </Fold>
-      ) : (
-        <section aria-labelledby="days" className={SECTION}>
-          <Opener
-            id="days"
-            lines={[`${config.days.length} days,`, 'one direction']}
-            control={{ href: `/agenda${linkSuffix}`, label: 'Agenda' }}
-          />
-          <ol className="mt-8 border-t border-line">
-            {config.days.map((day) => {
-              const isToday = nowAndNext.today?.id === day.id;
-              return (
-                <li key={day.id} className="border-b border-line">
-                  <Link
-                    href={`/agenda?day=${day.id}${nowLinkSuffix(now, '&')}`}
-                    className="grid gap-2 py-6 no-underline hover:text-primary sm:grid-cols-[10rem_1fr_auto] sm:items-baseline sm:gap-8"
-                  >
-                    <span className="font-display text-2xl font-medium text-ink">
-                      {day.label}
-                      {isToday ? (
-                        <span className={capsLabelClass('ml-3 align-middle text-live')}>Today</span>
-                      ) : null}
-                    </span>
-                    <span>
-                      <span className="block font-semibold text-ink">
-                        {formatLongDate(day.date, tz)}
-                      </span>
-                      {day.subtitle ? (
-                        <span className="mt-1 block text-ink-soft">{day.subtitle}</span>
-                      ) : null}
-                    </span>
-                    <span aria-hidden="true" className="text-xl text-ink-soft">
-                      →
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      )}
+      {/* "How to take part" and the three days were here: left out to keep Home short. */}
 
       {/* 9. General Q&A: tap a question to open its answer. */}
       <section aria-labelledby="faq" className={SECTION}>
-        <Opener
-          id="faq"
-          lines={['General', 'Q&A']}
-          control={config.info ? { href: '/info', label: config.info.title } : null}
-        />
+        <Opener id="faq" lines={['General', 'Q&A']} control={null} />
         <div className="mt-8 grid items-start gap-x-12 gap-y-2 md:grid-cols-2">
           {faqs.map(([q, a]) => (
             <details key={q} className="group border-t border-line py-4">

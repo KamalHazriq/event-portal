@@ -70,6 +70,7 @@ test('a comment waits for approval, then shows, can be liked, and reaches the pr
   await expect(page.getByLabel(/Your name/)).toHaveCount(0);
   // The name is the one signed in with: no name box and no "posted as" line to read.
   await expect(page.getByText(/^Posted as /)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Write a comment' }).click();
   await page.getByLabel('Your comment').fill(text);
   await page.getByRole('button', { name: 'Post comment' }).click();
   await expect(page.getByText(/waiting for the secretariat to approve it/)).toBeVisible();
@@ -113,6 +114,9 @@ test('a comment waits for approval, then shows, can be liked, and reaches the pr
   // With approval off (the default) the next comment shows at once, under the name.
   const straight = `Straight up ${Date.now()}`;
   await page.goto('/session/d1-panel');
+  if (await page.getByRole('button', { name: 'Write a comment' }).isVisible()) {
+    await page.getByRole('button', { name: 'Write a comment' }).click();
+  }
   await page.getByLabel('Your comment').fill(straight);
   await page.getByRole('button', { name: 'Post comment' }).click();
   await expect(page.locator('li', { hasText: straight })).toBeVisible();
@@ -124,7 +128,11 @@ test('the quick starts fill in the comment box, and a bare start is not posted',
 }) => {
   await asAttendee(page);
   await page.goto('/session/d1-panel');
+  // The box stays closed until asked for.
+  await expect(page.getByLabel('Your comment')).toBeHidden();
+  await page.getByRole('button', { name: 'Write a comment' }).click();
   const box = page.getByLabel('Your comment');
+  await expect(box).toBeFocused();
   await page.getByRole('button', { name: 'I wish…' }).click();
   await expect(box).toHaveValue('I wish ');
   await expect(box).toBeFocused();

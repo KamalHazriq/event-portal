@@ -139,8 +139,7 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
       <section aria-label="Event alerts" className={cardClass()}>
         <p className="font-bold text-ink">Want event alerts on your iPhone?</p>
         <p className="mt-1 text-sm text-ink-soft">
-          Tap Share (on newer iPhones it is inside the ⋯ menu at the bottom), then Add to Home
-          Screen. Open the portal from the new icon and turn alerts on there.
+          Put it on your home screen first, then turn alerts on from the new icon.
         </p>
       </section>
     );
@@ -153,7 +152,12 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
           <Icon name="bell" className="mr-1 inline size-4 align-text-bottom" />
           Alerts are switched off for this site
         </p>
-        <p className="mt-1 text-sm text-ink-soft">{blockedHelp()}</p>
+        <details className="mt-1">
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-primary">
+            How to allow them
+          </summary>
+          <p className="text-sm text-ink-soft">{blockedHelp()}</p>
+        </details>
         <button
           type="button"
           onClick={() => window.location.reload()}
@@ -191,7 +195,7 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
       <p className="mt-1 text-sm text-ink-soft">
         {team
           ? 'For the secretariat: set-up reminders, photos and comments waiting, and messages sent to the team only. Attendees never get these.'
-          : 'Bus times, room changes and the lucky draw, as a notification. No sign up, and you can turn them off any time.'}
+          : 'Bus times, room changes and the lucky draw. Turn off any time.'}
       </p>
       <button
         type="button"

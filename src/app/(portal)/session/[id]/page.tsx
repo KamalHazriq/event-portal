@@ -11,7 +11,12 @@ import { getData } from '@/data';
 import { currentDeviceId, readBackupMode } from '@/modules/backup/server';
 import { CommentsWall } from '@/modules/talk/components/CommentsWall';
 import { ReactionBar } from '@/modules/talk/components/ReactionBar';
-import { isInteractiveSession, reactionsOpen } from '@/modules/talk/logic';
+import {
+  COMMENT_KEYS,
+  commentsNeedApproval,
+  isInteractiveSession,
+  reactionsOpen,
+} from '@/modules/talk/logic';
 import { currentPlayer } from '@/modules/points/server';
 import { DevTimeNotice } from '@/modules/schedule/components/DevTimeNotice';
 import { SlidoButton } from '@/modules/schedule/components/SlidoButton';
@@ -57,12 +62,15 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
   const data = getData();
   const deviceId =
     config.features.reactions || config.features.comments ? await currentDeviceId() : null;
-  const [reactionTotals, comments, likedIds] = await Promise.all([
+  const [reactionTotals, comments, likedIds, approvalSetting] = await Promise.all([
     config.features.reactions ? data.reactions.totals(session.id) : null,
     config.features.comments ? data.comments.listBySession(session.id) : [],
     config.features.comments && deviceId
       ? data.comments.likedIds(session.id, deviceId)
       : Promise.resolve([] as string[]),
+    config.features.comments
+      ? data.settings.get(COMMENT_KEYS.approval).catch(() => null)
+      : Promise.resolve(null),
   ]);
 
   // Previous and next on the same day, so you can walk through the programme.
@@ -74,10 +82,13 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
   // Registration, meals, breaks and free time: nothing to react to or comment on.
   const interactive = isInteractiveSession(session);
   const me = interactive && config.features.comments ? await currentPlayer() : null;
+  // With the comments card on the page, "Ask a question" sits beside "Write a comment".
+  const askInPortal = interactive && backupOn && session.qaEnabled;
+  const commentsShown = config.features.comments && interactive;
   // Slido (or the backup Q&A) and the reaction buttons, kept together.
   const takePart = (
     <>
-      {!interactive ? null : backupOn && session.qaEnabled ? (
+      {!interactive || (askInPortal && commentsShown) ? null : askInPortal ? (
         // Backup mode: the portal's own Q&A stands in for the Slido button.
         <Link href={`/qa/${session.id}`} className={buttonClass('primary', 'md')}>
           Ask a question
@@ -131,6 +142,8 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
         nowParam={nowParam}
         deviceId={deviceId}
         signedInAs={me?.name ?? null}
+        needsApproval={commentsNeedApproval(approvalSetting)}
+        askHref={askInPortal ? `/qa/${session.id}` : null}
       />
     ) : null;
 

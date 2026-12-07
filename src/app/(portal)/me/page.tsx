@@ -185,12 +185,13 @@ export default async function MyPointsPage({
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2 border-t border-line bg-muted p-3">
-            <Link href="/leaderboard" className={buttonClass('primary', 'md')}>
+          {/* Two equal buttons side by side on a phone, natural width from tablet up. */}
+          <div className="grid grid-cols-2 gap-2 border-t border-line bg-muted p-3 sm:flex">
+            <Link href="/leaderboard" className={buttonClass('primary', 'md', 'w-full sm:w-auto')}>
               See the leaderboard
             </Link>
-            <form action={leaveLeaderboard}>
-              <button type="submit" className={buttonClass('secondary', 'md')}>
+            <form action={leaveLeaderboard} className="contents sm:block">
+              <button type="submit" className={buttonClass('secondary', 'md', 'w-full sm:w-auto')}>
                 Not you? Sign out
               </button>
             </form>

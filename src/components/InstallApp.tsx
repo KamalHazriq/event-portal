@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 
 import {
   installSnapshot,
@@ -86,37 +87,38 @@ export function InstallApp({
         className={`rounded-xl border border-line bg-surface p-4 ${className}`}
       >
         <p className="font-bold text-ink">Put it on your home screen</p>
-        <p className="mt-1 text-sm text-ink-soft">
-          {samsung
-            ? 'In Samsung Internet it takes three taps:'
-            : 'Your browser has no install button here, so use its menu:'}
-        </p>
-        <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm text-ink-soft">
-          {samsung ? (
-            <>
-              <li>
-                Tap the <strong className="text-ink">menu</strong> (☰, three lines, at the bottom
-                right or top right).
-              </li>
-              <li>
-                Choose <strong className="text-ink">Add page to</strong>, then{' '}
-                <strong className="text-ink">Home screen</strong>, then Add.
-              </li>
-            </>
-          ) : (
-            <>
-              <li>
-                Tap the <strong className="text-ink">menu</strong> (⋮, three dots, at the top
-                right).
-              </li>
-              <li>
-                Choose <strong className="text-ink">Install app</strong> or{' '}
-                <strong className="text-ink">Add to Home screen</strong>.
-              </li>
-            </>
-          )}
-          <li>Open it from the new icon. Already there? Just open it from the icon.</li>
-        </ol>
+        <p className="mt-1 text-sm text-ink-soft">Opens full screen, like an app.</p>
+        <details className="group mt-2">
+          <summary className={buttonClass('secondary', 'sm', 'cursor-pointer list-none')}>
+            Show me how
+          </summary>
+          <ol className="mt-2 list-decimal space-y-0.5 pl-5 text-sm text-ink-soft">
+            {samsung ? (
+              <>
+                <li>
+                  Tap the <strong className="text-ink">menu</strong> (☰, three lines, at the bottom
+                  right or top right).
+                </li>
+                <li>
+                  Choose <strong className="text-ink">Add page to</strong>, then{' '}
+                  <strong className="text-ink">Home screen</strong>, then Add.
+                </li>
+              </>
+            ) : (
+              <>
+                <li>
+                  Tap the <strong className="text-ink">menu</strong> (⋮, three dots, at the top
+                  right).
+                </li>
+                <li>
+                  Choose <strong className="text-ink">Install app</strong> or{' '}
+                  <strong className="text-ink">Add to Home screen</strong>.
+                </li>
+              </>
+            )}
+            <li>Open it from the new icon. Already there? Just open it from the icon.</li>
+          </ol>
+        </details>
       </section>
     );
   }
@@ -132,71 +134,83 @@ export function InstallApp({
       >
         <p className="font-bold text-ink">Put it on your home screen</p>
         <p className="mt-1 text-sm text-ink-soft">
-          Apple does not allow an install button, so it takes three taps:
+          Opens full screen, like an app, and lets alerts reach your iPhone.
         </p>
-        <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm text-ink-soft">
-          <li>
-            Tap <strong className="text-ink">Share</strong> (the square with an arrow
-            {top ? ', at the top right' : ''}).
-            {top ? null : (
-              <>
-                {' '}
-                On newer iPhones it is inside the <strong className="text-ink">⋯</strong> menu at
-                the bottom.
-              </>
-            )}
-          </li>
-          <li>
-            Choose <strong className="text-ink">Add to Home Screen</strong> (tap View More or scroll
-            if you do not see it). Leave Open as Web App on, then tap Add.
-          </li>
-          <li>Open the app from its new icon. This is also needed for alerts on an iPhone.</li>
-        </ol>
-        <button
-          type="button"
-          onClick={() => setPointing(true)}
-          className={buttonClass('secondary', 'md', 'mt-3')}
-        >
-          Show me where Share is
-        </button>
-
-        {pointing ? (
-          <div
-            role="dialog"
-            aria-label="Where to tap"
-            className={`fixed z-50 flex flex-col items-center gap-1 ${
-              top
-                ? 'top-2 right-3 items-end'
-                : menu
-                  ? 'right-3 bottom-2 items-end'
-                  : 'inset-x-0 bottom-2'
-            }`}
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setPointing(true)}
+            className={buttonClass('primary', 'sm')}
           >
-            {top ? (
-              <span aria-hidden="true" className="animate-bounce pr-4 text-4xl text-primary">
-                ↗
-              </span>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => setPointing(false)}
-              className={buttonClass('primary', 'md', 'shadow-lg')}
-            >
-              {menu
-                ? 'Tap ⋯, then Share, then Add to Home Screen'
-                : 'Tap Share, then Add to Home Screen'}
-              <span className="block text-sm font-normal ">Tap here to hide this</span>
-            </button>
-            {top ? null : (
-              <span
-                aria-hidden="true"
-                className={`animate-bounce text-4xl text-primary ${menu ? 'pr-4' : ''}`}
+            Show me where Share is
+          </button>
+        </div>
+        <details className="mt-2">
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-primary">
+            All the steps
+          </summary>
+          <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm text-ink-soft">
+            <li>
+              Tap <strong className="text-ink">Share</strong> (the square with an arrow
+              {top ? ', at the top right' : ''}).
+              {top ? null : (
+                <>
+                  {' '}
+                  On newer iPhones it is inside the <strong className="text-ink">⋯</strong> menu at
+                  the bottom.
+                </>
+              )}
+            </li>
+            <li>
+              Choose <strong className="text-ink">Add to Home Screen</strong> (tap View More or
+              scroll if you do not see it). Leave Open as Web App on, then tap Add.
+            </li>
+            <li>Open the app from its new icon. This is also needed for alerts on an iPhone.</li>
+          </ol>
+        </details>
+
+        {/* Drawn over the whole page (a portal): inside the card a parent's
+            transform or overflow would clip it, and nothing showed. */}
+        {pointing && typeof document !== 'undefined'
+          ? createPortal(
+              <div
+                role="dialog"
+                aria-label="Where to tap"
+                className={`fixed z-[80] flex flex-col items-center gap-1 ${
+                  top
+                    ? 'top-2 right-3 items-end'
+                    : menu
+                      ? 'right-3 bottom-2 items-end'
+                      : 'inset-x-0 bottom-2'
+                }`}
               >
-                {menu ? '↘' : '↓'}
-              </span>
-            )}
-          </div>
-        ) : null}
+                {top ? (
+                  <span aria-hidden="true" className="animate-bounce pr-4 text-4xl text-primary">
+                    ↗
+                  </span>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setPointing(false)}
+                  className={buttonClass('primary', 'md', 'shadow-lg')}
+                >
+                  {menu
+                    ? 'Tap ⋯, then Share, then Add to Home Screen'
+                    : 'Tap Share, then Add to Home Screen'}
+                  <span className="block text-sm font-normal ">Tap here to hide this</span>
+                </button>
+                {top ? null : (
+                  <span
+                    aria-hidden="true"
+                    className={`animate-bounce text-4xl text-primary ${menu ? 'pr-4' : ''}`}
+                  >
+                    {menu ? '↘' : '↓'}
+                  </span>
+                )}
+              </div>,
+              document.body,
+            )
+          : null}
       </section>
     );
   }

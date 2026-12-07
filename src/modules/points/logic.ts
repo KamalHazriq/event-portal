@@ -424,3 +424,35 @@ export function parseEarlyCutoffs(raw: string | null): Record<string, string> {
     return {};
   }
 }
+
+/** People per page when the leaderboard shows a search or the full list. */
+export const BOARD_PAGE_SIZE = 20;
+
+/**
+ * The leaderboard narrowed by a name search and a department. Ranks stay
+ * the overall ones, so "number 14" means the same thing everywhere.
+ */
+export function filterBoard<T extends Pick<PersonRow, 'name'> & { department: string }>(
+  people: T[],
+  options: { query?: string; department?: string; departmentOf?: (d: string) => string },
+): T[] {
+  const words = (options.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+  const department = (options.department ?? '').trim();
+  const short = options.departmentOf ?? ((d: string) => d);
+  return people.filter((p) => {
+    if (department && short(p.department) !== department) return false;
+    const name = p.name.toLowerCase();
+    return words.every((w) => name.includes(w));
+  });
+}
+
+/** One page of a list: page 1 is the first; a page past the end shows the last one. */
+export function pageOf<T>(
+  list: T[],
+  page: number,
+  size = BOARD_PAGE_SIZE,
+): { items: T[]; page: number; pages: number } {
+  const pages = Math.max(1, Math.ceil(list.length / size));
+  const current = Math.min(Math.max(1, Math.floor(page) || 1), pages);
+  return { items: list.slice((current - 1) * size, current * size), page: current, pages };
+}

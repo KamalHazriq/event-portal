@@ -1,3 +1,5 @@
+import { formatShortDate, wallClockInZone } from '@/lib/time';
+import { localClock } from '@/modules/reports/logic';
 import { PhotoOpen } from '@/modules/photos/components/PhotoOpen';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
@@ -30,6 +32,11 @@ export default async function PhotosPage({
   const openId = typeof query.open === 'string' ? query.open : null;
   const notice = typeof query.state === 'string' ? COMMENT_MESSAGES[query.state] : undefined;
   const config = getEventConfig();
+  const sharedWhen = (iso: string) => {
+    const date = wallClockInZone(config.event.timezone, new Date(iso)).date;
+    const day = config.days.find((d) => d.date === date);
+    return `${day ? day.label : formatShortDate(date, config.event.timezone)}, ${localClock(iso, config.event.timezone)}`;
+  };
   if (!config.features.photoWall) notFound();
 
   const store = await cookies();
@@ -118,6 +125,10 @@ export default async function PhotosPage({
                   </PhotoOpen>
                   <div className="space-y-2 p-2.5 sm:p-3">
                     <p className="line-clamp-2 text-sm text-ink">{photo.caption || ' '}</p>
+                    {/* When it was shared: the event day and the time there. */}
+                    <p className="text-xs text-ink-soft">
+                      <time dateTime={photo.createdAt}>{sharedWhen(photo.createdAt)}</time>
+                    </p>
                     <div className="flex flex-wrap items-center gap-2">
                       <PhotoLike
                         photoId={photo.id}

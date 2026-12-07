@@ -2,6 +2,8 @@
  * Everything a /screen page does, in one place, so /screen and
  * /screen/<view> cannot drift apart.
  */
+import { sideTvView } from '@/modules/side-tv/logic';
+import { readSideTvSettings } from '@/modules/side-tv/server';
 import { pageNowParam } from '@/lib/test-clock-server';
 import { notFound } from 'next/navigation';
 import { after } from 'next/server';
@@ -21,6 +23,8 @@ import { dispatchDuePolls } from '@/modules/backup/poll-schedule-server';
 export async function renderScreen(options: {
   /** A fixed view, or null to follow whatever the MC picked. */
   view: ScreenView | null;
+  /** The side TV: its own rotation or held view, not the projector's. */
+  side?: boolean;
   returnTo: string;
   nowParam: string | string[] | undefined;
 }) {
@@ -43,9 +47,12 @@ export async function renderScreen(options: {
   after(() => dispatchDueReminders().catch(() => 0));
   after(() => dispatchDuePolls().catch(() => 0));
   const settings = await readScreenSettings();
+  // The side TV works out its view from its own settings and the clock; each
+  // regular refresh (every few seconds) moves it on when its turn is up.
+  const sideView = options.side ? sideTvView(await readSideTvSettings(), Date.now()) : null;
   // Announcements stay on phones: the projector is left as a calm screen.
   const [payload, reactions] = await Promise.all([
-    loadScreenView(options.view ?? settings.view, now, settings),
+    loadScreenView(sideView ?? options.view ?? settings.view, now, settings),
     loadScreenReactions(),
   ]);
 
