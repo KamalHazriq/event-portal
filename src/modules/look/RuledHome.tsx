@@ -18,6 +18,7 @@
  * There is no event photography, so the hero's full-bleed picture is the
  * brand field and the event wordmark; a venue photo can replace it later.
  */
+import { isInteractiveSession } from '@/modules/talk/logic';
 import { Icon } from '@/components/icons';
 import Link from 'next/link';
 
@@ -247,12 +248,6 @@ export async function RuledHome({
           <div
             className={`${duringEvent ? 'hidden sm:flex' : 'flex'} mt-7 flex-wrap gap-3 sm:mt-9`}
           >
-            <Link
-              href={`/agenda${focusDay ? `?day=${focusDay.id}${nowLinkSuffix(now, '&')}` : linkSuffix}`}
-              className={buttonClass('primary', 'lg', 'whitespace-nowrap')}
-            >
-              {nowAndNext.today ? 'See today’s agenda' : 'See the agenda'}
-            </Link>
             {features.photoWall ? (
               <Link href="/photos" className={buttonClass('primary', 'lg', 'whitespace-nowrap')}>
                 Share a photo
@@ -401,8 +396,20 @@ export async function RuledHome({
                       Ask on Slido
                     </a>
                   ) : null}
+                  {/* Straight to the box on the talk's page, opened and ready to type. */}
+                  {live && features.comments && isInteractiveSession(live) ? (
+                    <Link
+                      href={`/session/${live.id}#comment-write`}
+                      className={buttonClass('primary', 'sm')}
+                    >
+                      Write a comment
+                    </Link>
+                  ) : null}
                   {onPortal && live?.qaEnabled && features.qa ? (
-                    <Link href={`/session/${live.id}#ask`} className={buttonClass('primary', 'sm')}>
+                    <Link
+                      href={`/session/${live.id}#question-write`}
+                      className={buttonClass('primary', 'sm')}
+                    >
                       Ask a question
                     </Link>
                   ) : null}
@@ -559,42 +566,26 @@ export async function RuledHome({
         </div>
       </section>
 
-      {/* 10. Closing: inverted banner, title and two actions in one row. */}
-      <section
-        aria-labelledby="closing"
-        className="mb-4 mt-8 flex flex-col gap-6 rounded-lg bg-ink p-8 text-canvas sm:p-12 lg:flex-row lg:items-center lg:justify-between"
-      >
-        <h2
-          id="closing"
-          className="font-display text-3xl font-medium leading-tight sm:text-display-lg"
+      {/* Closing: only when there is something to do, the event feedback. */}
+      {eventFeedbackOpen ? (
+        <section
+          aria-labelledby="closing"
+          className="mb-4 mt-8 flex flex-col gap-6 rounded-lg bg-ink p-8 text-canvas sm:p-12 lg:flex-row lg:items-center lg:justify-between"
         >
-          {eventFeedbackOpen ? 'Tell us how it went' : `See you in ${event.city || event.venue}`}
-        </h2>
-        <div className="flex flex-wrap gap-3">
-          {eventFeedbackOpen ? (
-            <Link
-              href={eventFeedbackHref}
-              className={buttonClass('primary', 'lg', 'whitespace-nowrap')}
-            >
-              Give feedback on the summit
-            </Link>
-          ) : features.leaderboard ? (
-            <Link href="/me" className={buttonClass('primary', 'lg', 'whitespace-nowrap')}>
-              Join the leaderboard
-            </Link>
-          ) : null}
-          <Link
-            href={`/agenda${linkSuffix}`}
-            className={buttonClass(
-              'secondary',
-              'lg',
-              'whitespace-nowrap border-canvas/30 text-canvas hover:border-canvas',
-            )}
+          <h2
+            id="closing"
+            className="font-display text-3xl font-medium leading-tight sm:text-display-lg"
           >
-            See the agenda
+            Tell us how it went
+          </h2>
+          <Link
+            href={eventFeedbackHref}
+            className={buttonClass('primary', 'lg', 'whitespace-nowrap')}
+          >
+            Give feedback on the summit
           </Link>
-        </div>
-      </section>
+        </section>
+      ) : null}
     </div>
   );
 }

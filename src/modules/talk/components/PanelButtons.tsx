@@ -30,6 +30,23 @@ export function PanelButtons({ panels }: { panels: Panel[] }) {
     tapped.current = null;
   }, [open]);
 
+  // Arriving with #comment-write or #question-write (the Home page's buttons)
+  // opens that panel, scrolls to it and puts the cursor in its box.
+  // Keyed on the ids, so a page refresh does not reopen a panel someone closed.
+  const ids = panels.map((p) => p.id).join(' ');
+  useEffect(() => {
+    const openFromHash = () => {
+      const id = window.location.hash.slice(1);
+      if (!ids.split(' ').includes(id)) return;
+      tapped.current = id;
+      setOpen((now) => new Set(now).add(id));
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'center' }));
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    return () => window.removeEventListener('hashchange', openFromHash);
+  }, [ids]);
+
   const toggle = (id: string) => {
     tapped.current = id;
     setOpen((now) => {
