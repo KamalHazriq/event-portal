@@ -1,12 +1,9 @@
-import { portalPollsAvailable, readBackupMode } from '@/modules/backup/server';
-import { pageNowParam } from '@/lib/test-clock-server';
+import { openPoll, portalPollsAvailable, readBackupMode } from '@/modules/backup/server';
 import Link from 'next/link';
 
 import type { EventConfig } from '@/lib/event-schema';
 import { isPlaceholderUrl, resourceHasSomethingReady } from '@/lib/placeholder';
-import { formatClock, formatShortDate, resolveEventNow } from '@/lib/time';
-import { announcement } from '@/modules/look/announce';
-import { buildAgenda, findNowAndNext } from '@/modules/schedule/logic';
+import { formatShortDate } from '@/lib/time';
 
 import { BottomTabs, type TabItem } from '../BottomTabs';
 import { SiteNav, type NavItem } from '../SiteNav';
@@ -54,38 +51,22 @@ export function slidoLink(config: EventConfig): string | null {
  * the page edges. On a phone the menu runs under the bar.
  */
 export async function RuledHeader({ config, mark }: { config: EventConfig; mark: string | null }) {
-  const now = resolveEventNow({
-    timezone: config.event.timezone,
-    overrideParam: await pageNowParam(null),
-  });
-  const line = announcement(findNowAndNext(buildAgenda(config), now), config.event, now.date, {
-    clock: formatClock,
-    shortDate: (d) => formatShortDate(d, config.event.timezone),
-  });
   const items = portalNavItems(config);
   const slido = slidoLink(config);
-  const portalPolls = config.features.polls && (await portalPollsAvailable().catch(() => false));
+  // The poll button only while a poll is actually open: with questions in the
+  // portal, "available" is true all day, which left the button up with no poll.
+  const portalPolls =
+    config.features.polls &&
+    (await portalPollsAvailable().catch(() => false)) &&
+    Boolean(await openPoll().catch(() => null));
 
   return (
     <>
-      <section aria-label="Today" className="border-b border-line text-sm">
-        {/* At most two lines on a phone, with the link always showing, so large text
-            never turns this strip into the whole first screen. */}
-        <p
-          className={`${RULED_CONTAINER} flex items-center justify-center gap-x-2 py-2.5 text-center text-ink`}
-        >
-          <span className="line-clamp-2 min-w-0 sm:line-clamp-none">
-            <strong className="font-semibold">{line.strong}</strong> <span>{line.text}</span>
-          </span>
-          <Link
-            href={line.link.href}
-            className="shrink-0 whitespace-nowrap font-semibold text-accent underline decoration-1 underline-offset-[3px]"
-          >
-            {line.link.label}
-          </Link>
-        </p>
-      </section>
-      <header className="sticky top-0 z-40 bg-canvas pt-3">
+      {/* On a phone the bar only carries the poll button (the bottom tabs have the
+          pages), so it shows only while a poll is open. Always on from laptop width. */}
+      <header
+        className={`sticky top-0 z-40 bg-canvas pt-3 ${portalPolls ? '' : 'hidden lg:block'}`}
+      >
         <div className={RULED_CONTAINER}>
           <div className="flex min-h-14 items-center gap-4 rounded-lg border border-line bg-surface py-2 pl-4 pr-2">
             {/* On a phone the logo mark stands alone, so the name is never cut to

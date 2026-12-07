@@ -71,7 +71,7 @@ test('Slido fails: the portal takes over Q&A and polls, then hands back', async 
   await phone.goto(`/qa/${SESSION}`);
   await expect(phone.getByRole('heading', { name: 'Questions are on Slido today' })).toBeVisible();
   await phone.goto(`/session/${SESSION}`);
-  await expect(phone.getByRole('link', { name: 'Ask a question' })).toHaveCount(0);
+  await expect(phone.getByRole('button', { name: 'Ask a question' })).toHaveCount(0);
 
   await admin.goto('/admin/polls');
   await admin.getByRole('button', { name: 'Slido is down, switch to the portal' }).click();
@@ -82,12 +82,17 @@ test('Slido fails: the portal takes over Q&A and polls, then hands back', async 
   const good = `Good question ${marker}`;
   const bad = `Rude question ${marker}`;
 
+  // Asked right on the session page: the box opens there, and the answer comes back there.
   await phone.goto(`/session/${SESSION}`);
-  await phone.getByRole('link', { name: 'Ask a question' }).click();
+  const ask = phone.locator('#ask');
   for (const text of [good, bad]) {
-    await phone.getByLabel('Your question').fill(text);
-    await phone.getByRole('button', { name: 'Ask', exact: true }).click();
-    await expect(phone.getByRole('status')).toContainText('once a moderator has approved it');
+    await ask.getByRole('button', { name: 'Ask a question' }).click();
+    await ask.getByLabel('Your question').fill(text);
+    await ask.getByRole('button', { name: 'Send question' }).click();
+    await expect(phone).toHaveURL(/\/session\/.*ask=1/);
+    await expect(phone.locator('#ask').getByRole('status')).toContainText(
+      'once a moderator has approved it',
+    );
   }
   // Nothing shows until approved.
   await expect(phone.getByText(good)).toHaveCount(0);

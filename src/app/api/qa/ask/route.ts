@@ -16,7 +16,11 @@ export async function POST(request: Request): Promise<Response> {
   const config = getEventConfig();
   const form = await request.formData().catch(() => null);
   const sessionId = plainText(form?.get('sessionId'), 64);
-  const page = `/qa/${encodeURIComponent(sessionId)}`;
+  // Asked from the session page: the answer goes back there, under "Ask a question".
+  const page =
+    form?.get('from') === 'session'
+      ? `/session/${encodeURIComponent(sessionId)}?ask=1`
+      : `/qa/${encodeURIComponent(sessionId)}`;
 
   const session = config.days.flatMap((d) => d.sessions).find((s) => s.id === sessionId);
   if (!form || !config.features.qa || !session?.qaEnabled || !(await readBackupMode())) {

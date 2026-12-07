@@ -254,7 +254,7 @@ export async function RuledHome({
               {nowAndNext.today ? 'See today’s agenda' : 'See the agenda'}
             </Link>
             {features.photoWall ? (
-              <Link href="/photos" className={buttonClass('inverse', 'lg', 'whitespace-nowrap')}>
+              <Link href="/photos" className={buttonClass('primary', 'lg', 'whitespace-nowrap')}>
                 Share a photo
               </Link>
             ) : null}
@@ -402,7 +402,7 @@ export async function RuledHome({
                     </a>
                   ) : null}
                   {onPortal && live?.qaEnabled && features.qa ? (
-                    <Link href={`/qa/${live.id}`} className={buttonClass('primary', 'sm')}>
+                    <Link href={`/session/${live.id}#ask`} className={buttonClass('primary', 'sm')}>
                       Ask a question
                     </Link>
                   ) : null}
