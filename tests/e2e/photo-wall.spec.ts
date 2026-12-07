@@ -91,7 +91,14 @@ async function runWall(admin: Page, browser: Browser): Promise<void> {
   await phone.goto('/photos');
   const card = phone.locator('li', { hasText: caption }).first();
   await card.getByRole('button', { name: /Like this photo, 0 so far/ }).click();
-  await expect(card.getByRole('button', { name: /Like this photo, 1 so far/ })).toBeDisabled();
+  const liked = card.getByRole('button', { name: /Liked this photo, 1 so far/ });
+  await expect(liked).toHaveAttribute('aria-pressed', 'true');
+  // A second tap takes the like back.
+  await liked.click();
+  await expect(card.getByRole('button', { name: /Like this photo, 0 so far/ })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
   await card.getByText(/^Comments \(0\)$/).click();
   const comment = `Great shot ${Math.random().toString(36).slice(2, 6)}`;
   await card.getByLabel('Add a comment').fill(comment);

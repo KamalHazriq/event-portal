@@ -863,6 +863,11 @@ export function createPrismaAdapter(
       }
     },
 
+    async unlike(photoId, deviceId) {
+      const { count } = await prisma.photoLike.deleteMany({ where: { photoId, deviceId } });
+      return count > 0;
+    },
+
     async likeCounts() {
       const rows = await prisma.photoLike.groupBy({ by: ['photoId'], _count: { _all: true } });
       return new Map(rows.map((r) => [r.photoId, r._count._all]));

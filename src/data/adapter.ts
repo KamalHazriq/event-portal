@@ -236,6 +236,8 @@ export interface PhotoRepository {
   remove(id: string): Promise<boolean>;
   /** One like per phone per photo. False when this phone had already liked it. */
   like(photoId: string, deviceId: string): Promise<boolean>;
+  /** Takes this phone's like back. False when it had not liked it. */
+  unlike(photoId: string, deviceId: string): Promise<boolean>;
   /** Likes per photo id, for the photos that have any. */
   likeCounts(): Promise<Map<string, number>>;
   /** The photos this phone has liked. */
