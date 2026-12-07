@@ -89,6 +89,22 @@ test('a shared photo waits for approval, then reaches the slideshow', async ({
   await admin.goto('/screen/photos');
   await expect(admin.locator('img[src^="/api/photos/"]')).toBeVisible();
 
+  // Opening a photo on the wall shows it over the page, not in a new tab, so
+  // the installed app (which has no back button of its own) is never stuck.
+  await phone.goto('/photos');
+  await phone.getByRole('link', { name: `Open the photo: ${caption}` }).click();
+  const viewer = phone.getByRole('dialog', { name: caption });
+  await expect(viewer.getByRole('img', { name: caption })).toBeVisible();
+  await expect(phone).toHaveURL(/\/photos/);
+  await viewer.getByRole('button', { name: 'Close the photo' }).click();
+  await expect(viewer).toBeHidden();
+  // The phone's back button closes it too, and stays on the wall.
+  await phone.getByRole('link', { name: `Open the photo: ${caption}` }).click();
+  await expect(viewer).toBeVisible();
+  await phone.goBack();
+  await expect(viewer).toBeHidden();
+  await expect(phone).toHaveURL(/\/photos/);
+
   const zip = await admin.request.get('/api/photos/zip');
   expect(zip.status()).toBe(200);
   expect(zip.headers()['content-type']).toBe('application/zip');

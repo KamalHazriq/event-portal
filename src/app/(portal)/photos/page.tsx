@@ -1,3 +1,4 @@
+import { PhotoOpen } from '@/modules/photos/components/PhotoOpen';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
@@ -106,12 +107,7 @@ export default async function PhotosPage({
                   id={`photo-${photo.id}`}
                   className="photo-card scroll-mt-20 overflow-hidden rounded-lg border border-line bg-surface"
                 >
-                  <a
-                    href={`/api/photos/${photo.id}`}
-                    target="_blank"
-                    rel="noopener"
-                    className="block"
-                  >
+                  <PhotoOpen photoId={photo.id} caption={photo.caption}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={`/api/photos/${photo.id}?size=thumb`}
@@ -119,7 +115,7 @@ export default async function PhotosPage({
                       loading="lazy"
                       className="aspect-[4/3] h-auto w-full object-cover"
                     />
-                  </a>
+                  </PhotoOpen>
                   <div className="space-y-2 p-2.5 sm:p-3">
                     <p className="line-clamp-2 text-sm text-ink">{photo.caption || ' '}</p>
                     <div className="flex flex-wrap items-center gap-2">
