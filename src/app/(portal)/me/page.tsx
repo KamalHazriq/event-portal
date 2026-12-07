@@ -187,12 +187,22 @@ export default async function MyPointsPage({
           </div>
           {/* Two equal buttons side by side on a phone, natural width from tablet up. */}
           <div className="grid grid-cols-2 gap-2 border-t border-line bg-muted p-3 sm:flex">
-            <Link href="/leaderboard" className={buttonClass('primary', 'md', 'w-full sm:w-auto')}>
-              See the leaderboard
+            <Link
+              href="/leaderboard"
+              aria-label="See the leaderboard"
+              className={buttonClass('primary', 'md', 'w-full sm:w-auto')}
+            >
+              <span className="sm:hidden">Leaderboard</span>
+              <span className="hidden sm:inline">See the leaderboard</span>
             </Link>
             <form action={leaveLeaderboard} className="contents sm:block">
-              <button type="submit" className={buttonClass('secondary', 'md', 'w-full sm:w-auto')}>
-                Not you? Sign out
+              <button
+                type="submit"
+                aria-label="Not you? Sign out"
+                className={buttonClass('secondary', 'md', 'w-full sm:w-auto')}
+              >
+                <span className="sm:hidden">Sign out</span>
+                <span className="hidden sm:inline">Not you? Sign out</span>
               </button>
             </form>
           </div>
