@@ -45,7 +45,46 @@ export const SCREEN_REACTION_WINDOW_MS = 12_000;
 
 export const MAX_COMMENT = 280;
 export const MAX_COMMENT_NAME = 60;
-export const MAX_COMMENTS_PER_DEVICE = 5;
+
+/**
+ * Quick starts above the comment box: tapping one fills in the opening words
+ * and the person finishes the sentence. Comments that start this way get a
+ * small tag on the big screen. Matched on the opening words, so typing them
+ * by hand counts too.
+ */
+export const COMMENT_STARTERS = [
+  {
+    kind: 'like',
+    label: 'I like the fact…',
+    text: 'I like the fact that ',
+    emoji: '👍',
+    name: 'I like',
+    match: /^\s*i like\b/i,
+  },
+  {
+    kind: 'wish',
+    label: 'I wish…',
+    text: 'I wish ',
+    emoji: '💭',
+    name: 'I wish',
+    match: /^\s*i wish\b/i,
+  },
+  {
+    kind: 'wonder',
+    label: 'I wonder…',
+    text: 'I wonder ',
+    emoji: '❓',
+    name: 'I wonder',
+    match: /^\s*i wonder\b/i,
+  },
+] as const;
+
+export type CommentStarter = (typeof COMMENT_STARTERS)[number];
+
+/** Which quick start a comment opens with, if any. */
+export function commentStarter(text: string): CommentStarter | null {
+  return COMMENT_STARTERS.find((s) => s.match.test(text)) ?? null;
+}
 /** How many comments the projector shows at once. */
 export const SCREEN_COMMENTS = 5;
 
@@ -81,16 +120,21 @@ export const COMMENT_KEYS = {
   screenReactions: 'reactions.onScreen',
 } as const;
 
-export type CommentProblem = 'empty' | 'too-long' | 'too-many';
+export type CommentProblem = 'empty' | 'too-long';
 
+/**
+ * No limit on how many comments a phone posts on a talk: each is small, and
+ * the rate limit (LIMITS.comment) stops anyone flooding the wall. A comment
+ * that is only a quick start ("I wish ") with nothing after it is empty.
+ */
 export function validateComment(input: {
   text: string;
-  alreadyPosted: number;
 }): { ok: true } | { ok: false; problem: CommentProblem } {
-  const length = input.text.trim().length;
-  if (length === 0) return { ok: false, problem: 'empty' };
-  if (length > MAX_COMMENT) return { ok: false, problem: 'too-long' };
-  if (input.alreadyPosted >= MAX_COMMENTS_PER_DEVICE) return { ok: false, problem: 'too-many' };
+  const text = input.text.trim();
+  const starter = commentStarter(text);
+  const rest = starter ? text.replace(starter.text.trim(), '').trim() : text;
+  if (text.length === 0 || rest.length === 0) return { ok: false, problem: 'empty' };
+  if (text.length > MAX_COMMENT) return { ok: false, problem: 'too-long' };
   return { ok: true };
 }
 
@@ -103,12 +147,8 @@ export const COMMENT_MESSAGES: Record<string, { text: string; good: boolean }> =
   liked: { text: 'Liked.', good: true },
   who: { text: 'Please choose your name first, so your comment carries your name.', good: false },
   already: { text: 'You already liked that one.', good: true },
-  empty: { text: 'Type your comment first.', good: false },
+  empty: { text: 'Finish your sentence first.', good: false },
   'too-long': { text: `Please keep it under ${MAX_COMMENT} characters.`, good: false },
-  'too-many': {
-    text: `You have posted ${MAX_COMMENTS_PER_DEVICE} comments on this talk, which is the limit.`,
-    good: false,
-  },
   'slow-down': { text: 'Please wait a moment, then try again.', good: false },
   gone: { text: 'That comment is no longer shown.', good: false },
   closed: { text: 'Comments are not open.', good: false },

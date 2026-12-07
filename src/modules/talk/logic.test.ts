@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  commentStarter,
+  COMMENT_STARTERS,
   isInteractiveSession,
   isReactionKind,
   MAX_COMMENT,
-  MAX_COMMENTS_PER_DEVICE,
   publicComments,
   reactionEmoji,
   reactionsOpen,
@@ -32,18 +33,27 @@ describe('reactions', () => {
 
 describe('comments', () => {
   it('refuses empty, too long, and too many', () => {
-    expect(validateComment({ text: '  ', alreadyPosted: 0 })).toEqual({
+    expect(validateComment({ text: '  ' })).toEqual({
       ok: false,
       problem: 'empty',
     });
-    expect(validateComment({ text: 'x'.repeat(MAX_COMMENT + 1), alreadyPosted: 0 })).toEqual({
+    expect(validateComment({ text: 'x'.repeat(MAX_COMMENT + 1) })).toEqual({
       ok: false,
       problem: 'too-long',
     });
-    expect(validateComment({ text: 'Great talk', alreadyPosted: MAX_COMMENTS_PER_DEVICE })).toEqual(
-      { ok: false, problem: 'too-many' },
-    );
-    expect(validateComment({ text: 'Great talk', alreadyPosted: 0 })).toEqual({ ok: true });
+    expect(validateComment({ text: 'Great talk' })).toEqual({ ok: true });
+  });
+
+  it('knows the quick starts, and a bare one is not a comment yet', () => {
+    expect(commentStarter('I like the fact that it was short')?.kind).toBe('like');
+    expect(commentStarter('i wish we had more time')?.kind).toBe('wish');
+    expect(commentStarter('I wonder how this scales')?.kind).toBe('wonder');
+    expect(commentStarter('Great talk')).toBeNull();
+    expect(commentStarter('I wished for more')).toBeNull();
+    for (const s of COMMENT_STARTERS) {
+      expect(validateComment({ text: s.text })).toEqual({ ok: false, problem: 'empty' });
+      expect(validateComment({ text: `${s.text}it worked` })).toEqual({ ok: true });
+    }
   });
 
   it('shows approved only, most liked first, then oldest', () => {

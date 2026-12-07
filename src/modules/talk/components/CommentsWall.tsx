@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { CommentStarters } from './CommentStarters';
 import { LikeButton } from './LikeButton';
 
 import type { Comment } from '@/data/types';
@@ -116,6 +117,7 @@ export function CommentsWall({
         <label htmlFor="comment-text" className="block text-sm font-semibold text-ink">
           Your comment
         </label>
+        <CommentStarters target="comment-text" />
         <textarea
           id="comment-text"
           name="text"
@@ -126,7 +128,7 @@ export function CommentsWall({
           className={fieldClass('block w-full p-3')}
         />
         <p id="comment-hint" className="text-xs text-ink-soft">
-          Up to {MAX_COMMENT} characters.
+          Tap a start and finish the sentence, or write your own. Up to {MAX_COMMENT} characters.
         </p>
         <button type="submit" className={buttonClass('primary', 'lg')}>
           Post comment
