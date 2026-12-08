@@ -6,6 +6,7 @@ import { getEventConfig } from '@/lib/config';
 import { looksUnconfirmed } from '@/lib/placeholder';
 import { DressGallery } from '@/modules/info/DressGallery';
 import { infoActions, infoText, type InfoAction } from '@/modules/info/links';
+import { PageHero } from '@/components/PageHero';
 
 export const dynamic = 'force-dynamic';
 
@@ -87,7 +88,7 @@ export default function InfoPage() {
 
   return (
     <div className="space-y-10">
-      <h1 className="text-2xl font-bold text-ink">{info.title}</h1>
+      <PageHero title={info.title} icon="map" />
       {/* Jump to a section, like the tabs along the top of a conference app. */}
       <nav
         aria-label="Sections"

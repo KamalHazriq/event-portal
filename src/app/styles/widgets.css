@@ -278,7 +278,7 @@ html.reveal-on [data-reveal]:not(.is-shown) {
 }
 @media (min-width: 1024px) {
   /* With no banner above it, the hero pulls up under the bar and makes room for it. */
-  .portal-banners:empty + div > .hero-bleed {
+  .portal-banners:empty + * > .hero-bleed {
     margin-top: calc(-3rem - var(--float-header-h));
     padding-top: var(--float-header-h);
   }
@@ -384,4 +384,104 @@ html.reveal-on [data-reveal]:not(.is-shown) {
 /* The floating bar: rounder than the cards, in every style. */
 .float-bar {
   border-radius: 1.1rem;
+}
+
+/* -- The bottom tab bar: the gold dot under the page you are on pops in. */
+.tab-dot {
+  transition:
+    transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 0.2s ease;
+}
+
+/* -- The agenda as a timeline: a gold line down the side, a dot for each
+ *    session. Finished dots go grey, the live one glows. */
+.agenda-timeline {
+  position: relative;
+  --tl-x: 0.45rem;
+}
+.agenda-timeline > li {
+  padding-left: 1.6rem;
+}
+.agenda-timeline::before {
+  content: '';
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: var(--tl-x);
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #e2a93b, rgb(226 169 59 / 25%));
+  border-radius: 2px;
+}
+.agenda-timeline > li::before {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  left: var(--tl-x);
+  width: 0.8rem;
+  height: 0.8rem;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #e2a93b;
+  border: 2px solid var(--color-canvas, #fff);
+  z-index: 1;
+}
+.agenda-timeline > li[data-status='past']::before {
+  background: var(--color-line, #ccc);
+}
+.agenda-timeline > li[data-status='live']::before {
+  width: 1rem;
+  height: 1rem;
+  background: #f7d57a;
+  box-shadow: 0 0 0 4px rgb(226 169 59 / 30%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .agenda-timeline > li[data-status='live']::before {
+    animation: tl-glow 1.8s ease-in-out infinite;
+  }
+  .day-progress {
+    animation: day-grow 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    transform-origin: left;
+  }
+}
+@keyframes tl-glow {
+  50% {
+    box-shadow: 0 0 0 9px rgb(226 169 59 / 0%);
+  }
+}
+@keyframes day-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (min-width: 1024px) {
+  /* The line runs between the time and the card. */
+  .agenda-timeline {
+    --tl-x: calc(9rem + 0.625rem);
+  }
+  .agenda-timeline > li {
+    padding-left: 0;
+  }
+}
+
+/* -- The leaderboard podium: the blocks rise up, the faces pop in on top. */
+@media (prefers-reduced-motion: no-preference) {
+  .podium-block {
+    transform-origin: bottom;
+    animation: podium-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .podium-pop {
+    animation: podium-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+}
+@keyframes podium-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes podium-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
 }

@@ -19,6 +19,7 @@ import {
 } from '@/modules/points/logic';
 import { attendanceRules, loadScoreboard } from '@/modules/points/server';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,13 +72,10 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
 
   return (
     <div className="space-y-5">
-      <header>
-        <h1 className="text-2xl font-bold text-ink">Points</h1>
-        <p className="mt-1 text-ink-soft">
-          Where each person&apos;s points come from. They update by themselves; the secretariat are
-          left out.
-        </p>
-      </header>
+      <AdminPageHeader title="Points">
+        Where each person&apos;s points come from. They update by themselves; the secretariat are
+        left out.
+      </AdminPageHeader>
 
       <section id="bonus" aria-labelledby="bonus-h" className={cardClass('scroll-mt-24')}>
         <h2 id="bonus-h" className="text-lg font-bold text-ink">

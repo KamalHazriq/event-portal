@@ -8,6 +8,7 @@ import { slidoMessage } from '@/modules/reports/messages';
 import { localDateTime } from '@/modules/reports/logic';
 import { slidoHighlights } from '@/modules/reports/slido';
 import { buttonClass, cardClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,12 +41,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold text-ink">Reports</h1>
-        <p className="mt-1 text-ink-soft">
-          The whole event in one Excel file, plus a summary to print. Always up to date.
-        </p>
-      </div>
+      <AdminPageHeader title="Reports">
+        The whole event in one Excel file, plus a summary to print. Always up to date.
+      </AdminPageHeader>
 
       <section className={cardClass()}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Download</h2>

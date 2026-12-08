@@ -30,7 +30,10 @@ export function SessionCard({
   const starrable = !quiet && session.type !== 'meal';
 
   return (
-    <li className="relative lg:grid lg:grid-cols-[9rem_1fr] lg:items-stretch lg:gap-5">
+    <li
+      data-status={status}
+      className="relative lg:grid lg:grid-cols-[9rem_1fr] lg:items-stretch lg:gap-5"
+    >
       {/* On a laptop the time stands on the left, the session on the right. */}
       <div className="hidden pt-4 text-right lg:block">
         <p className="font-mono text-base font-bold tabular-nums text-ink">
@@ -116,7 +119,8 @@ export function SessionList({
   }
 
   return (
-    <ul className="stagger space-y-2 lg:space-y-3">
+    // A timeline: a gold line down the side, a dot for each session, the live one glowing.
+    <ul className="agenda-timeline stagger space-y-2 lg:space-y-3">
       {sessions.map((session) => (
         <SessionCard
           key={session.id}

@@ -19,6 +19,7 @@ import {
   RIDDLE_PACKS,
 } from '@/modules/loop/logic';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,13 +50,10 @@ export default async function ScreensaverPage({
 
   return (
     <div className="max-w-4xl space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-ink">Screensaver</h1>
-        <p className="mt-1 text-ink-soft">
-          Riddles, facts and a welcome that take turns on the projector during breaks. Show it from
-          Stage control.
-        </p>
-      </header>
+      <AdminPageHeader title="Screensaver">
+        Riddles, facts and a welcome that take turns on the projector during breaks. Show it from
+        Stage control.
+      </AdminPageHeader>
 
       <p className="rounded-lg border border-line bg-muted p-3 text-sm text-ink-soft">
         During the programme, reveal answers, move between cards or pick a riddle from{' '}

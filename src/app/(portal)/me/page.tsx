@@ -27,6 +27,7 @@ import { readBackupMode } from '@/modules/backup/server';
 import { PointsTips } from '@/modules/points/components/PointsTips';
 import { tipsFor } from '@/modules/points/tips-server';
 import { pageNowParam } from '@/lib/test-clock-server';
+import { PageHero } from '@/components/PageHero';
 
 export const dynamic = 'force-dynamic';
 
@@ -145,10 +146,7 @@ export default async function MyPointsPage({
 
   return (
     <div className="space-y-6">
-      <header>
-        <p className="eyebrow">Leaderboard</p>
-        <h1 className="mt-1 text-2xl font-bold text-ink">My points</h1>
-      </header>
+      <PageHero eyebrow="Leaderboard" title="My points" icon="medal" />
 
       {message ? (
         <p

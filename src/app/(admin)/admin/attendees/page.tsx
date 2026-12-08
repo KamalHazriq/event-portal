@@ -11,6 +11,7 @@ import { ASK_FIRST_KEY } from '@/modules/identity/logic';
 import { readSecretariatList } from '@/modules/attendees/secretariat';
 import { AttendeeTable, type AttendeeRow } from '@/modules/attendees/components/AttendeeTable';
 import { buttonClass, capsLabelClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -96,13 +97,10 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold text-ink">Attendees</h1>
-        <p className="mt-1 text-ink-soft">
-          Upload the list from Excel or CSV, download it, add someone by hand, or tap a name to edit
-          it. Uploading again updates people by staff number.
-        </p>
-      </div>
+      <AdminPageHeader title="Attendees">
+        Upload the list from Excel or CSV, download it, add someone by hand, or tap a name to edit
+        it. Uploading again updates people by staff number.
+      </AdminPageHeader>
 
       {message ? (
         <div

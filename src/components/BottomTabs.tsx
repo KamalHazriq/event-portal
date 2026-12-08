@@ -31,7 +31,7 @@ export function BottomTabs({ items }: { items: TabItem[] }) {
               <Link
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex h-full min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-label font-semibold no-underline ${
+                className={`relative flex h-full min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-label font-semibold no-underline ${
                   active ? 'text-primary' : 'text-ink-soft hover:text-ink'
                 }`}
               >
@@ -39,6 +39,11 @@ export function BottomTabs({ items }: { items: TabItem[] }) {
                 <span className="line-clamp-2 max-w-full text-center leading-tight">
                   {item.label}
                 </span>
+                {/* A small gold dot under the page you are on. */}
+                <span
+                  aria-hidden="true"
+                  className={`tab-dot absolute bottom-1 size-1.5 rounded-full bg-[#E2A93B] ${active ? 'opacity-100' : 'scale-0 opacity-0'}`}
+                />
               </Link>
             </li>
           );

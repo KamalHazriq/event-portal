@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { expect, test, type Page } from '@playwright/test';
@@ -35,14 +36,17 @@ test('the server refuses something that is not a photo', async ({ request }) => 
   expect((await response.json()).problem).toBe('not-a-photo');
 });
 
-test('a photo needs a caption before it can be shared', async ({ browser }, testInfo) => {
+test('a photo goes up without a caption', async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'one run is enough');
   const phone = await browser.newPage({ viewport: { width: 375, height: 812 } });
   await phone.goto('/photos');
   await phone.locator('input[type=file]').setInputFiles(PHOTO);
   await expect(phone.getByRole('img', { name: 'Photo 1 you chose' })).toBeVisible();
+  await expect(phone.getByLabel(/Caption/)).toHaveCount(0);
   await phone.getByRole('button', { name: 'Share this photo' }).click();
-  await expect(phone.locator('p[role=alert]')).toContainText('needs a caption');
+  await expect(phone.getByText(/Sent, waiting for approval|On the wall/).first()).toBeVisible({
+    timeout: 20_000,
+  });
   await phone.close();
 });
 
@@ -60,13 +64,16 @@ test('a shared photo waits for approval, then reaches the slideshow', async ({
   const caption = `E2E photo ${Math.random().toString(36).slice(2, 8)}`;
   const phone = await browser.newPage({ viewport: { width: 375, height: 812 } });
   await phone.goto('/photos');
-  // One photo: choose it, see it, caption it, then share.
-  await phone.locator('input[type=file]').setInputFiles(PHOTO);
-  await expect(phone.getByRole('img', { name: 'Photo 1 you chose' })).toBeVisible();
-  await phone.getByLabel(/Caption/).fill(caption);
-  await phone.getByRole('button', { name: 'Share this photo' }).click();
-  await expect(phone.getByText('Sent, waiting for approval')).toBeVisible({ timeout: 20_000 });
-  await expect(phone.getByText(/1 photo shared from this device/)).toBeVisible();
+  // The phone has no caption box; send one through the API so this photo can be found.
+  const bytes = readFileSync(PHOTO);
+  const sent = await phone.request.post('/api/photos', {
+    multipart: {
+      image: { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: bytes },
+      thumbnail: { name: 'thumb.jpg', mimeType: 'image/jpeg', buffer: bytes },
+      caption,
+    },
+  });
+  expect(sent.status()).toBe(200);
 
   const admin = await browser.newPage();
   await signIn(admin);

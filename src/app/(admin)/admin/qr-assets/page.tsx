@@ -7,6 +7,7 @@ import { getEventConfig } from '@/lib/config';
 import { eventPass, passLink } from '@/lib/event-pass-server';
 import { QrDownload } from '@/modules/check-in/components/QrDownload';
 import { cardClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,12 +40,9 @@ export default async function QrAssetsPage() {
   return (
     <div className="space-y-5">
       <div className="space-y-5 print:hidden">
-        <header>
-          <h1 className="text-2xl font-bold text-ink">QR assets</h1>
-          <p className="mt-1 text-ink-soft">
-            Everything that points people at the portal. One address, one code, everywhere.
-          </p>
-        </header>
+        <AdminPageHeader title="QR assets">
+          Everything that points people at the portal. One address, one code, everywhere.
+        </AdminPageHeader>
 
         {isPlaceholder ? (
           <p className="rounded-lg border-2 border-warning bg-warning/10 p-3 font-semibold text-ink">

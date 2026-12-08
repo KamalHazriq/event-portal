@@ -31,6 +31,7 @@ import { TEST_PLAN } from '@/modules/checklist/steps';
 import { ClearAllButPhotos } from '@/modules/checklist/components/ClearAllButPhotos';
 import { FormPending } from '@/components/FormPending';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -85,14 +86,11 @@ export default async function ChecklistPage({ searchParams }: { searchParams: Se
 
   return (
     <div className="max-w-4xl space-y-10">
-      <header>
-        <h1 className="text-3xl font-bold text-ink">Test plan</h1>
-        <p className="mt-2 text-lg text-ink-soft">
-          Everything to check from the first login to the last report, once as an attendee and once
-          as the secretariat. Tick each step as you go: the ticks are kept on this device only.
-          Print it with Ctrl and P.
-        </p>
-      </header>
+      <AdminPageHeader title="Test plan">
+        Everything to check from the first login to the last report, once as an attendee and once as
+        the secretariat. Tick each step as you go: the ticks are kept on this device only. Print it
+        with Ctrl and P.
+      </AdminPageHeader>
 
       <section aria-labelledby="ready-h" className={cardClass('print:hidden')}>
         <h2 id="ready-h" className="text-xl font-bold text-ink">

@@ -26,6 +26,8 @@ import {
 import { localClock } from '@/modules/reports/logic';
 import { buildAgenda, findNowAndNext } from '@/modules/schedule/logic';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { StatusChip } from '@/components/ui/StatusChip';
 
 export const dynamic = 'force-dynamic';
 
@@ -90,13 +92,10 @@ export default async function QaQueuePage({ searchParams }: { searchParams: Sear
     <div className="space-y-5">
       <AutoRefresh intervalMs={5_000} />
 
-      <div>
-        <h1 className="text-2xl font-bold text-ink">Q&A queue</h1>
-        <p className="mt-1 text-ink-soft">
-          The portal&apos;s own Q&A, for when Slido is unavailable. Questions stay hidden until
-          someone approves them.
-        </p>
-      </div>
+      <AdminPageHeader title="Q&A queue">
+        The portal&apos;s own Q&A, for when Slido is unavailable. Questions stay hidden until
+        someone approves them.
+      </AdminPageHeader>
 
       <BackupSwitch on={backupOn} primary={questionsChannel()} />
 
@@ -212,8 +211,14 @@ export default async function QaQueuePage({ searchParams }: { searchParams: Sear
                   </div>
                   <p className="mt-1 text-sm text-ink-soft">
                     {q.name || 'Anonymous'}, {localClock(q.createdAt, config.event.timezone)}.{' '}
-                    {QUESTION_STATUS_LABEL[q.status]}
-                    {q.pinned ? ', pinned' : ''}
+                    <StatusChip
+                      tone={
+                        q.status === 'approved' ? 'live' : q.status === 'pending' ? 'wait' : 'off'
+                      }
+                    >
+                      {QUESTION_STATUS_LABEL[q.status]}
+                      {q.pinned ? ', pinned' : ''}
+                    </StatusChip>
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {q.status !== 'approved' ? act(q.id, 'approve', 'Approve', true) : null}

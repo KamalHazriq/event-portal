@@ -46,6 +46,7 @@ import { resolveEventNow } from '@/lib/time';
 import { DEFAULT_DURATION, DURATION_CHOICES } from '@/modules/announce/logic';
 import { FormPending } from '@/components/FormPending';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -170,16 +171,13 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-ink">Announcements</h1>
-        <p className="mt-1 text-ink-soft">
-          A short message at the top of every attendee page. Tick the box to also alert the{' '}
-          <strong className="text-ink">
-            {phones} {phones === 1 ? 'phone' : 'phones'}
-          </strong>{' '}
-          with event alerts on.
-        </p>
-      </header>
+      <AdminPageHeader title="Announcements">
+        A short message at the top of every attendee page. Tick the box to also alert the{' '}
+        <strong className="text-ink">
+          {phones} {phones === 1 ? 'phone' : 'phones'}
+        </strong>{' '}
+        with event alerts on.
+      </AdminPageHeader>
 
       {live ? (
         <section

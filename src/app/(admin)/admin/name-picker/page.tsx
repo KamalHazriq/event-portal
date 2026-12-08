@@ -17,6 +17,7 @@ import {
   PICKER_KEY,
 } from '@/modules/name-picker/logic';
 import { buttonClass, cardClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,16 +45,13 @@ export default async function NamePickerPage() {
 
   return (
     <div className="max-w-3xl space-y-5">
-      <header>
-        <h1 className="text-2xl font-bold text-ink">Name picker</h1>
-        <p className="mt-1 text-ink-soft">
-          Picks people at random to speak or come up. It never uses up anyone&apos;s{' '}
-          <Link href="/admin/lucky-draw" className="font-semibold text-primary">
-            Lucky draw
-          </Link>{' '}
-          chance.
-        </p>
-      </header>
+      <AdminPageHeader title="Name picker">
+        Picks people at random to speak or come up. It never uses up anyone&apos;s{' '}
+        <Link href="/admin/lucky-draw" className="font-semibold text-primary">
+          Lucky draw
+        </Link>{' '}
+        chance.
+      </AdminPageHeader>
 
       {latest ? (
         <section className="rounded-xl border-2 border-success bg-surface p-4">

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { getEventConfig } from '@/lib/config';
 import { isPlaceholderUrl, resourceHasSomethingReady } from '@/lib/placeholder';
 import { buttonClass, cardClass } from '@/components/ui/classes';
+import { PageHero } from '@/components/PageHero';
 
 export const metadata: Metadata = { title: 'Resources' };
 
@@ -25,10 +26,7 @@ export default function ResourcesPage() {
 
   return (
     <div className="space-y-4">
-      <header>
-        <h1 className="text-2xl font-bold text-ink">Resources</h1>
-        <p className="mt-1 text-ink-soft">Slides and files from the summit.</p>
-      </header>
+      <PageHero title="Resources" icon="folder" sub="Slides and files from the summit." />
 
       {config.resources.length === 0 ? (
         <p className={cardClass('text-ink-soft')}>

@@ -7,6 +7,7 @@ import { ADMIN_GROUPS, findGroup, hiddenAdminPages } from '@/components/admin-pa
 import { getEventConfig } from '@/lib/config';
 import { Icon } from '@/components/icons';
 import { requireAdmin } from '@/lib/admin-guard';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,10 +39,7 @@ export default async function AdminGroupPage({ params }: Props) {
 
   return (
     <div className="max-w-5xl space-y-6">
-      <header>
-        <h1 className="text-3xl font-bold text-ink">{group.name}</h1>
-        <p className="mt-2 text-lg text-ink-soft">{INTRO[group.slug] ?? ''}</p>
-      </header>
+      <AdminPageHeader title={group.name}>{INTRO[group.slug] ?? ''}</AdminPageHeader>
       <ul className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {group.pages
           .filter((page) => !hidden.includes(page.href))

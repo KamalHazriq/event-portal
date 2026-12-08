@@ -16,6 +16,7 @@ import {
 } from '@/modules/feedback/logic';
 import { readFormSettings } from '@/modules/feedback/settings';
 import { cardClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -76,14 +77,13 @@ export default async function FeedbackDetailPage({ params }: PageProps) {
         <BackLink href="/admin/feedback">All feedback</BackLink>
       </nav>
 
-      <header>
-        <h1 className="text-2xl font-bold leading-tight text-ink">{form.title}</h1>
-        <p className="mt-1 text-ink-soft">{form.context}</p>
-        <p className="mt-1 text-sm text-ink-soft">
+      <AdminPageHeader title={form.title}>
+        <p>{form.context}</p>
+        <p className="mt-1">
           Every answer carries the name the person signed in with
           {settings.open ? '' : ', closed to new answers'}
         </p>
-      </header>
+      </AdminPageHeader>
 
       <section className={cardClass()}>
         <p className="text-4xl font-bold tabular-nums leading-none text-ink">{summary.responses}</p>

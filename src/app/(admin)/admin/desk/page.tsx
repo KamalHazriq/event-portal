@@ -14,6 +14,7 @@ import { addPersonToList } from '@/modules/check-in/add-person';
 import { UndoAllButton } from '@/modules/check-in/components/UndoAllButton';
 import { arrivalRate, checkInDays, resolveCheckInDay } from '@/modules/check-in/logic';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,12 +48,9 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
 
   return (
     <div className="space-y-4">
-      <header>
-        <h1 className="text-2xl font-bold text-ink">Registration desk</h1>
-        <p className="mt-1 text-ink-soft">
-          Checking people in for {day.label}, {formatShortDate(day.date, config.event.timezone)}
-        </p>
-      </header>
+      <AdminPageHeader title="Registration desk">
+        Checking people in for {day.label}, {formatShortDate(day.date, config.event.timezone)}
+      </AdminPageHeader>
 
       {days.length > 1 ? (
         <nav aria-label="Choose a day">

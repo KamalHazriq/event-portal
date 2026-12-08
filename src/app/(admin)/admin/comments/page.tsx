@@ -26,6 +26,8 @@ import {
 } from '@/modules/talk/logic';
 import { setCommentApproval } from '@/modules/talk/actions';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { ShowMoreList } from '@/components/ShowMoreList';
 
 export const dynamic = 'force-dynamic';
 
@@ -97,13 +99,10 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
     <div className="space-y-5">
       <AutoRefresh intervalMs={5_000} />
 
-      <div>
-        <h1 className="text-2xl font-bold text-ink">Comments and reactions</h1>
-        <p className="mt-1 text-ink-soft">
-          Every talk&apos;s comments in one list. With approval on, each waits here first; with it
-          off, they go straight up and you can hide any.
-        </p>
-      </div>
+      <AdminPageHeader title="Comments and reactions">
+        Every talk&apos;s comments in one list. With approval on, each waits here first; with it
+        off, they go straight up and you can hide any.
+      </AdminPageHeader>
 
       {!session ? (
         <p className={cardClass('text-ink-soft')}>The agenda has no sessions.</p>
@@ -213,7 +212,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
               {shown.length === 0 ? (
                 <p className={cardClass('text-ink-soft')}>Nothing here.</p>
               ) : (
-                <ul className="space-y-2">
+                <ShowMoreList className="space-y-2" step={30} noun="more">
                   {shown.map((c) => (
                     <li key={c.id} className={cardClass()}>
                       <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
@@ -232,7 +231,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
                       </div>
                     </li>
                   ))}
-                </ul>
+                </ShowMoreList>
               )}
             </>
           ) : null}

@@ -18,6 +18,7 @@ import { sessionTypeLabel } from '@/modules/schedule/logic';
 import { SpeakerPicker } from '@/modules/content/components/SpeakerPicker';
 import { FormPending } from '@/components/FormPending';
 import { buttonClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,13 +73,10 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
 
   return (
     <div className="space-y-8">
-      <header>
-        <h1 className="text-2xl font-bold text-ink">Agenda</h1>
-        <p className="mt-1 text-ink-soft">
-          Edit, hide or add sessions. Changes show on phones and the big screen within seconds.
-          Times are 24 hour (14:30).
-        </p>
-      </header>
+      <AdminPageHeader title="Agenda">
+        Edit, hide or add sessions. Changes show on phones and the big screen within seconds. Times
+        are 24 hour (14:30).
+      </AdminPageHeader>
 
       {params.saved ? (
         <p

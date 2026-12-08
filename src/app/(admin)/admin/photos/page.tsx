@@ -26,6 +26,7 @@ import {
 import { localClock } from '@/modules/reports/logic';
 import { SCREEN_KEYS } from '@/modules/big-screen/logic';
 import { buttonClass, cardClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,19 +74,16 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
       {/* New photos arrive while the desk is watching this page. */}
       <AutoRefresh intervalMs={20_000} enabled={status === 'pending'} />
 
-      <div>
-        <h1 className="text-2xl font-bold text-ink">Photo wall</h1>
-        <p className="mt-1 text-ink-soft">
-          {moderated
-            ? 'Every photo waits here until someone approves it. Approved photos play on the big screen.'
-            : 'Approval is off: new photos go straight onto the big screen. Hide one by rejecting it.'}{' '}
-          Attendees share them at{' '}
-          <Link href="/photos" className="font-semibold text-primary">
-            /photos
-          </Link>
-          , as many as they like.
-        </p>
-      </div>
+      <AdminPageHeader title="Photo wall">
+        {moderated
+          ? 'Every photo waits here until someone approves it. Approved photos play on the big screen.'
+          : 'Approval is off: new photos go straight onto the big screen. Hide one by rejecting it.'}{' '}
+        Attendees share them at{' '}
+        <Link href="/photos" className="font-semibold text-primary">
+          /photos
+        </Link>
+        , as many as they like.
+      </AdminPageHeader>
 
       <form
         action={setPhotoModeration}
