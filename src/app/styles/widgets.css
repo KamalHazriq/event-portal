@@ -202,6 +202,16 @@ html.reveal-on [data-reveal]:not(.is-shown) {
 [data-theme='light'] .badge-rose {
   color: #c02c52;
 }
+/* Inside a dark band on a light page (Who's here), the bright colours again. */
+[data-theme='light'] [data-theme='dark'] .num-gold {
+  background-image: linear-gradient(180deg, #f7d57a 0%, #e2a93b 100%);
+}
+[data-theme='light'] [data-theme='dark'] .badge-gold {
+  color: #f2c14e;
+}
+[data-theme='light'] [data-theme='dark'] .badge-rose {
+  color: #f0567a;
+}
 .fact-card {
   border-color: rgba(226, 169, 59, 0.4);
   background: rgba(226, 169, 59, 0.08);

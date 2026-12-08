@@ -27,7 +27,6 @@ import { InstallApp } from '@/components/InstallApp';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { getData } from '@/data';
 import type { EventConfig } from '@/lib/event-schema';
-import { logoFor } from '@/lib/theme';
 import { formatClock, formatLongDate, formatShortDate, type EventNow } from '@/lib/time';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { openPoll, readBackupMode } from '@/modules/backup/server';
@@ -107,7 +106,7 @@ export async function RuledHome({
 
   const dates = `${formatShortDate(event.startDate, tz)} to ${formatShortDate(event.endDate, tz)}`;
   const fact = factFor(now.date, now.minutes);
-  // "Power Summit" in gold, the year in white.
+  // "Power Summit" and the year, all in gold; the year on its own line.
   const titleParts = /^(.*?)\s+(\d{4})$/.exec(event.name.trim());
   const titleMain = titleParts?.[1] ?? event.name;
   const titleYear = titleParts?.[2] ?? '';
@@ -208,8 +207,8 @@ export async function RuledHome({
             <span className="text-gold">{titleMain}</span>
             {titleYear ? (
               <>
-                {' '}
-                <span className="text-white">{titleYear}</span>
+                <br />
+                <span className="text-gold">{titleYear}</span>
               </>
             ) : null}
           </h1>
@@ -218,18 +217,6 @@ export async function RuledHome({
               {event.tagline}
             </p>
           ) : null}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={logoFor(branding, 'dark')}
-            // Hidden on phones: lazy, so phones never download it.
-            loading="lazy"
-            decoding="async"
-            alt=""
-            width={1000}
-            height={318}
-            // Before the event only: during it the header already carries the mark.
-            className={`hidden h-auto ${beforeEvent ? 'mt-10 w-56 sm:block lg:absolute lg:bottom-24 lg:right-6 lg:mt-0 lg:w-[300px]' : ''}`}
-          />
         </div>
       </section>
 
@@ -396,7 +383,7 @@ export async function RuledHome({
           <span className="min-w-0 grow">
             <span className="block font-semibold text-ink">Venue info</span>
             <span className="block truncate text-sm text-ink-soft">
-              Wi-Fi, dress code, surau, floor plan and Q&amp;A
+              Dress code, nearest mosque, safety and check in
             </span>
           </span>
           <Icon name="arrow" className="size-5 shrink-0 text-ink-soft" />
@@ -438,7 +425,18 @@ export async function RuledHome({
 
       {/* 5. Who's here: by the numbers, by role and by department. */}
       {who && who.total > 0 ? (
-        <section aria-labelledby="who-h" data-reveal className={SECTION}>
+        <section
+          aria-labelledby="who-h"
+          data-reveal
+          // A blue band, so Home is not all white or all black: the dark colours
+          // inside, whatever the theme.
+          data-theme="dark"
+          className={`${SECTION} rounded-3xl p-5 text-ink sm:p-8`}
+          style={{
+            backgroundColor: branding.brand.navy,
+            backgroundImage: `radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 60%, transparent) 0%, transparent 65%)`,
+          }}
+        >
           <h2 id="who-h" className={`${H2} flex items-center gap-3`}>
             <SectionIcon name="users" tone="blue" />
             Who&apos;s here
@@ -453,7 +451,7 @@ export async function RuledHome({
             ].map((s) => (
               <li
                 key={s.label}
-                className="flex flex-col items-center rounded-2xl border border-line bg-surface p-4 text-center"
+                className="flex flex-col items-center rounded-2xl border border-white/15 bg-white/[.06] p-4 text-center"
               >
                 <span
                   aria-hidden="true"
@@ -470,7 +468,7 @@ export async function RuledHome({
           </ul>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <div data-reveal className={cardClass('p-5')}>
+            <div data-reveal className="rounded-2xl border border-white/15 bg-white/[.06] p-5">
               <h3 className="font-semibold text-ink">By role</h3>
               <ul className="mt-4 grid grid-cols-2 gap-4">
                 {who.roles.map((r) => (
@@ -492,7 +490,7 @@ export async function RuledHome({
                 ))}
               </ul>
             </div>
-            <div data-reveal className={cardClass('p-5')}>
+            <div data-reveal className="rounded-2xl border border-white/15 bg-white/[.06] p-5">
               <h3 className="font-semibold text-ink">By department</h3>
               <p className="mt-1 text-sm text-ink-soft">Tap a department to see who is in it.</p>
               <ul className="mt-3 space-y-1">
