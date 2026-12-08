@@ -206,6 +206,8 @@ export async function saveInfo(formData: FormData): Promise<void> {
   }
 
   overlay.info = {
+    // Saved against the file's current version (see InfoSchema.version).
+    version: loadFileConfig().info?.version ?? 1,
     title: plainText(formData.get('title'), 80) || 'Know before you go',
     intro: multilineText(formData.get('intro'), 600),
     sections,
