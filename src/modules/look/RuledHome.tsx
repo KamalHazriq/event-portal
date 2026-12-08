@@ -2,8 +2,9 @@
  * The home page in the Ruled style: the most important things first, with
  * few words and big targets.
  *
- *  1. Hero: the event name over the brand field. Dates and venue only before
- *     the event; during it, a compact bar so what is on comes sooner.
+ *  1. Hero: the event name in gold over the brand field, a power-grid network
+ *     with a pulse, the mark as a watermark. Chips: dates (before) or the
+ *     day, the venue and today's dress code.
  *  2. Now: the live talk with its actions, what is next and later.
  *  3. Actions: the open poll or the summit feedback, as a big card, only
  *     while open. Then one slim row to Venue info. The pages themselves are
@@ -47,7 +48,7 @@ import type { Role } from './who';
 import { readWhoIsHere } from './who-server';
 
 const SECTION = 'mt-12 lg:mt-16';
-const H2 = 'font-display text-2xl font-medium leading-tight text-ink sm:text-3xl';
+const H2 = 'heading-gold font-display text-2xl font-medium leading-tight text-ink sm:text-3xl';
 const ROLE_ICONS: Record<Role, IconName> = {
   chief: 'crown',
   head: 'star',
@@ -106,6 +107,13 @@ export async function RuledHome({
 
   const dates = `${formatShortDate(event.startDate, tz)} to ${formatShortDate(event.endDate, tz)}`;
   const fact = factFor(now.date, now.minutes);
+  // "Power Summit" in gold, the year in white.
+  const titleParts = /^(.*?)\s+(\d{4})$/.exec(event.name.trim());
+  const titleMain = titleParts?.[1] ?? event.name;
+  const titleYear = titleParts?.[2] ?? '';
+  // Today's dress code, from the day's subtitle ("Dress code: Formal full suit").
+  const todayDress =
+    /^dress code:\s*(.+)$/i.exec(nowAndNext.today?.subtitle?.trim() ?? '')?.[1] ?? '';
   const dayNumber = nowAndNext.today
     ? config.days.findIndex((d) => d.id === nowAndNext.today?.id) + 1
     : 0;
@@ -140,58 +148,73 @@ export async function RuledHome({
   return (
     <div className="!max-w-none">
       <ScrollReveal />
-      {/* 1. Hero: the event over a full-bleed brand field. */}
+      {/* 1. Hero: the event in gold over the brand field, with a power-grid
+          network and a pulse running along it (decoration only). */}
       <section
         aria-labelledby="hero-title"
         className="relative -mt-8 ml-[calc(50%-50vw)] w-screen overflow-hidden border-y border-line lg:-mt-12"
         style={{
           backgroundColor: branding.brand.navy,
-          backgroundImage: `radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 55%, transparent) 0%, transparent 60%)`,
+          backgroundImage: `radial-gradient(90% 80% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 70%, transparent) 0%, transparent 62%), radial-gradient(70% 60% at 0% 100%, rgba(226,169,59,.20) 0%, transparent 60%)`,
         }}
       >
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 [background-image:linear-gradient(rgba(234,244,243,.07)_1px,transparent_1px),linear-gradient(90deg,rgba(234,244,243,.07)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:linear-gradient(100deg,transparent_20%,#000_75%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="not-studio absolute -bottom-28 -right-36 size-64 rounded-full border-[40px] border-primary/30 md:-right-20 md:-top-16 md:bottom-auto md:size-[560px] md:border-[90px]"
-        />
-        {/* Studio: a glass hexagon instead of the ring. */}
+        <HeroArt />
+        {branding.markDarkPath ? (
+          // The event mark, big and faint, as a watermark.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={branding.markDarkPath}
+            alt=""
+            aria-hidden="true"
+            className="not-studio pointer-events-none absolute -bottom-10 -right-12 w-56 opacity-[.12] sm:w-80 lg:right-10 lg:w-[420px]"
+          />
+        ) : null}
+        {/* Studio: a glass hexagon instead. */}
         <div aria-hidden="true" className="studio-only">
           <StudioGem className="absolute right-0 top-6 hidden w-[260px] md:block lg:right-16 lg:top-10 lg:w-[300px]" />
         </div>
         <div
-          className={`${RULED_CONTAINER} relative ${beforeEvent ? 'pb-12 pt-12 sm:pb-16 sm:pt-20 lg:pb-24 lg:pt-28' : 'pb-7 pt-7 sm:pb-10 sm:pt-12'}`}
+          className={`${RULED_CONTAINER} relative ${beforeEvent ? 'pb-12 pt-12 sm:pb-16 sm:pt-20 lg:pb-24 lg:pt-28' : 'pb-9 pt-8 sm:pb-12 sm:pt-14'}`}
         >
-          {beforeEvent ? (
-            <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-on-brand-label sm:text-base">
-              <span className="inline-flex items-center gap-2">
+          <p className="flex flex-wrap gap-2">
+            {beforeEvent ? (
+              <span className="hero-chip">
                 <Icon name="calendar" className="size-4" />
                 {dates}
               </span>
-              {event.venue || event.city ? (
-                <span className="inline-flex items-center gap-2">
-                  <Icon name="pin" className="size-4" />
-                  {event.venue || event.city}
-                </span>
-              ) : null}
-            </p>
-          ) : dayNumber > 0 ? (
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-on-brand-label">
-              <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
-              Day {dayNumber} of {config.days.length}
-            </p>
-          ) : null}
+            ) : dayNumber > 0 ? (
+              <span className="hero-chip">
+                <span aria-hidden="true" className="hero-dot" />
+                Day {dayNumber} of {config.days.length}
+              </span>
+            ) : null}
+            {event.venue ? (
+              <span className="hero-chip">
+                <Icon name="pin" className="size-4" />
+                {event.venue}
+              </span>
+            ) : null}
+            {todayDress ? (
+              <span className="hero-chip">
+                <Icon name="tag" className="size-4" />
+                {todayDress}
+              </span>
+            ) : null}
+          </p>
           <h1
             id="hero-title"
-            // Wraps by width, not balanced, so "Power Summit" stays on one line.
-            className={`${beforeEvent ? 'mt-5 text-display-xl sm:text-display-2xl lg:text-[5.5rem]' : 'mt-3 text-display-md sm:text-display-xl'} max-w-[12ch] font-display font-medium leading-[1.02] text-white [text-wrap:wrap]`}
+            className={`${beforeEvent ? 'text-display-xl sm:text-display-2xl lg:text-[5.5rem]' : 'text-display-lg sm:text-display-xl'} mt-5 max-w-[12ch] font-display font-semibold leading-[1] tracking-tight [text-wrap:wrap]`}
           >
-            {event.name}
+            <span className="text-gold">{titleMain}</span>
+            {titleYear ? (
+              <>
+                {' '}
+                <span className="text-white">{titleYear}</span>
+              </>
+            ) : null}
           </h1>
-          {beforeEvent && event.tagline ? (
-            <p className="mt-5 max-w-[32ch] text-lg leading-normal text-on-brand sm:text-xl">
+          {event.tagline ? (
+            <p className="mt-4 max-w-[32ch] text-base leading-normal text-on-brand sm:text-xl">
               {event.tagline}
             </p>
           ) : null}
@@ -204,7 +227,8 @@ export async function RuledHome({
             alt=""
             width={1000}
             height={318}
-            className={`hidden h-auto sm:block ${beforeEvent ? 'mt-10 w-56 lg:absolute lg:bottom-24 lg:right-6 lg:mt-0 lg:w-[300px]' : 'absolute bottom-10 right-6 w-40 lg:w-52'}`}
+            // Before the event only: during it the header already carries the mark.
+            className={`hidden h-auto ${beforeEvent ? 'mt-10 w-56 sm:block lg:absolute lg:bottom-24 lg:right-6 lg:mt-0 lg:w-[300px]' : ''}`}
           />
         </div>
       </section>
@@ -416,7 +440,7 @@ export async function RuledHome({
       {who && who.total > 0 ? (
         <section aria-labelledby="who-h" data-reveal className={SECTION}>
           <h2 id="who-h" className={`${H2} flex items-center gap-3`}>
-            <SectionIcon name="users" />
+            <SectionIcon name="users" tone="blue" />
             Who&apos;s here
           </h2>
           <ul className="mt-5 grid grid-cols-3 gap-3">
@@ -437,7 +461,7 @@ export async function RuledHome({
                 >
                   <Icon name={s.icon} className="size-5" />
                 </span>
-                <span className="mt-2 font-display text-3xl font-medium tabular-nums text-ink sm:text-4xl">
+                <span className="num-gold mt-2 font-display text-3xl font-semibold tabular-nums sm:text-4xl">
                   {s.value}
                 </span>
                 <span className="text-sm font-semibold text-ink">{s.label}</span>
@@ -458,7 +482,7 @@ export async function RuledHome({
                       <Icon name={ROLE_ICONS[r.role]} className="size-5" />
                     </span>
                     <span>
-                      <span className="block font-display text-2xl font-medium tabular-nums text-ink">
+                      <span className="num-gold block font-display text-2xl font-semibold tabular-nums">
                         {r.count}
                       </span>
                       <span className="block text-sm text-ink">{r.label}</span>
@@ -504,16 +528,16 @@ export async function RuledHome({
       <section
         aria-labelledby="fact-h"
         data-reveal
-        className={`${SECTION} flex gap-4 rounded-2xl border border-primary/40 bg-primary/10 p-5`}
+        className={`${SECTION} fact-card flex gap-4 rounded-2xl border p-5`}
       >
         <span
           aria-hidden="true"
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-on-primary"
+          className="badge-gold grid size-11 shrink-0 place-items-center rounded-full"
         >
           <Icon name="bulb" className="size-5" />
         </span>
         <div>
-          <h2 id="fact-h" className="text-sm font-bold text-primary">
+          <h2 id="fact-h" className="fact-kicker text-sm font-bold">
             Did you know? <span className="font-semibold text-ink-soft">· {fact.topic}</span>
           </h2>
           <p className="mt-1 text-base leading-snug text-ink">{fact.text}</p>
@@ -525,7 +549,7 @@ export async function RuledHome({
         <section aria-labelledby="gallery" data-reveal className={`${SECTION} mb-8`}>
           <div className="flex items-end justify-between gap-4">
             <h2 id="gallery" className={`${H2} flex items-center gap-3`}>
-              <SectionIcon name="image" />
+              <SectionIcon name="image" tone="rose" />
               Photo wall
             </h2>
             <Link
@@ -595,12 +619,12 @@ function PanelCell({
   );
 }
 
-/** A heading's icon: a soft round badge, so sections are easy to tell apart at a glance. */
-function SectionIcon({ name }: { name: IconName }) {
+/** A heading's icon: a soft round badge, each section in its own colour. */
+function SectionIcon({ name, tone }: { name: IconName; tone: 'blue' | 'gold' | 'rose' | 'teal' }) {
   return (
     <span
       aria-hidden="true"
-      className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/15 text-primary sm:size-11"
+      className={`badge-${tone} grid size-10 shrink-0 place-items-center rounded-full sm:size-11`}
     >
       <Icon name={name} className="size-5" />
     </span>
@@ -641,5 +665,44 @@ function DepartmentRow({
         </ul>
       </details>
     </li>
+  );
+}
+
+/**
+ * The hero's decoration: two soft gold energy curves and a power-grid
+ * network of lines and nodes, with a pulse running along one line. Drawn
+ * once, behind the words; the pulse stops for people who ask for less motion.
+ */
+function HeroArt() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 400 300"
+      preserveAspectRatio="xMaxYMid slice"
+      // Phones: fills the banner. Wider screens: the right part only, at its own shape.
+      className="pointer-events-none absolute inset-y-0 right-0 h-full w-full sm:w-[60%] lg:w-[45%]"
+    >
+      <g fill="none" stroke="#F2C14E" strokeWidth="1.2">
+        <path d="M0 250 C 120 205, 230 285, 400 175" strokeOpacity=".32" />
+        <path d="M0 278 C 140 236, 250 312, 400 215" strokeOpacity=".16" />
+      </g>
+      <g stroke="#9CC3FF" strokeOpacity=".22" strokeWidth="1">
+        <line x1="200" y1="40" x2="280" y2="95" />
+        <line x1="280" y1="95" x2="360" y2="45" />
+        <line x1="360" y1="45" x2="395" y2="130" />
+        <line x1="280" y1="95" x2="330" y2="175" />
+        <line x1="330" y1="175" x2="395" y2="130" />
+        <line x1="230" y1="160" x2="330" y2="175" />
+      </g>
+      <path d="M280 95 L330 175 L395 130" className="hero-pulse" fill="none" />
+      <g fill="#F7D57A">
+        <circle cx="280" cy="95" r="3" />
+        <circle cx="360" cy="45" r="2.5" />
+        <circle cx="395" cy="130" r="3" />
+        <circle cx="330" cy="175" r="4" />
+        <circle cx="230" cy="160" r="2.5" />
+      </g>
+      <circle cx="330" cy="175" r="11" fill="none" stroke="#F2C14E" strokeOpacity=".45" />
+    </svg>
   );
 }

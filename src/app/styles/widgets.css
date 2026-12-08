@@ -152,3 +152,102 @@ html.reveal-on [data-reveal]:not(.is-shown) {
     transition: none;
   }
 }
+
+/* Home: gold for the event name and the key numbers, coloured icon badges. */
+.text-gold,
+.num-gold {
+  background: linear-gradient(180deg, #f7d57a 0%, #e2a93b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* On white, a deeper gold so the numbers keep their contrast. */
+[data-theme='light'] .num-gold {
+  background-image: linear-gradient(180deg, #b7791f 0%, #8a5a0b 100%);
+}
+.heading-gold {
+  /* A short gold line under the words; with an icon, it starts under the words. */
+  padding-bottom: 0.85rem;
+  background: linear-gradient(90deg, #f7d57a, #e2a93b) no-repeat;
+  background-size: 3rem 3px;
+  background-position: var(--gold-line-x, 0) 100%;
+}
+.heading-gold.flex {
+  --gold-line-x: calc(2.5rem + 0.75rem);
+}
+@media (min-width: 640px) {
+  .heading-gold.flex {
+    --gold-line-x: calc(2.75rem + 0.75rem);
+  }
+}
+.badge-blue {
+  background: color-mix(in srgb, var(--c-primary) 16%, transparent);
+  color: var(--c-primary);
+}
+.badge-teal {
+  background: color-mix(in srgb, var(--c-accent) 16%, transparent);
+  color: var(--c-accent);
+}
+.badge-gold {
+  background: rgba(226, 169, 59, 0.18);
+  color: #f2c14e;
+}
+.badge-rose {
+  background: rgba(240, 86, 122, 0.16);
+  color: #f0567a;
+}
+[data-theme='light'] .badge-gold {
+  color: #9a620a;
+}
+[data-theme='light'] .badge-rose {
+  color: #c02c52;
+}
+.fact-card {
+  border-color: rgba(226, 169, 59, 0.4);
+  background: rgba(226, 169, 59, 0.08);
+}
+.fact-kicker {
+  color: #f2c14e;
+}
+[data-theme='light'] .fact-kicker {
+  color: #9a620a;
+}
+
+/* Hero chips and the pulse along the grid line. */
+.hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.hero-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #f2c14e;
+  box-shadow: 0 0 10px #f2c14e;
+}
+.hero-pulse {
+  stroke: #f7d57a;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 10 220;
+  animation: hero-pulse 3.2s linear infinite;
+}
+@keyframes hero-pulse {
+  to {
+    stroke-dashoffset: -230;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-pulse {
+    animation: none;
+  }
+}
