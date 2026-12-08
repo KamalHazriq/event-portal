@@ -26,8 +26,6 @@ import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 import { readBackupMode } from '@/modules/backup/server';
 import { PointsTips } from '@/modules/points/components/PointsTips';
 import { tipsFor } from '@/modules/points/tips-server';
-import { ThemeSwitch } from '@/components/ThemeSwitch';
-import { readPortalTheme } from '@/lib/theme-server';
 import { pageNowParam } from '@/lib/test-clock-server';
 
 export const dynamic = 'force-dynamic';
@@ -448,7 +446,6 @@ export default async function MyPointsPage({
 
       <InstallApp />
       <AlertsOptIn />
-      <ThemeSwitch theme={await readPortalTheme(config.branding)} />
     </div>
   );
 }

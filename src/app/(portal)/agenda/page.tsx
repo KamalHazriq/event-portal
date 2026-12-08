@@ -48,17 +48,9 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
     const upcoming = day.sessions.filter((s) => !earlier.includes(s));
     return (
       <section>
-        <h2 className="text-lg font-bold text-ink">
-          {day.label}
-          <span className="ml-2 text-sm font-normal text-ink-soft">
-            {formatLongDate(day.date, tz)}
-          </span>
-        </h2>
-        {day.subtitle ? (
-          <p className="mb-3 text-sm text-ink-soft">{day.subtitle}</p>
-        ) : (
-          <div className="mb-3" />
-        )}
+        {/* The day tabs above already say Day 1, 2, 3: here the date and what to wear. */}
+        <h2 className="text-lg font-bold text-ink">{formatLongDate(day.date, tz)}</h2>
+        {day.subtitle ? <DaySubtitle text={day.subtitle} /> : <div className="mb-3" />}
 
         {earlier.length > 0 ? (
           <details className="mb-2 rounded-lg border border-line bg-surface">
@@ -124,5 +116,21 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
         <p className={cardClass('text-ink-soft')}>No days are set up in the event config yet.</p>
       )}
     </div>
+  );
+}
+
+/** "Dress code: Formal full suit" with what to wear in bold. Anything else as written. */
+function DaySubtitle({ text }: { text: string }) {
+  const match = /^(dress code:)\s*(.+)$/i.exec(text.trim());
+  return (
+    <p className="mb-3 text-sm text-ink-soft">
+      {match ? (
+        <>
+          {match[1]} <strong className="font-semibold text-ink">{match[2]}</strong>
+        </>
+      ) : (
+        text
+      )}
+    </p>
   );
 }

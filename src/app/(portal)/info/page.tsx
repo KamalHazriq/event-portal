@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import { getEventConfig } from '@/lib/config';
 import { looksUnconfirmed } from '@/lib/placeholder';
 import { cardClass } from '@/components/ui/classes';
-import { GeneralQA } from '@/modules/look/GeneralQA';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,8 +12,7 @@ export function generateMetadata(): Metadata {
 }
 
 /**
- * Venue info: practical details from the event config, then the general
- * Q&A. A line still marked "to confirm" reads "Coming soon", so nobody acts
+ * Venue info: practical details from the event config, A line still marked "to confirm" reads "Coming soon", so nobody acts
  * on a guess. The nearest surau and the floor plan show as "Coming soon"
  * until the secretariat adds a line for each (Event info, Know before you go).
  */
@@ -32,13 +30,15 @@ export default function InfoPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-bold text-ink">{info.title}</h1>
-        {info.intro ? <p className="mt-1 text-ink-soft">{info.intro}</p> : null}
       </header>
       {info.sections.map((section) => (
         <section
           key={section.id}
           aria-labelledby={`info-${section.id}`}
-          className={cardClass('sm:p-5')}
+          // Around the venue matters most on the day: an accent edge, not a heavy box.
+          className={cardClass(
+            `sm:p-5 ${section.id === 'around' ? 'border-l-4 border-l-accent' : ''}`,
+          )}
         >
           <h2 id={`info-${section.id}`} className="text-lg font-bold text-ink">
             {section.heading}
@@ -82,9 +82,6 @@ export default function InfoPage() {
           </dl>
         </section>
       ) : null}
-      <div className={cardClass('sm:p-5')}>
-        <GeneralQA config={config} />
-      </div>
     </div>
   );
 }
@@ -106,7 +103,7 @@ function InfoText({ text }: { text: string }) {
         return (
           <li key={part} className="grid grid-cols-[4.5rem_1fr] gap-2">
             <span className="font-semibold">{day!.trim()}</span>
-            <span>{rest.join(':').trim().replace(/\.$/, '')}</span>
+            <span className="font-semibold">{rest.join(':').trim().replace(/\.$/, '')}</span>
           </li>
         );
       })}

@@ -63,7 +63,8 @@ test('the agenda has a tab per day and keeps the pinned clock', async ({ page })
 
   await dayNav.getByRole('link', { name: /Day 2/ }).click();
 
-  await expect(page.getByRole('heading', { name: /^Day 2/ })).toBeVisible();
+  // The tabs say Day 2; the heading under them is the date.
+  await expect(page.getByRole('heading', { name: /15 December/ })).toBeVisible();
   await expect(page.getByText('Breakout A: delivery and reliability')).toBeVisible();
   // The override must survive the tap, or clicking around resets the clock.
   await expect(page).toHaveURL(/now=/);

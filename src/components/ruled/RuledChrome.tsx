@@ -70,7 +70,9 @@ export async function RuledHeader({
   theme: ThemeName;
 }) {
   const items = portalNavItems(config);
-  const slido = slidoLink(config);
+  // While the portal takes the questions and polls, Slido is not offered.
+  const onPortal = await readBackupMode().catch(() => false);
+  const slido = onPortal ? null : slidoLink(config);
 
   return (
     <>
@@ -119,13 +121,15 @@ export async function RuledHeader({
           </div>
         </div>
       </header>
+      {/* Phones have no header bar: light or dark floats at the top right. */}
+      <ThemeSwitch theme={theme} floating className="lg:hidden" />
       <BottomTabs items={portalTabItems(config)} />
     </>
   );
 }
 
 /** The foot of every attendee page in the Ruled style. */
-export async function RuledFooter({ config, theme }: { config: EventConfig; theme: ThemeName }) {
+export async function RuledFooter({ config }: { config: EventConfig }) {
   const { event, branding } = config;
   const slido = config.integrations.slido;
   // While the portal takes the questions and polls, Slido is not offered.
@@ -139,7 +143,7 @@ export async function RuledFooter({ config, theme }: { config: EventConfig; them
     ...(config.features.leaderboard ? [{ href: '/me', label: 'My points' }] : []),
     ...(config.features.photoWall ? [{ href: '/photos', label: 'Share a photo' }] : []),
   ];
-  const help = [{ href: '/info#faq', label: 'General Q&A' }];
+  const help = [{ href: '/info#info-around', label: 'Around the venue' }];
 
   return (
     // On a phone the footer is short: the bottom bar already has the main pages,
@@ -182,8 +186,6 @@ export async function RuledFooter({ config, theme }: { config: EventConfig; them
                 <span aria-hidden="true">↗</span>
               </a>
             ) : null}
-            {/* Phones have no header bar, so the switch is here for them. */}
-            <ThemeSwitch theme={theme} className="mt-5 flex w-fit lg:hidden" />
           </div>
 
           <p className="-mt-6 text-ink-soft sm:hidden">

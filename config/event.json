@@ -217,7 +217,7 @@
       "id": "day-1",
       "date": "2026-12-14",
       "label": "Day 1",
-      "subtitle": "Set the direction. Dress code: formal, full suit and tie. Group photo today, time to confirm.",
+      "subtitle": "Dress code: Formal full suit",
       "sessions": [
         {
           "id": "d1-registration",
@@ -400,7 +400,7 @@
       "id": "day-2",
       "date": "2026-12-15",
       "label": "Day 2",
-      "subtitle": "Breakouts and group presentations. Dress code: smart casual. Sustain, strengthen, step up.",
+      "subtitle": "Dress code: Smart casual",
       "sessions": [
         {
           "id": "d2-setting-stage",
@@ -490,7 +490,7 @@
       "id": "day-3",
       "date": "2026-12-16",
       "label": "Day 3",
-      "subtitle": "Commit and close. Dress code: Baju F1.",
+      "subtitle": "Dress code: Black F1 shirt",
       "sessions": [
         {
           "id": "d3-wellness",
@@ -706,34 +706,28 @@
   "info": {
     "_readme": "Know before you go, at /info. Write 'to confirm' in any line not settled yet: attendees see 'coming soon' and the secretariat home lists it.",
     "title": "Venue info",
-    "intro": "The practical details for the three days. This page is updated as plans are confirmed.",
     "sections": [
       {
-        "id": "getting-there",
-        "heading": "Getting there",
+        "id": "around",
+        "heading": "Around the venue",
         "items": [
           {
-            "label": "Venue",
-            "text": "Wyndham Ion Majestic, Genting Highlands"
+            "label": "Nearest surau",
+            "text": "The hotel will tell us where its surau is. The nearest mosque is Masjid Yayasan Mohamed Noah, Genting Highlands."
           },
           {
-            "label": "Dates",
-            "text": "Monday 14 to Wednesday 16 December 2026"
-          },
-          {
-            "label": "Transport",
+            "label": "Floor plan",
             "text": "To confirm"
           },
           {
-            "label": "Parking",
-            "text": "To confirm"
+            "label": "Safety",
+            "text": "If the alarm sounds, leave by the nearest marked exit, take the stairs, not the lifts, and follow hotel staff to the assembly point. The hotel's own briefing will be added here."
           }
         ]
       },
       {
-        "id": "arriving",
-        "heading": "Arriving and checking in",
-        "body": "Come to the registration desk when you arrive each day. The desk scans the digital business card in your TNB app, or finds you by name.",
+        "id": "checking-in",
+        "heading": "Registration and hotel",
         "items": [
           {
             "label": "Registration",
@@ -741,21 +735,17 @@
           },
           {
             "label": "Hotel check in",
-            "text": "To confirm"
+            "text": "From 3:00 pm. Check out by 12 noon."
           }
         ]
       },
       {
-        "id": "bring",
-        "heading": "What to bring",
+        "id": "dress-code",
+        "heading": "Dress code",
         "items": [
           {
-            "label": "Your phone",
-            "text": "Charged. This portal runs in the browser, so there is nothing to install."
-          },
-          {
             "label": "Dress code",
-            "text": "Day 1: formal, full suit and tie. Day 2: smart casual. Day 3: Baju F1."
+            "text": "Day 1: Formal full suit. Day 2: Smart casual. Day 3: Black F1 shirt."
           }
         ]
       },
