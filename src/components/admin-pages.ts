@@ -114,6 +114,13 @@ export const ADMIN_GROUPS: AdminGroup[] = [
         icon: 'sparkle',
       },
       {
+        href: '/admin/facts',
+        label: 'Did you know',
+        title: 'Did you know',
+        description: 'The facts on the attendee Home page, with their photos.',
+        icon: 'bulb',
+      },
+      {
         href: '/admin/screensaver',
         label: 'Screensaver',
         title: 'Screensaver',

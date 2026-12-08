@@ -174,3 +174,63 @@ export function factFor(date: string, minutes: number): Fact {
   const slot = day * 1440 + minutes;
   return FACTS[Math.floor(slot / FACT_MINUTES) % FACTS.length]!;
 }
+
+/** Where the secretariat's own list is saved. Empty: the list above is used. */
+export const FACTS_KEY = 'trivia:facts';
+export const MAX_FACTS = 80;
+export const MAX_FACT_TEXT = 220;
+export const MAX_FACT_TOPIC = 30;
+
+/** Where a photo the secretariat uploaded for a fact is kept, one setting each. */
+export const FACT_PHOTO_PREFIX = 'trivia.photo.';
+export const factPhotoUrl = (id: string) => `/api/trivia/photo/${id}`;
+
+/**
+ * A photo path the page will show: one of ours under /trivia/, or one the
+ * secretariat uploaded; nothing else.
+ */
+export function safeFactImage(value: unknown): string | undefined {
+  return typeof value === 'string' &&
+    (/^\/trivia\/[a-z0-9-]+\.(webp|jpg|png)$/.test(value) ||
+      /^\/api\/trivia\/photo\/[A-Za-z0-9_-]{4,40}$/.test(value))
+    ? value
+    : undefined;
+}
+
+/** The saved list, cleaned; null when nothing usable is saved (use FACTS). */
+export function parseFacts(stored: string | null): Fact[] | null {
+  if (!stored) return null;
+  try {
+    const raw: unknown = JSON.parse(stored);
+    if (!Array.isArray(raw)) return null;
+    const list = raw
+      .map((f): Fact | null => {
+        if (!f || typeof f !== 'object') return null;
+        const o = f as Record<string, unknown>;
+        const text = typeof o.text === 'string' ? o.text.trim().slice(0, MAX_FACT_TEXT) : '';
+        if (!text) return null;
+        const topic =
+          (typeof o.topic === 'string' ? o.topic.trim().slice(0, MAX_FACT_TOPIC) : '') ||
+          'Did you know';
+        const image = safeFactImage(o.image);
+        return image ? { topic, text, image } : { topic, text };
+      })
+      .filter((f): f is Fact => f !== null)
+      .slice(0, MAX_FACTS);
+    return list.length > 0 ? list : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The fact for a moment from a given list (the saved one, or the built-in one). */
+export function factFrom(list: Fact[], date: string, minutes: number): Fact {
+  const day = Number(date.replaceAll('-', '')) || 0;
+  const slot = day * 1440 + minutes;
+  return list[Math.floor(slot / FACT_MINUTES) % list.length]!;
+}
+
+/** The photos the secretariat can pick for a fact: every one the built-in list uses. */
+export const FACT_PHOTOS: string[] = [
+  ...new Set(FACTS.map((f) => f.image).filter((x): x is string => Boolean(x))),
+].sort();
