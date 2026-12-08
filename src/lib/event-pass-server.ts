@@ -14,9 +14,13 @@ export function eventPass(): string | null {
 /**
  * What the cookie holds: a hash, not the pass itself. A hash of the same
  * pass is the same on every server instance, so no shared state is needed.
+ * Capitals do not matter: "Summit27" and "summit27" are the same code, since
+ * phones capitalise the first letter on their own.
  */
 export function passDigest(pass: string): string {
-  return createHash('sha256').update(`event-portal-pass:${pass}`).digest('hex');
+  return createHash('sha256')
+    .update(`event-portal-pass:${pass.trim().toLowerCase()}`)
+    .digest('hex');
 }
 
 /** Compares in constant time, so the answer time gives nothing away. */

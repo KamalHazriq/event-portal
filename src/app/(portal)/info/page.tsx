@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { Icon, type IconName } from '@/components/icons';
 import { getEventConfig } from '@/lib/config';
 import { looksUnconfirmed } from '@/lib/placeholder';
+import { DressGallery } from '@/modules/info/DressGallery';
+import { infoActions, infoText, type InfoAction } from '@/modules/info/links';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,22 +15,42 @@ export function generateMetadata(): Metadata {
 
 /** An icon for each kind of line, from its label. */
 const ICONS: [RegExp, IconName][] = [
-  [/mosque|surau|prayer/i, 'moon'],
-  [/floor plan|map/i, 'building'],
-  [/safety|emergency|fire/i, 'shield'],
+  [/mosque|surau|prayer|masjid/i, 'moon'],
+  [/floor plan|map/i, 'map'],
+  [/fire|alarm|safety|emergency/i, 'shield'],
+  [/clinic|hospital|first aid|pharmacy|medical/i, 'health'],
+  [/daily check|attendance/i, 'check'],
   [/registration|check.?in desk/i, 'scan'],
   [/hotel|check in|check out/i, 'clock'],
-  [/wi-?fi|internet/i, 'live'],
-  [/help/i, 'megaphone'],
+  [/wi-?fi|internet/i, 'wifi'],
+  [/teams/i, 'chat'],
+  [/secretariat|contact|help|phone/i, 'phone'],
   [/parking|transport|venue/i, 'pin'],
 ];
 const iconFor = (label: string): IconName => ICONS.find(([re]) => re.test(label))?.[1] ?? 'pin';
 
+/** Each section's badge: its own icon and colour. */
+const SECTION_LOOK: Record<string, { icon: IconName; tone: string }> = {
+  'getting-started': { icon: 'sparkle', tone: 'blue' },
+  'getting-around': { icon: 'map', tone: 'teal' },
+  'health-safety': { icon: 'health', tone: 'rose' },
+  contact: { icon: 'phone', tone: 'gold' },
+};
+
+const ACTION_LOOK: Record<InfoAction['kind'], { label: string; icon: IconName }> = {
+  call: { label: 'Call', icon: 'phone' },
+  whatsapp: { label: 'WhatsApp', icon: 'chat' },
+  maps: { label: 'Maps', icon: 'map' },
+  teams: { label: 'Teams', icon: 'chat' },
+  link: { label: 'Open', icon: 'external' },
+};
+
 /**
- * Venue info: the practical details from the event config, as icon tiles,
- * then the dress code with a picture for each day. Only what is settled
- * shows: a line still marked "to confirm" is left out (the secretariat home
- * lists it), and a section with nothing settled is left out too.
+ * Venue info: the practical details from the event config, as icon tiles
+ * with few words. Getting started opens with the dress code pictures. Only
+ * what is settled shows: a line still marked "to confirm" is left out (the
+ * secretariat home lists it), and a section with nothing settled too. Phone
+ * numbers get Call and WhatsApp, places get Google Maps.
  */
 export default function InfoPage() {
   const config = getEventConfig();
@@ -46,74 +68,92 @@ export default function InfoPage() {
       look: /^dress code:\s*(.+)$/i.exec(d.subtitle?.trim() ?? '')?.[1] ?? '',
     }))
     .filter((d) => d.look);
+  // The dress code opens Getting started; without that section, it leads the page.
+  const dressInStart = sections.some((s) => s.id === 'getting-started');
+  const dressBlock =
+    dress.length > 0 ? (
+      <div className="mb-4">
+        <h3 className="mb-2 flex items-center gap-2 font-semibold text-ink">
+          <Icon name="shirt" className="size-5 text-accent" />
+          Dress code
+        </h3>
+        <DressGallery looks={dress} />
+      </div>
+    ) : null;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <h1 className="text-2xl font-bold text-ink">{info.title}</h1>
 
-      {sections.map((section) => (
-        <section key={section.id} aria-labelledby={`info-${section.id}`}>
-          <h2
-            id={`info-${section.id}`}
-            className="mb-3 text-sm font-bold uppercase tracking-label text-ink-soft"
-          >
-            {section.heading}
-          </h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {section.items.map((item) => (
-              <li
-                key={item.label}
-                className={`flex gap-3 rounded-2xl border bg-surface p-4 ${
-                  // Around the venue matters most on the day: an accent edge, not a heavy box.
-                  section.id === 'around' ? 'border-line border-l-4 border-l-accent' : 'border-line'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/15 text-accent"
-                >
-                  <Icon name={iconFor(item.label)} className="size-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-ink-soft">{item.label}</span>
-                  <span className="mt-0.5 block font-semibold leading-snug text-ink">
-                    {item.text}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {!dressInStart ? dressBlock : null}
 
-      {dress.length > 0 ? (
-        <section aria-labelledby="info-dress">
-          <h2
-            id="info-dress"
-            className="mb-3 text-sm font-bold uppercase tracking-label text-ink-soft"
-          >
-            Dress code
-          </h2>
-          <ul className="grid grid-cols-3 gap-3">
-            {dress.map((d) => (
-              <li key={d.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`/branding/dress/${d.id}.webp`}
-                  alt={`${d.label}: ${d.look}`}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[3/4] w-full object-cover object-top"
-                />
-                <p className="p-2.5 text-center">
-                  <span className="block text-xs font-semibold text-ink-soft">{d.label}</span>
-                  <span className="block text-sm font-bold leading-tight text-ink">{d.look}</span>
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      {sections.map((section) => {
+        const look = SECTION_LOOK[section.id] ?? { icon: 'pin', tone: 'blue' };
+        return (
+          <section key={section.id} id={`info-${section.id}`} aria-labelledby={`h-${section.id}`}>
+            <h2
+              id={`h-${section.id}`}
+              className="mb-4 flex items-center gap-3 font-display text-xl font-medium text-ink"
+            >
+              <span
+                aria-hidden="true"
+                className={`badge-${look.tone} grid size-10 shrink-0 place-items-center rounded-full`}
+              >
+                <Icon name={look.icon} className="size-5" />
+              </span>
+              {section.heading}
+            </h2>
+            {section.id === 'getting-started' ? dressBlock : null}
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {section.items.map((item) => {
+                const actions = infoActions(item.label, item.text);
+                return (
+                  <li
+                    key={item.label}
+                    className="flex gap-3 rounded-2xl border border-line bg-surface p-4"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/15 text-accent"
+                    >
+                      <Icon name={iconFor(item.label)} className="size-5" />
+                    </span>
+                    <span className="min-w-0 grow">
+                      <span className="block text-sm font-semibold text-ink-soft">
+                        {item.label}
+                      </span>
+                      <span className="mt-0.5 block font-semibold leading-snug text-ink">
+                        {infoText(item.text)}
+                      </span>
+                      {actions.length > 0 ? (
+                        <span className="mt-3 flex flex-wrap gap-2">
+                          {actions.map((a) => (
+                            <a
+                              key={a.kind}
+                              href={a.href}
+                              {...(a.kind === 'call'
+                                ? {}
+                                : { target: '_blank', rel: 'noopener noreferrer' })}
+                              className={`pressable inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-bold no-underline ${
+                                a.kind === 'whatsapp'
+                                  ? 'bg-[#25D366] text-[#073b1f]'
+                                  : 'bg-primary text-on-primary'
+                              }`}
+                            >
+                              <Icon name={ACTION_LOOK[a.kind].icon} className="size-4" />
+                              {ACTION_LOOK[a.kind].label}
+                            </a>
+                          ))}
+                        </span>
+                      ) : null}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

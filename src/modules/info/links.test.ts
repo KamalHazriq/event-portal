@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+
+import { infoActions, infoText, phoneDigits } from './links';
+
+describe('Venue info buttons', () => {
+  it('turns a Malaysian mobile number into the international form', () => {
+    expect(phoneDigits('012-345 6789')).toBe('60123456789');
+    expect(phoneDigits('+60 12 345 6789')).toBe('60123456789');
+  });
+
+  it('gives a phone number Call and WhatsApp', () => {
+    expect(infoActions('Secretariat', 'Aina, 012-345 6789')).toEqual([
+      { kind: 'call', href: 'tel:+60123456789' },
+      { kind: 'whatsapp', href: 'https://wa.me/60123456789' },
+    ]);
+  });
+
+  it('gives a place a Google Maps button, and a time nothing', () => {
+    expect(infoActions('Nearest mosque', 'Masjid Example')[0]?.kind).toBe('maps');
+    expect(infoActions('Hotel check in', 'From 3:00 pm')).toEqual([]);
+  });
+
+  it('gives a Teams link its own button and keeps the words short', () => {
+    const text = 'Secretariat chat https://teams.microsoft.com/l/chat/abc';
+    expect(infoActions('Teams', text)).toEqual([
+      { kind: 'teams', href: 'https://teams.microsoft.com/l/chat/abc' },
+    ]);
+    expect(infoText(text)).toBe('Secretariat chat');
+  });
+});
