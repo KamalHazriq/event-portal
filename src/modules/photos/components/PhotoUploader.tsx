@@ -170,9 +170,10 @@ export function PhotoUploader({
                 onClick={() => remove(item.id)}
                 disabled={busy}
                 aria-label={`Remove photo ${i + 1}`}
-                className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-black/65 text-white shadow-md backdrop-blur transition hover:bg-black/80 disabled:opacity-50"
+                className="absolute right-2 top-2 inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-3 text-sm font-bold text-[#B42318] shadow-lg ring-2 ring-[#B42318]/30 transition hover:bg-[#FEE4E2] disabled:opacity-50"
               >
-                <Icon name="close" className="size-4" />
+                <Icon name="close" className="size-5" />
+                Remove
               </button>
             </div>
             <label className="block">

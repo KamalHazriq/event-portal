@@ -34,6 +34,7 @@ export function SessionCard({
   return (
     <li
       data-status={status}
+      data-type={session.type}
       className="relative lg:grid lg:grid-cols-[9rem_1fr] lg:items-stretch lg:gap-5"
     >
       {/* On a laptop the time stands on the left, the session on the right. */}

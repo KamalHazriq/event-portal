@@ -485,3 +485,80 @@ html.reveal-on [data-reveal]:not(.is-shown) {
     transform: translateY(10px) scale(0.6);
   }
 }
+
+/* -- The moving network behind every whole page: fixed, faint, under the
+ *    content. Fainter on the light theme, where the lines read stronger. */
+.page-network {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.45;
+}
+[data-theme='light'] .page-network,
+:root[data-theme='light'] .page-network {
+  opacity: 0.3;
+}
+@media print {
+  .page-network {
+    display: none;
+  }
+}
+
+/* -- Colour by kind of session: the badge and the card's left edge.
+ *    talk blue, panel violet, breakout teal, activity green, meals and
+ *    breaks gold, logistics grey. */
+.type-badge {
+  --type: var(--c-primary);
+  background: color-mix(in srgb, var(--type) 16%, transparent);
+  color: var(--type);
+}
+.type-talk,
+[data-type='talk'] {
+  --type: #3b8bff;
+}
+.type-panel,
+[data-type='panel'] {
+  --type: #a07cff;
+}
+.type-breakout,
+[data-type='breakout'] {
+  --type: #22b8c4;
+}
+.type-activity,
+[data-type='activity'] {
+  --type: #2fbf71;
+}
+.type-meal,
+.type-break,
+[data-type='meal'],
+[data-type='break'] {
+  --type: #e2a93b;
+}
+.type-logistics,
+[data-type='logistics'] {
+  --type: #8a97a8;
+}
+[data-theme='light'] .type-badge {
+  color: color-mix(in srgb, var(--type) 70%, #000);
+}
+.agenda-timeline > li[data-type] > a {
+  border-left: 4px solid var(--type);
+}
+
+/* -- Venue info: each section in its own colour, on the tiles' left edge. */
+.info-tile {
+  border-left-width: 4px;
+}
+.info-tile.tone-blue {
+  border-left-color: var(--c-primary);
+}
+.info-tile.tone-teal {
+  border-left-color: var(--c-accent);
+}
+.info-tile.tone-rose {
+  border-left-color: #f0567a;
+}
+.info-tile.tone-gold {
+  border-left-color: #e2a93b;
+}

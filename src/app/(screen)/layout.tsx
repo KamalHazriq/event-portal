@@ -17,9 +17,9 @@ export default function ScreenLayout({ children }: { children: React.ReactNode }
   const theme = resolveTheme(config.branding, 'bigScreen');
 
   return (
-    <div data-theme={theme} className="relative min-h-dvh bg-canvas font-sans text-ink">
+    <div data-theme={theme} className="relative isolate min-h-dvh bg-canvas font-sans text-ink">
       {/* The portal's network lines, faint behind every view on the projector. */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 opacity-50">
+      <div aria-hidden="true" className="page-network">
         <NetworkArt />
       </div>
       <div className="relative">{children}</div>

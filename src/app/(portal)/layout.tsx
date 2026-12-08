@@ -2,6 +2,7 @@ import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { EventEndedBanner } from '@/components/EventEndedBanner';
 import { OfflineSupport } from '@/components/OfflineSupport';
 import { NameGate } from '@/modules/identity/components/NameGate';
+import { NetworkArt } from '@/components/NetworkArt';
 import { RULED_CONTAINER, RuledFooter, RuledHeader } from '@/components/ruled/RuledChrome';
 import { AnnouncementBanner } from '@/modules/announce/components/AnnouncementBanner';
 import { LuckyWinBanner } from '@/modules/lucky-draw/components/LuckyWinBanner';
@@ -19,7 +20,11 @@ export default async function PortalLayout({ children }: { children: React.React
     // overflow-x: clip lets the home page's hero run edge to edge without
     // ever making the page scroll sideways.
     // pb-16: room at the foot on a phone for the bottom tab bar.
-    <div className="flex min-h-dvh w-full flex-col overflow-x-clip pb-16 lg:pb-0">
+    <div className="isolate flex min-h-dvh w-full flex-col overflow-x-clip pb-16 lg:pb-0">
+      {/* The moving network, faint behind the whole page, not only the headers. */}
+      <div aria-hidden="true" className="page-network">
+        <NetworkArt />
+      </div>
       <OfflineSupport />
       <ConnectionBanner />
       <NameGate />

@@ -87,7 +87,7 @@ export default function InfoPage() {
     ) : null;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-10 lg:!max-w-6xl">
       <PageHero title={info.title} icon="map" />
       {/* Jump to a section, like the tabs along the top of a conference app. */}
       <nav
@@ -130,17 +130,17 @@ export default function InfoPage() {
               {section.heading}
             </h2>
             {section.id === 'getting-started' ? dressBlock : null}
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {section.items.map((item) => {
                 const actions = infoActions(item.label, item.text);
                 return (
                   <li
                     key={item.label}
-                    className="flex gap-3 rounded-2xl border border-line bg-surface p-4"
+                    className={`info-tile tone-${look.tone} flex gap-3 rounded-2xl border border-line bg-surface p-4`}
                   >
                     <span
                       aria-hidden="true"
-                      className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/15 text-accent"
+                      className={`badge-${look.tone} grid size-10 shrink-0 place-items-center rounded-full`}
                     >
                       <Icon name={iconFor(item.label, actions)} className="size-5" />
                     </span>
