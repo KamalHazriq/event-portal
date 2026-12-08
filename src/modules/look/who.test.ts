@@ -22,8 +22,8 @@ describe('whoIsHere', () => {
   it('counts roles and departments, biggest department first', () => {
     const who = whoIsHere(
       [
-        { title: 'Head', department: 'Cores' },
-        { title: 'Lead', department: 'Corporate & Engineering Services' },
+        { name: 'Zara', title: 'Head', department: 'Cores' },
+        { name: 'Adam', title: 'Lead', department: 'Corporate & Engineering Services' },
         { title: 'Lead', department: 'Cyber' },
         { title: 'Technical Expert', department: '' },
       ],
@@ -31,8 +31,9 @@ describe('whoIsHere', () => {
     );
     expect(who.total).toBe(4);
     expect(who.roles.find((r) => r.role === 'lead')).toMatchObject({ count: 2, percent: 50 });
-    expect(who.departments[0]).toEqual({ name: 'Cores', count: 2, percent: 50 });
+    expect(who.departments[0]).toMatchObject({ name: 'Cores', count: 2, percent: 50 });
     expect(who.departments.map((d) => d.name)).toContain('Other');
+    expect(who.departments[0]!.names).toEqual(['Adam', 'Zara']);
   });
 
   it('is all zero with nobody', () => {

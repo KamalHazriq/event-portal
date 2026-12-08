@@ -29,7 +29,7 @@ import type { EventConfig } from '@/lib/event-schema';
 import { logoFor } from '@/lib/theme';
 import { formatClock, formatLongDate, formatShortDate, type EventNow } from '@/lib/time';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
-import { readBackupMode } from '@/modules/backup/server';
+import { openPoll, readBackupMode } from '@/modules/backup/server';
 import {
   nowLinkSuffix,
   sessionStatus,
@@ -40,6 +40,7 @@ import { isInteractiveSession } from '@/modules/talk/logic';
 import { factFor } from '@/modules/trivia/facts';
 import { ScrollReveal } from '@/components/ScrollReveal';
 
+import { HomePhotos } from './HomePhotos';
 import { SetupBar } from './SetupBar';
 
 import type { Role } from './who';
@@ -53,7 +54,7 @@ const ROLE_ICONS: Record<Role, IconName> = {
   lead: 'users',
   other: 'sparkle',
 };
-/** Departments shown as bars before the rest fold into "and N more". */
+/** Departments shown as bars before the rest fold under "Show all". */
 const TOP_DEPARTMENTS = 8;
 
 export async function RuledHome({
@@ -92,14 +93,15 @@ export async function RuledHome({
     .slice(0, 4);
 
   // The database bits, each optional: the page still renders without them.
-  const [photos, who] = await Promise.all([
+  const [photos, who, poll] = await Promise.all([
     features.photoWall
       ? data.photos
           .list('approved')
-          .then((list) => list.slice(0, 4))
+          .then((list) => list.slice(0, 16).map((p) => ({ id: p.id, caption: p.caption ?? '' })))
           .catch(() => [])
       : Promise.resolve([]),
     readWhoIsHere(config, nowAndNext.today?.id ?? null).catch(() => null),
+    pollOpen ? openPoll().catch(() => null) : Promise.resolve(null),
   ]);
 
   const dates = `${formatShortDate(event.startDate, tz)} to ${formatShortDate(event.endDate, tz)}`;
@@ -109,21 +111,31 @@ export async function RuledHome({
     : 0;
 
   // Only what is open right now: these are the moments people must not miss.
-  const actions: { href: string; title: string; label: string; icon: IconName }[] = [
-    ...(pollOpen
-      ? [{ href: '/poll', title: 'A poll is open', label: 'Vote now', icon: 'vote' as const }]
-      : []),
-    ...(eventFeedbackOpen
-      ? [
-          {
-            href: eventFeedbackHref,
-            title: 'How was the summit?',
-            label: 'Give feedback',
-            icon: 'thumb' as const,
-          },
-        ]
-      : []),
-  ];
+  const actions: { href: string; kicker: string; title: string; label: string; icon: IconName }[] =
+    [
+      ...(pollOpen
+        ? [
+            {
+              href: '/poll',
+              kicker: 'A poll is open',
+              title: poll?.question ?? 'Have your say',
+              label: 'Vote now',
+              icon: 'vote' as const,
+            },
+          ]
+        : []),
+      ...(eventFeedbackOpen
+        ? [
+            {
+              href: eventFeedbackHref,
+              kicker: 'Feedback is open',
+              title: 'How was the summit?',
+              label: 'Give feedback',
+              icon: 'thumb' as const,
+            },
+          ]
+        : []),
+    ];
 
   return (
     <div className="!max-w-none">
@@ -327,7 +339,7 @@ export async function RuledHome({
         <Link
           key={a.href}
           href={a.href}
-          className="announce-card mt-6 flex items-center gap-4 rounded-2xl bg-primary p-4 text-on-primary no-underline shadow-lg transition active:scale-[.98]"
+          className="announce-card mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-primary p-4 text-on-primary no-underline shadow-lg transition active:scale-[.98]"
         >
           <span
             aria-hidden="true"
@@ -335,9 +347,13 @@ export async function RuledHome({
           >
             <Icon name={a.icon} className="size-6" />
           </span>
-          <span className="min-w-0 grow text-lg font-bold leading-snug">{a.title}</span>
+          {/* The question keeps at least 13rem: on a phone the button goes underneath. */}
+          <span className="min-w-0 grow basis-52">
+            <span className="block text-sm font-semibold opacity-90">{a.kicker}</span>
+            <span className="block text-lg font-bold leading-snug">{a.title}</span>
+          </span>
           {/* The full-strength blue: the lighter tint fails contrast on this white button. */}
-          <span className="shrink-0 rounded-lg bg-on-primary px-4 py-2.5 font-bold text-[color:var(--c-primary)]">
+          <span className="w-full shrink-0 rounded-lg bg-on-primary px-4 py-2.5 text-center font-bold text-[color:var(--c-primary)] sm:w-auto">
             {a.label}
           </span>
         </Link>
@@ -454,30 +470,30 @@ export async function RuledHome({
             </div>
             <div data-reveal className={cardClass('p-5')}>
               <h3 className="font-semibold text-ink">By department</h3>
-              <ul className="mt-4 space-y-2.5">
+              <p className="mt-1 text-sm text-ink-soft">Tap a department to see who is in it.</p>
+              <ul className="mt-3 space-y-1">
                 {who.departments.slice(0, TOP_DEPARTMENTS).map((d) => (
-                  <li
-                    key={d.name}
-                    className="grid grid-cols-[minmax(0,7rem)_1fr_2.5rem] items-center gap-3 text-sm"
-                  >
-                    <span className="truncate text-ink">{d.name}</span>
-                    <span aria-hidden="true" className="h-2.5 rounded-full bg-line">
-                      <span
-                        className="block h-full rounded-full bg-primary"
-                        // Against the biggest department, so the bars use the full width.
-                        style={{
-                          width: `${Math.max(4, Math.round((d.count / (who.departments[0]?.count || 1)) * 100))}%`,
-                        }}
-                      />
-                    </span>
-                    <span className="text-right tabular-nums text-ink-soft">{d.count}</span>
-                  </li>
+                  <DepartmentRow key={d.name} department={d} biggest={who.departments[0]!.count} />
                 ))}
               </ul>
               {who.departments.length > TOP_DEPARTMENTS ? (
-                <p className="mt-3 text-sm text-ink-soft">
-                  and {who.departments.length - TOP_DEPARTMENTS} more
-                </p>
+                <details className="group/more mt-2">
+                  <summary className="cursor-pointer list-none py-2 text-sm font-semibold text-primary">
+                    <span className="group-open/more:hidden">
+                      Show all {who.departments.length} departments
+                    </span>
+                    <span className="hidden group-open/more:inline">Show fewer</span>
+                  </summary>
+                  <ul className="space-y-1">
+                    {who.departments.slice(TOP_DEPARTMENTS).map((d) => (
+                      <DepartmentRow
+                        key={d.name}
+                        department={d}
+                        biggest={who.departments[0]!.count}
+                      />
+                    ))}
+                  </ul>
+                </details>
               ) : null}
             </div>
           </div>
@@ -524,22 +540,7 @@ export async function RuledHome({
               No photos yet. Be the first.
             </p>
           ) : (
-            <ul className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {photos.map((p) => (
-                <li key={p.id} className="overflow-hidden rounded-2xl border border-line">
-                  <Link href="/photos" className="block">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`/api/photos/${p.id}?size=thumb`}
-                      loading="lazy"
-                      decoding="async"
-                      alt={p.caption || 'A photo from the photo wall'}
-                      className="aspect-[4/3] h-auto w-full object-cover"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <HomePhotos photos={photos} />
           )}
         </section>
       ) : null}
@@ -603,5 +604,42 @@ function SectionIcon({ name }: { name: IconName }) {
     >
       <Icon name={name} className="size-5" />
     </span>
+  );
+}
+
+/** One department: its bar, and its people's names when tapped. */
+function DepartmentRow({
+  department: d,
+  biggest,
+}: {
+  department: { name: string; count: number; names: string[] };
+  biggest: number;
+}) {
+  return (
+    <li>
+      <details className="group/dept">
+        <summary className="grid min-h-9 cursor-pointer list-none grid-cols-[minmax(0,7rem)_1fr_2.5rem] items-center gap-3 text-sm">
+          <span className="truncate text-ink">{d.name}</span>
+          <span aria-hidden="true" className="h-2.5 rounded-full bg-line">
+            <span
+              className="block h-full rounded-full bg-primary"
+              // Against the biggest department, so the bars use the full width.
+              style={{ width: `${Math.max(4, Math.round((d.count / (biggest || 1)) * 100))}%` }}
+            />
+          </span>
+          <span className="text-right tabular-nums text-ink-soft">{d.count}</span>
+        </summary>
+        <ul className="mb-2 mt-1 flex flex-wrap gap-1.5 rounded-lg bg-surface-muted p-2.5">
+          {d.names.map((name, i) => (
+            <li
+              key={`${name}-${i}`}
+              className="rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-ink"
+            >
+              {name}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </li>
   );
 }

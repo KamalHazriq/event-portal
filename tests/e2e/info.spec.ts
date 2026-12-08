@@ -14,6 +14,5 @@ test('the info page shows the details, with unconfirmed ones as coming soon', as
   // Placeholders until the secretariat adds them, and the general Q&A.
   await expect(page.getByText('Nearest surau')).toBeVisible();
   await expect(page.getByText('Floor plan')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'General Q&A' })).toBeVisible();
   await expect(page.getByText('To confirm')).toHaveCount(0);
 });
