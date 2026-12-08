@@ -27,13 +27,20 @@ export function readWhoIsHere(
   const value = Promise.all([
     data.attendees.list(),
     todayId ? data.checkIns.headcount(todayId).catch(() => null) : Promise.resolve(null),
-  ]).then(([people, headcount]) => ({
-    ...whoIsHere(
-      people.filter((p) => !p.isSecretariat),
-      (d) => shortDepartment(config, d),
-    ),
-    arrived: headcount?.arrived ?? null,
-  }));
+    // Everyone checked in on any day so far: their names show green.
+    Promise.all(config.days.map((d) => data.checkIns.listByDay(d.id).catch(() => []))),
+  ]).then(([people, headcount, byDay]) => {
+    const arrivedIds = new Set(byDay.flat().map((c) => c.attendee.id));
+    return {
+      ...whoIsHere(
+        people
+          .filter((p) => !p.isSecretariat)
+          .map((p) => ({ ...p, checkedIn: arrivedIds.has(p.id) })),
+        (d) => shortDepartment(config, d),
+      ),
+      arrived: headcount?.arrived ?? null,
+    };
+  });
   // A failed read is not kept, so the next visit tries again.
   value.catch(() => {
     if (cached?.value === value) cached = null;

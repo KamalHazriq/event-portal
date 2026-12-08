@@ -28,7 +28,7 @@ export function DressGallery({ looks }: { looks: Look[] }) {
 
   return (
     <>
-      <ul className="grid grid-cols-3 gap-2 sm:gap-3">
+      <ul className="grid grid-cols-3 gap-2 sm:gap-3 lg:max-w-3xl">
         {looks.map((d) => (
           <li key={d.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
             <button
@@ -43,7 +43,7 @@ export function DressGallery({ looks }: { looks: Look[] }) {
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="aspect-[3/4] w-full object-cover object-top"
+                className="aspect-[3/4] w-full object-cover object-top lg:aspect-[4/5]"
               />
             </button>
             <p className="p-2 text-center">

@@ -236,7 +236,10 @@ export async function RuledHome({
             >
               <h3 className="flex items-baseline justify-between gap-2 font-semibold text-ink">
                 By department
-                <span className="text-xs font-normal text-ink-soft">Tap to see delegates</span>
+                <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                  <Icon name="users" className="size-4" />
+                  Tap to see delegates
+                </span>
               </h3>
               <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 lg:gap-x-8">
                 {who.departments.slice(0, TOP_DEPARTMENTS).map((d) => (
@@ -719,7 +722,7 @@ function DepartmentRow({
   department: d,
   biggest,
 }: {
-  department: { name: string; count: number; names: string[] };
+  department: { name: string; count: number; names: string[]; checkedIn: string[] };
   biggest: number;
 }) {
   return (
@@ -737,15 +740,25 @@ function DepartmentRow({
             </span>
           </span>
         </summary>
-        <ul className="mb-2 mt-1 flex flex-wrap gap-1.5 rounded-lg bg-surface-muted p-2.5">
-          {d.names.map((name, i) => (
-            <li
-              key={`${name}-${i}`}
-              className="rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-ink"
-            >
-              {name}
-            </li>
-          ))}
+        {/* The names line up under the bar; green once they have checked in. */}
+        <ul className="mb-2 ml-[3.75rem] mt-1 flex flex-wrap gap-1.5 sm:ml-[6rem]">
+          {d.names.map((name, i) => {
+            const arrived = d.checkedIn.includes(name);
+            return (
+              <li
+                key={`${name}-${i}`}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs ${
+                  arrived
+                    ? 'border-success/50 bg-success/15 font-semibold text-success'
+                    : 'border-line bg-surface text-ink'
+                }`}
+              >
+                {arrived ? <Icon name="check" className="size-3" /> : null}
+                {name}
+                {arrived ? <span className="sr-only"> (checked in)</span> : null}
+              </li>
+            );
+          })}
         </ul>
       </details>
     </li>
