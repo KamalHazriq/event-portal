@@ -108,9 +108,9 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
   return (
     <div className="space-y-4 lg:!max-w-6xl">
       <AutoRefresh enabled={!now.isOverride} />
-      <DevTimeNotice now={now} timezone={config.event.timezone} />
 
       <PageHero title="Agenda" icon="calendar" />
+      <DevTimeNotice now={now} timezone={config.event.timezone} />
 
       {agenda.days.length > 0 ? (
         <AgendaSwitcher

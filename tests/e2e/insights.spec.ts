@@ -20,6 +20,7 @@ test('insights shows what needs attention, the numbers and arrivals', async ({ p
 
   await page.goto('/admin/insights');
   await expect(page.getByRole('heading', { name: 'Insights', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'What is this page for?' }).click();
   await expect(page.getByText(/no AI/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Needs attention' })).toBeVisible();
   await expect(page.getByText('Guests on the list')).toBeVisible();

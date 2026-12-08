@@ -208,6 +208,7 @@ test.describe('printable assets', () => {
     await page.goto('/admin/name-tags');
 
     await expect(page.getByRole('heading', { name: 'Name tags', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'What is this page for?' }).click();
     await expect(page.getByText(/tags, one sided/)).toBeVisible();
 
     const codes = page.getByRole('img', { name: 'Event portal' });

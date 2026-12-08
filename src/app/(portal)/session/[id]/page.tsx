@@ -151,7 +151,6 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
   return (
     <article className="space-y-5">
       <AutoRefresh enabled={!now.isOverride} />
-      <DevTimeNotice now={now} timezone={config.event.timezone} />
 
       <PageHero
         title={session.title}
@@ -201,6 +200,7 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
           ) : null}
         </dl>
       </PageHero>
+      <DevTimeNotice now={now} timezone={config.event.timezone} />
 
       {session.description ? (
         <section>
