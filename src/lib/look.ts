@@ -5,6 +5,9 @@
  * a separate layer over them: typefaces, corners, rules, depth and the home
  * page's layout.
  *
+ * Every style uses the same pages and layout (the new Home, the floating top
+ * bar, the blue bands); what changes is the finish:
+ *
  * - classic: the first look. Telegraf, glows, lifted cards, the aurora.
  * - ruled: Host Grotesk and Instrument Sans, flat cards outlined in a firm
  *   rule, soft 8 px corners, no glows or shadows, and an editorial home page.
@@ -23,7 +26,7 @@ export const STYLE_KEY = 'look.style';
 export const STYLE_INFO: Record<PortalStyle, { title: string; description: string }> = {
   classic: {
     title: 'Classic',
-    description: 'The original look: soft glows, lifted cards and the moving background.',
+    description: 'The original finish: soft glows, lifted cards and the moving background.',
   },
   ruled: {
     title: 'Ruled',
@@ -35,11 +38,6 @@ export const STYLE_INFO: Record<PortalStyle, { title: string; description: strin
       'Minimal tech: light large type, square tiles, code labels and a glass hexagon. Built on Ruled.',
   },
 };
-
-/** Studio is Ruled underneath: the same pages and layout, with its own finish on top. */
-export function usesRuledLayout(style: PortalStyle): boolean {
-  return style !== 'classic';
-}
 
 /** The base style the stylesheet follows (data-style); Studio adds data-look on top. */
 export function baseStyle(style: PortalStyle): 'classic' | 'ruled' {

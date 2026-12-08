@@ -38,7 +38,7 @@ test('a phone joins with its staff number, and sees its points', async ({ page }
   ).toBeVisible();
 
   // And signing out stops the phone counting for them.
-  await page.getByRole('link', { name: 'My points' }).click();
+  await page.getByRole('link', { name: 'My points' }).first().click();
   await page.getByRole('button', { name: 'Not you? Sign out' }).click();
   await expect(page.getByText(/^Signed out./)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Join the leaderboard' })).toBeVisible();

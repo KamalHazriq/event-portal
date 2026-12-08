@@ -18,6 +18,7 @@
  *
  * The general Q&A lives on the venue info page.
  */
+import { cookies } from 'next/headers';
 import Link from 'next/link';
 
 import { Icon, type IconName } from '@/components/icons';
@@ -39,6 +40,10 @@ import {
 import { isInteractiveSession } from '@/modules/talk/logic';
 import { factFor } from '@/modules/trivia/facts';
 import { ScrollReveal } from '@/components/ScrollReveal';
+import { DEVICE_COOKIE, readDeviceId } from '@/lib/device';
+import { photoLikes } from '@/modules/photos/social';
+
+import { CountUp } from './CountUp';
 
 import { HomePhotos } from './HomePhotos';
 import { SetupBar } from './SetupBar';
@@ -93,11 +98,18 @@ export async function RuledHome({
     .slice(0, 4);
 
   // The database bits, each optional: the page still renders without them.
+  const deviceId = readDeviceId((await cookies()).get(DEVICE_COOKIE)?.value);
   const [photos, who, poll] = await Promise.all([
     features.photoWall
-      ? data.photos
-          .list('approved')
-          .then((list) => list.slice(0, 16).map((p) => ({ id: p.id, caption: p.caption ?? '' })))
+      ? Promise.all([data.photos.list('approved'), photoLikes(deviceId)])
+          .then(([list, likes]) =>
+            list.slice(0, 16).map((p) => ({
+              id: p.id,
+              caption: p.caption ?? '',
+              likes: likes.counts.get(p.id) ?? 0,
+              liked: likes.mine.has(p.id),
+            })),
+          )
           .catch(() => [])
       : Promise.resolve([]),
     readWhoIsHere(config, nowAndNext.today?.id ?? null).catch(() => null),
@@ -151,7 +163,8 @@ export async function RuledHome({
           network and a pulse running along it (decoration only). */}
       <section
         aria-labelledby="hero-title"
-        className="relative -mt-8 ml-[calc(50%-50vw)] w-screen overflow-hidden border-y border-line lg:-mt-12"
+        // hero-bleed: on a laptop with no banner, it also runs up under the floating bar.
+        className="hero-bleed relative -mt-8 ml-[calc(50%-50vw)] w-screen overflow-hidden lg:-mt-12"
         style={{
           backgroundColor: branding.brand.navy,
           backgroundImage: `radial-gradient(90% 80% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 70%, transparent) 0%, transparent 62%), radial-gradient(70% 60% at 0% 100%, rgba(226,169,59,.20) 0%, transparent 60%)`,
@@ -165,7 +178,7 @@ export async function RuledHome({
             src={branding.markDarkPath}
             alt=""
             aria-hidden="true"
-            className="not-studio pointer-events-none absolute -bottom-10 -right-12 w-56 opacity-[.12] sm:w-80 lg:right-10 lg:w-[420px]"
+            className="not-studio pointer-events-none absolute -bottom-10 -right-12 w-56 opacity-[.12] sm:w-80 lg:-bottom-16 lg:right-[6%] lg:w-[360px] lg:opacity-[.08]"
           />
         ) : null}
         {/* Studio: a glass hexagon instead. */}
@@ -200,15 +213,16 @@ export async function RuledHome({
               </span>
             ) : null}
           </p>
+          {/* Gold, with a soft shine sweeping across now and then. */}
           <h1
             id="hero-title"
-            className={`${beforeEvent ? 'text-display-xl sm:text-display-2xl lg:text-[5.5rem]' : 'text-display-lg sm:text-display-xl'} mt-5 max-w-[12ch] font-display font-semibold leading-[1] tracking-tight [text-wrap:wrap]`}
+            className={`${beforeEvent ? 'text-display-xl sm:text-display-2xl lg:text-[5.5rem]' : 'text-display-lg sm:text-display-xl'} text-gold gold-shine hero-rise mt-5 max-w-[12ch] pb-1 font-display font-semibold leading-[1] tracking-tight [text-wrap:wrap]`}
           >
-            <span className="text-gold">{titleMain}</span>
+            {titleMain}
             {titleYear ? (
               <>
                 <br />
-                <span className="text-gold">{titleYear}</span>
+                {titleYear}
               </>
             ) : null}
           </h1>
@@ -276,6 +290,23 @@ export async function RuledHome({
                 session={live ?? next}
                 linkSuffix={linkSuffix}
               >
+                {nowAndNext.live.length > 1 ? (
+                  // Parallel sessions: the others on at the same time.
+                  <ul className="mt-3 space-y-1 text-body-sm">
+                    {nowAndNext.live.slice(1).map((s) => (
+                      <li key={s.id}>
+                        <span className="text-ink-soft">Also on: </span>
+                        <Link
+                          href={`/session/${s.id}${linkSuffix}`}
+                          className="font-semibold text-ink no-underline hover:text-primary"
+                        >
+                          {s.title}
+                        </Link>
+                        {s.room ? <span className="text-ink-soft"> · {s.room}</span> : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
                 {live ? (
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     {live.slidoLink && slido ? (
@@ -431,92 +462,112 @@ export async function RuledHome({
           // A blue band, so Home is not all white or all black: the dark colours
           // inside, whatever the theme.
           data-theme="dark"
-          className={`${SECTION} rounded-3xl p-5 text-ink sm:p-8`}
+          // Edge to edge, like the hero, with a slow drifting glow behind.
+          className={`${SECTION} blue-band relative ml-[calc(50%-50vw)] w-screen overflow-hidden py-12 text-ink sm:py-16`}
           style={{
             backgroundColor: branding.brand.navy,
             backgroundImage: `radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 60%, transparent) 0%, transparent 65%)`,
           }}
         >
-          <h2 id="who-h" className={`${H2} flex items-center gap-3`}>
-            <SectionIcon name="users" tone="blue" />
-            Who&apos;s here
-          </h2>
-          <ul className="mt-5 grid grid-cols-3 gap-3">
-            {[
-              { icon: 'users' as const, value: who.total, label: 'Participants' },
-              { icon: 'building' as const, value: who.departments.length, label: 'Departments' },
-              who.arrived !== null
-                ? { icon: 'check' as const, value: who.arrived, label: 'Arrived today' }
-                : { icon: 'calendar' as const, value: config.days.length, label: 'Days' },
-            ].map((s) => (
-              <li
-                key={s.label}
-                className="flex flex-col items-center rounded-2xl border border-white/15 bg-white/[.06] p-4 text-center"
-              >
-                <span
-                  aria-hidden="true"
-                  className="grid size-10 place-items-center rounded-full bg-primary/15 text-primary"
+          <span aria-hidden="true" className="blue-band-glow" />
+          <BandArt />
+          <div className={`${RULED_CONTAINER} relative`}>
+            <h2 id="who-h" className={`${H2} flex items-center gap-3`}>
+              <SectionIcon name="users" tone="blue" />
+              Who&apos;s here
+            </h2>
+            <ul className="mt-5 grid grid-cols-3 gap-3">
+              {[
+                { icon: 'users' as const, value: who.total, label: 'Participants' },
+                { icon: 'building' as const, value: who.departments.length, label: 'Departments' },
+                who.arrived !== null
+                  ? { icon: 'check' as const, value: who.arrived, label: 'Arrived today' }
+                  : { icon: 'calendar' as const, value: config.days.length, label: 'Days' },
+              ].map((s, i) => (
+                <li
+                  key={s.label}
+                  data-reveal
+                  style={{ transitionDelay: `${i * 90}ms` }}
+                  className="band-card flex flex-col items-center rounded-2xl border border-white/15 bg-white/[.06] p-4 text-center"
                 >
-                  <Icon name={s.icon} className="size-5" />
-                </span>
-                <span className="num-gold mt-2 font-display text-3xl font-semibold tabular-nums sm:text-4xl">
-                  {s.value}
-                </span>
-                <span className="text-sm font-semibold text-ink">{s.label}</span>
-              </li>
-            ))}
-          </ul>
+                  <span
+                    aria-hidden="true"
+                    className="grid size-10 place-items-center rounded-full bg-primary/15 text-primary"
+                  >
+                    <Icon name={s.icon} className="size-5" />
+                  </span>
+                  <CountUp
+                    value={s.value}
+                    className="num-gold mt-2 font-display text-3xl font-semibold tabular-nums sm:text-4xl"
+                  />
+                  <span className="text-sm font-semibold text-ink">{s.label}</span>
+                </li>
+              ))}
+            </ul>
 
-          <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <div data-reveal className="rounded-2xl border border-white/15 bg-white/[.06] p-5">
-              <h3 className="font-semibold text-ink">By role</h3>
-              <ul className="mt-4 grid grid-cols-2 gap-4">
-                {who.roles.map((r) => (
-                  <li key={r.role} className="flex items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/15 text-accent"
-                    >
-                      <Icon name={ROLE_ICONS[r.role]} className="size-5" />
-                    </span>
-                    <span>
-                      <span className="num-gold block font-display text-2xl font-semibold tabular-nums">
-                        {r.count}
+            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+              <div
+                data-reveal
+                className="band-card rounded-2xl border border-white/15 bg-white/[.06] p-5"
+              >
+                <h3 className="font-semibold text-ink">By role</h3>
+                <ul className="mt-4 grid grid-cols-2 gap-4">
+                  {who.roles.map((r) => (
+                    <li key={r.role} className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/15 text-accent"
+                      >
+                        <Icon name={ROLE_ICONS[r.role]} className="size-5" />
                       </span>
-                      <span className="block text-sm text-ink">{r.label}</span>
-                      <span className="block text-sm text-ink-soft">{r.percent}%</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div data-reveal className="rounded-2xl border border-white/15 bg-white/[.06] p-5">
-              <h3 className="font-semibold text-ink">By department</h3>
-              <p className="mt-1 text-sm text-ink-soft">Tap a department to see who is in it.</p>
-              <ul className="mt-3 space-y-1">
-                {who.departments.slice(0, TOP_DEPARTMENTS).map((d) => (
-                  <DepartmentRow key={d.name} department={d} biggest={who.departments[0]!.count} />
-                ))}
-              </ul>
-              {who.departments.length > TOP_DEPARTMENTS ? (
-                <details className="group/more mt-2">
-                  <summary className="cursor-pointer list-none py-2 text-sm font-semibold text-primary">
-                    <span className="group-open/more:hidden">
-                      Show all {who.departments.length} departments
-                    </span>
-                    <span className="hidden group-open/more:inline">Show fewer</span>
-                  </summary>
-                  <ul className="space-y-1">
-                    {who.departments.slice(TOP_DEPARTMENTS).map((d) => (
-                      <DepartmentRow
-                        key={d.name}
-                        department={d}
-                        biggest={who.departments[0]!.count}
-                      />
-                    ))}
-                  </ul>
-                </details>
-              ) : null}
+                      <span>
+                        <CountUp
+                          value={r.count}
+                          className="num-gold block font-display text-2xl font-semibold tabular-nums"
+                        />
+                        <span className="block text-sm text-ink">{r.label}</span>
+                        <span className="block text-sm text-ink-soft">{r.percent}%</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div
+                data-reveal
+                style={{ transitionDelay: '90ms' }}
+                className="band-card rounded-2xl border border-white/15 bg-white/[.06] p-5"
+              >
+                <h3 className="font-semibold text-ink">By department</h3>
+                <p className="mt-1 text-sm text-ink-soft">Tap a department to see who is in it.</p>
+                <ul className="mt-3 space-y-1">
+                  {who.departments.slice(0, TOP_DEPARTMENTS).map((d) => (
+                    <DepartmentRow
+                      key={d.name}
+                      department={d}
+                      biggest={who.departments[0]!.count}
+                    />
+                  ))}
+                </ul>
+                {who.departments.length > TOP_DEPARTMENTS ? (
+                  <details className="group/more mt-2">
+                    <summary className="cursor-pointer list-none py-2 text-sm font-semibold text-primary">
+                      <span className="group-open/more:hidden">
+                        Show all {who.departments.length} departments
+                      </span>
+                      <span className="hidden group-open/more:inline">Show fewer</span>
+                    </summary>
+                    <ul className="space-y-1">
+                      {who.departments.slice(TOP_DEPARTMENTS).map((d) => (
+                        <DepartmentRow
+                          key={d.name}
+                          department={d}
+                          biggest={who.departments[0]!.count}
+                        />
+                      ))}
+                    </ul>
+                  </details>
+                ) : null}
+              </div>
             </div>
           </div>
         </section>
@@ -644,7 +695,7 @@ function DepartmentRow({
           <span className="truncate text-ink">{d.name}</span>
           <span aria-hidden="true" className="h-2.5 rounded-full bg-line">
             <span
-              className="block h-full rounded-full bg-primary"
+              className="dept-bar block h-full rounded-full bg-primary"
               // Against the biggest department, so the bars use the full width.
               style={{ width: `${Math.max(4, Math.round((d.count / (biggest || 1)) * 100))}%` }}
             />
@@ -666,41 +717,131 @@ function DepartmentRow({
   );
 }
 
-/**
- * The hero's decoration: two soft gold energy curves and a power-grid
- * network of lines and nodes, with a pulse running along one line. Drawn
- * once, behind the words; the pulse stops for people who ask for less motion.
- */
-function HeroArt() {
+/** Faint grid lines and a few gold nodes across the blue band, behind the cards. */
+function BandArt() {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 400 300"
-      preserveAspectRatio="xMaxYMid slice"
-      // Phones: fills the banner. Wider screens: the right part only, at its own shape.
-      className="pointer-events-none absolute inset-y-0 right-0 h-full w-full sm:w-[60%] lg:w-[45%]"
+      viewBox="0 0 1440 400"
+      preserveAspectRatio="xMidYMid slice"
+      className="pointer-events-none absolute inset-0 h-full w-full"
     >
       <g fill="none" stroke="#F2C14E" strokeWidth="1.2">
-        <path d="M0 250 C 120 205, 230 285, 400 175" strokeOpacity=".32" />
-        <path d="M0 278 C 140 236, 250 312, 400 215" strokeOpacity=".16" />
+        <path d="M0 330 C 300 260, 620 380, 940 300 S 1300 220, 1440 260" strokeOpacity=".22" />
       </g>
-      <g stroke="#9CC3FF" strokeOpacity=".22" strokeWidth="1">
-        <line x1="200" y1="40" x2="280" y2="95" />
-        <line x1="280" y1="95" x2="360" y2="45" />
-        <line x1="360" y1="45" x2="395" y2="130" />
-        <line x1="280" y1="95" x2="330" y2="175" />
-        <line x1="330" y1="175" x2="395" y2="130" />
-        <line x1="230" y1="160" x2="330" y2="175" />
+      <g stroke="#9CC3FF" strokeOpacity=".14" strokeWidth="1">
+        <line x1="60" y1="60" x2="240" y2="140" />
+        <line x1="240" y1="140" x2="420" y2="70" />
+        <line x1="1040" y1="90" x2="1220" y2="40" />
+        <line x1="1220" y1="40" x2="1400" y2="150" />
+        <line x1="1220" y1="40" x2="1280" y2="210" />
       </g>
-      <path d="M280 95 L330 175 L395 130" className="hero-pulse" fill="none" />
-      <g fill="#F7D57A">
-        <circle cx="280" cy="95" r="3" />
-        <circle cx="360" cy="45" r="2.5" />
-        <circle cx="395" cy="130" r="3" />
-        <circle cx="330" cy="175" r="4" />
-        <circle cx="230" cy="160" r="2.5" />
+      <g fill="#F7D57A" fillOpacity=".55">
+        <circle cx="240" cy="140" r="3" />
+        <circle cx="420" cy="70" r="2.5" />
+        <circle cx="1220" cy="40" r="3" />
+        <circle cx="1400" cy="150" r="2.5" />
+        <circle cx="1280" cy="210" r="3" />
       </g>
-      <circle cx="330" cy="175" r="11" fill="none" stroke="#F2C14E" strokeOpacity=".45" />
     </svg>
+  );
+}
+
+/**
+ * The hero's decoration: soft gold energy curves and a power-grid network
+ * of lines and nodes, with pulses running along it. Phones and tablets draw
+ * a compact network that fills the banner; laptops draw one spread across
+ * the whole width, kept light behind the words on the left. Drawn once,
+ * behind the words; the pulses stop for people who ask for less motion.
+ */
+function HeroArt() {
+  return (
+    <>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 400 300"
+        preserveAspectRatio="xMaxYMid slice"
+        className="pointer-events-none absolute inset-y-0 right-0 h-full w-full sm:w-[60%] lg:hidden"
+      >
+        <g fill="none" stroke="#F2C14E" strokeWidth="1.2">
+          <path d="M0 250 C 120 205, 230 285, 400 175" strokeOpacity=".32" />
+          <path d="M0 278 C 140 236, 250 312, 400 215" strokeOpacity=".16" />
+        </g>
+        <g stroke="#9CC3FF" strokeOpacity=".22" strokeWidth="1">
+          <line x1="200" y1="40" x2="280" y2="95" />
+          <line x1="280" y1="95" x2="360" y2="45" />
+          <line x1="360" y1="45" x2="395" y2="130" />
+          <line x1="280" y1="95" x2="330" y2="175" />
+          <line x1="330" y1="175" x2="395" y2="130" />
+          <line x1="230" y1="160" x2="330" y2="175" />
+        </g>
+        <path d="M280 95 L330 175 L395 130" className="hero-pulse" fill="none" />
+        <g fill="#F7D57A">
+          <circle cx="280" cy="95" r="3" />
+          <circle cx="360" cy="45" r="2.5" />
+          <circle cx="395" cy="130" r="3" />
+          <circle cx="330" cy="175" r="4" />
+          <circle cx="230" cy="160" r="2.5" />
+        </g>
+        <circle cx="330" cy="175" r="11" fill="none" stroke="#F2C14E" strokeOpacity=".45" />
+      </svg>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 560"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+      >
+        {/* Energy curves across the whole banner, under the words too. */}
+        <g fill="none" stroke="#F2C14E" strokeWidth="1.3">
+          <path d="M0 470 C 260 400, 520 540, 820 450 S 1260 330, 1440 380" strokeOpacity=".3" />
+          <path d="M0 510 C 300 450, 560 580, 860 500 S 1280 390, 1440 430" strokeOpacity=".15" />
+        </g>
+        {/* The network, spread over the middle and the right; sparse near the words. */}
+        <g stroke="#9CC3FF" strokeOpacity=".2" strokeWidth="1">
+          <line x1="640" y1="70" x2="800" y2="150" />
+          <line x1="800" y1="150" x2="960" y2="60" />
+          <line x1="800" y1="150" x2="900" y2="290" />
+          <line x1="960" y1="60" x2="1130" y2="140" />
+          <line x1="900" y1="290" x2="1130" y2="140" />
+          <line x1="1130" y1="140" x2="1290" y2="70" />
+          <line x1="1130" y1="140" x2="1240" y2="300" />
+          <line x1="1290" y1="70" x2="1420" y2="190" />
+          <line x1="1240" y1="300" x2="1420" y2="190" />
+          <line x1="1240" y1="300" x2="1360" y2="410" />
+          <line x1="900" y1="290" x2="1040" y2="380" />
+          <line x1="1040" y1="380" x2="1240" y2="300" />
+          <line x1="700" y1="330" x2="900" y2="290" />
+        </g>
+        <path d="M800 150 L900 290 L1130 140 L1290 70" className="hero-pulse" fill="none" />
+        <path
+          d="M1040 380 L1240 300 L1420 190"
+          className="hero-pulse hero-pulse-late"
+          fill="none"
+        />
+        <g fill="#F7D57A">
+          <circle cx="640" cy="70" r="2.5" fillOpacity=".7" />
+          <circle cx="800" cy="150" r="3.5" />
+          <circle cx="960" cy="60" r="3" />
+          <circle cx="900" cy="290" r="3.5" />
+          <circle cx="1130" cy="140" r="5" />
+          <circle cx="1290" cy="70" r="3" />
+          <circle cx="1240" cy="300" r="4" />
+          <circle cx="1420" cy="190" r="3" />
+          <circle cx="1360" cy="410" r="2.5" />
+          <circle cx="1040" cy="380" r="3" />
+          <circle cx="700" cy="330" r="2.5" fillOpacity=".7" />
+        </g>
+        <circle
+          cx="1130"
+          cy="140"
+          r="14"
+          fill="none"
+          stroke="#F2C14E"
+          strokeOpacity=".45"
+          className="hero-ring"
+        />
+        <circle cx="1240" cy="300" r="11" fill="none" stroke="#F2C14E" strokeOpacity=".3" />
+      </svg>
+    </>
   );
 }
