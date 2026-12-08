@@ -190,13 +190,16 @@ export async function RuledHome({
           </h2>
           {/* Compact: the numbers in a narrow column (laptop) or a row (phone), then the departments. */}
           <div className="mt-5 grid gap-3 lg:grid-cols-[16rem_1fr] lg:items-start lg:gap-4">
-            <ul className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-1">
+            <ul
+              className={`grid gap-2 sm:gap-3 lg:grid-cols-1 ${who.arrived !== null ? 'grid-cols-3' : 'grid-cols-2'}`}
+            >
               {[
                 { icon: 'users' as const, value: who.total, label: 'Participants' },
                 { icon: 'building' as const, value: who.departments.length, label: 'Departments' },
-                who.arrived !== null
-                  ? { icon: 'check' as const, value: who.arrived, label: 'Arrived today' }
-                  : { icon: 'calendar' as const, value: config.days.length, label: 'Days' },
+                // Arrivals only on the day; no filler number before.
+                ...(who.arrived !== null
+                  ? [{ icon: 'check' as const, value: who.arrived, label: 'Arrived today' }]
+                  : []),
               ].map((s, i) => (
                 <li
                   key={s.label}
@@ -228,7 +231,7 @@ export async function RuledHome({
                 By department
                 <span className="text-xs font-normal text-ink-soft">Tap to see delegates</span>
               </h3>
-              <ul className="mt-2 space-y-0.5">
+              <ul className="mt-2 grid gap-x-8 gap-y-0.5 lg:grid-cols-2">
                 {who.departments.slice(0, TOP_DEPARTMENTS).map((d) => (
                   <DepartmentRow key={d.name} department={d} biggest={who.departments[0]!.count} />
                 ))}
@@ -241,7 +244,7 @@ export async function RuledHome({
                     </span>
                     <span className="hidden group-open/more:inline">Show fewer</span>
                   </summary>
-                  <ul className="space-y-1">
+                  <ul className="grid gap-x-8 gap-y-0.5 lg:grid-cols-2">
                     {who.departments.slice(TOP_DEPARTMENTS).map((d) => (
                       <DepartmentRow
                         key={d.name}
