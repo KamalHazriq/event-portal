@@ -134,3 +134,21 @@
   background: var(--c-primary);
   color: var(--c-primary-text);
 }
+
+/* Scroll reveal (src/components/ScrollReveal.tsx): sections rise into view. */
+html.reveal-on [data-reveal] {
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html.reveal-on [data-reveal]:not(.is-shown) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+@media (prefers-reduced-motion: reduce) {
+  html.reveal-on [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none;
+  }
+}

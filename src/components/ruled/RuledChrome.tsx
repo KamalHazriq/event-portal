@@ -23,6 +23,7 @@ export function portalNavItems(config: EventConfig): NavItem[] {
   }
   if (features.photoWall) items.push({ href: '/photos', label: 'Photos' });
   if (features.leaderboard) items.push({ href: '/leaderboard', label: 'Leaderboard' });
+  if (config.info) items.push({ href: '/info', label: 'Venue info' });
   return items;
 }
 
@@ -138,10 +139,7 @@ export async function RuledFooter({ config, theme }: { config: EventConfig; them
     ...(config.features.leaderboard ? [{ href: '/me', label: 'My points' }] : []),
     ...(config.features.photoWall ? [{ href: '/photos', label: 'Share a photo' }] : []),
   ];
-  const help = [
-    ...(config.info ? [{ href: '/info', label: 'Venue info' }] : []),
-    { href: '/info#faq', label: 'General Q&A' },
-  ];
+  const help = [{ href: '/info#faq', label: 'General Q&A' }];
 
   return (
     // On a phone the footer is short: the bottom bar already has the main pages,

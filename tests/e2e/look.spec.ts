@@ -81,7 +81,7 @@ test('Studio is Ruled underneath, with its own finish on top', async ({ page }, 
   await page.goto('/?now=2026-12-14T15:10');
   await expect(page.locator('html')).toHaveAttribute('data-style', 'ruled');
   await expect(page.locator('html')).toHaveAttribute('data-look', 'studio');
-  await expect(page.getByRole('list', { name: 'The summit in numbers' })).toBeVisible();
+  // The numbers tiles gave way to Who's here, on every style.
   await expect(page.getByRole('region', { name: 'On now and next' })).toBeVisible();
   // Nothing makes a phone scroll sideways.
   await page.setViewportSize({ width: 375, height: 812 });
@@ -90,8 +90,5 @@ test('Studio is Ruled underneath, with its own finish on top', async ({ page }, 
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  // Ruled hides the Studio pieces.
   await useStyle(page, 'Ruled');
-  await page.goto('/');
-  await expect(page.getByRole('list', { name: 'The summit in numbers' })).toBeHidden();
 });
