@@ -38,7 +38,6 @@ import {
   type ResolvedSession,
 } from '@/modules/schedule/logic';
 import { isInteractiveSession } from '@/modules/talk/logic';
-import { DoorGiftCard } from '@/modules/door-gift/components/DoorGiftCard';
 import { factFor } from '@/modules/trivia/facts';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { DEVICE_COOKIE, readDeviceId } from '@/lib/device';
@@ -154,6 +153,10 @@ export async function RuledHome({
   // Before the event, Who's here leads (under the hero); once the sessions
   // start, what is on now comes first.
   const whoFirst = beforeEvent;
+  // Colours alternate down the page: right under the blue hero, Who's here
+  // sits on the page colour; further down, it is the blue band.
+  const whoBlue = !whoFirst;
+  const bandCard = whoBlue ? 'border-white/15 bg-white/[.06]' : 'border-line bg-surface';
   // Who's here: the numbers, then the departments, in a blue band edge to edge.
   const whoHere =
     who && who.total > 0 ? (
@@ -162,16 +165,24 @@ export async function RuledHome({
         data-reveal
         // A blue band, so Home is not all white or all black: the dark colours
         // inside, whatever the theme.
-        data-theme="dark"
+        data-theme={whoBlue ? 'dark' : undefined}
         // Edge to edge, like the hero, with a slow drifting glow behind.
-        className={`${whoFirst ? 'border-t border-white/10' : SECTION} blue-band relative ml-[calc(50%-50vw)] w-screen overflow-hidden py-9 text-ink sm:py-12`}
-        style={{
-          backgroundColor: branding.brand.navy,
-          backgroundImage: `radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 60%, transparent) 0%, transparent 65%)`,
-        }}
+        className={`${SECTION} blue-band relative ml-[calc(50%-50vw)] w-screen overflow-hidden text-ink ${whoBlue ? 'py-9 sm:py-12' : ''}`}
+        style={
+          whoBlue
+            ? {
+                backgroundColor: branding.brand.navy,
+                backgroundImage: `radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 60%, transparent) 0%, transparent 65%)`,
+              }
+            : undefined
+        }
       >
-        <span aria-hidden="true" className="blue-band-glow" />
-        <BandArt />
+        {whoBlue ? (
+          <>
+            <span aria-hidden="true" className="blue-band-glow" />
+            <BandArt />
+          </>
+        ) : null}
         <div className={`${RULED_CONTAINER} relative`}>
           <h2 id="who-h" className={`${H2} flex items-center gap-3`}>
             <SectionIcon name="users" tone="blue" />
@@ -191,7 +202,7 @@ export async function RuledHome({
                   key={s.label}
                   data-reveal
                   style={{ transitionDelay: `${i * 90}ms` }}
-                  className="band-card flex flex-col items-center rounded-xl border border-white/15 bg-white/[.06] px-2 py-3 text-center lg:flex-row lg:gap-3 lg:px-4 lg:text-left"
+                  className={`band-card flex flex-col items-center rounded-xl border ${bandCard} px-2 py-3 text-center lg:flex-row lg:gap-3 lg:px-4 lg:text-left`}
                 >
                   <span
                     aria-hidden="true"
@@ -211,7 +222,7 @@ export async function RuledHome({
             <div
               data-reveal
               style={{ transitionDelay: '90ms' }}
-              className="band-card rounded-xl border border-white/15 bg-white/[.06] p-4"
+              className={`band-card rounded-xl border ${bandCard} p-4`}
             >
               <h3 className="flex items-baseline justify-between gap-2 font-semibold text-ink">
                 By department
@@ -490,10 +501,6 @@ export async function RuledHome({
           </span>
         </Link>
       ))}
-      {/* Door gifts are given out through the portal: spin, or see which is yours. */}
-      <div className="mt-6 empty:hidden">
-        <DoorGiftCard />
-      </div>
       {eventFeedbackOpen ? <FeedbackPrompt href={eventFeedbackHref} /> : null}
       {config.info ? (
         <Link
@@ -556,15 +563,26 @@ export async function RuledHome({
       <section
         aria-labelledby="fact-h"
         data-reveal
-        className={`${SECTION} fact-card flex gap-4 rounded-2xl border p-5`}
+        className={`${SECTION} fact-card flex flex-wrap gap-4 overflow-hidden rounded-2xl border p-5 sm:flex-nowrap`}
       >
+        {fact.image ? (
+          // A photo when the fact has one: full width on a phone, beside the words wider up.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={fact.image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="-mx-5 -mt-5 aspect-[16/9] w-[calc(100%+2.5rem)] max-w-none object-cover sm:m-0 sm:aspect-square sm:w-32 sm:rounded-xl"
+          />
+        ) : null}
         <span
           aria-hidden="true"
           className="badge-gold grid size-12 shrink-0 place-items-center rounded-2xl"
         >
           <Icon name={factIcon(fact.topic)} className="size-6" />
         </span>
-        <div>
+        <div className="min-w-0 basis-0 grow">
           <h2 id="fact-h" className="fact-kicker text-sm font-bold">
             Did you know? <span className="font-semibold text-ink-soft">· {fact.topic}</span>
           </h2>
@@ -664,6 +682,9 @@ const FACT_ICONS: Record<string, IconName> = {
   Space: 'rocket',
   Cables: 'bolt',
   'Energy trading': 'chart',
+  'Market outlook': 'chart',
+  'Data sovereignty': 'globe',
+  Risk: 'shield',
   Robots: 'robot',
   Networks: 'wifi',
   Security: 'lock',

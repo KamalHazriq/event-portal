@@ -8,6 +8,7 @@ import { overlayRaw, parseOverlay } from '@/lib/config-overlay';
 import { refreshConfigOverlay } from '@/lib/config-sync';
 import {
   resetContent,
+  resetInfo,
   saveDepartments,
   saveEventDetails,
   saveInfo,
@@ -68,7 +69,9 @@ export default async function EventInfoEditorPage({
   await refreshConfigOverlay(true);
   const params = await searchParams;
   const config = getEventConfig();
-  const edited = Object.keys(parseOverlay(overlayRaw())).length > 0;
+  const overlayNow = parseOverlay(overlayRaw());
+  const edited = Object.keys(overlayNow).length > 0;
+  const infoEdited = overlayNow.info !== undefined;
   const { event, branding, info, resources, departments } = config;
   const slido = config.integrations.slido;
   const wanted = first(params.tab);
@@ -353,6 +356,19 @@ export default async function EventInfoEditorPage({
                 Save the info page
               </button>
             </form>
+            {infoEdited ? (
+              // The saved copy replaces the event file's whole info page, so a
+              // newer version in the file does not show until this is cleared.
+              <form action={resetInfo} className={`${card} mt-4 space-y-2`}>
+                <FormPending label="Resetting" />
+                <p className="text-ink">
+                  This page shows a copy saved here, not the latest version in the event file.
+                </p>
+                <button type="submit" className={buttonClass('secondary', 'md')}>
+                  Use the event file&apos;s venue info
+                </button>
+              </form>
+            ) : null}
           </Section>
         </>
       ) : null}

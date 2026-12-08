@@ -704,7 +704,7 @@
     "targetAt": "2026-12-14T20:00"
   },
   "info": {
-    "_readme": "Venue info, at /info. Four sections: getting started (the dress code pictures show at its top, from each day's subtitle and /branding/dress/<day id>.webp), getting around, health and safety, contact us. Write 'to confirm' in a line not settled yet: it stays hidden until filled in. A line with a phone number gets Call and WhatsApp buttons; a place in getting around gets a Google Maps button; a link gets an Open button. Put real phone numbers in through Admin > Event info, not in this file: the repository is public.",
+    "_readme": "Venue info, at /info. Four sections: getting started (the dress code pictures show at its top, from each day's subtitle and /branding/dress/<day id>.webp), getting around, health and safety, contact us. Write 'to confirm' in a line not settled yet: it stays hidden until filled in. A line with a phone number gets Call and WhatsApp buttons; a place in getting around gets a Google Maps button; a link gets an Open button. The secretariat numbers here are meant for every participant to see.",
     "title": "Venue info",
     "sections": [
       {
@@ -713,11 +713,11 @@
         "items": [
           {
             "label": "Registration",
-            "text": "Day 1, 10:00 am, Main hall"
+            "text": "Main hall, from 10:00 am on the first morning"
           },
           {
             "label": "Daily check in",
-            "text": "Days 2 and 3: scan at the hall door before 9:00 am"
+            "text": "Scan at the hall door each morning, before the first session"
           },
           {
             "label": "Hotel check in",
@@ -770,8 +770,16 @@
         "heading": "Contact us",
         "items": [
           {
-            "label": "Secretariat",
-            "text": "Ask anyone at the registration desk."
+            "label": "Kamal",
+            "text": "014-216 6649"
+          },
+          {
+            "label": "Alia",
+            "text": "018-987 0418"
+          },
+          {
+            "label": "Registration desk",
+            "text": "Ask anyone at the desk, any time."
           }
         ]
       }

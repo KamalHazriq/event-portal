@@ -27,7 +27,11 @@ const ICONS: [RegExp, IconName][] = [
   [/secretariat|contact|help|phone/i, 'phone'],
   [/parking|transport|venue/i, 'pin'],
 ];
-const iconFor = (label: string): IconName => ICONS.find(([re]) => re.test(label))?.[1] ?? 'pin';
+const iconFor = (label: string, actions: InfoAction[]): IconName =>
+  // A person's number: a phone, whatever the label says.
+  actions.some((a) => a.kind === 'call')
+    ? 'phone'
+    : (ICONS.find(([re]) => re.test(label))?.[1] ?? 'pin');
 
 /** Each section's badge: its own icon and colour. */
 const SECTION_LOOK: Record<string, { icon: IconName; tone: string }> = {
@@ -84,13 +88,34 @@ export default function InfoPage() {
   return (
     <div className="space-y-10">
       <h1 className="text-2xl font-bold text-ink">{info.title}</h1>
+      {/* Jump to a section, like the tabs along the top of a conference app. */}
+      <nav
+        aria-label="Sections"
+        className="sticky top-0 z-30 -mx-6 !mt-3 flex gap-2 overflow-x-auto bg-canvas/90 py-2 pl-6 pr-20 backdrop-blur lg:pr-6 lg:top-[var(--float-header-h)]"
+      >
+        {sections.map((section) => (
+          <a
+            key={section.id}
+            href={`#info-${section.id}`}
+            className="pressable inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink no-underline"
+          >
+            <Icon name={(SECTION_LOOK[section.id] ?? { icon: 'pin' }).icon} className="size-4" />
+            {section.heading}
+          </a>
+        ))}
+      </nav>
 
       {!dressInStart ? dressBlock : null}
 
       {sections.map((section) => {
         const look = SECTION_LOOK[section.id] ?? { icon: 'pin', tone: 'blue' };
         return (
-          <section key={section.id} id={`info-${section.id}`} aria-labelledby={`h-${section.id}`}>
+          <section
+            key={section.id}
+            id={`info-${section.id}`}
+            className="scroll-mt-20 lg:scroll-mt-32"
+            aria-labelledby={`h-${section.id}`}
+          >
             <h2
               id={`h-${section.id}`}
               className="mb-4 flex items-center gap-3 font-display text-xl font-medium text-ink"
@@ -116,7 +141,7 @@ export default function InfoPage() {
                       aria-hidden="true"
                       className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/15 text-accent"
                     >
-                      <Icon name={iconFor(item.label)} className="size-5" />
+                      <Icon name={iconFor(item.label, actions)} className="size-5" />
                     </span>
                     <span className="min-w-0 grow">
                       <span className="block text-sm font-semibold text-ink-soft">
