@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { NetworkArt } from '@/components/NetworkArt';
 import { getEventConfig } from '@/lib/config';
 import { resolveTheme } from '@/lib/theme';
 
@@ -16,8 +17,12 @@ export default function ScreenLayout({ children }: { children: React.ReactNode }
   const theme = resolveTheme(config.branding, 'bigScreen');
 
   return (
-    <div data-theme={theme} className="min-h-dvh bg-canvas font-sans text-ink">
-      {children}
+    <div data-theme={theme} className="relative min-h-dvh bg-canvas font-sans text-ink">
+      {/* The portal's network lines, faint behind every view on the projector. */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 opacity-50">
+        <NetworkArt />
+      </div>
+      <div className="relative">{children}</div>
     </div>
   );
 }
