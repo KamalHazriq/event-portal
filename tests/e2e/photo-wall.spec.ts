@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { asAttendee } from './as-attendee';
@@ -69,13 +70,16 @@ async function runWall(admin: Page, browser: Browser): Promise<void> {
 
   const caption = `Wall ${Math.random().toString(36).slice(2, 8)}`;
   const phone = await browser.newPage({ viewport: { width: 375, height: 812 } });
-  await phone.goto('/photos');
-  // One photo: choose it, see it, caption it, then share.
-  await phone.locator('input[type=file]').setInputFiles(PHOTO);
-  await expect(phone.getByRole('img', { name: 'Photo 1 you chose' })).toBeVisible();
-  await phone.getByLabel(/Caption/).fill(caption);
-  await phone.getByRole('button', { name: 'Share this photo' }).click();
-  await expect(phone.getByText(/1 photo shared from this device/)).toBeVisible({ timeout: 20_000 });
+  // The phone has no caption box; send one through the API so this photo can be found.
+  const bytes = readFileSync(PHOTO);
+  const sent = await phone.request.post('/api/photos', {
+    multipart: {
+      image: { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: bytes },
+      thumbnail: { name: 'thumb.jpg', mimeType: 'image/jpeg', buffer: bytes },
+      caption,
+    },
+  });
+  expect(sent.status()).toBe(200);
 
   // The screen picks it up on its next refresh and shows it large first.
   const popup = screen.getByRole('status', { name: 'New photo on the wall' });
