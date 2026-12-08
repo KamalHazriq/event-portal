@@ -57,6 +57,15 @@ const ACTION_LOOK: Record<InfoAction['kind'], { label: string; icon: IconName }>
  * secretariat home lists it), and a section with nothing settled too. Phone
  * numbers get Call and WhatsApp, places get Google Maps.
  */
+/** A caption short enough for one line on a phone: "Formal full suit" to "Full suit", "Black F1 shirt" to "Black F1". */
+function shortLook(look: string): string {
+  const s = look
+    .replace(/^formal\s+/i, '')
+    .replace(/\s+shirt$/i, '')
+    .trim();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : look;
+}
+
 export default function InfoPage() {
   const config = getEventConfig();
   const info = config.info;
@@ -72,7 +81,8 @@ export default function InfoPage() {
       label: d.label,
       look: /^dress code:\s*(.+)$/i.exec(d.subtitle?.trim() ?? '')?.[1] ?? '',
     }))
-    .filter((d) => d.look);
+    .filter((d) => d.look)
+    .map((d) => ({ ...d, short: shortLook(d.look) }));
   // The dress code opens Getting started; without that section, it leads the page.
   const dressInStart = sections.some((s) => s.id === 'getting-started');
   const dressBlock =
