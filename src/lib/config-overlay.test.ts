@@ -102,6 +102,19 @@ describe('saved edits over the event file', () => {
     expect(config.speakers.map((s) => s.id)).toContain('x-new');
   });
 
+  it('lets the file win over an info page saved against an older version', () => {
+    const saved = {
+      title: 'Old page',
+      intro: '',
+      sections: [{ id: 'old', heading: 'Old', body: '', items: [] }],
+    };
+    const newer = { ...base, info: { ...base.info!, version: 2 } };
+    const older = mergeConfig(newer, JSON.stringify({ info: saved })).config;
+    expect(older.info?.title).toBe(newer.info.title);
+    const current = mergeConfig(newer, JSON.stringify({ info: { ...saved, version: 2 } })).config;
+    expect(current.info?.title).toBe('Old page');
+  });
+
   it('replaces the info page, the resources and the department list', () => {
     const { config, problems } = merge({
       info: {

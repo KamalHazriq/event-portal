@@ -251,6 +251,12 @@ export const ResourceSchema = z.object({
  * yet: attendees see "coming soon" and the secretariat home lists it.
  */
 export const InfoSchema = z.object({
+  /**
+   * Raise this when the file's info page is rewritten: a copy saved earlier
+   * on the secretariat pages, against an older version, then gives way to the
+   * file instead of hiding the new page.
+   */
+  version: z.number().int().min(1).default(1),
   title: z.string().min(1).max(80).default('Know before you go'),
   intro: z.string().max(600).default(''),
   sections: z

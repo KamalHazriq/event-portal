@@ -45,7 +45,8 @@ export type SessionPatch = Partial<
 
 export type SpeakerPatch = Partial<Pick<Speaker, 'name' | 'title' | 'organisation' | 'bio'>>;
 
-export type Info = NonNullable<EventConfig['info']>;
+/** A saved info page; copies saved before versions existed have none (version 1). */
+export type Info = Omit<NonNullable<EventConfig['info']>, 'version'> & { version?: number };
 export type Departments = EventConfig['departments'];
 
 export type ConfigOverlay = {
@@ -156,7 +157,12 @@ export function applyOverlay(base: EventConfig, overlay: ConfigOverlay): EventCo
       ...base.speakers.map((s) => ({ ...s, ...speakerPatches[s.id] })),
       ...(overlay.addedSpeakers ?? []),
     ],
-    info: overlay.info ?? base.info,
+    // A saved info page only while it was made against the file's current
+    // version: once the file's page is rewritten (version raised), it wins.
+    info:
+      overlay.info && (overlay.info.version ?? 1) === (base.info?.version ?? 1)
+        ? { ...overlay.info, version: overlay.info.version ?? 1 }
+        : base.info,
     resources: overlay.resources ?? base.resources,
     departments: overlay.departments ?? base.departments,
   };
