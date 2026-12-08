@@ -3,20 +3,27 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { PhotoLike } from '@/modules/photos/components/PhotoLike';
+
 const STEP = 4;
 
 /**
  * The newest photos on Home: four at first, four more per "Show more", and
- * "Hide" back to four. Thumbnails only, loaded as they appear.
+ * "Hide" back to four. Thumbnails only, loaded as they appear. A heart on
+ * each photo likes it here, as on the photo wall.
  */
-export function HomePhotos({ photos }: { photos: { id: string; caption: string }[] }) {
+export function HomePhotos({
+  photos,
+}: {
+  photos: { id: string; caption: string; likes: number; liked: boolean }[];
+}) {
   const [shown, setShown] = useState(STEP);
   const visible = photos.slice(0, shown);
   return (
     <>
       <ul className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {visible.map((p) => (
-          <li key={p.id} className="overflow-hidden rounded-2xl border border-line">
+          <li key={p.id} className="relative overflow-hidden rounded-2xl border border-line">
             <Link href="/photos" className="relative block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -33,6 +40,10 @@ export function HomePhotos({ photos }: { photos: { id: string; caption: string }
                 </span>
               ) : null}
             </Link>
+            {/* Beside the link, not in it: one tap likes, it does not open the wall. */}
+            <div className="absolute right-2 top-2">
+              <PhotoLike photoId={p.id} likes={p.likes} liked={p.liked} overlay />
+            </div>
           </li>
         ))}
       </ul>

@@ -15,13 +15,11 @@ const BEFORE_THE_EVENT = '2026-11-04T09:00';
 test('the home page shows the event and what is coming up', async ({ page }) => {
   await page.goto(`/?now=${BEFORE_THE_EVENT}`);
 
-  await expect(
-    page.getByRole('heading', { name: 'D&I Power Summit 2026', level: 1 }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('D&I Power Summit');
   await expect(page.getByText('Leading the energy transition together')).toBeVisible();
 
   // Before the event starts, the first session is the one to show.
-  await expect(page.getByRole('heading', { name: 'First up' })).toBeVisible();
+  await expect(page.getByText('First up', { exact: true })).toBeVisible();
   await expect(page.getByText('Registration and light lunch').first()).toBeVisible();
 
   // The test mode banner has to be obvious, or a wrong clock looks like a bug.
@@ -31,18 +29,18 @@ test('the home page shows the event and what is coming up', async ({ page }) => 
 test('the home page highlights the session happening now', async ({ page }) => {
   await page.goto(`/?now=${DURING_KEYNOTE}`);
 
-  await expect(page.getByRole('heading', { name: 'Happening now' })).toBeVisible();
+  await expect(page.getByText('Happening now', { exact: true })).toBeVisible();
   await expect(page.getByText('Keynote: powering the nation through change').first()).toBeVisible();
 
   // And it says what follows.
-  await expect(page.getByRole('heading', { name: 'Next', exact: true })).toBeVisible();
+  await expect(page.getByText(/^Next(, in \d+ min)?$/)).toBeVisible();
   await expect(page.getByText('Coffee break').first()).toBeVisible();
 });
 
 test('both parallel breakouts show as happening now', async ({ page }) => {
   await page.goto(`/?now=${DURING_BREAKOUTS}`);
 
-  await expect(page.getByRole('heading', { name: 'Happening now' })).toBeVisible();
+  await expect(page.getByText('Happening now', { exact: true })).toBeVisible();
   await expect(page.getByText('Breakout A: delivery and reliability').first()).toBeVisible();
   await expect(page.getByText('Breakout B: digital and data').first()).toBeVisible();
   await expect(page.getByText('Breakout C: people and capability').first()).toBeVisible();
@@ -86,10 +84,10 @@ test('a session page shows times, speakers and the Slido link', async ({ page })
   await expect(page.getByRole('heading', { name: 'What you will walk away with' })).toHaveCount(0);
 
   // Q&A runs on Slido for this event, with the link coming from config.
-  const slido = page.getByRole('link', { name: 'Join Slido' });
+  const slido = page.getByRole('main').getByRole('link', { name: 'Join Slido' });
   await expect(slido).toBeVisible();
   await expect(slido).toHaveAttribute('href', /sli\.do/);
-  await expect(page.getByText('#POWER2026')).toBeVisible();
+  await expect(page.getByRole('main').getByText('#POWER2026')).toBeVisible();
 
   // It is live right now, so it says so.
   await expect(page.getByText('Happening now')).toBeVisible();
@@ -99,7 +97,8 @@ test('a session with no Q&A does not show a Slido button', async ({ page }) => {
   await page.goto('/session/d1-registration');
 
   await expect(page.getByRole('heading', { name: 'Registration and light lunch' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Join Slido' })).toHaveCount(0);
+  // The top bar may offer Slido for the whole event; the session itself does not.
+  await expect(page.getByRole('main').getByRole('link', { name: 'Join Slido' })).toHaveCount(0);
 });
 
 test('you can walk from one session to the next', async ({ page }) => {

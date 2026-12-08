@@ -56,9 +56,8 @@ export function slidoLink(config: EventConfig): string | null {
 }
 
 /**
- * The top of every attendee page in the Ruled style: one line of what
- * matters now, then the brand, menu and actions in a solid bar inset from
- * the page edges. On a phone the menu runs under the bar.
+ * The top of every attendee page: the brand, menu and actions in a solid bar
+ * floating inset from the page edges (laptops). Phones have the bottom tabs.
  */
 export async function RuledHeader({
   config,
@@ -78,9 +77,11 @@ export async function RuledHeader({
     <>
       {/* Laptops only: on a phone the bottom tabs carry the pages, and an open
           poll is the first tile on Home. */}
-      <header className="sticky top-0 z-40 hidden bg-canvas pt-3 lg:block">
+      {/* The bar floats: no band behind it, so on Home the blue hero runs up
+          under it, and elsewhere the page shows round it. */}
+      <header className="header-float sticky top-0 z-40 hidden h-[var(--float-header-h)] pt-4 lg:block">
         <div className={RULED_CONTAINER}>
-          <div className="flex min-h-14 items-center gap-4 rounded-lg border border-line bg-surface py-2 pl-4 pr-2">
+          <div className="float-bar flex h-16 items-center gap-4 rounded-xl border border-line bg-surface pl-4 pr-2.5">
             {/* On a phone the logo mark stands alone, so the name is never cut to
                 "Power Sum…" beside the button. Screen readers still hear the name. */}
             <Link href="/" className="flex min-h-11 min-w-11 items-center gap-2.5 no-underline">
@@ -148,7 +149,15 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
   return (
     // On a phone the footer is short: the bottom bar already has the main pages,
     // so the link columns show from tablet width up.
-    <footer className="ruled-footer relative mt-12 overflow-hidden border-t border-line text-sm sm:mt-20">
+    // Blue, like the hero, in either theme: the dark colours inside.
+    <footer
+      data-theme="dark"
+      className="ruled-footer relative mt-12 overflow-hidden text-sm text-ink sm:mt-20"
+      style={{
+        backgroundColor: branding.brand.navy,
+        backgroundImage: `radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 55%, transparent) 0%, transparent 65%)`,
+      }}
+    >
       <div aria-hidden="true" className="ruled-footer-glow" />
       <div className={`${RULED_CONTAINER} relative py-8 sm:py-14`}>
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
@@ -179,7 +188,7 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
                 href={slidoHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pressable footer-chip mt-5 inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-ink no-underline"
+                className="pressable footer-chip mt-5 inline-flex items-center gap-2 rounded-full border border-white/25 px-3.5 py-1.5 text-ink no-underline"
               >
                 <span className="text-ink-soft">Slido</span>
                 <span className="font-semibold tabular-nums">{slido.eventCode}</span>
@@ -201,7 +210,7 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
           </div>
         </div>
       </div>
-      <div className="relative border-t border-line">
+      <div className="relative border-t border-white/15">
         <div
           className={`${RULED_CONTAINER} flex flex-col gap-2 py-5 text-xs text-ink-soft sm:flex-row sm:items-center sm:justify-between`}
         >

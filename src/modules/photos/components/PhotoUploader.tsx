@@ -115,6 +115,14 @@ export function PhotoUploader({
     setBusy(false);
   };
 
+  // A photo chosen while the page was still loading, before this script was
+  // ready to hear it: take it up now, so it is not silently dropped.
+  useEffect(() => {
+    if (input.current?.files?.length) choose(input.current.files);
+    // Once, on load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Back online with photos held: send them without anyone pressing anything.
   useEffect(() => {
     if (!waiting) return;

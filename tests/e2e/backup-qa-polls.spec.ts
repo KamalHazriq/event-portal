@@ -131,7 +131,8 @@ test('Slido fails: the portal takes over Q&A and polls, then hands back', async 
   await expect(card.getByText('Open for answers')).toBeVisible();
 
   await phone.goto('/');
-  await phone.getByRole('link', { name: 'Answer the poll' }).click();
+  // Home shows the open poll with its question; one tap opens it.
+  await phone.getByRole('link', { name: new RegExp(`A poll is open.*Vote now`) }).click();
   await expect(phone.getByRole('heading', { level: 1 })).toHaveText(question);
   await phone.getByLabel('Coffee').check();
   await phone.getByRole('button', { name: 'Send my answer' }).click();
