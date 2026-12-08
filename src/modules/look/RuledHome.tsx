@@ -5,12 +5,15 @@
  *  1. Hero: the event name over the brand field. Dates and venue only before
  *     the event; during it, a compact bar so what is on comes sooner.
  *  2. Now: the live talk with its actions, what is next and later.
- *  3. Tiles: one tap to each main page, the open poll first. On a phone only
- *     the ones the bottom tab bar does not have.
- *  4. Get the app and alerts: one slim bar that opens.
- *  5. Did you know: a forward-looking fact that changes every few minutes.
+ *  3. Actions: the open poll or the summit feedback, as a big card, only
+ *     while open. Then one slim row to Venue info. The pages themselves are
+ *     in the tab bar (phone) and the top bar (laptop), so no tiles repeat them.
+ *  4. Get the app and alerts: phones that have not set up yet, see SetupBar.
  *  5. Who's here: the people in the room, by role and by department.
+ *  6. Did you know: a forward-looking fact that changes every few minutes.
  *  7. The photo wall, the only "Share a photo" on the page.
+ *
+ * Sections fade in from below as they scroll into view (ScrollReveal).
  *
  * The general Q&A lives on the venue info page.
  */
@@ -23,7 +26,6 @@ import { InstallApp } from '@/components/InstallApp';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { getData } from '@/data';
 import type { EventConfig } from '@/lib/event-schema';
-import { resourceHasSomethingReady } from '@/lib/placeholder';
 import { logoFor } from '@/lib/theme';
 import { formatClock, formatLongDate, formatShortDate, type EventNow } from '@/lib/time';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
@@ -36,6 +38,9 @@ import {
 } from '@/modules/schedule/logic';
 import { isInteractiveSession } from '@/modules/talk/logic';
 import { factFor } from '@/modules/trivia/facts';
+import { ScrollReveal } from '@/components/ScrollReveal';
+
+import { SetupBar } from './SetupBar';
 
 import type { Role } from './who';
 import { readWhoIsHere } from './who-server';
@@ -103,31 +108,26 @@ export async function RuledHome({
     ? config.days.findIndex((d) => d.id === nowAndNext.today?.id) + 1
     : 0;
 
-  // On a phone, tiles that repeat the bottom tab bar (tab: true) are left out.
-  const tiles: { href: string; label: string; icon: IconName; hot?: boolean; tab?: boolean }[] = [
+  // Only what is open right now: these are the moments people must not miss.
+  const actions: { href: string; title: string; label: string; icon: IconName }[] = [
     ...(pollOpen
-      ? [{ href: '/poll', label: 'Vote in the poll', icon: 'vote' as const, hot: true }]
+      ? [{ href: '/poll', title: 'A poll is open', label: 'Vote now', icon: 'vote' as const }]
       : []),
     ...(eventFeedbackOpen
-      ? [{ href: eventFeedbackHref, label: 'Give feedback', icon: 'thumb' as const, hot: true }]
-      : []),
-    ...(features.schedule
-      ? [{ href: `/agenda${linkSuffix}`, label: 'Agenda', icon: 'calendar' as const, tab: true }]
-      : []),
-    ...(features.photoWall
-      ? [{ href: '/photos', label: 'Photos', icon: 'image' as const, tab: true }]
-      : []),
-    ...(features.leaderboard
-      ? [{ href: '/leaderboard', label: 'Leaderboard', icon: 'crown' as const, tab: true }]
-      : []),
-    ...(config.info ? [{ href: '/info', label: 'Venue info', icon: 'pin' as const }] : []),
-    ...(features.resources && config.resources.some(resourceHasSomethingReady)
-      ? [{ href: '/resources', label: 'Slides', icon: 'folder' as const, tab: true }]
+      ? [
+          {
+            href: eventFeedbackHref,
+            title: 'How was the summit?',
+            label: 'Give feedback',
+            icon: 'thumb' as const,
+          },
+        ]
       : []),
   ];
 
   return (
     <div className="!max-w-none">
+      <ScrollReveal />
       {/* 1. Hero: the event over a full-bleed brand field. */}
       <section
         aria-labelledby="hero-title"
@@ -198,7 +198,7 @@ export async function RuledHome({
       </section>
 
       {/* 2. Now: what is on now, next and later. */}
-      <section aria-labelledby="now-next-h" className="mt-8 lg:mt-12">
+      <section aria-labelledby="now-next-h" data-reveal className="mt-8 lg:mt-12">
         <h2 id="now-next-h" className="sr-only">
           On now and next
         </h2>
@@ -322,67 +322,85 @@ export async function RuledHome({
         )}
       </section>
 
-      {/* 3. Tiles: one tap to each main page. */}
-      <nav aria-label="Go to" className="mt-6">
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
-          {tiles.map((t) => (
-            <li
-              key={t.href}
-              className={`${t.hot ? 'col-span-2' : ''} ${t.tab ? 'hidden sm:block' : ''}`}
-            >
-              <Link
-                href={t.href}
-                className={`flex h-full flex-col items-center justify-center gap-2 rounded-2xl border p-4 text-center text-sm font-semibold no-underline transition hover:-translate-y-0.5 active:scale-95 ${
-                  t.hot
-                    ? 'announce-card border-primary bg-primary text-on-primary sm:flex-row sm:text-base'
-                    : 'border-line bg-surface text-ink hover:border-primary'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`grid size-11 place-items-center rounded-full ${t.hot ? 'announce-icon bg-on-primary/20' : 'bg-primary/15 text-primary'}`}
-                >
-                  <Icon name={t.icon} className="size-5" />
-                </span>
-                {t.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {/* 4. Get the app and alerts: open before the event, when people set up; folded after. */}
-      <details open={beforeEvent} className="group mt-6 rounded-2xl border border-line bg-surface">
-        <summary className="flex cursor-pointer list-none items-center gap-3 p-4 font-semibold text-ink">
+      {/* 3. Actions while open, then the way to Venue info. */}
+      {actions.map((a) => (
+        <Link
+          key={a.href}
+          href={a.href}
+          className="announce-card mt-6 flex items-center gap-4 rounded-2xl bg-primary p-4 text-on-primary no-underline shadow-lg transition active:scale-[.98]"
+        >
           <span
             aria-hidden="true"
-            className="grid size-9 place-items-center rounded-full bg-primary/15 text-primary"
+            className="announce-icon grid size-12 shrink-0 place-items-center rounded-xl bg-on-primary/20"
           >
-            <Icon name="bell" className="size-5" />
+            <Icon name={a.icon} className="size-6" />
           </span>
-          <span className="grow">
-            <span className="block">Install the app and turn on alerts</span>
-            <span className="block text-sm font-normal text-ink-soft">
-              Get a ping when a poll opens.
+          <span className="min-w-0 grow text-lg font-bold leading-snug">{a.title}</span>
+          {/* The full-strength blue: the lighter tint fails contrast on this white button. */}
+          <span className="shrink-0 rounded-lg bg-on-primary px-4 py-2.5 font-bold text-[color:var(--c-primary)]">
+            {a.label}
+          </span>
+        </Link>
+      ))}
+      {config.info ? (
+        <Link
+          href="/info"
+          className="mt-6 flex items-center gap-3 rounded-2xl border border-line border-l-4 border-l-accent bg-surface p-4 no-underline transition hover:border-accent active:scale-[.98]"
+        >
+          <span
+            aria-hidden="true"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/15 text-accent"
+          >
+            <Icon name="pin" className="size-5" />
+          </span>
+          <span className="min-w-0 grow">
+            <span className="block font-semibold text-ink">Venue info</span>
+            <span className="block truncate text-sm text-ink-soft">
+              Wi-Fi, dress code, surau, floor plan and Q&amp;A
             </span>
           </span>
-          <Icon
-            name="arrow"
-            className="size-5 shrink-0 rotate-90 text-ink-soft transition group-open:-rotate-90"
-          />
-        </summary>
-        <div className="grid items-stretch gap-3 px-3 pb-3 md:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
-          <InstallApp className="h-full" />
-          <AlertsOptIn />
-        </div>
-      </details>
+          <Icon name="arrow" className="size-5 shrink-0 text-ink-soft" />
+        </Link>
+      ) : null}
+
+      {/* 4. Get the app and alerts: open before the event, when people set up; folded after. */}
+      <SetupBar>
+        <details
+          open={beforeEvent}
+          className="group mt-6 rounded-2xl border border-line bg-surface lg:hidden"
+        >
+          <summary className="flex cursor-pointer list-none items-center gap-3 p-4 font-semibold text-ink">
+            <span
+              aria-hidden="true"
+              className="grid size-9 place-items-center rounded-full bg-primary/15 text-primary"
+            >
+              <Icon name="bell" className="size-5" />
+            </span>
+            <span className="grow">
+              <span className="block">Install the app and turn on alerts</span>
+              <span className="block text-sm font-normal text-ink-soft">
+                Get a ping when a poll opens.
+              </span>
+            </span>
+            <Icon
+              name="arrow"
+              className="size-5 shrink-0 rotate-90 text-ink-soft transition group-open:-rotate-90"
+            />
+          </summary>
+          <div className="grid items-stretch gap-3 px-3 pb-3 md:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
+            <InstallApp className="h-full" />
+            <AlertsOptIn />
+          </div>
+        </details>
+      </SetupBar>
 
       {notice ? <div className="mt-6">{notice}</div> : null}
 
       {/* 5. Who's here: by the numbers, by role and by department. */}
       {who && who.total > 0 ? (
-        <section aria-labelledby="who-h" className={SECTION}>
-          <h2 id="who-h" className={H2}>
+        <section aria-labelledby="who-h" data-reveal className={SECTION}>
+          <h2 id="who-h" className={`${H2} flex items-center gap-3`}>
+            <SectionIcon name="users" />
             Who&apos;s here
           </h2>
           <ul className="mt-5 grid grid-cols-3 gap-3">
@@ -412,7 +430,7 @@ export async function RuledHome({
           </ul>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <div className={cardClass('p-5')}>
+            <div data-reveal className={cardClass('p-5')}>
               <h3 className="font-semibold text-ink">By role</h3>
               <ul className="mt-4 grid grid-cols-2 gap-4">
                 {who.roles.map((r) => (
@@ -427,15 +445,14 @@ export async function RuledHome({
                       <span className="block font-display text-2xl font-medium tabular-nums text-ink">
                         {r.count}
                       </span>
-                      <span className="block text-sm text-ink">
-                        {r.label} <span className="text-ink-soft">· {r.percent}%</span>
-                      </span>
+                      <span className="block text-sm text-ink">{r.label}</span>
+                      <span className="block text-sm text-ink-soft">{r.percent}%</span>
                     </span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className={cardClass('p-5')}>
+            <div data-reveal className={cardClass('p-5')}>
               <h3 className="font-semibold text-ink">By department</h3>
               <ul className="mt-4 space-y-2.5">
                 {who.departments.slice(0, TOP_DEPARTMENTS).map((d) => (
@@ -470,6 +487,7 @@ export async function RuledHome({
       {/* 6. Did you know: one forward-looking fact, changing every few minutes. */}
       <section
         aria-labelledby="fact-h"
+        data-reveal
         className={`${SECTION} flex gap-4 rounded-2xl border border-primary/40 bg-primary/10 p-5`}
       >
         <span
@@ -488,9 +506,10 @@ export async function RuledHome({
 
       {/* 7. The photo wall: the newest approved photos. */}
       {features.photoWall ? (
-        <section aria-labelledby="gallery" className={`${SECTION} mb-8`}>
+        <section aria-labelledby="gallery" data-reveal className={`${SECTION} mb-8`}>
           <div className="flex items-end justify-between gap-4">
-            <h2 id="gallery" className={H2}>
+            <h2 id="gallery" className={`${H2} flex items-center gap-3`}>
+              <SectionIcon name="image" />
               Photo wall
             </h2>
             <Link
@@ -572,5 +591,17 @@ function PanelCell({
       ) : null}
       {children}
     </div>
+  );
+}
+
+/** A heading's icon: a soft round badge, so sections are easy to tell apart at a glance. */
+function SectionIcon({ name }: { name: IconName }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/15 text-primary sm:size-11"
+    >
+      <Icon name={name} className="size-5" />
+    </span>
   );
 }
