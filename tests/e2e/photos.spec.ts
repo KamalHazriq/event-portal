@@ -36,13 +36,20 @@ test('the server refuses something that is not a photo', async ({ request }) => 
   expect((await response.json()).problem).toBe('not-a-photo');
 });
 
-test('a photo goes up without a caption', async ({ browser }, testInfo) => {
+test('a caption is optional, and the X takes a photo off the list', async ({
+  browser,
+}, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'one run is enough');
   const phone = await browser.newPage({ viewport: { width: 375, height: 812 } });
   await phone.goto('/photos');
   await phone.locator('input[type=file]').setInputFiles(PHOTO);
   await expect(phone.getByRole('img', { name: 'Photo 1 you chose' })).toBeVisible();
-  await expect(phone.getByLabel(/Caption/)).toHaveCount(0);
+  await expect(phone.getByPlaceholder('Add a caption (optional)')).toBeVisible();
+  // The X on the corner takes it off; choose it again and share with no caption.
+  await phone.getByRole('button', { name: 'Remove photo 1' }).click();
+  await expect(phone.getByRole('img', { name: 'Photo 1 you chose' })).toHaveCount(0);
+  await phone.locator('input[type=file]').setInputFiles(PHOTO);
+  await expect(phone.getByRole('img', { name: 'Photo 1 you chose' })).toBeVisible();
   await phone.getByRole('button', { name: 'Share this photo' }).click();
   await expect(phone.getByText(/Sent, waiting for approval|On the wall/).first()).toBeVisible({
     timeout: 20_000,

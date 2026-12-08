@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { shrinkPhoto } from '../compress';
-import { buttonClass, cardClass } from '@/components/ui/classes';
+import { Icon } from '@/components/icons';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { PHOTO_LIMITS } from '../logic';
 
 type Sent = { url: string; caption: string };
 type Picked = { id: number; file: File; preview: string; caption: string };
@@ -11,8 +13,9 @@ type Picked = { id: number; file: File; preview: string; caption: string };
 const MAX_AT_ONCE = 3;
 
 /**
- * Choose up to three photos, see them, then press Share. Shrunk on the phone first, so it goes quickly on hotel
- * Wi-Fi, and the hidden location details never leave the phone.
+ * Choose up to three photos, see them, add a caption if you like, then press
+ * Share. Shrunk on the phone first, so it goes quickly on hotel Wi-Fi, and
+ * the hidden location details never leave the phone.
  */
 export function PhotoUploader({
   alreadySent,
@@ -48,6 +51,9 @@ export function PhotoUploader({
     setPicked((p) => [...p, ...next]);
     if (input.current) input.current.value = '';
   };
+
+  const setCaption = (id: number, caption: string) =>
+    setPicked((p) => p.map((x) => (x.id === id ? { ...x, caption } : x)));
 
   const remove = (id: number) => {
     setPicked((p) => {
@@ -150,21 +156,37 @@ export function PhotoUploader({
         ) : null}
 
         {picked.map((item, i) => (
-          <div key={item.id} className="space-y-2 rounded-lg border border-line bg-canvas p-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={item.preview}
-              alt={`Photo ${i + 1} you chose`}
-              className="max-h-64 w-full rounded-lg bg-canvas object-contain"
-            />
-            <button
-              type="button"
-              onClick={() => remove(item.id)}
-              disabled={busy}
-              className={buttonClass('secondary', 'sm')}
-            >
-              Delete
-            </button>
+          <div key={item.id} className="space-y-2 rounded-lg border border-line bg-canvas p-2">
+            <div className="relative">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.preview}
+                alt={`Photo ${i + 1} you chose`}
+                className="max-h-64 w-full rounded-md bg-canvas object-contain"
+              />
+              {/* Take it off the list: a round X on the photo's corner. */}
+              <button
+                type="button"
+                onClick={() => remove(item.id)}
+                disabled={busy}
+                aria-label={`Remove photo ${i + 1}`}
+                className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-black/65 text-white shadow-md backdrop-blur transition hover:bg-black/80 disabled:opacity-50"
+              >
+                <Icon name="close" className="size-4" />
+              </button>
+            </div>
+            <label className="block">
+              <span className="sr-only">Caption for photo {i + 1} (optional)</span>
+              <input
+                type="text"
+                value={item.caption}
+                onChange={(e) => setCaption(item.id, e.target.value)}
+                maxLength={PHOTO_LIMITS.maxCaption}
+                placeholder="Add a caption (optional)"
+                disabled={busy}
+                className={fieldClass('block w-full')}
+              />
+            </label>
           </div>
         ))}
 

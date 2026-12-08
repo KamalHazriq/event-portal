@@ -21,6 +21,7 @@ import { buildAgenda, findNowAndNext } from '@/modules/schedule/logic';
 import { loadInsightsInput } from '@/modules/insights/load';
 import { buildAlerts } from '@/modules/insights/logic';
 import { InstallApp } from '@/components/InstallApp';
+import { NetworkArt } from '@/components/NetworkArt';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { buttonClass, capsLabelClass, cardClass } from '@/components/ui/classes';
 
@@ -296,6 +297,7 @@ export default async function AdminHomePage() {
         }}
       >
         <span aria-hidden="true" className="blue-band-glow" />
+        <NetworkArt />
         <div className="relative">
           <p className="eyebrow">
             {day

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { getEventConfig } from '@/lib/config';
 
 import { Icon, type IconName } from './icons';
+import { NetworkArt } from './NetworkArt';
 
 /**
  * The top of each attendee page: a slim blue band edge to edge, the title in
@@ -36,7 +37,7 @@ export function PageHero({
       }}
     >
       <span aria-hidden="true" className="blue-band-glow" />
-      <PageHeroArt />
+      <NetworkArt />
       <div className="relative mx-auto w-full max-w-3xl px-6 py-7 sm:py-9 lg:max-w-6xl lg:py-10">
         {top ? <div className="mb-3">{top}</div> : null}
         {eyebrow ? (
@@ -59,49 +60,5 @@ export function PageHero({
         {children ? <div className="mt-4">{children}</div> : null}
       </div>
     </section>
-  );
-}
-
-/** A few network lines and gold nodes on the right, a pulse running along them. */
-function PageHeroArt() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 1440 220"
-      preserveAspectRatio="xMaxYMid slice"
-      className="pointer-events-none absolute inset-0 h-full w-full"
-    >
-      <path
-        d="M0 190 C 300 150, 620 230, 940 170 S 1300 110, 1440 140"
-        fill="none"
-        stroke="#F2C14E"
-        strokeOpacity=".25"
-        strokeWidth="1.2"
-      />
-      <g stroke="#9CC3FF" strokeOpacity=".2" strokeWidth="1">
-        <line x1="980" y1="40" x2="1120" y2="110" />
-        <line x1="1120" y1="110" x2="1260" y2="35" />
-        <line x1="1260" y1="35" x2="1410" y2="95" />
-        <line x1="1120" y1="110" x2="1230" y2="180" />
-        <line x1="1230" y1="180" x2="1410" y2="95" />
-      </g>
-      <path d="M980 40 L1120 110 L1230 180 L1410 95" className="hero-pulse" fill="none" />
-      <g fill="#F7D57A">
-        <circle cx="980" cy="40" r="2.5" fillOpacity=".7" />
-        <circle cx="1120" cy="110" r="4" />
-        <circle cx="1260" cy="35" r="3" />
-        <circle cx="1410" cy="95" r="3" />
-        <circle cx="1230" cy="180" r="3.5" />
-      </g>
-      <circle
-        cx="1120"
-        cy="110"
-        r="12"
-        fill="none"
-        stroke="#F2C14E"
-        strokeOpacity=".45"
-        className="hero-ring"
-      />
-    </svg>
   );
 }
