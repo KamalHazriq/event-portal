@@ -5,7 +5,8 @@ import { createPortal } from 'react-dom';
 
 import { Icon } from '@/components/icons';
 
-type Look = { id: string; label: string; look: string };
+/** `short` is the caption under the picture; `look` is the full wording. */
+type Look = { id: string; label: string; look: string; short: string };
 
 /**
  * The dress code, one picture a day. Tap a picture to see it full screen;
@@ -48,7 +49,7 @@ export function DressGallery({ looks }: { looks: Look[] }) {
             </button>
             <p className="p-2 text-center">
               <span className="block text-xs font-semibold text-ink-soft">{d.label}</span>
-              <span className="block text-sm font-bold leading-tight text-ink">{d.look}</span>
+              <span className="block text-sm font-bold leading-tight text-ink">{d.short}</span>
             </p>
           </li>
         ))}

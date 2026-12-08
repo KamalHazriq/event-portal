@@ -712,12 +712,8 @@
         "heading": "Getting started",
         "items": [
           {
-            "label": "Registration",
-            "text": "Main hall, from 10:00 am on the first morning"
-          },
-          {
-            "label": "Daily check in",
-            "text": "Scan at the hall door each morning, before the first session"
+            "label": "Registration and check in",
+            "text": "Register at the main hall from 10:00 am on the first morning. After that, scan at the hall door each morning before the first session."
           },
           {
             "label": "Hotel check in",
