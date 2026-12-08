@@ -113,6 +113,7 @@ export default async function FactsAdminPage({
                   Fact {i + 1}
                   <textarea
                     name="text"
+                    aria-label={`Fact ${i + 1}`}
                     defaultValue={f?.text ?? ''}
                     maxLength={MAX_FACT_TEXT}
                     rows={2}
