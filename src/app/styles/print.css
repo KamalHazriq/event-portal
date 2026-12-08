@@ -245,11 +245,6 @@
   margin: 4mm 0 0;
 }
 
-.tent-url {
-  font-size: 4.5mm;
-  margin: 3mm 0 0;
-  overflow-wrap: anywhere;
-}
 
 @media print {
   @page {

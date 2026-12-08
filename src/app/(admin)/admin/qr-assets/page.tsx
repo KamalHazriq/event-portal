@@ -4,7 +4,6 @@ import { encode } from 'uqr';
 import { QrCode } from '@/components/QrCode';
 import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
-import { displayUrl } from '@/lib/event-pass';
 import { eventPass, passLink } from '@/lib/event-pass-server';
 import { QrDownload } from '@/modules/check-in/components/QrDownload';
 import { cardClass } from '@/components/ui/classes';
@@ -109,8 +108,8 @@ export default async function QrAssetsPage() {
                     alt={faceClass === 'tent-face' ? config.event.shortName : ''}
                     className="tent-logo"
                   />
-                  <p className="tent-line">Scan for the agenda, speakers and resources</p>
-                  <p className="tent-url">{displayUrl(portalUrl)}</p>
+                  {/* No web address: the code is the way in. */}
+                  <p className="tent-line">Scan to enter the event portal</p>
                 </div>
                 <QrCode
                   value={qrUrl}
