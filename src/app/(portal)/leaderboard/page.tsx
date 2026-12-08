@@ -16,6 +16,7 @@ import { resolveEventNow } from '@/lib/time';
 import { readNowParam } from '@/modules/schedule/logic';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 import { PageHero } from '@/components/PageHero';
+import { LiveSearchForm } from '@/modules/points/components/LiveSearchForm';
 import { CountUp } from '@/modules/look/CountUp';
 
 export const dynamic = 'force-dynamic';
@@ -125,11 +126,9 @@ export default async function LeaderboardPage({
       <PointsTips tips={tips} />
 
       {board.people.length > 0 ? (
-        <form
-          method="get"
+        <LiveSearchForm
           action="/leaderboard"
-          role="search"
-          aria-label="Find someone on the leaderboard"
+          label="Find someone on the leaderboard"
           className="grid gap-2 sm:grid-cols-[1fr_auto_auto]"
         >
           <input type="hidden" name="all" value="1" />
@@ -164,7 +163,7 @@ export default async function LeaderboardPage({
           <button type="submit" className={buttonClass('primary', 'md')}>
             Search
           </button>
-        </form>
+        </LiveSearchForm>
       ) : null}
 
       <section aria-labelledby="people">

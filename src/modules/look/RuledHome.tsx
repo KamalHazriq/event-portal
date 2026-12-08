@@ -38,7 +38,7 @@ import {
   type ResolvedSession,
 } from '@/modules/schedule/logic';
 import { isInteractiveSession } from '@/modules/talk/logic';
-import { factFor } from '@/modules/trivia/facts';
+import { factFor, factFrom, FACTS_KEY, parseFacts } from '@/modules/trivia/facts';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { DEVICE_COOKIE, readDeviceId } from '@/lib/device';
 import { photoLikes } from '@/modules/photos/social';
@@ -93,7 +93,7 @@ export async function RuledHome({
 
   // The database bits, each optional: the page still renders without them.
   const deviceId = readDeviceId((await cookies()).get(DEVICE_COOKIE)?.value);
-  const [photos, who, poll] = await Promise.all([
+  const [photos, who, poll, savedFacts] = await Promise.all([
     features.photoWall
       ? Promise.all([data.photos.list('approved'), photoLikes(deviceId)])
           .then(([list, likes]) =>
@@ -108,10 +108,17 @@ export async function RuledHome({
       : Promise.resolve([]),
     readWhoIsHere(config, nowAndNext.today?.id ?? null).catch(() => null),
     pollOpen ? openPoll().catch(() => null) : Promise.resolve(null),
+    data.settings
+      .get(FACTS_KEY)
+      .then(parseFacts)
+      .catch(() => null),
   ]);
 
   const dates = `${formatShortDate(event.startDate, tz)} to ${formatShortDate(event.endDate, tz)}`;
-  const fact = factFor(now.date, now.minutes);
+  // The secretariat's own list when saved, else the built-in one.
+  const fact = savedFacts
+    ? factFrom(savedFacts, now.date, now.minutes)
+    : factFor(now.date, now.minutes);
   // "Power Summit" and the year, all in gold; the year on its own line.
   const titleParts = /^(.*?)\s+(\d{4})$/.exec(event.name.trim());
   const titleMain = titleParts?.[1] ?? event.name;
@@ -205,7 +212,7 @@ export async function RuledHome({
                   key={s.label}
                   data-reveal
                   style={{ transitionDelay: `${i * 90}ms` }}
-                  className={`band-card flex items-center justify-center gap-2 rounded-xl border ${bandCard} px-2 py-2 lg:justify-start lg:gap-3 lg:px-4 lg:py-3`}
+                  className={`band-card flex items-center justify-center gap-2 rounded-xl border ${bandCard} px-2 py-1.5 lg:justify-start lg:gap-3 lg:px-4 lg:py-3`}
                 >
                   <span
                     aria-hidden="true"
@@ -215,7 +222,7 @@ export async function RuledHome({
                   </span>
                   <CountUp
                     value={s.value}
-                    className="num-gold font-display text-xl font-semibold tabular-nums sm:text-2xl lg:text-3xl"
+                    className="num-gold font-display text-lg font-semibold tabular-nums sm:text-2xl lg:text-3xl"
                   />
                   <span className="text-xs font-semibold text-ink sm:text-sm">{s.label}</span>
                 </li>
@@ -231,7 +238,7 @@ export async function RuledHome({
                 By department
                 <span className="text-xs font-normal text-ink-soft">Tap to see delegates</span>
               </h3>
-              <ul className="mt-2 grid gap-x-8 gap-y-1 lg:grid-cols-2">
+              <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 lg:gap-x-8">
                 {who.departments.slice(0, TOP_DEPARTMENTS).map((d) => (
                   <DepartmentRow key={d.name} department={d} biggest={who.departments[0]!.count} />
                 ))}
@@ -244,7 +251,7 @@ export async function RuledHome({
                     </span>
                     <span className="hidden group-open/more:inline">Show fewer</span>
                   </summary>
-                  <ul className="grid gap-x-8 gap-y-1 lg:grid-cols-2">
+                  <ul className="grid grid-cols-2 gap-x-4 gap-y-1 lg:gap-x-8">
                     {who.departments.slice(TOP_DEPARTMENTS).map((d) => (
                       <DepartmentRow
                         key={d.name}
@@ -718,12 +725,12 @@ function DepartmentRow({
   return (
     <li>
       <details className="group/dept">
-        <summary className="grid min-h-7 cursor-pointer list-none grid-cols-[minmax(0,5.5rem)_1fr] items-center gap-2.5 text-xs sm:text-sm">
+        <summary className="grid min-h-6 cursor-pointer list-none grid-cols-[minmax(0,3.25rem)_1fr] items-center gap-2 text-xs sm:grid-cols-[minmax(0,5.5rem)_1fr] sm:text-sm">
           <span className="truncate text-right text-ink-soft">{d.name}</span>
           {/* The bar, against the biggest department, with the count inside its end. */}
-          <span className="h-5 rounded-md bg-line/60">
+          <span className="h-4 rounded bg-line/60 sm:h-5">
             <span
-              className="dept-bar flex h-full min-w-7 items-center justify-end rounded-md bg-primary pr-1.5 text-[11px] font-bold tabular-nums text-on-primary"
+              className="dept-bar flex h-full min-w-6 items-center justify-end rounded bg-primary pr-1.5 text-[11px] font-bold tabular-nums text-on-primary"
               style={{ width: `${Math.max(8, Math.round((d.count / (biggest || 1)) * 100))}%` }}
             >
               {d.count}

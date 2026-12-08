@@ -28,6 +28,8 @@ export function SessionCard({
 }) {
   const quiet = session.type === 'break' || session.type === 'logistics';
   const starrable = !quiet && session.type !== 'meal';
+  // Meals and breaks stand out in gold, so the gaps in the day are easy to spot.
+  const golden = session.type === 'meal' || session.type === 'break';
 
   return (
     <li
@@ -55,7 +57,9 @@ export function SessionCard({
             ? 'session-live border-live bg-surface'
             : status === 'past'
               ? 'border-dashed border-line bg-transparent'
-              : 'border-line bg-surface',
+              : golden
+                ? 'border-[#E2A93B]/45 bg-[#E2A93B]/10'
+                : 'border-line bg-surface',
         ].join(' ')}
       >
         <div className={`flex flex-wrap items-center gap-2 ${starrable ? 'pr-10' : ''}`}>

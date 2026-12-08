@@ -108,3 +108,21 @@ test('a phone that loses the connection is told so, and is told when it is back'
   await page.context().setOffline(false);
   await expect(page.getByRole('status').filter({ hasText: 'You are offline' })).toHaveCount(0);
 });
+
+test('the secretariat edits the Did you know facts, then goes back to the built-in ones', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'one run is enough');
+  await signIn(page);
+  await page.goto('/admin/facts');
+  await expect(page.getByRole('heading', { name: 'Did you know', level: 1 })).toBeVisible();
+  const first = page.getByLabel('Fact 1', { exact: true });
+  await first.fill('E2E fact: the summit runs on coffee.');
+  await page.getByRole('button', { name: 'Save the facts' }).click();
+  await expect(page.getByText('Saved. Home shows them now.')).toBeVisible();
+  await expect(page.getByLabel('Fact 1', { exact: true })).toHaveValue(
+    'E2E fact: the summit runs on coffee.',
+  );
+  await page.getByRole('button', { name: 'Use the built-in facts again' }).click();
+  await expect(page.getByText('Back to the built-in facts.')).toBeVisible();
+});
