@@ -704,13 +704,39 @@
     "targetAt": "2026-12-14T20:00"
   },
   "info": {
-    "_readme": "Know before you go, at /info. Write 'to confirm' in any line not settled yet: attendees see 'coming soon' and the secretariat home lists it. Lines marked 'to confirm' are hidden from attendees until filled in. The dress code comes from each day's subtitle, with a picture at /branding/dress/<day id>.webp.",
+    "_readme": "Venue info, at /info. Four sections: getting started (the dress code pictures show at its top, from each day's subtitle and /branding/dress/<day id>.webp), getting around, health and safety, contact us. Write 'to confirm' in a line not settled yet: it stays hidden until filled in. A line with a phone number gets Call and WhatsApp buttons; a place in getting around gets a Google Maps button; a link gets an Open button. Put real phone numbers in through Admin > Event info, not in this file: the repository is public.",
     "title": "Venue info",
     "sections": [
       {
-        "id": "around",
-        "heading": "Around the venue",
+        "id": "getting-started",
+        "heading": "Getting started",
         "items": [
+          {
+            "label": "Registration",
+            "text": "Day 1, 10:00 am, Main hall"
+          },
+          {
+            "label": "Daily check in",
+            "text": "Days 2 and 3: scan at the hall door before 9:00 am"
+          },
+          {
+            "label": "Hotel check in",
+            "text": "From 3:00 pm. Check out by 12 noon."
+          },
+          {
+            "label": "Wi-Fi",
+            "text": "To confirm"
+          }
+        ]
+      },
+      {
+        "id": "getting-around",
+        "heading": "Getting around",
+        "items": [
+          {
+            "label": "Venue",
+            "text": "Wyndham Ion Majestic, Genting Highlands"
+          },
           {
             "label": "Nearest mosque",
             "text": "Masjid Yayasan Mohamed Noah, Genting Highlands"
@@ -722,37 +748,29 @@
           {
             "label": "Floor plan",
             "text": "To confirm"
-          },
-          {
-            "label": "Safety",
-            "text": "In an alarm, take the stairs, not the lifts, and follow hotel staff to the assembly point."
           }
         ]
       },
       {
-        "id": "checking-in",
-        "heading": "Registration and hotel",
+        "id": "health-safety",
+        "heading": "Health & safety",
         "items": [
           {
-            "label": "Registration",
-            "text": "Day 1, 10:00 am, Main hall"
+            "label": "Fire alarm",
+            "text": "Take the stairs, not the lifts. Follow hotel staff to the assembly point."
           },
           {
-            "label": "Hotel check in",
-            "text": "From 3:00 pm. Check out by 12 noon."
-          }
-        ]
-      },
-      {
-        "id": "on-site",
-        "heading": "On site",
-        "items": [
-          {
-            "label": "Wi-Fi",
+            "label": "Nearest clinic",
             "text": "To confirm"
-          },
+          }
+        ]
+      },
+      {
+        "id": "contact",
+        "heading": "Contact us",
+        "items": [
           {
-            "label": "Help",
+            "label": "Secretariat",
             "text": "Ask anyone at the registration desk."
           }
         ]

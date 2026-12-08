@@ -380,3 +380,8 @@ html.reveal-on [data-reveal]:not(.is-shown) {
 .band-card:hover {
   border-color: rgb(247 213 122 / 45%);
 }
+
+/* The floating bar: rounder than the cards, in every style. */
+.float-bar {
+  border-radius: 1.1rem;
+}

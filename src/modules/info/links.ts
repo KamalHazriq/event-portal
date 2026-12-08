@@ -1,0 +1,46 @@
+/**
+ * The buttons a Venue info line earns from what it says: a phone number gets
+ * Call and WhatsApp, a place gets Google Maps, a link gets Open.
+ */
+export type InfoAction = { kind: 'call' | 'whatsapp' | 'maps' | 'teams' | 'link'; href: string };
+
+const PHONE = /(\+?\d[\d\s-]{7,14}\d)/;
+const URL_RE = /(https?:\/\/\S+)/;
+/** Lines that name a place worth a map. */
+const PLACE = /venue|hotel name|mosque|masjid|surau|clinic|hospital|pharmacy|parking/i;
+
+/** "014-216 6649" to "60142166649", the form wa.me and tel: want for Malaysia. */
+export function phoneDigits(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.startsWith('60')) return digits;
+  if (digits.startsWith('0')) return `6${digits}`;
+  return digits;
+}
+
+export function infoActions(label: string, text: string): InfoAction[] {
+  const actions: InfoAction[] = [];
+  const url = URL_RE.exec(text)?.[1];
+  if (url) {
+    actions.push({ kind: /teams\.(microsoft|live)\.com/i.test(url) ? 'teams' : 'link', href: url });
+    return actions;
+  }
+  const phone = PHONE.exec(text)?.[1];
+  if (phone) {
+    const digits = phoneDigits(phone);
+    actions.push({ kind: 'call', href: `tel:+${digits}` });
+    actions.push({ kind: 'whatsapp', href: `https://wa.me/${digits}` });
+    return actions;
+  }
+  if (PLACE.test(label)) {
+    actions.push({
+      kind: 'maps',
+      href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(text)}`,
+    });
+  }
+  return actions;
+}
+
+/** The words to show: the link itself is left to its button. */
+export function infoText(text: string): string {
+  return text.replace(URL_RE, '').trim() || text;
+}

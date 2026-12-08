@@ -81,7 +81,7 @@ export async function RuledHeader({
           under it, and elsewhere the page shows round it. */}
       <header className="header-float sticky top-0 z-40 hidden h-[var(--float-header-h)] pt-4 lg:block">
         <div className={RULED_CONTAINER}>
-          <div className="float-bar flex h-16 items-center gap-4 rounded-xl border border-line bg-surface pl-4 pr-2.5">
+          <div className="float-bar flex h-16 items-center gap-4 rounded-2xl border border-line bg-surface pl-4 pr-2.5">
             {/* On a phone the logo mark stands alone, so the name is never cut to
                 "Power Sum…" beside the button. Screen readers still hear the name. */}
             <Link href="/" className="flex min-h-11 min-w-11 items-center gap-2.5 no-underline">
@@ -100,14 +100,7 @@ export async function RuledHeader({
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-2">
               <ThemeSwitch theme={theme} />
-              {config.features.leaderboard ? (
-                <Link
-                  href="/me"
-                  className={buttonClass('secondary', 'sm', 'hidden lg:inline-flex')}
-                >
-                  My points
-                </Link>
-              ) : null}
+              {/* My points is on the Leaderboard page. */}
               {slido ? (
                 <a
                   href={slido}
@@ -144,7 +137,7 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
     ...(config.features.leaderboard ? [{ href: '/me', label: 'My points' }] : []),
     ...(config.features.photoWall ? [{ href: '/photos', label: 'Share a photo' }] : []),
   ];
-  const help = [{ href: '/info#info-around', label: 'Around the venue' }];
+  const help = [{ href: '/info#info-contact', label: 'Contact us' }];
 
   return (
     // On a phone the footer is short: the bottom bar already has the main pages,
@@ -217,7 +210,11 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
           <span>
             {branding.footerText || `© ${year} ${branding.organisationName || event.shortName}`}
           </span>
-          <span>For summit participants only. Please keep the event code within the summit.</span>
+          <span>
+            For summit participants only.
+            <br />
+            Please keep the event code within the summit.
+          </span>
           <a href="#top" className="footer-link self-start sm:self-auto">
             Back to top <span aria-hidden="true">↑</span>
           </a>

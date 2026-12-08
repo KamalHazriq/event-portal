@@ -28,7 +28,7 @@ import { InstallApp } from '@/components/InstallApp';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { getData } from '@/data';
 import type { EventConfig } from '@/lib/event-schema';
-import { formatClock, formatLongDate, formatShortDate, type EventNow } from '@/lib/time';
+import { formatClock, formatShortDate, type EventNow } from '@/lib/time';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { openPoll, readBackupMode } from '@/modules/backup/server';
 import {
@@ -38,27 +38,22 @@ import {
   type ResolvedSession,
 } from '@/modules/schedule/logic';
 import { isInteractiveSession } from '@/modules/talk/logic';
+import { DoorGiftCard } from '@/modules/door-gift/components/DoorGiftCard';
 import { factFor } from '@/modules/trivia/facts';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { DEVICE_COOKIE, readDeviceId } from '@/lib/device';
 import { photoLikes } from '@/modules/photos/social';
 
 import { CountUp } from './CountUp';
+import { FeedbackPrompt } from './FeedbackPrompt';
 
 import { HomePhotos } from './HomePhotos';
 import { SetupBar } from './SetupBar';
 
-import type { Role } from './who';
 import { readWhoIsHere } from './who-server';
 
 const SECTION = 'mt-12 lg:mt-16';
 const H2 = 'heading-gold font-display text-2xl font-medium leading-tight text-ink sm:text-3xl';
-const ROLE_ICONS: Record<Role, IconName> = {
-  chief: 'crown',
-  head: 'star',
-  lead: 'users',
-  other: 'sparkle',
-};
 /** Departments shown as bars before the rest fold under "Show all". */
 const TOP_DEPARTMENTS = 8;
 
@@ -156,6 +151,102 @@ export async function RuledHome({
         : []),
     ];
 
+  // Before the event, Who's here leads (under the hero); once the sessions
+  // start, what is on now comes first.
+  const whoFirst = beforeEvent;
+  // Who's here: the numbers, then the departments, in a blue band edge to edge.
+  const whoHere =
+    who && who.total > 0 ? (
+      <section
+        aria-labelledby="who-h"
+        data-reveal
+        // A blue band, so Home is not all white or all black: the dark colours
+        // inside, whatever the theme.
+        data-theme="dark"
+        // Edge to edge, like the hero, with a slow drifting glow behind.
+        className={`${whoFirst ? 'border-t border-white/10' : SECTION} blue-band relative ml-[calc(50%-50vw)] w-screen overflow-hidden py-9 text-ink sm:py-12`}
+        style={{
+          backgroundColor: branding.brand.navy,
+          backgroundImage: `radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 60%, transparent) 0%, transparent 65%)`,
+        }}
+      >
+        <span aria-hidden="true" className="blue-band-glow" />
+        <BandArt />
+        <div className={`${RULED_CONTAINER} relative`}>
+          <h2 id="who-h" className={`${H2} flex items-center gap-3`}>
+            <SectionIcon name="users" tone="blue" />
+            Who&apos;s here
+          </h2>
+          {/* Compact: the numbers in a narrow column (laptop) or a row (phone), then the departments. */}
+          <div className="mt-5 grid gap-3 lg:grid-cols-[16rem_1fr] lg:items-start lg:gap-4">
+            <ul className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-1">
+              {[
+                { icon: 'users' as const, value: who.total, label: 'Participants' },
+                { icon: 'building' as const, value: who.departments.length, label: 'Departments' },
+                who.arrived !== null
+                  ? { icon: 'check' as const, value: who.arrived, label: 'Arrived today' }
+                  : { icon: 'calendar' as const, value: config.days.length, label: 'Days' },
+              ].map((s, i) => (
+                <li
+                  key={s.label}
+                  data-reveal
+                  style={{ transitionDelay: `${i * 90}ms` }}
+                  className="band-card flex flex-col items-center rounded-xl border border-white/15 bg-white/[.06] px-2 py-3 text-center lg:flex-row lg:gap-3 lg:px-4 lg:text-left"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="hidden size-9 shrink-0 place-items-center rounded-full bg-primary/15 text-primary lg:grid"
+                  >
+                    <Icon name={s.icon} className="size-5" />
+                  </span>
+                  <CountUp
+                    value={s.value}
+                    className="num-gold font-display text-2xl font-semibold tabular-nums sm:text-3xl"
+                  />
+                  <span className="text-xs font-semibold text-ink sm:text-sm">{s.label}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div
+              data-reveal
+              style={{ transitionDelay: '90ms' }}
+              className="band-card rounded-xl border border-white/15 bg-white/[.06] p-4"
+            >
+              <h3 className="flex items-baseline justify-between gap-2 font-semibold text-ink">
+                By department
+                <span className="text-xs font-normal text-ink-soft">Tap to see delegates</span>
+              </h3>
+              <ul className="mt-2 space-y-0.5">
+                {who.departments.slice(0, TOP_DEPARTMENTS).map((d) => (
+                  <DepartmentRow key={d.name} department={d} biggest={who.departments[0]!.count} />
+                ))}
+              </ul>
+              {who.departments.length > TOP_DEPARTMENTS ? (
+                <details className="group/more mt-2">
+                  <summary className="cursor-pointer list-none py-2 text-sm font-semibold text-primary">
+                    <span className="group-open/more:hidden">
+                      Show all {who.departments.length} departments
+                    </span>
+                    <span className="hidden group-open/more:inline">Show fewer</span>
+                  </summary>
+                  <ul className="space-y-1">
+                    {who.departments.slice(TOP_DEPARTMENTS).map((d) => (
+                      <DepartmentRow
+                        key={d.name}
+                        department={d}
+                        biggest={who.departments[0]!.count}
+                      />
+                    ))}
+                  </ul>
+                </details>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </section>
+    ) : null;
+
   return (
     <div className="!max-w-none">
       <ScrollReveal />
@@ -208,7 +299,7 @@ export async function RuledHome({
             ) : null}
             {todayDress ? (
               <span className="hero-chip">
-                <Icon name="tag" className="size-4" />
+                <Icon name="shirt" className="size-4" />
                 {todayDress}
               </span>
             ) : null}
@@ -227,12 +318,14 @@ export async function RuledHome({
             ) : null}
           </h1>
           {event.tagline ? (
-            <p className="mt-4 max-w-[32ch] text-base leading-normal text-on-brand sm:text-xl">
+            <p className="mt-3 max-w-[34ch] text-sm leading-normal text-on-brand/90 sm:text-base">
               {event.tagline}
             </p>
           ) : null}
         </div>
       </section>
+
+      {whoFirst ? whoHere : null}
 
       {/* 2. Now: what is on now, next and later. */}
       <section aria-labelledby="now-next-h" data-reveal className="mt-8 lg:mt-12">
@@ -272,9 +365,6 @@ export async function RuledHome({
                 <span className="font-semibold text-ink">
                   {nowAndNext.today ? 'Today' : 'Coming up'}
                 </span>
-                {focusDay && !nowAndNext.today
-                  ? ` · ${focusDay.label}, ${formatLongDate(focusDay.date, tz)}`
-                  : ''}
               </span>
               <Link
                 href={`/agenda${linkSuffix}`}
@@ -351,7 +441,7 @@ export async function RuledHome({
                 session={live ? next : (later[0] ?? null)}
                 linkSuffix={linkSuffix}
               />
-              <div className="hidden border-t border-line p-6 md:block md:border-t-0">
+              <div className="hidden border-t border-line p-4 sm:p-5 md:block md:border-t-0">
                 <p className="text-sm font-semibold text-ink-soft">Later</p>
                 {later.length === 0 ? (
                   <p className="mt-3 text-sm text-ink-soft">That is all for the day.</p>
@@ -361,7 +451,7 @@ export async function RuledHome({
                       <li key={s.id} className="border-t border-line first:border-t-0">
                         <Link
                           href={`/session/${s.id}${linkSuffix}`}
-                          className="grid grid-cols-[4.25rem_1fr] gap-2 py-2.5 text-body-sm text-ink no-underline hover:text-primary"
+                          className="grid grid-cols-[4.25rem_1fr] gap-2 py-2 text-body-sm text-ink no-underline hover:text-primary"
                         >
                           <span className="tabular-nums text-ink-soft">{formatClock(s.start)}</span>
                           <span>{s.title}</span>
@@ -400,6 +490,11 @@ export async function RuledHome({
           </span>
         </Link>
       ))}
+      {/* Door gifts are given out through the portal: spin, or see which is yours. */}
+      <div className="mt-6 empty:hidden">
+        <DoorGiftCard />
+      </div>
+      {eventFeedbackOpen ? <FeedbackPrompt href={eventFeedbackHref} /> : null}
       {config.info ? (
         <Link
           href="/info"
@@ -414,7 +509,7 @@ export async function RuledHome({
           <span className="min-w-0 grow">
             <span className="block font-semibold text-ink">Venue info</span>
             <span className="block truncate text-sm text-ink-soft">
-              Dress code, nearest mosque, safety and check in
+              Dress code, maps, safety and contacts
             </span>
           </span>
           <Icon name="arrow" className="size-5 shrink-0 text-ink-soft" />
@@ -454,124 +549,8 @@ export async function RuledHome({
 
       {notice ? <div className="mt-6">{notice}</div> : null}
 
-      {/* 5. Who's here: by the numbers, by role and by department. */}
-      {who && who.total > 0 ? (
-        <section
-          aria-labelledby="who-h"
-          data-reveal
-          // A blue band, so Home is not all white or all black: the dark colours
-          // inside, whatever the theme.
-          data-theme="dark"
-          // Edge to edge, like the hero, with a slow drifting glow behind.
-          className={`${SECTION} blue-band relative ml-[calc(50%-50vw)] w-screen overflow-hidden py-12 text-ink sm:py-16`}
-          style={{
-            backgroundColor: branding.brand.navy,
-            backgroundImage: `radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 60%, transparent) 0%, transparent 65%)`,
-          }}
-        >
-          <span aria-hidden="true" className="blue-band-glow" />
-          <BandArt />
-          <div className={`${RULED_CONTAINER} relative`}>
-            <h2 id="who-h" className={`${H2} flex items-center gap-3`}>
-              <SectionIcon name="users" tone="blue" />
-              Who&apos;s here
-            </h2>
-            <ul className="mt-5 grid grid-cols-3 gap-3">
-              {[
-                { icon: 'users' as const, value: who.total, label: 'Participants' },
-                { icon: 'building' as const, value: who.departments.length, label: 'Departments' },
-                who.arrived !== null
-                  ? { icon: 'check' as const, value: who.arrived, label: 'Arrived today' }
-                  : { icon: 'calendar' as const, value: config.days.length, label: 'Days' },
-              ].map((s, i) => (
-                <li
-                  key={s.label}
-                  data-reveal
-                  style={{ transitionDelay: `${i * 90}ms` }}
-                  className="band-card flex flex-col items-center rounded-2xl border border-white/15 bg-white/[.06] p-4 text-center"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="grid size-10 place-items-center rounded-full bg-primary/15 text-primary"
-                  >
-                    <Icon name={s.icon} className="size-5" />
-                  </span>
-                  <CountUp
-                    value={s.value}
-                    className="num-gold mt-2 font-display text-3xl font-semibold tabular-nums sm:text-4xl"
-                  />
-                  <span className="text-sm font-semibold text-ink">{s.label}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
-              <div
-                data-reveal
-                className="band-card rounded-2xl border border-white/15 bg-white/[.06] p-5"
-              >
-                <h3 className="font-semibold text-ink">By role</h3>
-                <ul className="mt-4 grid grid-cols-2 gap-4">
-                  {who.roles.map((r) => (
-                    <li key={r.role} className="flex items-center gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/15 text-accent"
-                      >
-                        <Icon name={ROLE_ICONS[r.role]} className="size-5" />
-                      </span>
-                      <span>
-                        <CountUp
-                          value={r.count}
-                          className="num-gold block font-display text-2xl font-semibold tabular-nums"
-                        />
-                        <span className="block text-sm text-ink">{r.label}</span>
-                        <span className="block text-sm text-ink-soft">{r.percent}%</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div
-                data-reveal
-                style={{ transitionDelay: '90ms' }}
-                className="band-card rounded-2xl border border-white/15 bg-white/[.06] p-5"
-              >
-                <h3 className="font-semibold text-ink">By department</h3>
-                <p className="mt-1 text-sm text-ink-soft">Tap a department to see who is in it.</p>
-                <ul className="mt-3 space-y-1">
-                  {who.departments.slice(0, TOP_DEPARTMENTS).map((d) => (
-                    <DepartmentRow
-                      key={d.name}
-                      department={d}
-                      biggest={who.departments[0]!.count}
-                    />
-                  ))}
-                </ul>
-                {who.departments.length > TOP_DEPARTMENTS ? (
-                  <details className="group/more mt-2">
-                    <summary className="cursor-pointer list-none py-2 text-sm font-semibold text-primary">
-                      <span className="group-open/more:hidden">
-                        Show all {who.departments.length} departments
-                      </span>
-                      <span className="hidden group-open/more:inline">Show fewer</span>
-                    </summary>
-                    <ul className="space-y-1">
-                      {who.departments.slice(TOP_DEPARTMENTS).map((d) => (
-                        <DepartmentRow
-                          key={d.name}
-                          department={d}
-                          biggest={who.departments[0]!.count}
-                        />
-                      ))}
-                    </ul>
-                  </details>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        </section>
-      ) : null}
+      {/* 5. Who's here, here unless it opens the page (see whoFirst). */}
+      {whoFirst ? null : whoHere}
 
       {/* 6. Did you know: one forward-looking fact, changing every few minutes. */}
       <section
@@ -581,9 +560,9 @@ export async function RuledHome({
       >
         <span
           aria-hidden="true"
-          className="badge-gold grid size-11 shrink-0 place-items-center rounded-full"
+          className="badge-gold grid size-12 shrink-0 place-items-center rounded-2xl"
         >
-          <Icon name="bulb" className="size-5" />
+          <Icon name={factIcon(fact.topic)} className="size-6" />
         </span>
         <div>
           <h2 id="fact-h" className="fact-kicker text-sm font-bold">
@@ -635,7 +614,7 @@ function PanelCell({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="border-t border-line p-6 first:border-t-0 md:border-t-0">
+    <div className="border-t border-line p-4 first:border-t-0 sm:p-5 md:border-t-0">
       <p
         // Capitals only for the short live status; longer labels read better in sentence case.
         className={`flex items-center gap-2 ${
@@ -649,7 +628,7 @@ function PanelCell({
       </p>
       {session ? (
         <>
-          <h3 className="mt-3 font-display text-2xl font-medium leading-tight text-ink">
+          <h3 className="mt-2 font-display text-lg font-medium leading-snug text-ink sm:text-xl">
             <Link
               href={`/session/${session.id}${linkSuffix}`}
               className="no-underline hover:text-primary"
@@ -667,6 +646,30 @@ function PanelCell({
     </div>
   );
 }
+
+/** A small picture for each "Did you know?" topic. */
+const FACT_ICONS: Record<string, IconName> = {
+  Malaysia: 'globe',
+  'Data centres': 'cpu',
+  Grid: 'bolt',
+  EVs: 'car',
+  AI: 'sparkle',
+  'Field work': 'scan',
+  Fusion: 'atom',
+  Nuclear: 'atom',
+  Batteries: 'battery',
+  Storage: 'battery',
+  Solar: 'sun',
+  Hydrogen: 'drop',
+  Space: 'rocket',
+  Cables: 'bolt',
+  'Energy trading': 'chart',
+  Robots: 'robot',
+  Networks: 'wifi',
+  Security: 'lock',
+  Tech: 'cpu',
+};
+const factIcon = (topic: string): IconName => FACT_ICONS[topic] ?? 'bulb';
 
 /** A heading's icon: a soft round badge, each section in its own colour. */
 function SectionIcon({ name, tone }: { name: IconName; tone: 'blue' | 'gold' | 'rose' | 'teal' }) {
