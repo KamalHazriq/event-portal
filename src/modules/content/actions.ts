@@ -213,6 +213,13 @@ export async function saveInfo(formData: FormData): Promise<void> {
   await commit(overlay, EVENT_PATH, 'Edited the info page', operator, 'info');
 }
 
+/** Drops only the saved Venue info, so the event file's version shows again. */
+export async function resetInfo(): Promise<void> {
+  const { operator, overlay } = await begin();
+  delete overlay.info;
+  await commit(overlay, EVENT_PATH, 'Put the venue info back to the event file', operator, 'info');
+}
+
 /* ----------------------------------------------------------------- resources */
 
 /** "Title | https://link", one per line. "soon" or no link: shown as Coming soon. */

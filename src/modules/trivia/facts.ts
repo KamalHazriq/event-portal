@@ -7,7 +7,12 @@
  * Keep each one short, about the future, and safe to say on stage: say
  * "expected", "aims" or "being tested" where it is not done yet.
  */
-export type Fact = { topic: string; text: string };
+export type Fact = {
+  topic: string;
+  text: string;
+  /** Optional photo, a file under public/, e.g. "/trivia/robots.webp". */
+  image?: string;
+};
 
 export const FACTS: Fact[] = [
   {
@@ -117,6 +122,46 @@ export const FACTS: Fact[] = [
   {
     topic: 'Tech',
     text: 'Brain-computer interfaces are in human trials, letting people move a cursor or type with their thoughts alone.',
+  },
+  {
+    topic: 'Market outlook',
+    text: 'Gartner expects world IT spending to reach about US$6.15 trillion in 2026, up almost 11% on 2025.',
+  },
+  {
+    topic: 'Data centres',
+    text: 'Spending on data centre systems is forecast to grow about 32% in 2026, driven by servers built for AI.',
+  },
+  {
+    topic: 'Market outlook',
+    text: 'Software is one of the fastest growing IT costs: up about 15% in 2026 to more than US$1.4 trillion.',
+  },
+  {
+    topic: 'Market outlook',
+    text: 'IT services are the biggest pool of IT spending, near US$1.9 trillion, as companies pay for help putting AI to work.',
+  },
+  {
+    topic: 'Data sovereignty',
+    text: 'More countries want data kept onshore. That means more local data centres, and more load on the grid.',
+  },
+  {
+    topic: 'Risk',
+    text: 'Gartner ranks geopolitical energy shocks among the top emerging risks for 2026: wars and sanctions move fuel supply and prices.',
+  },
+  {
+    topic: 'AI',
+    text: 'AI has moved from predicting (analytics) to creating (copilots) to acting: agents that plan and carry out the steps of a task.',
+  },
+  {
+    topic: 'AI',
+    text: 'Human in the loop: AI suggests, a person approves. Human on the loop: AI acts, a person watches and can step in.',
+  },
+  {
+    topic: 'Security',
+    text: 'Defenders now use teams of AI agents that search software for weaknesses, so flaws are fixed before attackers find them.',
+  },
+  {
+    topic: 'Market outlook',
+    text: 'Rising memory chip prices are pushing up the cost of laptops and phones, so planning when to refresh devices matters more.',
   },
 ];
 
