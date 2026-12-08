@@ -1,112 +1,119 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { Icon, type IconName } from '@/components/icons';
 import { getEventConfig } from '@/lib/config';
 import { looksUnconfirmed } from '@/lib/placeholder';
-import { cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
 export function generateMetadata(): Metadata {
-  return { title: getEventConfig().info?.title ?? 'Know before you go' };
+  return { title: getEventConfig().info?.title ?? 'Venue info' };
 }
 
+/** An icon for each kind of line, from its label. */
+const ICONS: [RegExp, IconName][] = [
+  [/mosque|surau|prayer/i, 'moon'],
+  [/floor plan|map/i, 'building'],
+  [/safety|emergency|fire/i, 'shield'],
+  [/registration|check.?in desk/i, 'scan'],
+  [/hotel|check in|check out/i, 'clock'],
+  [/wi-?fi|internet/i, 'live'],
+  [/help/i, 'megaphone'],
+  [/parking|transport|venue/i, 'pin'],
+];
+const iconFor = (label: string): IconName => ICONS.find(([re]) => re.test(label))?.[1] ?? 'pin';
+
 /**
- * Venue info: practical details from the event config, A line still marked "to confirm" reads "Coming soon", so nobody acts
- * on a guess. The nearest surau and the floor plan show as "Coming soon"
- * until the secretariat adds a line for each (Event info, Know before you go).
+ * Venue info: the practical details from the event config, as icon tiles,
+ * then the dress code with a picture for each day. Only what is settled
+ * shows: a line still marked "to confirm" is left out (the secretariat home
+ * lists it), and a section with nothing settled is left out too.
  */
 export default function InfoPage() {
   const config = getEventConfig();
   const info = config.info;
   if (!info) notFound();
-  const labels = info.sections.flatMap((s) => [s.heading, ...s.items.map((i) => i.label)]);
-  const missing = [
-    { label: 'Nearest surau', match: /surau|prayer/i },
-    { label: 'Floor plan', match: /floor plan|map/i },
-  ].filter((m) => !labels.some((l) => m.match.test(l)));
+
+  const sections = info.sections
+    .map((s) => ({ ...s, items: s.items.filter((i) => !looksUnconfirmed(i.text)) }))
+    .filter((s) => s.items.length > 0);
+  // "Dress code: Formal full suit" on each day, with /branding/dress/<day id>.webp.
+  const dress = config.days
+    .map((d) => ({
+      id: d.id,
+      label: d.label,
+      look: /^dress code:\s*(.+)$/i.exec(d.subtitle?.trim() ?? '')?.[1] ?? '',
+    }))
+    .filter((d) => d.look);
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-ink">{info.title}</h1>
-      </header>
-      {info.sections.map((section) => (
-        <section
-          key={section.id}
-          aria-labelledby={`info-${section.id}`}
-          // Around the venue matters most on the day: an accent edge, not a heavy box.
-          className={cardClass(
-            `sm:p-5 ${section.id === 'around' ? 'border-l-4 border-l-accent' : ''}`,
-          )}
-        >
-          <h2 id={`info-${section.id}`} className="text-lg font-bold text-ink">
+    <div className="space-y-8">
+      <h1 className="text-2xl font-bold text-ink">{info.title}</h1>
+
+      {sections.map((section) => (
+        <section key={section.id} aria-labelledby={`info-${section.id}`}>
+          <h2
+            id={`info-${section.id}`}
+            className="mb-3 text-sm font-bold uppercase tracking-label text-ink-soft"
+          >
             {section.heading}
           </h2>
-          {section.body
-            ? section.body.split(/\n{2,}/).map((para) => (
-                <p key={para.slice(0, 40)} className="mt-2 text-ink">
-                  {para}
-                </p>
-              ))
-            : null}
-          {section.items.length > 0 ? (
-            <dl className="mt-3 divide-y divide-line">
-              {section.items.map((item) => {
-                const pending = looksUnconfirmed(item.text);
-                return (
-                  <div key={item.label} className="grid gap-1 py-2.5 sm:grid-cols-[10rem_1fr]">
-                    <dt className="font-semibold text-ink">{item.label}</dt>
-                    <dd className={pending ? 'text-ink-soft italic' : 'text-ink'}>
-                      {pending ? 'Coming soon' : <InfoText text={item.text} />}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-          ) : null}
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {section.items.map((item) => (
+              <li
+                key={item.label}
+                className={`flex gap-3 rounded-2xl border bg-surface p-4 ${
+                  // Around the venue matters most on the day: an accent edge, not a heavy box.
+                  section.id === 'around' ? 'border-line border-l-4 border-l-accent' : 'border-line'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/15 text-accent"
+                >
+                  <Icon name={iconFor(item.label)} className="size-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-ink-soft">{item.label}</span>
+                  <span className="mt-0.5 block font-semibold leading-snug text-ink">
+                    {item.text}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
       ))}
-      {missing.length > 0 ? (
-        <section aria-labelledby="info-around" className={cardClass('sm:p-5')}>
-          <h2 id="info-around" className="text-lg font-bold text-ink">
-            Around the venue
+
+      {dress.length > 0 ? (
+        <section aria-labelledby="info-dress">
+          <h2
+            id="info-dress"
+            className="mb-3 text-sm font-bold uppercase tracking-label text-ink-soft"
+          >
+            Dress code
           </h2>
-          <dl className="mt-3 divide-y divide-line">
-            {missing.map((m) => (
-              <div key={m.label} className="grid gap-1 py-2.5 sm:grid-cols-[10rem_1fr]">
-                <dt className="font-semibold text-ink">{m.label}</dt>
-                <dd className="italic text-ink-soft">Coming soon</dd>
-              </div>
+          <ul className="grid grid-cols-3 gap-3">
+            {dress.map((d) => (
+              <li key={d.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/branding/dress/${d.id}.webp`}
+                  alt={`${d.label}: ${d.look}`}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[3/4] w-full object-cover object-top"
+                />
+                <p className="p-2.5 text-center">
+                  <span className="block text-xs font-semibold text-ink-soft">{d.label}</span>
+                  <span className="block text-sm font-bold leading-tight text-ink">{d.look}</span>
+                </p>
+              </li>
             ))}
-          </dl>
+          </ul>
         </section>
       ) : null}
     </div>
-  );
-}
-
-/**
- * "Day 1: formal. Day 2: smart casual." reads better as one line per day,
- * with the day in bold. Anything else stays as written.
- */
-function InfoText({ text }: { text: string }) {
-  const parts = text
-    .split(/(?=\bDay \d+\s*:)/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-  if (parts.length < 2) return <>{text}</>;
-  return (
-    <ul className="space-y-1.5">
-      {parts.map((part) => {
-        const [day, ...rest] = part.split(':');
-        return (
-          <li key={part} className="grid grid-cols-[4.5rem_1fr] gap-2">
-            <span className="font-semibold">{day!.trim()}</span>
-            <span className="font-semibold">{rest.join(':').trim().replace(/\.$/, '')}</span>
-          </li>
-        );
-      })}
-    </ul>
   );
 }

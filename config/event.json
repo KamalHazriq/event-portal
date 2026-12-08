@@ -704,7 +704,7 @@
     "targetAt": "2026-12-14T20:00"
   },
   "info": {
-    "_readme": "Know before you go, at /info. Write 'to confirm' in any line not settled yet: attendees see 'coming soon' and the secretariat home lists it.",
+    "_readme": "Know before you go, at /info. Write 'to confirm' in any line not settled yet: attendees see 'coming soon' and the secretariat home lists it. Lines marked 'to confirm' are hidden from attendees until filled in. The dress code comes from each day's subtitle, with a picture at /branding/dress/<day id>.webp.",
     "title": "Venue info",
     "sections": [
       {
@@ -712,8 +712,12 @@
         "heading": "Around the venue",
         "items": [
           {
-            "label": "Nearest surau",
-            "text": "The hotel will tell us where its surau is. The nearest mosque is Masjid Yayasan Mohamed Noah, Genting Highlands."
+            "label": "Nearest mosque",
+            "text": "Masjid Yayasan Mohamed Noah, Genting Highlands"
+          },
+          {
+            "label": "Surau",
+            "text": "To confirm"
           },
           {
             "label": "Floor plan",
@@ -721,7 +725,7 @@
           },
           {
             "label": "Safety",
-            "text": "If the alarm sounds, leave by the nearest marked exit, take the stairs, not the lifts, and follow hotel staff to the assembly point. The hotel's own briefing will be added here."
+            "text": "In an alarm, take the stairs, not the lifts, and follow hotel staff to the assembly point."
           }
         ]
       },
@@ -731,21 +735,11 @@
         "items": [
           {
             "label": "Registration",
-            "text": "Day 1 from 10:00 am in the Main hall."
+            "text": "Day 1, 10:00 am, Main hall"
           },
           {
             "label": "Hotel check in",
             "text": "From 3:00 pm. Check out by 12 noon."
-          }
-        ]
-      },
-      {
-        "id": "dress-code",
-        "heading": "Dress code",
-        "items": [
-          {
-            "label": "Dress code",
-            "text": "Day 1: Formal full suit. Day 2: Smart casual. Day 3: Black F1 shirt."
           }
         ]
       },
@@ -762,11 +756,6 @@
             "text": "Ask anyone at the registration desk."
           }
         ]
-      },
-      {
-        "id": "photos",
-        "heading": "Photos",
-        "body": "Photos shared on the Photos page can appear on the big screen. The portal removes the location and camera details from each photo before it is sent."
       }
     ]
   },

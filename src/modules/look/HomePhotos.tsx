@@ -17,7 +17,7 @@ export function HomePhotos({ photos }: { photos: { id: string; caption: string }
       <ul className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {visible.map((p) => (
           <li key={p.id} className="overflow-hidden rounded-2xl border border-line">
-            <Link href="/photos" className="block">
+            <Link href="/photos" className="relative block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`/api/photos/${p.id}?size=thumb`}
@@ -26,6 +26,12 @@ export function HomePhotos({ photos }: { photos: { id: string; caption: string }
                 alt={p.caption || 'A photo from the photo wall'}
                 className="aspect-[4/3] h-auto w-full object-cover"
               />
+              {p.caption ? (
+                // The caption over the photo, on a dark fade so it reads on any picture.
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2.5 pb-2 pt-6 text-xs font-semibold leading-snug text-white">
+                  {p.caption}
+                </span>
+              ) : null}
             </Link>
           </li>
         ))}
