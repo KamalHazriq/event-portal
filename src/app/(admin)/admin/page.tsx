@@ -256,6 +256,30 @@ export default async function AdminHomePage() {
         },
   ];
 
+  const quick: { href: string; label: string; icon: IconName; badge?: string }[] = [
+    { href: '/admin/desk', label: 'Check in', icon: 'scan' },
+    { href: '/admin/polls', label: 'Polls', icon: 'poll' },
+    {
+      href: '/admin/qa',
+      label: 'Q&A',
+      icon: 'message',
+      badge:
+        waitingQuestions > 0
+          ? `${waitingQuestions} ${waitingQuestions === 1 ? 'question' : 'questions'} waiting`
+          : undefined,
+    },
+    {
+      href: '/admin/photos',
+      label: 'Photos',
+      icon: 'image',
+      badge:
+        waitingPhotos.length > 0
+          ? `${waitingPhotos.length} ${waitingPhotos.length === 1 ? 'photo' : 'photos'} to approve`
+          : undefined,
+    },
+    { href: '/admin/big-screen', label: 'Big screen', icon: 'monitor' },
+  ];
+  const badgeFor = (href: string) => quick.find((t) => t.href === href)?.badge;
   const onNow = live.live[0];
   const clock = `${String(Math.floor(now.minutes / 60)).padStart(2, '0')}:${String(now.minutes % 60).padStart(2, '0')}`;
 
@@ -263,15 +287,24 @@ export default async function AdminHomePage() {
     <div className="space-y-10">
       <AutoRefresh intervalMs={30_000} enabled={!now.isOverride} />
 
-      <section className="flex flex-wrap items-end justify-between gap-6">
-        <div>
+      <section
+        data-theme="dark"
+        className="relative flex flex-wrap items-end justify-between gap-6 overflow-hidden rounded-2xl px-5 py-6 text-ink sm:px-7 sm:py-8"
+        style={{
+          backgroundColor: config.branding.brand.navy,
+          backgroundImage: `radial-gradient(70% 140% at 100% 0%, color-mix(in srgb, ${config.branding.brand.primary} 60%, transparent) 0%, transparent 62%), radial-gradient(50% 90% at 0% 100%, rgba(226,169,59,.16) 0%, transparent 60%)`,
+        }}
+      >
+        <span aria-hidden="true" className="blue-band-glow" />
+        <div className="relative">
           <p className="eyebrow">
             {day
               ? `${day.label}, ${formatShortDate(day.date, config.event.timezone)}`
               : 'Secretariat'}
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            {greeting(now.minutes)}, <span className="text-gradient">{session.operator}</span>
+            {greeting(now.minutes)},{' '}
+            <span className="gold-shine bg-clip-text text-transparent">{session.operator}</span>
           </h1>
           <p className="mt-3 text-ink-soft">
             {onNow ? (
@@ -288,12 +321,38 @@ export default async function AdminHomePage() {
             )}
           </p>
         </div>
-        <Link href="/admin/live" className={buttonClass('primary', 'lg', 'gap-2')}>
+        <Link href="/admin/live" className={buttonClass('primary', 'lg', 'relative gap-2')}>
           <Icon name="live" className="size-4" />
           Open live control
           <span className="font-mono text-sm font-semibold">{clock}</span>
         </Link>
       </section>
+
+      {/* The five things used most, as big tiles, with what is waiting on each. */}
+      <nav
+        aria-label="Quick tiles"
+        className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+      >
+        {quick
+          .filter((t) => !hidden.includes(t.href))
+          .map((t) => (
+            <Link
+              key={t.href}
+              href={t.href}
+              className="pressable card-hover group relative flex flex-col items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-3 py-5 text-center no-underline hover:border-[#E2A93B]"
+            >
+              <span className="grid size-14 place-items-center rounded-2xl bg-gradient-to-b from-[#F7D57A] to-[#E2A93B] text-[#0B1F45] shadow-md transition-transform group-hover:scale-105">
+                <Icon name={t.icon} className="size-7" />
+              </span>
+              <span className="font-bold text-ink">{t.label}</span>
+              {t.badge ? (
+                <span className="rounded-full bg-warning px-2.5 py-0.5 text-xs font-bold text-canvas">
+                  {t.badge}
+                </span>
+              ) : null}
+            </Link>
+          ))}
+      </nav>
 
       {/* This phone: install it, and get team alerts (set-up reminders, things waiting). */}
       <div className="grid gap-3 md:grid-cols-2 empty:hidden">
@@ -384,7 +443,7 @@ export default async function AdminHomePage() {
                 <li key={page.href}>
                   <Link
                     href={page.href}
-                    className="pressable card-hover group flex h-full gap-4 rounded-xl border border-line bg-surface p-4 no-underline"
+                    className="pressable card-hover group flex h-full items-center gap-4 rounded-xl border border-line bg-surface p-4 no-underline"
                   >
                     <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">
                       <Icon name={page.icon} />
@@ -397,7 +456,11 @@ export default async function AdminHomePage() {
                           className="size-4 -translate-x-1 text-primary opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100"
                         />
                       </span>
-                      <span className="mt-1 block text-sm text-ink-soft">{page.description}</span>
+                      {badgeFor(page.href) ? (
+                        <span className="mt-1 inline-block rounded-full bg-warning px-2 py-0.5 text-xs font-bold text-canvas">
+                          {badgeFor(page.href)}
+                        </span>
+                      ) : null}
                     </span>
                   </Link>
                 </li>
@@ -426,7 +489,6 @@ export default async function AdminHomePage() {
                     <Icon name={page.icon} className="size-4 shrink-0 text-primary" />
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold text-ink">{page.title}</span>
-                      <span className="block text-xs text-ink-soft">{page.description}</span>
                     </span>
                   </Link>
                 </li>

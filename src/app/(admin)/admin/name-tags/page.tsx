@@ -9,6 +9,7 @@ import { departmentWithShort } from '@/lib/departments';
 import { passLink } from '@/lib/event-pass-server';
 import { buildCheckInUrl } from '@/modules/check-in/logic';
 import { cardClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -75,14 +76,11 @@ export default async function NameTagsPage({ searchParams }: { searchParams: Sea
   return (
     <div className="space-y-5">
       <div className="print:hidden">
-        <header>
-          <h1 className="text-2xl font-bold text-ink">Name tags</h1>
-          <p className="mt-1 text-ink-soft">
-            {people.length} tags
-            {personalQr ? `, ${side === 'front' ? 'fronts' : 'backs'}` : ', one sided'}. Print, then
-            use your browser&apos;s Save as PDF if you want a file.
-          </p>
-        </header>
+        <AdminPageHeader title="Name tags">
+          {people.length} tags
+          {personalQr ? `, ${side === 'front' ? 'fronts' : 'backs'}` : ', one sided'}. Print, then
+          use your browser&apos;s Save as PDF if you want a file.
+        </AdminPageHeader>
 
         <section className={cardClass('mt-3')}>
           <h2 className="font-bold text-ink">Before you print</h2>

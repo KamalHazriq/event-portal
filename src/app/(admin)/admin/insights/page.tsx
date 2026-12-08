@@ -17,6 +17,7 @@ import {
   type AlertTone,
 } from '@/modules/insights/logic';
 import { buttonClass, cardClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -95,13 +96,10 @@ export default async function InsightsPage({ searchParams }: { searchParams: Sea
   return (
     <div className="space-y-6">
       <AutoRefresh intervalMs={60_000} />
-      <header>
-        <h1 className="text-2xl font-bold text-ink">Insights</h1>
-        <p className="mt-1 text-ink-soft">
-          {phaseLabel}. Simple rules on the live numbers (no AI); each line says why. Refreshes
-          every minute.
-        </p>
-      </header>
+      <AdminPageHeader title="Insights">
+        {phaseLabel}. Simple rules on the live numbers (no AI); each line says why. Refreshes every
+        minute.
+      </AdminPageHeader>
 
       <section aria-labelledby="attention">
         <h2 id="attention" className="mb-2 text-lg font-bold text-ink">

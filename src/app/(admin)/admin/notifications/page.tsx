@@ -13,6 +13,7 @@ import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { NUDGE_KEYS, NUDGE_WINDOW_MINUTES } from '@/modules/announce/logic';
 import { sendTestNotification } from '@/modules/announce/test-actions';
 import { EVENT_FORM_SLUG, isFormOpen, SETTING_KEYS } from '@/modules/feedback/logic';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -135,13 +136,10 @@ export default async function TestNotificationsPage({
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-ink">Test notifications</h1>
-        <p className="mt-1 text-ink-soft">
-          Each button sends that alert to this device only, with the same words and link as the real
-          one. The title starts with &ldquo;Test:&rdquo;. Tap the alert to check where it opens.
-        </p>
-      </header>
+      <AdminPageHeader title="Test notifications">
+        Each button sends that alert to this device only, with the same words and link as the real
+        one. The title starts with &ldquo;Test:&rdquo;. Tap the alert to check where it opens.
+      </AdminPageHeader>
 
       <section aria-labelledby="this-device" className={cardClass('space-y-3')}>
         <h2 id="this-device" className="text-lg font-bold text-ink">

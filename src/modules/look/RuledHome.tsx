@@ -374,7 +374,7 @@ export async function RuledHome({
           </div>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-            <div className="flex items-center justify-between border-b border-line px-5 py-3 text-meta text-ink-soft">
+            <div className="flex items-center justify-between border-b border-line px-4 py-2.5 text-meta text-ink-soft">
               <span>
                 <span className="font-semibold text-ink">
                   {nowAndNext.today ? 'Today' : 'Coming up'}
@@ -455,7 +455,7 @@ export async function RuledHome({
                 session={live ? next : (later[0] ?? null)}
                 linkSuffix={linkSuffix}
               />
-              <div className="hidden border-t border-line p-4 sm:p-5 md:block md:border-t-0">
+              <div className="hidden border-t border-line p-3.5 sm:p-4 md:block md:border-t-0">
                 <p className="text-sm font-semibold text-ink-soft">Later</p>
                 {later.length === 0 ? (
                   <p className="mt-3 text-sm text-ink-soft">That is all for the day.</p>
@@ -465,7 +465,7 @@ export async function RuledHome({
                       <li key={s.id} className="border-t border-line first:border-t-0">
                         <Link
                           href={`/session/${s.id}${linkSuffix}`}
-                          className="grid grid-cols-[4.25rem_1fr] gap-2 py-2 text-body-sm text-ink no-underline hover:text-primary"
+                          className="grid grid-cols-[4.25rem_1fr] gap-2 py-1.5 text-sm text-ink no-underline hover:text-primary"
                         >
                           <span className="tabular-nums text-ink-soft">{formatClock(s.start)}</span>
                           <span>{s.title}</span>
@@ -635,7 +635,7 @@ function PanelCell({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="border-t border-line p-4 first:border-t-0 sm:p-5 md:border-t-0">
+    <div className="border-t border-line p-3.5 first:border-t-0 sm:p-4 md:border-t-0">
       <p
         // Capitals only for the short live status; longer labels read better in sentence case.
         className={`flex items-center gap-2 ${
@@ -649,7 +649,7 @@ function PanelCell({
       </p>
       {session ? (
         <>
-          <h3 className="mt-2 font-display text-lg font-medium leading-snug text-ink sm:text-xl">
+          <h3 className="mt-1.5 font-display text-base font-semibold leading-snug text-ink sm:text-[1.05rem]">
             <Link
               href={`/session/${session.id}${linkSuffix}`}
               className="no-underline hover:text-primary"
@@ -657,7 +657,7 @@ function PanelCell({
               {session.title}
             </Link>
           </h3>
-          <p className="mt-1.5 text-body-sm text-ink-soft">
+          <p className="mt-1 text-sm text-ink-soft">
             {formatClock(session.start)} to {formatClock(session.end)}
             {session.room ? ` · ${session.room}` : ''}
           </p>

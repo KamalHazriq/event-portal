@@ -15,6 +15,7 @@ import {
 } from '@/modules/committees/logic';
 import { localDateTime } from '@/modules/reports/logic';
 import { buttonClass, cardClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -68,13 +69,10 @@ export default async function CommitteesPage({ searchParams }: { searchParams: S
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold text-ink">Committee summary</h1>
-        <p className="mt-1 text-ink-soft">
-          Upload a committee&apos;s Excel and the portal shows a read only summary: the rows as they
-          are, and a count for each column that looks like a status or a category.
-        </p>
-      </div>
+      <AdminPageHeader title="Committee summary">
+        Upload a committee&apos;s Excel and the portal shows a read only summary: the rows as they
+        are, and a count for each column that looks like a status or a category.
+      </AdminPageHeader>
 
       {note && !noteFor ? (
         <p

@@ -26,6 +26,7 @@ import {
 import { localClock } from '@/modules/reports/logic';
 import { FormPending } from '@/components/FormPending';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,17 +68,14 @@ export default async function LuckyDrawPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold text-ink">Lucky draw</h1>
-        <p className="mt-1 text-ink-soft">
-          Draws from people checked in {day ? `on ${day.label}` : 'today'}. Nobody wins twice. To
-          pick people to speak, use the{' '}
-          <Link href="/admin/name-picker" className="font-semibold text-primary">
-            Name picker
-          </Link>{' '}
-          instead.
-        </p>
-      </div>
+      <AdminPageHeader title="Lucky draw">
+        Draws from people checked in {day ? `on ${day.label}` : 'today'}. Nobody wins twice. To pick
+        people to speak, use the{' '}
+        <Link href="/admin/name-picker" className="font-semibold text-primary">
+          Name picker
+        </Link>{' '}
+        instead.
+      </AdminPageHeader>
 
       {latest ? (
         <section className="rounded-xl border-2 border-success bg-surface p-4">

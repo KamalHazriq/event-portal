@@ -25,6 +25,7 @@ import { StatusBadge } from '@/modules/schedule/components/StatusBadge';
 import { TypeBadge } from '@/modules/schedule/components/TypeBadge';
 import { buildAgenda, nowLinkSuffix, readNowParam, sessionStatus } from '@/modules/schedule/logic';
 import { buttonClass, capsLabelClass, cardClass } from '@/components/ui/classes';
+import { PageHero } from '@/components/PageHero';
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -94,7 +95,7 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
       {!interactive ? null : askInPortal ? (
         // Questions in the portal: their own card, with the box right here.
         <AskQuestion sessionId={session.id} signedInAs={me?.name ?? null} state={askState} />
-      ) : (session.qaEnabled || session.type === 'activity') && session.slidoLink ? (
+      ) : session.qaEnabled && session.slidoLink ? (
         <SlidoButton slido={session.slidoLink} />
       ) : session.qaEnabled && config.integrations.slido?.enabled ? (
         // The Slido link is not set yet (still a placeholder in the config).
@@ -152,24 +153,22 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
       <AutoRefresh enabled={!now.isOverride} />
       <DevTimeNotice now={now} timezone={config.event.timezone} />
 
-      <nav>
-        <Link
-          href={`/agenda?day=${session.dayId}${nowLinkSuffix(now, '&')}`}
-          className="nav-pill no-underline"
-        >
-          <NavChevron dir="back" />
-          {session.dayLabel} agenda
-        </Link>
-      </nav>
-
-      <header>
-        <div className="flex flex-wrap items-center gap-2">
-          <TypeBadge type={session.type} />
-          <StatusBadge status={status} />
-        </div>
-
-        <h1 className="mt-2 text-2xl font-bold leading-tight text-ink">{session.title}</h1>
-
+      <PageHero
+        title={session.title}
+        top={
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/agenda?day=${session.dayId}${nowLinkSuffix(now, '&')}`}
+              className="nav-pill no-underline"
+            >
+              <NavChevron dir="back" />
+              {session.dayLabel} agenda
+            </Link>
+            <TypeBadge type={session.type} />
+            <StatusBadge status={status} />
+          </div>
+        }
+      >
         <dl className="mt-3 space-y-1 text-sm">
           <div className="flex gap-2">
             <dt className="font-semibold text-ink">When</dt>
@@ -201,7 +200,7 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
             </div>
           ) : null}
         </dl>
-      </header>
+      </PageHero>
 
       {session.description ? (
         <section>

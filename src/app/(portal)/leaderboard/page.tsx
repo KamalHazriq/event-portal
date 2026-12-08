@@ -15,6 +15,8 @@ import { pageNowParam } from '@/lib/test-clock-server';
 import { resolveEventNow } from '@/lib/time';
 import { readNowParam } from '@/modules/schedule/logic';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { PageHero } from '@/components/PageHero';
+import { CountUp } from '@/modules/look/CountUp';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,10 +84,11 @@ export default async function LeaderboardPage({
       {/* No refresh while someone is searching: it would reset what they typed. */}
       <AutoRefresh intervalMs={20_000} enabled={!searching} />
 
-      <header>
-        <h1 className="text-2xl font-bold text-ink">Leaderboard</h1>
-        <p className="mt-1 text-ink-soft">Points for arriving, feedback, polls and photos.</p>
-      </header>
+      <PageHero
+        title="Leaderboard"
+        icon="crown"
+        sub="Points for arriving, feedback, polls and photos."
+      />
 
       {/* You, first. */}
       <section
@@ -185,7 +188,16 @@ export default async function LeaderboardPage({
           </p>
         ) : shortView ? (
           <>
-            <ol className="stagger space-y-2">{view.top.map(row)}</ol>
+            {view.top.length >= 3 ? (
+              <>
+                <Podium rows={view.top.slice(0, 3)} meId={me?.id} departmentOf={departmentOf} />
+                <ol start={4} className="stagger mt-4 space-y-2">
+                  {view.top.slice(3).map(row)}
+                </ol>
+              </>
+            ) : (
+              <ol className="stagger space-y-2">{view.top.map(row)}</ol>
+            )}
             {view.nearMe.length > 0 ? (
               <>
                 {view.gapBeforeMe ? (
@@ -286,5 +298,73 @@ function Row({
       </span>
       <span className="shrink-0 text-lg font-bold tabular-nums text-ink">{row.points}</span>
     </li>
+  );
+}
+
+const PODIUM = [
+  // First, second, third: drawn second, first, third, so the winner stands in the middle.
+  { place: 'order-2', block: 'h-28 sm:h-32', tone: 'from-[#F7D57A] to-[#C98B1E]', delay: '0.35s' },
+  { place: 'order-1', block: 'h-20 sm:h-24', tone: 'from-[#E4E9F0] to-[#8E9AAB]', delay: '0.15s' },
+  { place: 'order-3', block: 'h-16 sm:h-20', tone: 'from-[#E8B48A] to-[#9C5F35]', delay: '0.5s' },
+];
+
+/** The top three on gold, silver and bronze blocks that rise in, the points counting up. */
+function Podium({
+  rows,
+  meId,
+  departmentOf,
+}: {
+  rows: PersonRow[];
+  meId?: string;
+  departmentOf: (d: string) => string;
+}) {
+  return (
+    <ol aria-label="Top three" className="mb-2 flex items-end justify-center gap-2 pt-4 sm:gap-4">
+      {rows.map((r, i) => {
+        const look = PODIUM[i]!;
+        const initials = r.name
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0] ?? '')
+          .join('')
+          .toUpperCase();
+        return (
+          <li
+            key={r.attendeeId}
+            aria-current={r.attendeeId === meId ? 'true' : undefined}
+            className={`${look.place} flex w-1/3 max-w-44 flex-col items-center text-center`}
+          >
+            {i === 0 ? (
+              <Icon name="crown" className="podium-pop mb-1 size-6 text-[#E2A93B]" />
+            ) : null}
+            <span
+              aria-hidden="true"
+              className={`podium-pop grid size-12 place-items-center rounded-full bg-gradient-to-b ${look.tone} font-bold text-[#0B1F45] shadow-md ring-2 ring-white sm:size-14`}
+              style={{ animationDelay: look.delay }}
+            >
+              {initials}
+            </span>
+            <span className="mt-1.5 line-clamp-2 w-full break-words text-sm font-bold leading-tight text-ink">
+              {r.name}
+            </span>
+            <span className="w-full truncate text-xs text-ink-soft">
+              {departmentOf(r.department)}
+            </span>
+            <span
+              className={`podium-block mt-2 flex w-full flex-col items-center justify-start rounded-t-xl bg-gradient-to-b ${look.tone} ${look.block} pt-2 text-[#0B1F45] shadow-inner`}
+              style={{ animationDelay: `calc(${look.delay} - 0.15s)` }}
+            >
+              <span className="text-2xl font-extrabold leading-none tabular-nums">
+                <span className="sr-only">Number {r.rank}, </span>
+                <CountUp value={r.points} />
+              </span>
+              <span className="text-[0.65rem] font-bold uppercase tracking-wider opacity-80">
+                points
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

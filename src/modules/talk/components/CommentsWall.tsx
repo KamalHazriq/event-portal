@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { PanelButtons } from './PanelButtons';
+import { ShowMoreList } from '@/components/ShowMoreList';
 import { CommentStarters } from './CommentStarters';
 import { LikeButton } from './LikeButton';
 
@@ -114,7 +115,9 @@ export function CommentsWall({
 
   const list =
     shown.length > 0 ? (
-      <ul className="space-y-2">{shown.map(item)}</ul>
+      <ShowMoreList className="space-y-2" noun="more comments">
+        {shown.map(item)}
+      </ShowMoreList>
     ) : (
       <p className="text-sm text-ink-soft">No comments yet. Be the first.</p>
     );

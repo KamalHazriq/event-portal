@@ -8,6 +8,8 @@ import { updateFormOpen } from '@/modules/feedback/admin-actions';
 import { feedbackForms, formatAverage, slugForFormId } from '@/modules/feedback/logic';
 import { readAllFormSettings } from '@/modules/feedback/settings';
 import { cardClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { StatusChip } from '@/components/ui/StatusChip';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,13 +36,9 @@ export default async function AdminFeedbackPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-ink">Feedback</h1>
-        <p className="mt-1 text-ink-soft">
-          {totalResponses} {totalResponses === 1 ? 'answer' : 'answers'} across {forms.length}{' '}
-          forms.
-        </p>
-      </header>
+      <AdminPageHeader title="Feedback">
+        {totalResponses} {totalResponses === 1 ? 'answer' : 'answers'} across {forms.length} forms.
+      </AdminPageHeader>
 
       {!config.features.feedback ? (
         <p className="rounded-lg border-2 border-warning bg-warning/10 p-3 font-semibold text-ink">
@@ -72,6 +70,11 @@ export default async function AdminFeedbackPage() {
                       {form.title}
                     </Link>
                     <p className="text-sm text-ink-soft">{form.context}</p>
+                    <p className="mt-1.5">
+                      <StatusChip tone={settings?.open ? 'live' : 'off'}>
+                        {settings?.open ? 'Open' : 'Closed'}
+                      </StatusChip>
+                    </p>
                   </div>
 
                   <div className="shrink-0 text-right">

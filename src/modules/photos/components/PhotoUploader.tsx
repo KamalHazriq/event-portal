@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { shrinkPhoto } from '../compress';
-import { PHOTO_LIMITS } from '../logic';
-import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 
 type Sent = { url: string; caption: string };
 type Picked = { id: number; file: File; preview: string; caption: string };
@@ -12,8 +11,7 @@ type Picked = { id: number; file: File; preview: string; caption: string };
 const MAX_AT_ONCE = 3;
 
 /**
- * Choose up to three photos, see them, write a caption for each (required),
- * then press Share. Shrunk on the phone first, so it goes quickly on hotel
+ * Choose up to three photos, see them, then press Share. Shrunk on the phone first, so it goes quickly on hotel
  * Wi-Fi, and the hidden location details never leave the phone.
  */
 export function PhotoUploader({
@@ -59,17 +57,8 @@ export function PhotoUploader({
     });
   };
 
-  const setCaption = (id: number, caption: string) =>
-    setPicked((p) => p.map((x) => (x.id === id ? { ...x, caption } : x)));
-
-  const missing = picked.filter((x) => x.caption.trim().length < 2).length;
-
   const share = async () => {
     if (picked.length === 0 || busy) return;
-    if (missing > 0) {
-      setProblem('Every photo needs a caption. Write a few words about each one.');
-      return;
-    }
     setBusy(true);
     setProblem('');
     const failed: Picked[] = [];
@@ -168,18 +157,6 @@ export function PhotoUploader({
               alt={`Photo ${i + 1} you chose`}
               className="max-h-64 w-full rounded-lg bg-canvas object-contain"
             />
-            <label className="block text-sm font-semibold text-ink">
-              Caption for photo {i + 1} (required)
-              <input
-                type="text"
-                value={item.caption}
-                onChange={(e) => setCaption(item.id, e.target.value)}
-                maxLength={PHOTO_LIMITS.maxCaption}
-                placeholder="For example, our table at the gala"
-                disabled={busy}
-                className={fieldClass('mt-1 block w-full')}
-              />
-            </label>
             <button
               type="button"
               onClick={() => remove(item.id)}

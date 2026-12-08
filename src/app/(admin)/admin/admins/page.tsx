@@ -18,6 +18,7 @@ import { localClock } from '@/modules/reports/logic';
 import { ClearAllButPhotos } from '@/modules/checklist/components/ClearAllButPhotos';
 import { FormPending } from '@/components/FormPending';
 import { cardClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,13 +58,10 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
     <div className="space-y-5">
       <AutoRefresh intervalMs={15_000} />
 
-      <div>
-        <h1 className="text-2xl font-bold text-ink">Admins</h1>
-        <p className="mt-1 text-ink-soft">
-          Every desk signs in with the PIN and its own label, and they all work on the same numbers
-          at once.
-        </p>
-      </div>
+      <AdminPageHeader title="Admins">
+        Every desk signs in with the PIN and its own label, and they all work on the same numbers at
+        once.
+      </AdminPageHeader>
 
       <section className={cardClass()}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">

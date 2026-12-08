@@ -63,6 +63,7 @@ import {
 import { localClock } from '@/modules/reports/logic';
 import { loadScoreboard } from '@/modules/points/server';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -110,12 +111,9 @@ export default async function BigScreenControlPage({
     return (
       <div className="space-y-5">
         <AutoRefresh intervalMs={30_000} />
-        <header className="flex flex-wrap items-baseline justify-between gap-2">
-          <h1 className="text-2xl font-bold text-ink">Stage control</h1>
-          <p className="text-sm text-ink-soft">
-            The side screen shows its own views; the projector carries on as it is.
-          </p>
-        </header>
+        <AdminPageHeader title="Stage control">
+          The side screen shows its own views; the projector carries on as it is.
+        </AdminPageHeader>
         <ScreenTabs side />
         <SideScreenControl settings={await readSideTvSettings()} />
       </div>
@@ -188,13 +186,10 @@ export default async function BigScreenControlPage({
     <div className="space-y-5">
       <AutoRefresh intervalMs={30_000} />
       <StageKeys />
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-bold text-ink">Stage control</h1>
-        <p className="text-sm text-ink-soft">
-          Runs the projector. Anyone with this page open can change it; the screen follows the last
-          press.
-        </p>
-      </header>
+      <AdminPageHeader title="Stage control">
+        Runs the projector. Anyone with this page open can change it; the screen follows the last
+        press.
+      </AdminPageHeader>
 
       <ScreenTabs side={false} />
 

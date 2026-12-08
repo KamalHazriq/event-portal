@@ -23,6 +23,7 @@ import { GiftPhotoInput } from '@/modules/door-gift/components/GiftPhotoInput';
 import { giftFor, loadDoorGifts } from '@/modules/door-gift/server';
 import { DoorGiftTable, type GiftRow } from '@/modules/door-gift/components/DoorGiftTable';
 import { buttonClass, cardClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -69,13 +70,10 @@ export default async function DoorGiftsPage({
 
   return (
     <div className="space-y-5">
-      <header>
-        <h1 className="text-2xl font-bold text-ink">Door gifts</h1>
-        <p className="mt-1 text-ink-soft">
-          Everyone spins once for a gift. The odds follow the stock, so nothing runs out early.
-          Change anyone&apos;s gift below.
-        </p>
-      </header>
+      <AdminPageHeader title="Door gifts">
+        Everyone spins once for a gift. The odds follow the stock, so nothing runs out early. Change
+        anyone&apos;s gift below.
+      </AdminPageHeader>
 
       <section
         className={`rounded-xl border-2 p-4 ${state.open ? 'border-success bg-success/10' : 'border-line bg-surface'}`}

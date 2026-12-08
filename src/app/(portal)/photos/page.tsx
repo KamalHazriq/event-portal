@@ -17,6 +17,7 @@ import { COMMENT_MESSAGES, MAX_COMMENT } from '@/modules/talk/logic';
 import { PhotoUploader } from '@/modules/photos/components/PhotoUploader';
 import { moderationOn, PHOTO_KEYS } from '@/modules/photos/logic';
 import { buttonClass, fieldClass } from '@/components/ui/classes';
+import { PageHero } from '@/components/PageHero';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,16 +62,13 @@ export default async function PhotosPage({
   }
 
   return (
-    <div className="space-y-5 py-2">
-      <div>
-        <p className="eyebrow">Photo wall</p>
-        <h1 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">Share a photo</h1>
-        <p className="mt-3 text-ink-soft">
-          Your photos play on the big screen during breaks and dinner
-          {moderated ? ', once an organiser has checked them' : ''}. Up to three at a time. Tap Save
-          to keep any photo.
-        </p>
-      </div>
+    <div className="space-y-5 pb-2">
+      <PageHero
+        eyebrow="Photo wall"
+        title="Share a photo"
+        icon="image"
+        sub={`On the big screen at breaks and dinner${moderated ? ', once checked' : ''}. Up to three at a time.`}
+      />
 
       {notice ? (
         <p

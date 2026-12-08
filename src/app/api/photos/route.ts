@@ -70,9 +70,8 @@ export async function POST(request: Request): Promise<Response> {
     return refuse(checked.problem, checked.problem === 'too-many' ? 403 : 400);
   }
 
-  // Every photo needs a few words about it.
+  // A caption is optional: the phone no longer asks for one.
   const caption = plainText(form.get('caption'), PHOTO_LIMITS.maxCaption).trim();
-  if (caption.length < 2) return refuse('caption-needed', 400);
 
   // Straight onto the wall when the secretariat has switched approval off.
   const approved = !moderationOn(await data.settings.get(PHOTO_KEYS.moderation));

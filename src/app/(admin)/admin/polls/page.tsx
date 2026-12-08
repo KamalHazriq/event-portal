@@ -22,6 +22,8 @@ import {
 } from '@/modules/polls/logic';
 import { FormPending } from '@/components/FormPending';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { StatusChip } from '@/components/ui/StatusChip';
 
 export const dynamic = 'force-dynamic';
 
@@ -92,13 +94,10 @@ export default async function PollsAdminPage() {
       {/* Votes arrive while a poll is open. */}
       <AutoRefresh intervalMs={4_000} enabled={anyOpen} />
 
-      <div>
-        <h1 className="text-2xl font-bold text-ink">Polls</h1>
-        <p className="mt-1 text-ink-soft">
-          One poll is open at a time, and each phone answers once. Opening one, by hand or on a
-          timer, alerts every phone.
-        </p>
-      </div>
+      <AdminPageHeader title="Polls">
+        One poll is open at a time, and each phone answers once. Opening one, by hand or on a timer,
+        alerts every phone.
+      </AdminPageHeader>
 
       <p className={cardClass('text-sm text-ink')}>
         <strong>Suggested: 2 or 3 polls a day.</strong> Each sends an alert; more makes people turn
@@ -137,9 +136,18 @@ export default async function PollsAdminPage() {
                   poll.status === 'open' ? 'border-2 border-success' : 'border border-line',
                 ].join(' ')}
               >
-                <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">
-                  {POLL_KIND_LABEL[poll.kind]}
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">
+                    {POLL_KIND_LABEL[poll.kind]}
+                  </p>
+                  <StatusChip
+                    tone={
+                      poll.status === 'open' ? 'live' : poll.status === 'draft' ? 'wait' : 'off'
+                    }
+                  >
+                    {poll.status === 'open' ? 'Live' : poll.status === 'draft' ? 'Ready' : 'Closed'}
+                  </StatusChip>
+                </div>
                 <h2 className="mt-1 text-lg font-bold leading-tight text-ink">{poll.question}</h2>
                 <p className="mt-1 text-sm text-ink-soft">
                   {STATUS[poll.status]}. {r?.voters ?? 0} answered.{' '}

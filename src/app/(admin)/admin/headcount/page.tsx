@@ -16,6 +16,7 @@ import {
   sortByOutstanding,
 } from '@/modules/check-in/logic';
 import { cardClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,12 +67,9 @@ export default async function HeadcountPage({ searchParams }: { searchParams: Se
       {/* Other desks are checking people in too, so keep this fresh. */}
       <AutoRefresh intervalMs={10_000} />
 
-      <header>
-        <h1 className="text-2xl font-bold text-ink">Headcount</h1>
-        <p className="mt-1 text-ink-soft">
-          {day.label}, {formatShortDate(day.date, config.event.timezone)}
-        </p>
-      </header>
+      <AdminPageHeader title="Headcount">
+        {day.label}, {formatShortDate(day.date, config.event.timezone)}
+      </AdminPageHeader>
 
       {days.length > 1 ? (
         <nav aria-label="Choose a day">

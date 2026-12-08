@@ -8,6 +8,7 @@ import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { saveAttendee } from '@/modules/attendees/actions';
 import { buttonClass, cardClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,14 +34,11 @@ export default async function EditAttendeePage({ params, searchParams }: Props) 
   return (
     <div className="max-w-2xl space-y-5">
       <BackLink href="/admin/attendees#who">Attendees</BackLink>
-      <header>
-        <h1 className="text-2xl font-bold text-ink">{person.name}</h1>
-        <p className="mt-1 text-ink-soft">
-          Staff number <span className="font-mono text-ink">{person.staffNo}</span>. Changes here
-          show everywhere at once; their check ins and points stay. Uploading the master list again
-          overwrites them, so fix the Excel too.
-        </p>
-      </header>
+      <AdminPageHeader title={person.name}>
+        Staff number <span className="font-mono text-ink">{person.staffNo}</span>. Changes here show
+        everywhere at once; their check ins and points stay. Uploading the master list again
+        overwrites them, so fix the Excel too.
+      </AdminPageHeader>
       {query.error === 'name' ? (
         <p role="alert" className="font-semibold text-warning">
           The name cannot be empty.

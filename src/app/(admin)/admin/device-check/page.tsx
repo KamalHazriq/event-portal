@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { requireAdmin } from '@/lib/admin-guard';
 import { DeviceCheck } from '@/modules/device-check/components/DeviceCheck';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,13 +12,10 @@ export default async function DeviceCheckPage() {
   await requireAdmin('/admin/device-check');
   return (
     <div className="max-w-3xl space-y-6">
-      <header>
-        <h1 className="text-3xl font-bold text-ink">Device check</h1>
-        <p className="mt-2 text-lg text-ink-soft">
-          Open this on each device you will use. It checks the camera, alerts, speed, clock and
-          screen, and says what to fix.
-        </p>
-      </header>
+      <AdminPageHeader title="Device check">
+        Open this on each device you will use. It checks the camera, alerts, speed, clock and
+        screen, and says what to fix.
+      </AdminPageHeader>
       <DeviceCheck />
       <section aria-labelledby="projector" className="space-y-2">
         <h2 id="projector" className="text-lg font-bold text-ink">

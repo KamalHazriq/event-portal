@@ -246,7 +246,6 @@
           "title": "Bingo ice breaker",
           "type": "activity",
           "room": "Main hall",
-          "description": "Find the people who match your bingo card. Mix with someone from another department.",
           "speakerIds": [],
           "plain": true
         },

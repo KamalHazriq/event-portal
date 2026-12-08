@@ -25,6 +25,7 @@ import { after } from 'next/server';
 import { runFeedbackNudges } from '@/modules/announce/nudges';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { dispatchDuePolls } from '@/modules/backup/poll-schedule-server';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -86,15 +87,12 @@ export default async function LiveControlPage() {
       {/* The clock moves, so this page must not go stale behind the MC. */}
       <AutoRefresh intervalMs={20_000} />
 
-      <header className="flex flex-wrap items-baseline justify-between gap-2 xl:col-span-2">
-        <h1 className="text-2xl font-bold text-ink">Live control</h1>
-        <p className="text-sm text-ink-soft">
-          Event time{' '}
-          {formatClock(
-            `${String(Math.floor(now.minutes / 60)).padStart(2, '0')}:${String(now.minutes % 60).padStart(2, '0')}`,
-          )}
-        </p>
-      </header>
+      <AdminPageHeader title="Live control">
+        Event time{' '}
+        {formatClock(
+          `${String(Math.floor(now.minutes / 60)).padStart(2, '0')}:${String(now.minutes % 60).padStart(2, '0')}`,
+        )}
+      </AdminPageHeader>
 
       {/* ------------------------------------------------ what is on now */}
       <section aria-labelledby="on-now-control" className={cardClass('space-y-4 xl:col-span-2')}>

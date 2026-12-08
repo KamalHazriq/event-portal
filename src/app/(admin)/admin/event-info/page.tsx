@@ -16,6 +16,7 @@ import {
 } from '@/modules/content/actions';
 import { FormPending } from '@/components/FormPending';
 import { buttonClass } from '@/components/ui/classes';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -79,13 +80,10 @@ export default async function EventInfoEditorPage({
 
   return (
     <div className="space-y-10">
-      <header>
-        <h1 className="text-2xl font-bold text-ink">Event info</h1>
-        <p className="mt-1 text-ink-soft">
-          Event details, Know before you go, resources and department names. Changes show within
-          seconds.
-        </p>
-      </header>
+      <AdminPageHeader title="Event info">
+        Event details, Know before you go, resources and department names. Changes show within
+        seconds.
+      </AdminPageHeader>
 
       {params.saved ? (
         <p
