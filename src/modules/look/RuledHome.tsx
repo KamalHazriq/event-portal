@@ -189,7 +189,7 @@ export async function RuledHome({
             Who&apos;s here
           </h2>
           {/* Compact: the numbers in a narrow column (laptop) or a row (phone), then the departments. */}
-          <div className="mt-5 grid gap-3 lg:grid-cols-[16rem_1fr] lg:items-start lg:gap-4">
+          <div className="mt-3 grid gap-2.5 sm:mt-5 lg:grid-cols-[16rem_1fr] lg:items-start lg:gap-4">
             <ul
               className={`grid gap-2 sm:gap-3 lg:grid-cols-1 ${who.arrived !== null ? 'grid-cols-3' : 'grid-cols-2'}`}
             >
@@ -205,7 +205,7 @@ export async function RuledHome({
                   key={s.label}
                   data-reveal
                   style={{ transitionDelay: `${i * 90}ms` }}
-                  className={`band-card flex flex-col items-center rounded-xl border ${bandCard} px-2 py-3 text-center lg:flex-row lg:gap-3 lg:px-4 lg:text-left`}
+                  className={`band-card flex items-center justify-center gap-2 rounded-xl border ${bandCard} px-2 py-2 lg:justify-start lg:gap-3 lg:px-4 lg:py-3`}
                 >
                   <span
                     aria-hidden="true"
@@ -215,7 +215,7 @@ export async function RuledHome({
                   </span>
                   <CountUp
                     value={s.value}
-                    className="num-gold font-display text-2xl font-semibold tabular-nums sm:text-3xl"
+                    className="num-gold font-display text-xl font-semibold tabular-nums sm:text-2xl lg:text-3xl"
                   />
                   <span className="text-xs font-semibold text-ink sm:text-sm">{s.label}</span>
                 </li>
@@ -225,26 +225,26 @@ export async function RuledHome({
             <div
               data-reveal
               style={{ transitionDelay: '90ms' }}
-              className={`band-card rounded-xl border ${bandCard} p-4`}
+              className={`band-card rounded-xl border ${bandCard} p-3 sm:p-4`}
             >
               <h3 className="flex items-baseline justify-between gap-2 font-semibold text-ink">
                 By department
                 <span className="text-xs font-normal text-ink-soft">Tap to see delegates</span>
               </h3>
-              <ul className="mt-2 grid gap-x-8 gap-y-0.5 lg:grid-cols-2">
+              <ul className="mt-2 grid gap-x-8 gap-y-1 lg:grid-cols-2">
                 {who.departments.slice(0, TOP_DEPARTMENTS).map((d) => (
                   <DepartmentRow key={d.name} department={d} biggest={who.departments[0]!.count} />
                 ))}
               </ul>
               {who.departments.length > TOP_DEPARTMENTS ? (
                 <details className="group/more mt-2">
-                  <summary className="cursor-pointer list-none py-2 text-sm font-semibold text-primary">
+                  <summary className="cursor-pointer list-none pb-1 pt-2 text-sm font-semibold text-primary">
                     <span className="group-open/more:hidden">
                       Show all {who.departments.length} departments
                     </span>
                     <span className="hidden group-open/more:inline">Show fewer</span>
                   </summary>
-                  <ul className="grid gap-x-8 gap-y-0.5 lg:grid-cols-2">
+                  <ul className="grid gap-x-8 gap-y-1 lg:grid-cols-2">
                     {who.departments.slice(TOP_DEPARTMENTS).map((d) => (
                       <DepartmentRow
                         key={d.name}
@@ -718,16 +718,17 @@ function DepartmentRow({
   return (
     <li>
       <details className="group/dept">
-        <summary className="grid min-h-9 cursor-pointer list-none grid-cols-[minmax(0,7rem)_1fr_2.5rem] items-center gap-3 text-sm">
-          <span className="truncate text-ink">{d.name}</span>
-          <span aria-hidden="true" className="h-2.5 rounded-full bg-line">
+        <summary className="grid min-h-7 cursor-pointer list-none grid-cols-[minmax(0,5.5rem)_1fr] items-center gap-2.5 text-xs sm:text-sm">
+          <span className="truncate text-right text-ink-soft">{d.name}</span>
+          {/* The bar, against the biggest department, with the count inside its end. */}
+          <span className="h-5 rounded-md bg-line/60">
             <span
-              className="dept-bar block h-full rounded-full bg-primary"
-              // Against the biggest department, so the bars use the full width.
-              style={{ width: `${Math.max(4, Math.round((d.count / (biggest || 1)) * 100))}%` }}
-            />
+              className="dept-bar flex h-full min-w-7 items-center justify-end rounded-md bg-primary pr-1.5 text-[11px] font-bold tabular-nums text-on-primary"
+              style={{ width: `${Math.max(8, Math.round((d.count / (biggest || 1)) * 100))}%` }}
+            >
+              {d.count}
+            </span>
           </span>
-          <span className="text-right tabular-nums text-ink-soft">{d.count}</span>
         </summary>
         <ul className="mb-2 mt-1 flex flex-wrap gap-1.5 rounded-lg bg-surface-muted p-2.5">
           {d.names.map((name, i) => (
