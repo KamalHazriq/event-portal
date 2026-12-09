@@ -704,12 +704,12 @@
   },
   "info": {
     "_readme": "Venue info, at /info. Four sections: getting started (the dress code pictures show at its top, from each day's subtitle and /branding/dress/<day id>.webp), getting around, health and safety, contact us. Write 'to confirm' in a line not settled yet: it stays hidden until filled in. A line with a phone number gets Call and WhatsApp buttons; a place in getting around gets a Google Maps button; a link gets an Open button. The secretariat numbers here are meant for every participant to see. 'photos': pictures of the venue in /venue/, in a row at the top. An item's 'image' (also /venue/...) shows in its tile, tap to enlarge. 'dressWomen': true when /branding/dress/<day id>-women.webp is there for each day. 'version': raise it when this page is rewritten, so an older copy saved in Admin gives way to this one.",
-    "version": 3,
-    "title": "Venue info",
+    "version": 4,
+    "title": "Venue Info",
     "sections": [
       {
         "id": "getting-started",
-        "heading": "Getting started",
+        "heading": "Getting Started",
         "items": [
           {
             "label": "Registration and check in",
@@ -721,26 +721,18 @@
           },
           {
             "label": "Wi-Fi",
-            "text": "Free Wi-Fi across the hotel. Ask the front desk for the network name and password."
+            "text": "Free Wi-Fi across the hotel."
           }
         ]
       },
       {
         "id": "getting-around",
-        "heading": "Getting around",
+        "heading": "Getting Around",
         "items": [
           {
-            "label": "Venue",
-            "text": "Wyndham Ion Majestic, Jalan Grand Ion Majestic, 69000 Genting Highlands, Pahang"
-          },
-          {
             "label": "Shuttle to SkyAvenue",
-            "text": "Every hour from the 1001 Hotel Lobby, 8:00 am to 11:00 pm. Back from the First World Hotel entrance at half past. Book a seat online. https://mytourism.com.my/shuttle",
+            "text": "Every hour from the 1001 Hotel Lobby, 8 am to 11 pm. Back from First World Hotel at half past. Book: https://mytourism.com.my/shuttle",
             "image": "/venue/shuttle-schedule.webp"
-          },
-          {
-            "label": "24-hour shops",
-            "text": "7-Eleven, Atrium M3, Level G. KK Supermart, Block 1, Level G."
           },
           {
             "label": "Nearest mosque",
@@ -757,8 +749,125 @@
         ]
       },
       {
+        "id": "food-drink",
+        "heading": "Food & Drink",
+        "items": [
+          {
+            "label": "Ambrosia, all-day dining",
+            "text": "Atrium M1, Level 12 · 7 am to 10:30 pm. Menu: https://wyndham.ionmajestichotel.com/wp-content/uploads/2026/12/Menu-ambrosia_2-1-2.pdf",
+            "image": "/venue/ambrosia.webp"
+          },
+          {
+            "label": "The Majestic Pizza",
+            "text": "Atrium M1, Level 12 · 9 am to 9 pm. Menu: https://drive.google.com/file/d/1st33BCkLBvvEoslisLbxlVFSAbJ9WHCT/view",
+            "image": "/venue/majestic-pizza.webp"
+          },
+          {
+            "label": "Cloof Café and Bar",
+            "text": "Atrium M1, Level G · 8 am to 2 am. Menu: https://drive.google.com/file/d/1zASLAleOi6lCACffl-gIFNEf7zp-gpV1/view",
+            "image": "/venue/cloof.webp"
+          },
+          {
+            "label": "Souper Hot, Yunnan stone pot",
+            "text": "Atrium M2, Level 50 · Tue to Sun, 11:30 am to 2:30 pm, 6 to 10:30 pm",
+            "image": "/venue/souper-hot.webp"
+          },
+          {
+            "label": "Hard Rock Cafe",
+            "text": "Atrium M3, Level 50 · 12 pm to 12 am. Details: https://cafe.hardrock.com/genting-highlands/",
+            "image": "/venue/hard-rock-cafe.webp"
+          },
+          {
+            "label": "Kompas Cafe",
+            "text": "Sky Garden, Tower 7, Level 7 · 8 am to 10 pm. Menu: https://drive.google.com/file/d/12ZDC9_oyYxgcPZfevaS13rrZ290S5EUz/view",
+            "image": "/venue/kompas.webp"
+          },
+          {
+            "label": "Pearl of India",
+            "text": "Sky Garden, Tower 7, Level 7 · 11:30 am to 11 pm, closed Tue",
+            "image": "/venue/pearl-of-india.webp"
+          },
+          {
+            "label": "Fairy Tales Flea Market",
+            "text": "Tower 7, Level 7 · 24 hours",
+            "image": "/venue/fairy-tales.webp"
+          },
+          {
+            "label": "Kembali Food Merchant",
+            "text": "Tower 7, Level 7 · 24 hours"
+          },
+          {
+            "label": "Neighbourhood Hotpot",
+            "text": "Tower 2, Level G · 11:30 am to 2 am. Menu: https://drive.google.com/file/d/11FD3k9XZn7pEVUKFazbNn7V7Gf4L2Hpt/view"
+          },
+          {
+            "label": "Cukmore Food",
+            "text": "Sky Garden, Tower 2 link bridge · 8 am to 10 pm. Menu: https://drive.google.com/file/d/1B5Q507Lg97CqjEZ_s7celXbqp5D3IkQQ/view"
+          },
+          {
+            "label": "Mr. Siew Bao",
+            "text": "Tower 7, Level G · 8 am to 8 pm"
+          }
+        ]
+      },
+      {
+        "id": "in-the-hotel",
+        "heading": "In the Hotel",
+        "items": [
+          {
+            "label": "Pools",
+            "text": "Infinity, heated and jacuzzi. Atrium M1, Level 13 · 8 am to 9 pm",
+            "image": "/venue/pool.webp"
+          },
+          {
+            "label": "Gym",
+            "text": "Atrium M2, Level 13 · 8 am to 9 pm",
+            "image": "/venue/gym.webp"
+          },
+          {
+            "label": "Sauna and steam",
+            "text": "Atrium M1, Level 13 · 8 am to 9 pm",
+            "image": "/venue/sauna.webp"
+          },
+          {
+            "label": "Hoverland rooftop",
+            "text": "Sunrise 6 am to 12 pm, sunset 2 to 8 pm. Tickets: https://mytourism.com.my/loyalty/?page=package",
+            "image": "/venue/rooftop-sunset.webp"
+          },
+          {
+            "label": "Black Cat Wellness spa",
+            "text": "Atrium M2, Level 11 · 2 pm to 12 am",
+            "image": "/venue/spa.webp"
+          },
+          {
+            "label": "M1 Billiards",
+            "text": "Atrium M1, Level 11 · 3:30 pm to 4 am",
+            "image": "/venue/billiards.webp"
+          },
+          {
+            "label": "7-Eleven",
+            "text": "Atrium M3, Level G · 24 hours",
+            "image": "/venue/seven-eleven.webp"
+          },
+          {
+            "label": "KK Supermart",
+            "text": "Block 1, Level G · 24 hours",
+            "image": "/venue/store-24h.webp"
+          },
+          {
+            "label": "Rock Shop",
+            "text": "Atrium M1, Level G · 10 am to 10 pm",
+            "image": "/venue/rock-shop.webp"
+          },
+          {
+            "label": "Money changer",
+            "text": "Ria, Atrium M1, Level G · 10 am to 6 pm"
+          }
+        ]
+      },
+      {
         "id": "health-safety",
-        "heading": "Health & safety",
+        "heading": "Health & Safety",
         "items": [
           {
             "label": "Emergency",
@@ -780,7 +889,7 @@
       },
       {
         "id": "contact",
-        "heading": "Contact us",
+        "heading": "Contact Us",
         "items": [
           {
             "label": "Kamal",
@@ -834,14 +943,6 @@
       {
         "src": "/venue/room.webp",
         "caption": "Studio room"
-      },
-      {
-        "src": "/venue/cafe.webp",
-        "caption": "Café and lounge"
-      },
-      {
-        "src": "/venue/store-24h.webp",
-        "caption": "24-hour store"
       }
     ]
   },

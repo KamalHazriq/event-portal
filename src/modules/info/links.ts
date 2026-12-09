@@ -2,7 +2,15 @@
  * The buttons a Venue info line earns from what it says: a phone number gets
  * Call and WhatsApp, a place gets Google Maps, a link gets Open.
  */
-export type InfoAction = { kind: 'call' | 'whatsapp' | 'maps' | 'teams' | 'link'; href: string };
+export type InfoAction = {
+  kind: 'call' | 'whatsapp' | 'maps' | 'teams' | 'link';
+  href: string;
+  /** The button's words when the line names them: "Menu: https://…" gives Menu. */
+  label?: string;
+};
+
+/** A word just before a link that names its button. */
+const LINK_WORD = /\b(Menu|Book|Details|Tickets)\s*:?\s*(?=https?:\/\/)/i;
 
 const PHONE = /(\+?\d[\d\s-]{7,14}\d)/;
 const URL_RE = /(https?:\/\/\S+)/;
@@ -21,7 +29,12 @@ export function infoActions(label: string, text: string): InfoAction[] {
   const actions: InfoAction[] = [];
   const url = URL_RE.exec(text)?.[1];
   if (url) {
-    actions.push({ kind: /teams\.(microsoft|live)\.com/i.test(url) ? 'teams' : 'link', href: url });
+    const word = LINK_WORD.exec(text)?.[1];
+    actions.push({
+      kind: /teams\.(microsoft|live)\.com/i.test(url) ? 'teams' : 'link',
+      href: url,
+      ...(word ? { label: word[0]!.toUpperCase() + word.slice(1).toLowerCase() } : {}),
+    });
     return actions;
   }
   // Emergency (999): Call only.
@@ -48,5 +61,11 @@ export function infoActions(label: string, text: string): InfoAction[] {
 
 /** The words to show: the link itself is left to its button. */
 export function infoText(text: string): string {
-  return text.replace(URL_RE, '').trim() || text;
+  return (
+    text
+      .replace(LINK_WORD, '')
+      .replace(URL_RE, '')
+      .replace(/[\s.·,:]+$/, '')
+      .trim() || text
+  );
 }

@@ -42,9 +42,15 @@ Source images on images.unsplash.com; files cropped to 960 x 640 WebP.
 | human-in-loop.webp | https://images.unsplash.com/photo-1563986768609-322da13575f3 |
 | ai-defenders.webp | https://images.unsplash.com/photo-1624969862644-791f3dc98927 |
 | memory-chips.webp | https://images.unsplash.com/photo-1597852074816-d933c7d2b988 |
-| it-spending-2027.webp | https://images.unsplash.com/photo-1526304640581-d334cdbbf45e |
+| gdpr.webp | https://images.unsplash.com/photo-1526304640581-d334cdbbf45e |
 | ai-spending.webp | https://images.unsplash.com/photo-1591405351990-4726e331f141 |
 | devices.webp | https://images.unsplash.com/photo-1517336714731-489689fd1ca8 |
 | malaysia-data-centres.webp | https://images.unsplash.com/photo-1596422846543-75c6fc197f07 |
 | dc-power-2030.webp | https://images.unsplash.com/photo-1488229297570-58520851e868 |
 | tnb-supply.webp | https://images.unsplash.com/photo-1486406146926-c627a92ad1ab |
+| deepfake.webp | https://images.unsplash.com/photo-1517433456452-f9633a875f6f |
+| cyber-act.webp | https://images.unsplash.com/photo-1531297484001-80022131f5a1 |
+| mythos.webp | https://images.unsplash.com/photo-1498050108023-c5249f4df085 |
+| mdash.webp | https://images.unsplash.com/photo-1555255707-c07966088b7b |
+| glasswing.webp | https://images.unsplash.com/photo-1551288049-bebda4e38f71 |
+| dc-twh.webp | https://images.unsplash.com/photo-1460925895917-afdab827c52f |

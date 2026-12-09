@@ -196,6 +196,21 @@ html.reveal-on [data-reveal]:not(.is-shown) {
   background: rgba(240, 86, 122, 0.16);
   color: #f0567a;
 }
+/* Food & Drink and In the Hotel on Venue Info. */
+.badge-orange {
+  background: rgba(251, 146, 60, 0.16);
+  color: #fb923c;
+}
+.badge-violet {
+  background: rgba(167, 139, 250, 0.16);
+  color: #a78bfa;
+}
+[data-theme='light'] .badge-orange {
+  color: #b8460c;
+}
+[data-theme='light'] .badge-violet {
+  color: #6d28d9;
+}
 [data-theme='light'] .badge-gold {
   color: #9a620a;
 }
@@ -561,4 +576,10 @@ html.reveal-on [data-reveal]:not(.is-shown) {
 }
 .info-tile.tone-gold {
   border-left-color: #e2a93b;
+}
+.info-tile.tone-orange {
+  border-left-color: #fb923c;
+}
+.info-tile.tone-violet {
+  border-left-color: #a78bfa;
 }

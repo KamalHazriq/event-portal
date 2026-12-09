@@ -30,7 +30,7 @@ export const groupHref = (group: AdminGroup): string => `/admin/${group.slug}`;
 
 export const ADMIN_GROUPS: AdminGroup[] = [
   {
-    name: 'On the day',
+    name: 'On the Day',
     slug: 'on-the-day',
     pages: [
       {
@@ -57,7 +57,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       },
       {
         href: '/admin/big-screen',
-        label: 'Stage control',
+        label: 'Stage Control',
         title: 'Stage control',
         description:
           'Run the programme: what the projector shows, next cue, countdown, draws, questions and polls.',
@@ -73,7 +73,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     ],
   },
   {
-    name: 'Engage the room',
+    name: 'Engage the Room',
     slug: 'engage-the-room',
     pages: [
       {
@@ -100,14 +100,14 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       },
       {
         href: '/admin/lucky-draw',
-        label: 'Lucky draw',
+        label: 'Lucky Draw',
         title: 'Lucky draw',
         description: 'Draw winners from whoever has checked in. Nobody wins twice.',
         icon: 'gift',
       },
       {
         href: '/admin/name-picker',
-        label: 'Name picker',
+        label: 'Name Picker',
         title: 'Name picker',
         description:
           'Pick people at random to speak or answer, spinning on the big screen. Separate from the prizes.',
@@ -115,7 +115,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       },
       {
         href: '/admin/facts',
-        label: 'Did you know',
+        label: 'Did You Know',
         title: 'Did you know',
         description: 'The facts on the attendee Home page, with their photos.',
         icon: 'bulb',
@@ -130,7 +130,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       },
       {
         href: '/admin/door-gifts',
-        label: 'Door gifts',
+        label: 'Door Gifts',
         title: 'Door gifts',
         description:
           'Each person spins for one door gift when they first sign in. Stock, who got what, and changes.',
@@ -146,7 +146,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     ],
   },
   {
-    name: 'Set up',
+    name: 'Set Up',
     slug: 'set-up',
     pages: [
       {
@@ -158,7 +158,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       },
       {
         href: '/admin/event-info',
-        label: 'Event info',
+        label: 'Event Info',
         title: 'Event info',
         description:
           'Event name and venue, the Know before you go page, resource links, Slido and department short names.',
@@ -181,7 +181,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       },
       {
         href: '/admin/test-plan',
-        label: 'Test plan',
+        label: 'Test Plan',
         title: 'Test plan',
         description:
           'Everything to check end to end, as an attendee and as the secretariat. Tick as you go.',
@@ -189,7 +189,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       },
       {
         href: '/admin/device-check',
-        label: 'Device check',
+        label: 'Device Check',
         title: 'Device check',
         description:
           'Open on the real tablet, projector laptop and phones: camera, alerts, speed and clock.',
@@ -197,14 +197,14 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       },
       {
         href: '/admin/name-tags',
-        label: 'Name tags',
+        label: 'Name Tags',
         title: 'Name tags',
         description: 'Print one sided name tags with the portal QR, ten to an A4 page.',
         icon: 'tag',
       },
       {
         href: '/admin/qr-assets',
-        label: 'QR assets',
+        label: 'QR Assets',
         title: 'QR assets',
         description: 'Table tents to print and a portal QR to drop into a slide.',
         icon: 'qr',
@@ -260,7 +260,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       },
       {
         href: '/admin/notifications',
-        label: 'Test notifications',
+        label: 'Test Notifications',
         title: 'Test notifications',
         description: 'Send any alert to this device only, to check its words and where it opens.',
         icon: 'bell',

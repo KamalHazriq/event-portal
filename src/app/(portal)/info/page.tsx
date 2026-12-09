@@ -12,7 +12,7 @@ import { PageHero } from '@/components/PageHero';
 export const dynamic = 'force-dynamic';
 
 export function generateMetadata(): Metadata {
-  return { title: getEventConfig().info?.title ?? 'Venue info' };
+  return { title: getEventConfig().info?.title ?? 'Venue Info' };
 }
 
 /** An icon for each kind of line, from its label. */
@@ -24,24 +24,31 @@ const ICONS: [RegExp, IconName][] = [
   [/daily check|attendance/i, 'check'],
   [/registration|check.?in desk/i, 'scan'],
   [/shuttle|bus|taxi|transport/i, 'car'],
-  [/shop|store|supermart|food/i, 'tag'],
+  [/pool|swim/i, 'drop'],
+  [/gym|fitness/i, 'bolt'],
+  [/sauna|spa|wellness/i, 'heart'],
+  [/rooftop|deck|hoverland/i, 'sun'],
+  [/billiard|game/i, 'star'],
+  [/shop|store|supermart|eleven|money/i, 'tag'],
   [/hotel|check in|check out/i, 'clock'],
   [/wi-?fi|internet/i, 'wifi'],
   [/teams/i, 'chat'],
   [/secretariat|contact|help|phone/i, 'phone'],
   [/parking|transport|venue/i, 'pin'],
 ];
-const iconFor = (label: string, actions: InfoAction[]): IconName =>
+const iconFor = (label: string, actions: InfoAction[], fallback: IconName = 'pin'): IconName =>
   // A person's number: a phone, whatever the label says.
   actions.some((a) => a.kind === 'call')
     ? 'phone'
-    : (ICONS.find(([re]) => re.test(label))?.[1] ?? 'pin');
+    : (ICONS.find(([re]) => re.test(label))?.[1] ?? fallback);
 
 /** Each section's badge: its own icon and colour. */
 const SECTION_LOOK: Record<string, { icon: IconName; tone: string }> = {
   'getting-started': { icon: 'sparkle', tone: 'blue' },
   'getting-around': { icon: 'map', tone: 'teal' },
   'health-safety': { icon: 'health', tone: 'rose' },
+  'food-drink': { icon: 'food', tone: 'orange' },
+  'in-the-hotel': { icon: 'building', tone: 'violet' },
   contact: { icon: 'phone', tone: 'gold' },
 };
 
@@ -155,7 +162,7 @@ export default function InfoPage() {
               {section.heading}
             </h2>
             {section.id === 'getting-started' ? dressBlock : null}
-            <ul className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {section.items.map((item) => {
                 const actions = infoActions(item.label, item.text);
                 return (
@@ -167,9 +174,9 @@ export default function InfoPage() {
                       aria-hidden="true"
                       className={`badge-${look.tone} grid size-10 shrink-0 place-items-center rounded-full`}
                     >
-                      <Icon name={iconFor(item.label, actions)} className="size-5" />
+                      <Icon name={iconFor(item.label, actions, look.icon)} className="size-5" />
                     </span>
-                    <span className="min-w-0 grow">
+                    <span className="flex min-w-0 grow flex-col">
                       <span className="block text-sm font-semibold text-ink-soft">
                         {item.label}
                       </span>
@@ -178,7 +185,7 @@ export default function InfoPage() {
                       </span>
                       {item.image ? <TilePhoto src={item.image} title={item.label} /> : null}
                       {actions.length > 0 ? (
-                        <span className="mt-3 flex flex-wrap gap-2">
+                        <span className="mt-auto flex flex-wrap gap-2 pt-3">
                           {actions.map((a) => (
                             <a
                               key={a.kind}
@@ -193,7 +200,7 @@ export default function InfoPage() {
                               }`}
                             >
                               <Icon name={ACTION_LOOK[a.kind].icon} className="size-4" />
-                              {ACTION_LOOK[a.kind].label}
+                              {a.label ?? ACTION_LOOK[a.kind].label}
                             </a>
                           ))}
                         </span>

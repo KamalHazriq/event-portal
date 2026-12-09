@@ -8,11 +8,11 @@ test('each menu name is its address, and each section has its own page', async (
   await page.getByLabel('Which desk is this?').fill('menu');
   await page.getByLabel('Admin PIN').fill(PIN);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Set up', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Set Up', level: 1 })).toBeVisible();
 
   for (const [path, heading] of [
-    ['/admin/on-the-day', 'On the day'],
-    ['/admin/engage-the-room', 'Engage the room'],
+    ['/admin/on-the-day', 'On the Day'],
+    ['/admin/engage-the-room', 'Engage the Room'],
     ['/admin/set-up', 'Set up'],
     ['/admin/more', 'More'],
   ] as const) {
@@ -57,13 +57,13 @@ test('the sidebar shows the four sections, and opens the one you are in', async 
   await page.goto('/admin/test-plan');
 
   const nav = page.getByRole('navigation', { name: 'Secretariat' });
-  for (const name of ['On the day', 'Engage the room', 'Set up', 'More']) {
+  for (const name of ['On the Day', 'Engage the Room', 'Set up', 'More']) {
     await expect(nav.getByRole('link', { name })).toBeVisible();
   }
   // Only the section you are in is open.
   await expect(nav.getByRole('link', { name: 'Device check' })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Headcount' })).toHaveCount(0);
-  await nav.getByRole('link', { name: 'On the day' }).click();
+  await nav.getByRole('link', { name: 'On the Day' }).click();
   await expect(page).toHaveURL(/\/admin\/on-the-day$/);
   await expect(nav.getByRole('link', { name: 'Headcount' })).toBeVisible();
 });
@@ -92,7 +92,7 @@ test('the secretariat finds a page by typing a word', async ({ page }, testInfo)
   ).toBeVisible();
   await page.getByLabel('Search the secretariat pages').filter({ visible: true }).fill('stock');
   const results = page.getByRole('listbox', { name: 'Pages that match' }).filter({ visible: true });
-  await expect(results.getByRole('option').first()).toContainText('Door gifts');
+  await expect(results.getByRole('option').first()).toContainText('Door Gifts');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/admin\/door-gifts$/);
 });

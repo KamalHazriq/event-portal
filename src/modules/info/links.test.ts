@@ -29,6 +29,14 @@ describe('Venue info buttons', () => {
     expect(infoActions('Hotel check in', 'From 3:00 pm')).toEqual([]);
   });
 
+  it('names a link button after the word before it, and drops both from the words', () => {
+    const text = 'Level 12, 7 am to 10:30 pm. Menu: https://example.org/menu.pdf';
+    expect(infoActions('Ambrosia', text)).toEqual([
+      { kind: 'link', href: 'https://example.org/menu.pdf', label: 'Menu' },
+    ]);
+    expect(infoText(text)).toBe('Level 12, 7 am to 10:30 pm');
+  });
+
   it('gives a Teams link its own button and keeps the words short', () => {
     const text = 'Secretariat chat https://teams.microsoft.com/l/chat/abc';
     expect(infoActions('Teams', text)).toEqual([
