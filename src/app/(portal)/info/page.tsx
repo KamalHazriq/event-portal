@@ -5,6 +5,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { getEventConfig } from '@/lib/config';
 import { looksUnconfirmed } from '@/lib/placeholder';
 import { DressGallery } from '@/modules/info/DressGallery';
+import { InfoTabs } from '@/modules/info/InfoTabs';
 import { TilePhoto, VenuePhotos } from '@/modules/info/VenuePhotos';
 import { infoActions, infoText, type InfoAction } from '@/modules/info/links';
 import { PageHero } from '@/components/PageHero';
@@ -47,8 +48,9 @@ const SECTION_LOOK: Record<string, { icon: IconName; tone: string }> = {
   'getting-started': { icon: 'sparkle', tone: 'blue' },
   'getting-around': { icon: 'map', tone: 'teal' },
   'health-safety': { icon: 'health', tone: 'rose' },
-  'food-drink': { icon: 'food', tone: 'orange' },
-  'in-the-hotel': { icon: 'building', tone: 'violet' },
+  dining: { icon: 'food', tone: 'orange' },
+  facilities: { icon: 'building', tone: 'violet' },
+  shops: { icon: 'tag', tone: 'teal' },
   contact: { icon: 'phone', tone: 'gold' },
 };
 
@@ -112,23 +114,6 @@ export default function InfoPage() {
   return (
     <div className="space-y-10 lg:!max-w-6xl">
       <PageHero title={info.title} icon="map" />
-      {/* Jump to a section, like the tabs along the top of a conference app. */}
-      <nav
-        aria-label="Sections"
-        className="sticky top-0 z-30 -mx-6 !mt-3 flex gap-2 overflow-x-auto bg-canvas/90 py-2 pl-6 pr-20 backdrop-blur lg:pr-6 lg:top-[var(--float-header-h)]"
-      >
-        {sections.map((section) => (
-          <a
-            key={section.id}
-            href={`#info-${section.id}`}
-            className="pressable inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink no-underline"
-          >
-            <Icon name={(SECTION_LOOK[section.id] ?? { icon: 'pin' }).icon} className="size-4" />
-            {section.heading}
-          </a>
-        ))}
-      </nav>
-
       {photos.length > 0 ? (
         <section aria-labelledby="h-venue-photos" className="!mt-6">
           <h2 id="h-venue-photos" className="sr-only">
@@ -140,79 +125,72 @@ export default function InfoPage() {
 
       {!dressInStart ? dressBlock : null}
 
-      {sections.map((section) => {
-        const look = SECTION_LOOK[section.id] ?? { icon: 'pin', tone: 'blue' };
-        return (
-          <section
-            key={section.id}
-            id={`info-${section.id}`}
-            className="scroll-mt-20 lg:scroll-mt-32"
-            aria-labelledby={`h-${section.id}`}
-          >
-            <h2
-              id={`h-${section.id}`}
-              className="mb-4 flex items-center gap-3 font-display text-xl font-medium text-ink"
-            >
-              <span
-                aria-hidden="true"
-                className={`badge-${look.tone} grid size-10 shrink-0 place-items-center rounded-full`}
-              >
-                <Icon name={look.icon} className="size-5" />
-              </span>
-              {section.heading}
-            </h2>
-            {section.id === 'getting-started' ? dressBlock : null}
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {section.items.map((item) => {
-                const actions = infoActions(item.label, item.text);
-                return (
-                  <li
-                    key={item.label}
-                    className={`info-tile tone-${look.tone} flex gap-3 rounded-2xl border border-line bg-surface p-4`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`badge-${look.tone} grid size-10 shrink-0 place-items-center rounded-full`}
-                    >
-                      <Icon name={iconFor(item.label, actions, look.icon)} className="size-5" />
-                    </span>
-                    <span className="flex min-w-0 grow flex-col">
-                      <span className="block text-sm font-semibold text-ink-soft">
-                        {item.label}
-                      </span>
-                      <span className="mt-0.5 block font-semibold leading-snug text-ink">
-                        {infoText(item.text)}
-                      </span>
-                      {item.image ? <TilePhoto src={item.image} title={item.label} /> : null}
-                      {actions.length > 0 ? (
-                        <span className="mt-auto flex flex-wrap gap-2 pt-3">
-                          {actions.map((a) => (
-                            <a
-                              key={a.kind}
-                              href={a.href}
-                              {...(a.kind === 'call'
-                                ? {}
-                                : { target: '_blank', rel: 'noopener noreferrer' })}
-                              className={`pressable inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-bold no-underline ${
-                                a.kind === 'whatsapp'
-                                  ? 'bg-[#25D366] text-[#073b1f]'
-                                  : 'bg-primary text-on-primary'
-                              }`}
-                            >
-                              <Icon name={ACTION_LOOK[a.kind].icon} className="size-4" />
-                              {a.label ?? ACTION_LOOK[a.kind].label}
-                            </a>
-                          ))}
+      <InfoTabs
+        tabs={sections.map((section) => {
+          const look = SECTION_LOOK[section.id] ?? { icon: 'pin', tone: 'blue' };
+          return {
+            id: section.id,
+            heading: section.heading,
+            icon: look.icon,
+            panel: (
+              <section aria-labelledby={`h-${section.id}`}>
+                <h2 id={`h-${section.id}`} className="sr-only">
+                  {section.heading}
+                </h2>
+                {section.id === 'getting-started' ? dressBlock : null}
+                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {section.items.map((item) => {
+                    const actions = infoActions(item.label, item.text);
+                    return (
+                      <li
+                        key={item.label}
+                        className={`info-tile tone-${look.tone} flex gap-3 rounded-2xl border border-line bg-surface p-4`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`badge-${look.tone} grid size-10 shrink-0 place-items-center rounded-full`}
+                        >
+                          <Icon name={iconFor(item.label, actions, look.icon)} className="size-5" />
                         </span>
-                      ) : null}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
+                        <span className="flex min-w-0 grow flex-col">
+                          <span className="block text-sm font-semibold text-ink-soft">
+                            {item.label}
+                          </span>
+                          <span className="mt-0.5 block font-semibold leading-snug text-ink">
+                            {infoText(item.text)}
+                          </span>
+                          {item.image ? <TilePhoto src={item.image} title={item.label} /> : null}
+                          {actions.length > 0 ? (
+                            <span className="mt-auto flex flex-wrap gap-2 pt-3">
+                              {actions.map((a) => (
+                                <a
+                                  key={a.kind}
+                                  href={a.href}
+                                  {...(a.kind === 'call'
+                                    ? {}
+                                    : { target: '_blank', rel: 'noopener noreferrer' })}
+                                  className={`pressable inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-bold no-underline ${
+                                    a.kind === 'whatsapp'
+                                      ? 'bg-[#25D366] text-[#073b1f]'
+                                      : 'bg-primary text-on-primary'
+                                  }`}
+                                >
+                                  <Icon name={ACTION_LOOK[a.kind].icon} className="size-4" />
+                                  {a.label ?? ACTION_LOOK[a.kind].label}
+                                </a>
+                              ))}
+                            </span>
+                          ) : null}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ),
+          };
+        })}
+      />
     </div>
   );
 }

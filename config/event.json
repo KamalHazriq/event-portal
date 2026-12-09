@@ -704,7 +704,7 @@
   },
   "info": {
     "_readme": "Venue info, at /info. Four sections: getting started (the dress code pictures show at its top, from each day's subtitle and /branding/dress/<day id>.webp), getting around, health and safety, contact us. Write 'to confirm' in a line not settled yet: it stays hidden until filled in. A line with a phone number gets Call and WhatsApp buttons; a place in getting around gets a Google Maps button; a link gets an Open button. The secretariat numbers here are meant for every participant to see. 'photos': pictures of the venue in /venue/, in a row at the top. An item's 'image' (also /venue/...) shows in its tile, tap to enlarge. 'dressWomen': true when /branding/dress/<day id>-women.webp is there for each day. 'version': raise it when this page is rewritten, so an older copy saved in Admin gives way to this one.",
-    "version": 4,
+    "version": 5,
     "title": "Venue Info",
     "sections": [
       {
@@ -723,7 +723,8 @@
             "label": "Wi-Fi",
             "text": "Free Wi-Fi across the hotel."
           }
-        ]
+        ],
+        "body": ""
       },
       {
         "id": "getting-around",
@@ -746,11 +747,12 @@
             "label": "Floor plan",
             "text": "To confirm"
           }
-        ]
+        ],
+        "body": ""
       },
       {
-        "id": "food-drink",
-        "heading": "Food & Drink",
+        "id": "dining",
+        "heading": "Dining",
         "items": [
           {
             "label": "Ambrosia, all-day dining",
@@ -808,11 +810,13 @@
             "label": "Mr. Siew Bao",
             "text": "Tower 7, Level G · 8 am to 8 pm"
           }
-        ]
+        ],
+        "body": ""
       },
       {
-        "id": "in-the-hotel",
-        "heading": "In the Hotel",
+        "id": "facilities",
+        "heading": "Facilities",
+        "body": "",
         "items": [
           {
             "label": "Pools",
@@ -830,20 +834,16 @@
             "image": "/venue/sauna.webp"
           },
           {
-            "label": "Hoverland rooftop",
-            "text": "Sunrise 6 am to 12 pm, sunset 2 to 8 pm. Tickets: https://mytourism.com.my/loyalty/?page=package",
-            "image": "/venue/rooftop-sunset.webp"
-          },
-          {
-            "label": "Black Cat Wellness spa",
-            "text": "Atrium M2, Level 11 · 2 pm to 12 am",
-            "image": "/venue/spa.webp"
-          },
-          {
-            "label": "M1 Billiards",
-            "text": "Atrium M1, Level 11 · 3:30 pm to 4 am",
-            "image": "/venue/billiards.webp"
-          },
+            "label": "All hotel facilities",
+            "text": "Kids' pool, playroom, theatre room, rooftop and more. Details: https://wyndham.ionmajestichotel.com/facilities/"
+          }
+        ]
+      },
+      {
+        "id": "shops",
+        "heading": "Shops",
+        "body": "",
+        "items": [
           {
             "label": "7-Eleven",
             "text": "Atrium M3, Level G · 24 hours",
@@ -853,6 +853,10 @@
             "label": "KK Supermart",
             "text": "Block 1, Level G · 24 hours",
             "image": "/venue/store-24h.webp"
+          },
+          {
+            "label": "myNEWS",
+            "text": "Tower 7, Level G · 24 hours"
           },
           {
             "label": "Rock Shop",
@@ -885,7 +889,8 @@
             "label": "Nearest clinic",
             "text": "To confirm"
           }
-        ]
+        ],
+        "body": ""
       },
       {
         "id": "contact",
@@ -907,7 +912,8 @@
             "label": "Registration desk",
             "text": "Ask anyone at the desk, any time."
           }
-        ]
+        ],
+        "body": ""
       }
     ],
     "dressWomen": true,
