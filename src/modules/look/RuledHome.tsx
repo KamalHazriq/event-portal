@@ -682,7 +682,7 @@ function PanelCell({
         }`}
       >
         {live ? <span aria-hidden="true" className="size-2 rounded-full bg-live" /> : null}
-        {tag}
+        <span>{tag}</span>
         {session ? <TypeBadge type={session.type} /> : null}
       </p>
       {session ? (
