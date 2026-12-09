@@ -11,6 +11,11 @@ const ICON: Record<ForecastKind, IconName> = {
   haze: 'haze',
 };
 
+/** "Thunderstorms" breaks as "Thunder-storms" when a column is narrow. */
+function softBreak(text: string): string {
+  return text.replace(/(thunder)(storms)/i, '$1\u00AD$2');
+}
+
 /** Shown from a week before the event to its last day. */
 const LEAD_DAYS = 7;
 
@@ -57,8 +62,8 @@ export async function WeatherCard({ config, now }: { config: EventConfig; now: E
               {f ? (
                 <>
                   <Icon name={ICON[f.kind]} className="mt-2 size-8 text-accent" />
-                  <span className="mt-1 max-w-full hyphens-auto break-words text-[0.8125rem] font-semibold leading-tight text-ink sm:text-sm">
-                    {f.summary}
+                  <span className="mt-1 max-w-full hyphens-manual text-[0.8125rem] font-semibold leading-tight text-ink sm:text-sm">
+                    {softBreak(f.summary)}
                   </span>
                   {f.when ? (
                     <span className="text-xs leading-tight text-ink-soft">{f.when}</span>
