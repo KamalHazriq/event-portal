@@ -271,6 +271,34 @@ html.reveal-on [data-reveal]:not(.is-shown) {
     stroke-dashoffset: -230;
   }
 }
+/* Keeps the network's gold dots and pulses out from behind the gold titles,
+   where they read as a stray mark on a letter. The art fades out on the left,
+   where the words are, and shows in full on the right. */
+.art-clear-words {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 55%, #000 90%);
+  mask-image: linear-gradient(to right, transparent 0, transparent 55%, #000 90%);
+}
+@media (min-width: 1024px) {
+  /* Laptops: the words sit at the left of the centred column. */
+  .art-clear-words {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      #000 0,
+      #000 calc(50% - 40rem),
+      transparent calc(50% - 36rem),
+      transparent calc(50% - 4rem),
+      #000 calc(50% + 6rem)
+    );
+    mask-image: linear-gradient(
+      to right,
+      #000 0,
+      #000 calc(50% - 40rem),
+      transparent calc(50% - 36rem),
+      transparent calc(50% - 4rem),
+      #000 calc(50% + 6rem)
+    );
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .hero-pulse {
     animation: none;

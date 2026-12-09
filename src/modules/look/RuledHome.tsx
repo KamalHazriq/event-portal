@@ -51,7 +51,7 @@ import { SetupBar } from './SetupBar';
 
 import { readWhoIsHere } from './who-server';
 
-const SECTION = 'mt-12 lg:mt-16';
+const SECTION = 'mt-8 lg:mt-10';
 const H2 = 'heading-gold font-display text-2xl font-medium leading-tight text-ink sm:text-3xl';
 /** Departments shown as bars before the rest fold under "Show all". */
 const TOP_DEPARTMENTS = 8;
@@ -174,7 +174,7 @@ export async function RuledHome({
         // inside, whatever the theme.
         data-theme={whoBlue ? 'dark' : undefined}
         // Edge to edge, like the hero, with a slow drifting glow behind.
-        className={`${SECTION} blue-band relative ml-[calc(50%-50vw)] w-screen overflow-hidden text-ink ${whoBlue ? 'py-9 sm:py-12' : ''}`}
+        className={`${SECTION} blue-band relative ml-[calc(50%-50vw)] w-screen overflow-hidden text-ink ${whoBlue ? 'py-6 sm:py-8' : ''}`}
         style={
           whoBlue
             ? {
@@ -515,26 +515,7 @@ export async function RuledHome({
         </Link>
       ))}
       {eventFeedbackOpen ? <FeedbackPrompt href={eventFeedbackHref} /> : null}
-      {config.info ? (
-        <Link
-          href="/info"
-          className="mt-6 flex items-center gap-3 rounded-2xl border border-line border-l-4 border-l-accent bg-surface p-4 no-underline transition hover:border-accent active:scale-[.98]"
-        >
-          <span
-            aria-hidden="true"
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/15 text-accent"
-          >
-            <Icon name="pin" className="size-5" />
-          </span>
-          <span className="min-w-0 grow">
-            <span className="block font-semibold text-ink">Venue Info</span>
-            <span className="block truncate text-sm text-ink-soft">
-              Dress code, maps, safety and contacts
-            </span>
-          </span>
-          <Icon name="arrow" className="size-5 shrink-0 text-ink-soft" />
-        </Link>
-      ) : null}
+      {config.info ? <VenueCard photo={config.info.photos[0]?.src} /> : null}
 
       {/* 4. Get the app and alerts: open before the event, when people set up; folded after. */}
       <SetupBar>
@@ -605,7 +586,7 @@ export async function RuledHome({
 
       {/* 7. The photo wall: the newest approved photos. */}
       {features.photoWall ? (
-        <section aria-labelledby="gallery" data-reveal className={`${SECTION} mb-8`}>
+        <section aria-labelledby="gallery" data-reveal className={SECTION}>
           <div className="flex items-end justify-between gap-4">
             <h2 id="gallery" className={`${H2} flex items-center gap-3`}>
               <SectionIcon name="image" tone="rose" />
@@ -627,6 +608,72 @@ export async function RuledHome({
           )}
         </section>
       ) : null}
+    </div>
+  );
+}
+
+/** Venue Info's sections a tap away from Home, by their tab on that page. */
+const VENUE_LINKS = [
+  { href: '/info#info-getting-started', label: 'Dress Code', icon: 'shirt' },
+  { href: '/info#info-dining', label: 'Dining', icon: 'food' },
+  { href: '/info#info-facilities', label: 'Facilities', icon: 'building' },
+  { href: '/info#info-contact', label: 'Contact Us', icon: 'phone' },
+] as const;
+
+/**
+ * The way to Venue Info. Phones have no tab for it, so it stands out: the
+ * hotel photo, the gold edge and a row of shortcuts to its main sections.
+ */
+function VenueCard({ photo }: { photo?: string }) {
+  return (
+    <div className="venue-card mt-6 overflow-hidden rounded-2xl border border-accent/50 bg-surface">
+      <Link
+        href="/info"
+        className="group flex items-center gap-4 p-3 pr-4 no-underline transition active:scale-[.99]"
+      >
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photo}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-16 w-24 shrink-0 rounded-xl object-cover sm:h-20 sm:w-32"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent"
+          >
+            <Icon name="pin" className="size-6" />
+          </span>
+        )}
+        <span className="min-w-0 grow">
+          <span className="block text-lg font-bold text-ink">Venue Info</span>
+          <span className="block text-sm text-ink-soft">
+            Dress code, dining, facilities and contacts
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-on-accent transition group-hover:translate-x-0.5"
+        >
+          <Icon name="arrow" className="size-5" />
+        </span>
+      </Link>
+      <ul className="grid grid-cols-4 border-t border-line">
+        {VENUE_LINKS.map((l) => (
+          <li key={l.href} className="border-l border-line first:border-l-0">
+            <Link
+              href={l.href}
+              className="flex min-h-11 flex-col items-center justify-center gap-1 px-1 py-2.5 text-center text-xs font-semibold text-ink no-underline hover:bg-accent/10 sm:flex-row sm:gap-2 sm:text-sm"
+            >
+              <Icon name={l.icon} className="size-5 shrink-0 text-accent" />
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -810,16 +857,25 @@ function BandArt() {
 function HeroArt() {
   return (
     <>
+      {/* Phones and tablets: the energy curves across the foot of the banner... */}
       <svg
         aria-hidden="true"
         viewBox="0 0 400 300"
-        preserveAspectRatio="xMaxYMid slice"
-        className="pointer-events-none absolute inset-y-0 right-0 h-full w-full sm:w-[60%] lg:hidden"
+        preserveAspectRatio="xMaxYMax slice"
+        className="pointer-events-none absolute inset-0 h-full w-full lg:hidden"
       >
         <g fill="none" stroke="#F2C14E" strokeWidth="1.2">
           <path d="M0 250 C 120 205, 230 285, 400 175" strokeOpacity=".32" />
           <path d="M0 278 C 140 236, 250 312, 400 215" strokeOpacity=".16" />
         </g>
+      </svg>
+      {/* ...and the network kept in the top-right corner, beside the date chips
+          and above the title, so no gold dot ever sits on a gold letter. */}
+      <svg
+        aria-hidden="true"
+        viewBox="190 25 215 160"
+        className="pointer-events-none absolute right-0 top-0 w-[42%] max-w-[16rem] lg:hidden"
+      >
         <g stroke="#9CC3FF" strokeOpacity=".22" strokeWidth="1">
           <line x1="200" y1="40" x2="280" y2="95" />
           <line x1="280" y1="95" x2="360" y2="45" />
@@ -836,7 +892,7 @@ function HeroArt() {
           <circle cx="330" cy="175" r="4" />
           <circle cx="230" cy="160" r="2.5" />
         </g>
-        <circle cx="330" cy="175" r="11" fill="none" stroke="#F2C14E" strokeOpacity=".45" />
+        <circle cx="330" cy="175" r="9" fill="none" stroke="#F2C14E" strokeOpacity=".45" />
       </svg>
       <svg
         aria-hidden="true"

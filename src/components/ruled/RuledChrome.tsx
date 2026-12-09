@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 import type { EventConfig } from '@/lib/event-schema';
 import { isPlaceholderUrl, resourceHasSomethingReady } from '@/lib/placeholder';
-import { formatShortDate } from '@/lib/time';
+import { formatDayMonth } from '@/lib/time';
 
 import { BottomTabs, type TabItem } from '../BottomTabs';
 import { SiteNav, type NavItem } from '../SiteNav';
@@ -130,7 +130,8 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
   const onPortal = await readBackupMode().catch(() => false);
   const slidoHref = onPortal ? null : slidoLink(config);
   const year = event.endDate.slice(0, 4);
-  const dates = `${formatShortDate(event.startDate, event.timezone)} to ${formatShortDate(event.endDate, event.timezone)}`;
+  // In full words: "Monday 14 December to Wednesday 16 December".
+  const dates = `${formatDayMonth(event.startDate, event.timezone)} to ${formatDayMonth(event.endDate, event.timezone)}`;
   const group = 'text-label font-semibold uppercase tracking-label-wide text-ink-soft';
 
   const takingPart = [
@@ -145,7 +146,7 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
     // Blue, like the hero, in either theme: the dark colours inside.
     <footer
       data-theme="dark"
-      className="ruled-footer relative mt-12 overflow-hidden text-sm text-ink sm:mt-20"
+      className="ruled-footer relative mt-6 overflow-hidden text-sm text-ink sm:mt-10"
       style={{
         backgroundColor: branding.brand.navy,
         backgroundImage: `radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 55%, transparent) 0%, transparent 65%)`,
@@ -155,27 +156,39 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
       <div className={`${RULED_CONTAINER} relative py-8 sm:py-14`}>
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
-            {branding.organisationLogoPath ? (
-              // The organiser's logo, on phones too; the copyright line names the team.
-              <div className="mb-5">
+            {/* The event's own logo, then the organiser's, side by side. */}
+            <div className="mb-5 flex flex-wrap items-center gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={branding.logoDarkPath ?? branding.logoPath}
+                // At the foot of the page: lazy.
+                loading="lazy"
+                decoding="async"
+                alt={event.shortName}
+                className="h-9 w-auto sm:h-10"
+              />
+              {branding.organisationLogoPath ? (
+                // The organiser's logo, on phones too; the copyright line names the team.
                 <span className="inline-flex rounded-lg bg-white px-3 py-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={branding.organisationLogoPath}
-                    // At the foot of the page: lazy.
                     loading="lazy"
                     decoding="async"
                     alt={branding.organisationName || 'Organiser logo'}
                     className="h-7 w-auto sm:h-8"
                   />
                 </span>
-              </div>
-            ) : null}
+              ) : null}
+            </div>
             <p className="font-display text-2xl font-medium leading-tight text-ink">{event.name}</p>
-            <p className="mt-2 text-ink-soft">
-              {dates} · {event.venue}
-              {event.city ? `, ${event.city}` : ''}
-            </p>
+            <p className="mt-2 text-ink-soft">{dates}</p>
+            {event.venue ? (
+              <p className="text-ink-soft">
+                {event.venue}
+                {event.city ? `, ${event.city}` : ''}
+              </p>
+            ) : null}
             {slidoHref && slido?.eventCode ? (
               <a
                 href={slidoHref}

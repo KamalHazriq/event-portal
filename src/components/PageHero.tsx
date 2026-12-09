@@ -37,7 +37,7 @@ export function PageHero({
       }}
     >
       <span aria-hidden="true" className="blue-band-glow" />
-      <NetworkArt />
+      <NetworkArt className="art-clear-words" />
       <div className="relative mx-auto w-full max-w-3xl px-6 py-7 sm:py-9 lg:max-w-6xl lg:py-10">
         {top ? <div className="mb-3">{top}</div> : null}
         {eyebrow ? (
