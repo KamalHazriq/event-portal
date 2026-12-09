@@ -79,7 +79,7 @@ test.describe('the registration desk', () => {
     // Menu section first, then the page: that is how the menu works now.
     await page
       .getByRole('navigation', { name: 'Secretariat' })
-      .getByRole('link', { name: 'On the day', exact: true })
+      .getByRole('link', { name: 'On the Day', exact: true })
       .click();
     await page
       .locator('main')
@@ -109,7 +109,7 @@ test.describe('the registration desk', () => {
     // The headcount page should now list that person, and let us undo it.
     await page
       .getByRole('navigation', { name: 'Secretariat' })
-      .getByRole('link', { name: 'On the day', exact: true })
+      .getByRole('link', { name: 'On the Day', exact: true })
       .click();
     await page
       .locator('main')

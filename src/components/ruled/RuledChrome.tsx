@@ -23,7 +23,7 @@ export function portalNavItems(config: EventConfig): NavItem[] {
   }
   if (features.photoWall) items.push({ href: '/photos', label: 'Photos' });
   if (features.leaderboard) items.push({ href: '/leaderboard', label: 'Leaderboard' });
-  if (config.info) items.push({ href: '/info', label: 'Venue info' });
+  if (config.info) items.push({ href: '/info', label: 'Venue Info' });
   return items;
 }
 
@@ -134,10 +134,10 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
   const group = 'text-label font-semibold uppercase tracking-label-wide text-ink-soft';
 
   const takingPart = [
-    ...(config.features.leaderboard ? [{ href: '/me', label: 'My points' }] : []),
-    ...(config.features.photoWall ? [{ href: '/photos', label: 'Share a photo' }] : []),
+    ...(config.features.leaderboard ? [{ href: '/me', label: 'My Points' }] : []),
+    ...(config.features.photoWall ? [{ href: '/photos', label: 'Share a Photo' }] : []),
   ];
-  const help = [{ href: '/info#info-contact', label: 'Contact us' }];
+  const help = [{ href: '/info#info-contact', label: 'Contact Us' }];
 
   return (
     // On a phone the footer is short: the bottom bar already has the main pages,

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { PhotoLightbox, type LightboxPhoto } from './PhotoLightbox';
+import { PhotoLightbox } from './PhotoLightbox';
 
 /** `short` is the caption under the picture; `look` is the full wording. */
 type Look = { id: string; label: string; look: string; short: string };
@@ -17,7 +17,7 @@ const src = (id: string, who: Who) =>
  */
 export function DressGallery({ looks, women }: { looks: Look[]; women: boolean }) {
   const [who, setWho] = useState<Who>('men');
-  const [open, setOpen] = useState<LightboxPhoto | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
   const shown: Who = women ? who : 'men';
 
   return (
@@ -44,11 +44,11 @@ export function DressGallery({ looks, women }: { looks: Look[]; women: boolean }
         </div>
       ) : null}
       <ul className="grid grid-cols-3 gap-2 sm:gap-3 lg:max-w-3xl">
-        {looks.map((d) => (
+        {looks.map((d, i) => (
           <li key={d.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
             <button
               type="button"
-              onClick={() => setOpen({ src: src(d.id, shown), title: d.label, sub: d.look })}
+              onClick={() => setOpen(i)}
               aria-label={`${d.label}: ${d.look}. Show full screen`}
               className="block w-full"
             >
@@ -70,7 +70,13 @@ export function DressGallery({ looks, women }: { looks: Look[]; women: boolean }
           </li>
         ))}
       </ul>
-      {open ? <PhotoLightbox photo={open} onClose={() => setOpen(null)} /> : null}
+      {open !== null ? (
+        <PhotoLightbox
+          photos={looks.map((d) => ({ src: src(d.id, shown), title: d.label, sub: d.look }))}
+          start={open}
+          onClose={() => setOpen(null)}
+        />
+      ) : null}
     </>
   );
 }

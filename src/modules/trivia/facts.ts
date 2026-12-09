@@ -152,32 +152,32 @@ export const FACTS: Fact[] = [
   },
   {
     topic: 'Market outlook',
-    text: 'Gartner now expects world IT spending of US$6.39 trillion in 2026, up 14.5% on 2025.',
+    text: 'World IT spending is forecast at US$6.15 trillion in 2026, up 10.8%.',
     image: '/trivia/it-spending.webp',
   },
   {
     topic: 'Data centres',
-    text: 'Data centre systems spending is set to jump about 55%, from US$879 billion in 2026 to US$1.37 trillion in 2027, driven by AI servers.',
+    text: 'Data centre spending grows 31.7% in 2026 to about US$653 billion, led by AI servers.',
     image: '/trivia/data-centre-spend.webp',
   },
   {
     topic: 'Market outlook',
-    text: 'Software spending is forecast at US$1.46 trillion in 2026, rising 14.6% to US$1.68 trillion in 2027.',
+    text: 'Software spending tops US$1.4 trillion in 2026, up 14.7%.',
     image: '/trivia/software-spend.webp',
   },
   {
     topic: 'Market outlook',
-    text: 'IT services are worth about US$1.56 trillion in 2026, but grow only about 5% in 2027: the slowest of the big IT segments.',
+    text: 'IT services stay the biggest IT spend: about US$1.87 trillion in 2026, up 8.7%.',
     image: '/trivia/it-services.webp',
   },
   {
     topic: 'Data sovereignty',
-    text: 'More countries want data kept onshore. That means more local data centres, and more load on the grid.',
+    text: 'At least half of countries may require data kept onshore by 2030: more data centres, more grid load.',
     image: '/trivia/data-sovereignty.webp',
   },
   {
     topic: 'Risk',
-    text: 'Gartner ranks geopolitical energy shocks among the top emerging risks for 2026: wars and sanctions move fuel supply and prices.',
+    text: 'Geopolitical energy shocks are Gartner’s No. 2 emerging risk for 2026.',
     image: '/trivia/energy-risk.webp',
   },
   {
@@ -197,23 +197,13 @@ export const FACTS: Fact[] = [
   },
   {
     topic: 'Market outlook',
-    text: 'Gartner calls it memflation: dearer memory chips push up the price of laptops and phones, and it should last through 2027.',
+    text: 'Dearer memory chips slow device growth to 6.1% in 2026 and push up laptop and phone prices.',
     image: '/trivia/memory-chips.webp',
-  },
-  {
-    topic: 'Market outlook',
-    text: 'World IT spending should pass US$7 trillion for the first time in 2027: about US$7.35 trillion, up 15%.',
-    image: '/trivia/it-spending-2027.webp',
   },
   {
     topic: 'AI',
     text: 'Gartner forecasts world AI spending of about US$2.59 trillion in 2026, up 47%, most of it on servers, chips and data centres.',
     image: '/trivia/ai-spending.webp',
-  },
-  {
-    topic: 'Market outlook',
-    text: 'Spending on devices is forecast at US$847 billion in 2026, growing about 8% to US$916 billion in 2027.',
-    image: '/trivia/devices.webp',
   },
   {
     topic: 'Malaysia',
@@ -229,6 +219,46 @@ export const FACTS: Fact[] = [
     topic: 'Malaysia',
     text: 'By August 2026, 45 data centres were running in Peninsular Malaysia, with 6,041 MW of supply capacity from TNB.',
     image: '/trivia/tnb-supply.webp',
+  },
+  {
+    topic: 'Security',
+    text: '41% of organisations have been hit by deepfake voice attacks (Gartner, 2026).',
+    image: '/trivia/deepfake.webp',
+  },
+  {
+    topic: 'Security',
+    text: 'Malaysia’s Cyber Security Act 2024 (Act 854) is now in force to strengthen national cyber resilience.',
+    image: '/trivia/cyber-act.webp',
+  },
+  {
+    topic: 'AI',
+    text: 'About half of firms now set “AI-free” assessments, as GenAI can weaken critical thinking.',
+    image: '/trivia/devices.webp',
+  },
+  {
+    topic: 'AI',
+    text: 'Claude Mythos found a 27-year-old flaw in OpenBSD, so Anthropic held back a public release.',
+    image: '/trivia/mythos.webp',
+  },
+  {
+    topic: 'Security',
+    text: 'Microsoft’s MDASH uses 100+ AI agents to find software flaws: 16 new Windows bugs so far.',
+    image: '/trivia/mdash.webp',
+  },
+  {
+    topic: 'Security',
+    text: 'Project Glasswing offers up to US$100 million in AI credits for defensive security work.',
+    image: '/trivia/glasswing.webp',
+  },
+  {
+    topic: 'Malaysia',
+    text: 'Data centres could use 29 to 60 TWh of electricity a year in Malaysia by 2030.',
+    image: '/trivia/dc-twh.webp',
+  },
+  {
+    topic: 'Regulation',
+    text: 'GDPR fines can reach €20 million or 4% of global revenue, whichever is higher.',
+    image: '/trivia/gdpr.webp',
   },
 ];
 

@@ -234,27 +234,27 @@ export async function RuledHome({
               style={{ transitionDelay: '90ms' }}
               className={`band-card rounded-xl border ${bandCard} p-3 sm:p-4`}
             >
-              <h3 className="flex items-baseline justify-between gap-2 font-semibold text-ink">
+              <h3 className="flex items-baseline justify-between gap-2 text-sm font-semibold text-ink">
                 By department
                 <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
                   <Icon name="users" className="size-4" />
                   Tap to see delegates
                 </span>
               </h3>
-              <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 lg:gap-x-8">
+              <ul className={`mt-2 ${DEPT_GRID}`}>
                 {who.departments.slice(0, TOP_DEPARTMENTS).map((d) => (
                   <DepartmentRow key={d.name} department={d} biggest={who.departments[0]!.count} />
                 ))}
               </ul>
               {who.departments.length > TOP_DEPARTMENTS ? (
                 <details className="group/more mt-2">
-                  <summary className="cursor-pointer list-none pb-1 pt-2 text-sm font-semibold text-primary">
+                  <summary className="cursor-pointer list-none pb-1 pt-1.5 text-sm font-semibold text-primary">
                     <span className="group-open/more:hidden">
                       Show all {who.departments.length} departments
                     </span>
                     <span className="hidden group-open/more:inline">Show fewer</span>
                   </summary>
-                  <ul className="grid grid-cols-2 gap-x-4 gap-y-1 lg:gap-x-8">
+                  <ul className={DEPT_GRID}>
                     {who.departments.slice(TOP_DEPARTMENTS).map((d) => (
                       <DepartmentRow
                         key={d.name}
@@ -527,7 +527,7 @@ export async function RuledHome({
             <Icon name="pin" className="size-5" />
           </span>
           <span className="min-w-0 grow">
-            <span className="block font-semibold text-ink">Venue info</span>
+            <span className="block font-semibold text-ink">Venue Info</span>
             <span className="block truncate text-sm text-ink-soft">
               Dress code, maps, safety and contacts
             </span>
@@ -597,7 +597,7 @@ export async function RuledHome({
         </span>
         <div className="min-w-0 basis-0 grow">
           <h2 id="fact-h" className="fact-kicker text-sm font-bold">
-            Did you know? <span className="font-semibold text-ink-soft">· {fact.topic}</span>
+            Did you know?
           </h2>
           <p className="mt-1 text-base leading-snug text-ink">{fact.text}</p>
         </div>
@@ -696,6 +696,7 @@ const FACT_ICONS: Record<string, IconName> = {
   Cables: 'bolt',
   'Energy trading': 'chart',
   'Market outlook': 'chart',
+  Regulation: 'shield',
   'Data sovereignty': 'globe',
   Risk: 'shield',
   Robots: 'robot',
@@ -717,7 +718,10 @@ function SectionIcon({ name, tone }: { name: IconName; tone: 'blue' | 'gold' | '
   );
 }
 
-/** One department: its bar, and its people's names when tapped. */
+/** Four small departments a row; an opened one spans the row to show its names. */
+const DEPT_GRID = 'grid grid-cols-4 gap-x-3 gap-y-1.5 sm:gap-x-5';
+
+/** One department: name, count and a thin bar; its people's names when tapped. */
 function DepartmentRow({
   department: d,
   biggest,
@@ -726,22 +730,23 @@ function DepartmentRow({
   biggest: number;
 }) {
   return (
-    <li>
+    <li className="min-w-0 has-[details[open]]:col-span-full">
       <details className="group/dept">
-        <summary className="grid min-h-6 cursor-pointer list-none grid-cols-[minmax(0,3.25rem)_1fr] items-center gap-2 text-xs sm:grid-cols-[minmax(0,5.5rem)_1fr] sm:text-sm">
-          <span className="truncate text-right text-ink-soft">{d.name}</span>
-          {/* The bar, against the biggest department, with the count inside its end. */}
-          <span className="h-4 rounded bg-line/60 sm:h-5">
+        <summary className="block cursor-pointer list-none group-open/dept:w-[calc(25%-0.6rem)]">
+          <span className="flex items-baseline justify-between gap-1 text-xs">
+            <span className="truncate text-ink-soft">{d.name}</span>
+            <span className="font-bold tabular-nums text-ink">{d.count}</span>
+          </span>
+          {/* The bar, against the biggest department. */}
+          <span className="mt-0.5 block h-1.5 rounded-full bg-line/60">
             <span
-              className="dept-bar flex h-full min-w-6 items-center justify-end rounded bg-primary pr-1.5 text-[11px] font-bold tabular-nums text-on-primary"
+              className="dept-bar block h-full rounded-full bg-primary"
               style={{ width: `${Math.max(8, Math.round((d.count / (biggest || 1)) * 100))}%` }}
-            >
-              {d.count}
-            </span>
+            />
           </span>
         </summary>
-        {/* The names line up under the bar; green once they have checked in. */}
-        <ul className="mb-2 ml-[3.75rem] mt-1 flex flex-wrap gap-1.5 sm:ml-[6rem]">
+        {/* The names, under the bar; green once they have checked in. */}
+        <ul className="mb-1 mt-1.5 flex flex-wrap gap-1.5">
           {d.names.map((name, i) => {
             const arrived = d.checkedIn.includes(name);
             return (
