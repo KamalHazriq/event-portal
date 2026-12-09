@@ -104,12 +104,25 @@ export default async function LeaderboardPage({
             <span className="min-w-0 grow">
               <span className="block font-semibold text-ink">{me.name}</span>
               <span className="block text-sm text-ink-soft">
-                {mine ? `${mine.points} points` : 'Not ranked yet: earn your first points below.'}
+                {mine
+                  ? `${mine.points} points, number ${mine.rank} of ${board.people.length}`
+                  : 'Not ranked yet: earn your first points below.'}
               </span>
             </span>
-            <Link href="/me" className={buttonClass('primary', 'md')}>
-              My points
-            </Link>
+            <span className="flex w-full gap-2 sm:w-auto">
+              {mine ? (
+                // The short list always has your own part, so #me is on it.
+                <Link
+                  href="/leaderboard#me"
+                  className={buttonClass('primary', 'md', 'flex-1 sm:flex-none')}
+                >
+                  Show me
+                </Link>
+              ) : null}
+              <Link href="/me" className={buttonClass('secondary', 'md', 'flex-1 sm:flex-none')}>
+                My points
+              </Link>
+            </span>
           </>
         ) : (
           <>
@@ -123,7 +136,8 @@ export default async function LeaderboardPage({
         )}
       </section>
 
-      <PointsTips tips={tips} />
+      {/* Your rank is in the box above, so no tip that repeats it here. */}
+      <PointsTips tips={tips.filter((t) => t.key !== 'rank')} />
 
       {board.people.length > 0 ? (
         <LiveSearchForm
@@ -267,8 +281,9 @@ function Row({
 }) {
   return (
     <li
+      id={isMe ? 'me' : undefined}
       aria-current={isMe ? 'true' : undefined}
-      className={`flex items-center gap-3 rounded-xl border p-3 ${
+      className={`flex scroll-mt-24 items-center gap-3 rounded-xl border p-3 ${
         isMe ? 'border-primary bg-primary/10' : 'border-line bg-surface'
       }`}
     >

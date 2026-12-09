@@ -39,6 +39,16 @@ export default async function EditAttendeePage({ params, searchParams }: Props) 
         everywhere at once; their check ins and points stay. Uploading the master list again
         overwrites them, so fix the Excel too.
       </AdminPageHeader>
+      {query.error === 'staff-taken' ? (
+        <p role="alert" className="font-semibold text-warning">
+          That staff number is already someone else&rsquo;s.{' '}
+          {typeof query.who === 'string' ? (
+            <a href={`/admin/attendees/${query.who.slice(0, 64)}`} className="underline">
+              Open their details
+            </a>
+          ) : null}
+        </p>
+      ) : null}
       {query.error === 'name' ? (
         <p role="alert" className="font-semibold text-warning">
           The name cannot be empty.
@@ -50,6 +60,16 @@ export default async function EditAttendeePage({ params, searchParams }: Props) 
         <label className="block text-sm font-semibold text-ink">
           Name
           <input name="name" required defaultValue={person.name} className={input} />
+        </label>
+        <label className="block text-sm font-semibold text-ink">
+          Staff number
+          <input
+            name="staffNo"
+            required
+            defaultValue={person.staffNo}
+            autoCapitalize="characters"
+            className={`${input} font-mono`}
+          />
         </label>
         <label className="block text-sm font-semibold text-ink">
           Role

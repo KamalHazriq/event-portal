@@ -41,10 +41,17 @@ const ICONS: [RegExp, IconName][] = [
   [/accommodation/i, 'building'],
   [/programme|support/i, 'phone'],
 ];
+/** Contacts by what they help with, so each card looks different. */
+const CONTACT_ICONS: [RegExp, IconName][] = [
+  [/support|help/i, 'headset'],
+  [/programme|program|agenda/i, 'calendar'],
+  [/accommodation|room/i, 'bed'],
+  [/hotel|front desk/i, 'building'],
+];
 const iconFor = (label: string, actions: InfoAction[], fallback: IconName = 'pin'): IconName =>
-  // A person's number: a phone, whatever the label says.
+  // A number: the contact's own icon, else a phone, whatever the label says.
   actions.some((a) => a.kind === 'call')
-    ? 'phone'
+    ? (CONTACT_ICONS.find(([re]) => re.test(label))?.[1] ?? 'phone')
     : (ICONS.find(([re]) => re.test(label))?.[1] ?? fallback);
 
 /** Each section's badge: its own icon and colour. */
@@ -155,11 +162,11 @@ export default function InfoPage() {
                     return (
                       <li
                         key={item.label}
-                        className={`info-tile tone-${look.tone} flex gap-3 rounded-2xl border border-line bg-surface p-4`}
+                        className={`info-tile tone-${look.tone} flex gap-3 rounded-2xl border border-line bg-surface p-3 sm:p-4`}
                       >
                         <span
                           aria-hidden="true"
-                          className={`badge-${look.tone} grid size-10 shrink-0 place-items-center rounded-full`}
+                          className={`badge-${look.tone} grid size-9 shrink-0 place-items-center rounded-full sm:size-10`}
                         >
                           <Icon name={iconFor(item.label, actions, look.icon)} className="size-5" />
                         </span>
@@ -172,7 +179,7 @@ export default function InfoPage() {
                           </span>
                           {item.image ? <TilePhoto src={item.image} title={item.label} /> : null}
                           {actions.length > 0 ? (
-                            <span className="mt-auto flex flex-wrap gap-2 pt-3">
+                            <span className="mt-auto flex flex-wrap gap-2 pt-2 sm:pt-3">
                               {actions.map((a) => (
                                 <a
                                   key={a.kind}
@@ -180,7 +187,7 @@ export default function InfoPage() {
                                   {...(a.kind === 'call'
                                     ? {}
                                     : { target: '_blank', rel: 'noopener noreferrer' })}
-                                  className={`pressable inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-bold no-underline ${
+                                  className={`pressable inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold no-underline sm:min-h-10 sm:px-4 ${
                                     a.kind === 'whatsapp'
                                       ? 'bg-[#25D366] text-[#073b1f]'
                                       : 'bg-primary text-on-primary'

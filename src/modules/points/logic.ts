@@ -58,7 +58,7 @@ export const POINT_RULES: Partial<Record<PointKind, string>> = {
 };
 
 export const POINT_LABELS: Record<PointKind, string> = {
-  joined: 'Signed in on your phone',
+  joined: 'Registered with the secretariat',
   checkIn: 'Arrived, each day',
   onTime: 'Arrived before the first session',
   feedback: 'Feedback form sent',

@@ -228,7 +228,7 @@ export async function RuledHome({
                     value={s.value}
                     className="num-gold font-display text-lg font-semibold tabular-nums sm:text-2xl lg:text-3xl"
                   />
-                  <span className="text-xs font-semibold text-ink sm:text-sm">{s.label}</span>
+                  <span className="text-sm font-semibold text-ink">{s.label}</span>
                 </li>
               ))}
             </ul>
@@ -330,7 +330,7 @@ export async function RuledHome({
           {/* Gold, with a soft shine sweeping across now and then. */}
           <h1
             id="hero-title"
-            className={`${beforeEvent ? 'text-display-xl sm:text-display-2xl lg:text-[5.5rem]' : 'text-display-lg sm:text-display-xl'} text-gold gold-shine hero-rise mt-5 max-w-[12ch] pb-1 font-display font-semibold leading-[1] tracking-tight [text-wrap:wrap]`}
+            className={`${beforeEvent ? 'text-display-xl sm:text-display-2xl lg:text-[5.5rem]' : 'text-display-lg sm:text-display-xl'} text-gold gold-shine hero-rise mt-5 max-w-[12ch] pb-1 font-display font-bold leading-[1] tracking-tight [text-wrap:wrap]`}
           >
             {titleMain}
             {titleYear ? (

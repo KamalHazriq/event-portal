@@ -320,6 +320,7 @@ export function createPrismaAdapter(
           department: plainText(patch.department, 160),
           remark: plainText(patch.remark, 300),
           email: plainText(patch.email, 200).toLowerCase(),
+          ...(patch.staffNo ? { staffNo: plainText(patch.staffNo, 40) } : {}),
         },
       });
       return updated.count > 0;

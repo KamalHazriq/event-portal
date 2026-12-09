@@ -37,12 +37,24 @@ export async function saveAttendee(formData: FormData): Promise<void> {
   const data = getData();
   const person = await data.attendees.get(id);
   if (!person) redirect('/admin/attendees');
+  // A corrected staff number: refused if someone else already has it.
+  const givenStaffNo = plainText(String(formData.get('staffNo') ?? ''), 40)
+    .replace(/\s+/g, '')
+    .toUpperCase();
+  const oldStaffNo = person.staffNo.toUpperCase();
+  const newStaffNo = givenStaffNo && givenStaffNo !== oldStaffNo ? givenStaffNo : '';
+  if (newStaffNo) {
+    const holder = await data.attendees.findByStaffNo(newStaffNo);
+    if (holder && holder.id !== id)
+      redirect(`/admin/attendees/${id}?error=staff-taken&who=${holder.id}`);
+  }
   await data.attendees.update(id, {
     name,
     title: String(formData.get('title') ?? ''),
     department: String(formData.get('department') ?? ''),
     remark: String(formData.get('remark') ?? ''),
     email: String(formData.get('email') ?? ''),
+    ...(newStaffNo ? { staffNo: newStaffNo } : {}),
   });
   // Secretariat, by staff number in the list, so an upload keeps it.
   // Unticked means "a participant", even if their role says Secretariat.
@@ -51,8 +63,9 @@ export async function saveAttendee(formData: FormData): Promise<void> {
     data.settings.get(SECRETARIAT_KEY).then(parseStaffNos),
     data.settings.get(PARTICIPANT_KEY).then(parseStaffNos),
   ]);
-  const staffNo = person.staffNo.toUpperCase();
-  const without = (xs: string[]) => xs.filter((s) => s !== staffNo);
+  const staffNo = newStaffNo || oldStaffNo;
+  // The lists go by staff number: drop the old one, keep the current one.
+  const without = (xs: string[]) => xs.filter((s) => s !== staffNo && s !== oldStaffNo);
   await data.settings.set(
     SECRETARIAT_KEY,
     (wantSecretariat ? [...new Set([...list, staffNo])] : without(list)).join('\n'),

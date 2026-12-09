@@ -186,7 +186,7 @@ export default async function MyPointsPage({
           {/* Two equal buttons side by side on a phone, natural width from tablet up. */}
           <div className="grid grid-cols-2 gap-2 border-t border-line bg-muted p-3 sm:flex">
             <Link
-              href="/leaderboard"
+              href={row ? '/leaderboard#me' : '/leaderboard'}
               aria-label="See the leaderboard"
               className={buttonClass('primary', 'md', 'w-full sm:w-auto')}
             >

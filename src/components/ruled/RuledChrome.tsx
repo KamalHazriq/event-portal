@@ -183,7 +183,7 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
                 </span>
               ) : null}
             </div>
-            <p className="font-display text-2xl font-medium leading-tight text-ink">{event.name}</p>
+            <p className="font-display text-2xl font-bold leading-tight text-ink">{event.name}</p>
             <p className="mt-2 text-ink-soft">{dates}</p>
             {event.venue ? (
               <p className="text-ink-soft">
