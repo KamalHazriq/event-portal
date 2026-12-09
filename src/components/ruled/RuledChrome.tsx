@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 import type { EventConfig } from '@/lib/event-schema';
 import { isPlaceholderUrl, resourceHasSomethingReady } from '@/lib/placeholder';
-import { formatDayMonth } from '@/lib/time';
+import { formatDateRange } from '@/lib/time';
 
 import { BottomTabs, type TabItem } from '../BottomTabs';
 import { SiteNav, type NavItem } from '../SiteNav';
@@ -130,8 +130,8 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
   const onPortal = await readBackupMode().catch(() => false);
   const slidoHref = onPortal ? null : slidoLink(config);
   const year = event.endDate.slice(0, 4);
-  // In full words: "Monday 14 December to Wednesday 16 December".
-  const dates = `${formatDayMonth(event.startDate, event.timezone)} to ${formatDayMonth(event.endDate, event.timezone)}`;
+  // Short, with the year: "14–16 December 2026".
+  const dates = formatDateRange(event.startDate, event.endDate, event.timezone);
   const group = 'text-label font-semibold uppercase tracking-label-wide text-ink-soft';
 
   const takingPart = [
@@ -153,7 +153,7 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
       }}
     >
       <div aria-hidden="true" className="ruled-footer-glow" />
-      <div className={`${RULED_CONTAINER} relative py-8 sm:py-14`}>
+      <div className={`${RULED_CONTAINER} relative pb-6 pt-8 sm:pb-8 sm:pt-12`}>
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
             {/* The event's own logo, then the organiser's, side by side. */}
