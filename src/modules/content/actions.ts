@@ -181,10 +181,19 @@ export async function saveInfo(formData: FormData): Promise<void> {
     return items;
   };
 
+  // Where a section sits (its parent tab) and its link are not edited here either: kept by id.
+  const placement = new Map(
+    (current?.sections ?? []).map((s) => [
+      s.id,
+      { ...(s.parent ? { parent: s.parent } : {}), ...(s.link ? { link: s.link } : {}) },
+    ]),
+  );
   const sections: {
     id: string;
     heading: string;
     body: string;
+    parent?: string;
+    link?: string;
     items: { label: string; text: string; image?: string }[];
   }[] = [];
   for (let i = 0; i < 40; i += 1) {
@@ -196,6 +205,7 @@ export async function saveInfo(formData: FormData): Promise<void> {
     sections.push({
       id,
       heading,
+      ...placement.get(id),
       body: multilineText(formData.get(`s${i}.body`), 2000),
       items: readItems(`s${i}`),
     });

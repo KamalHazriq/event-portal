@@ -250,3 +250,11 @@ a.session-live.border {
 .page-loading {
   animation: hex-overlay-in 240ms ease-out 250ms both;
 }
+/* While a page loads, the moving network behind the page steps back, so the
+   loader stands alone on a calm background. */
+.page-network {
+  transition: opacity 300ms ease;
+}
+body:has(.page-loading) .page-network {
+  opacity: 0;
+}

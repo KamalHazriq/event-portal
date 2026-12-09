@@ -32,6 +32,9 @@ const localDateTime = z
     'must be a local date and time like 2026-12-15T21:00',
   );
 
+/** A picture shipped with the site, under /venue/. Nothing from elsewhere. */
+const venuePhoto = z.string().regex(/^\/venue\/[a-z0-9-]+\.webp$/, 'a file like /venue/name.webp');
+
 /** An id used in URLs: lowercase letters, numbers and dashes. */
 const id = z
   .string()
@@ -187,6 +190,8 @@ export const SessionSchema = z
     objectives: z.array(z.string().min(1).max(300)).default([]),
     speakerIds: z.array(id).default([]),
     room: z.string().max(120).default(''),
+    /** A photo of the place, shown on the session's page, like the restaurant for a meal. */
+    image: venuePhoto.optional(),
     type: z.enum(sessionTypes),
     qaEnabled: z.boolean().default(false),
     feedbackEnabled: z.boolean().default(false),
@@ -245,9 +250,6 @@ export const ResourceSchema = z.object({
     .default([]),
 });
 
-/** A picture shipped with the site, under /venue/. Nothing from elsewhere. */
-const venuePhoto = z.string().regex(/^\/venue\/[a-z0-9-]+\.webp$/, 'a file like /venue/name.webp');
-
 /**
  * "Know before you go": a short page of practical details (getting there,
  * what to bring, Wi-Fi). Write "to confirm" in a line that is not settled
@@ -268,6 +270,17 @@ export const InfoSchema = z.object({
         id,
         heading: z.string().min(1).max(100),
         body: z.string().max(2000).default(''),
+        /**
+         * Shown inside another section's tab (its id), as a row of cards that
+         * slides, instead of a tab of its own: dining, facilities, shops.
+         */
+        parent: id.optional(),
+        /** Where a card in that row opens when it has no link of its own, like the hotel's page. */
+        link: z
+          .string()
+          .regex(/^https:\/\//, 'must start with https://')
+          .max(600)
+          .optional(),
         items: z
           .array(
             z.object({

@@ -14,8 +14,8 @@ const LINK_WORD = /\b(Menu|Book|Details|Tickets)\s*:?\s*(?=https?:\/\/)/i;
 
 const PHONE = /(\+?\d[\d\s-]{7,14}\d)/;
 const URL_RE = /(https?:\/\/\S+)/;
-/** Lines that name a place worth a map. */
-const PLACE = /venue|hotel name|mosque|masjid|surau|clinic|hospital|pharmacy|parking/i;
+/** Lines that name a place worth a map: outside the hotel. The hall and the car park are inside it. */
+const PLACE = /hotel name|mosque|masjid|surau|clinic|hospital|pharmacy/i;
 
 /** "014-216 6649" to "60142166649", the form wa.me and tel: want for Malaysia. */
 export function phoneDigits(raw: string): string {

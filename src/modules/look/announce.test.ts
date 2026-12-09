@@ -34,7 +34,7 @@ describe('the announcement line', () => {
   it('before the event: when and where it starts, and how to check in', () => {
     const a = announcement(base, event, '2026-11-20', f);
     expect(a.strong).toBe('Day 1, Mon 14 Dec.');
-    expect(a.text).toBe('Arrival and registration from 10:00 in the Main hall.');
+    expect(a.text).toBe('Arrival and registration from 10:00, Main hall.');
     expect(a.link.href).toBe('/agenda');
   });
 

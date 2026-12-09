@@ -20,7 +20,7 @@
     "city": "Genting Highlands",
     "timezone": "Asia/Kuala_Lumpur",
     "portalUrl": "https://portal--powersummit-7d255.asia-southeast1.hosted.app",
-    "helpText": "Need help? Ask anyone at the registration desk."
+    "helpText": "Need help? Ask any committee member."
   },
   "branding": {
     "_readme": "The dark teal theme from the event slide template (Telegraf style), with buttons and links in the blue from the event logo. Change the colours here and the whole portal follows, including the big screen. The brand block keeps the TNB colours. Telegraf is a licensed font and is not bundled: where it is installed it is used, otherwise the next font in the list is.",
@@ -225,16 +225,16 @@
           "end": "11:00",
           "title": "Arrival and registration",
           "type": "logistics",
-          "room": "Main hall",
+          "room": "Majestic 2, Level 50",
           "description": "Scan the QR on your name tag at the registration desk."
         },
         {
           "id": "d1-welcome",
           "start": "11:00",
           "end": "11:10",
-          "title": "Welcome and doa",
+          "title": "Welcome and Doa",
           "type": "talk",
-          "room": "Main hall",
+          "room": "Majestic 2, Level 50",
           "description": "Opening of Power Summit 2027.",
           "speakerIds": [],
           "plain": true
@@ -245,7 +245,7 @@
           "end": "11:30",
           "title": "Bingo ice breaker",
           "type": "activity",
-          "room": "Main hall",
+          "room": "Majestic 2, Level 50",
           "speakerIds": [],
           "plain": true
         },
@@ -255,7 +255,7 @@
           "end": "12:30",
           "title": "2026 reflection: setting the context",
           "type": "panel",
-          "room": "Main hall",
+          "room": "Majestic 2, Level 50",
           "description": "A podcast style conversation looking back at 2026 and setting the context for the next three days.",
           "objectives": [
             "Understand where we stand at the end of 2026",
@@ -270,7 +270,9 @@
           "start": "12:30",
           "end": "14:00",
           "title": "Lunch",
-          "type": "meal"
+          "type": "meal",
+          "room": "Ambrosia Restaurant, Level 12",
+          "image": "/venue/ambrosia.webp"
         },
         {
           "id": "d1-svc",
@@ -279,7 +281,7 @@
           "end": "14:10",
           "title": "Secretariat sharing: SVC",
           "type": "talk",
-          "room": "Main hall",
+          "room": "Majestic 2, Level 50",
           "description": "The biggest decisions and guidance from the SVC committee this year.",
           "speakerIds": ["sp-secretariat"]
         },
@@ -289,7 +291,7 @@
           "end": "14:40",
           "title": "Sharing 1: Value",
           "type": "talk",
-          "room": "Main hall",
+          "room": "Majestic 2, Level 50",
           "description": "How our work creates value for the business.",
           "speakerIds": ["sp-domain"],
           "qaEnabled": true,
@@ -301,7 +303,7 @@
           "end": "14:50",
           "title": "Secretariat sharing: DLC",
           "type": "talk",
-          "room": "Main hall",
+          "room": "Majestic 2, Level 50",
           "description": "The biggest decisions and guidance from the DLC committee this year.",
           "speakerIds": ["sp-secretariat"]
         },
@@ -311,7 +313,7 @@
           "end": "15:20",
           "title": "Sharing 2: Comms Network",
           "type": "talk",
-          "room": "Main hall",
+          "room": "Majestic 2, Level 50",
           "description": "Where the communications network stands and where it is heading.",
           "speakerIds": ["sp-domain"],
           "qaEnabled": true,
@@ -322,7 +324,8 @@
           "start": "15:20",
           "end": "15:40",
           "title": "Tea break",
-          "type": "break"
+          "type": "break",
+          "room": "Majestic 2, Level 50"
         },
         {
           "id": "d1-atc",
@@ -330,7 +333,7 @@
           "end": "15:50",
           "title": "Secretariat sharing: ATC",
           "type": "talk",
-          "room": "Main hall",
+          "room": "Majestic 2, Level 50",
           "description": "The biggest decisions and guidance from the ATC committee this year.",
           "speakerIds": ["sp-secretariat"]
         },
@@ -340,7 +343,7 @@
           "end": "16:20",
           "title": "Sharing 3: Data Centre and Cloud",
           "type": "talk",
-          "room": "Main hall",
+          "room": "Majestic 2, Level 50",
           "description": "Our data centre and cloud direction.",
           "speakerIds": ["sp-domain"],
           "qaEnabled": true,
@@ -352,7 +355,7 @@
           "end": "16:30",
           "title": "Secretariat sharing: OTC",
           "type": "talk",
-          "room": "Main hall",
+          "room": "Majestic 2, Level 50",
           "description": "The biggest decisions and guidance from the OTC committee this year.",
           "speakerIds": ["sp-secretariat"]
         },
@@ -362,7 +365,7 @@
           "end": "17:00",
           "title": "Sharing 4: Procurement",
           "type": "talk",
-          "room": "Main hall",
+          "room": "Majestic 2, Level 50",
           "description": "What is changing in procurement, and what it means for your projects.",
           "speakerIds": ["sp-domain"],
           "qaEnabled": true,
@@ -380,7 +383,9 @@
           "start": "19:00",
           "end": "20:00",
           "title": "Group dinner",
-          "type": "meal"
+          "type": "meal",
+          "room": "Ambrosia Restaurant, Level 12",
+          "image": "/venue/ambrosia.webp"
         },
         {
           "id": "d1-synergy-night",
@@ -388,7 +393,7 @@
           "end": "22:00",
           "title": "Synergy Night",
           "type": "activity",
-          "room": "Majestic 2 ballroom",
+          "room": "Majestic 2, Level 50",
           "description": "A team activity for everyone, participants and secretariat together.",
           "speakerIds": [],
           "feedbackEnabled": true
@@ -407,7 +412,7 @@
           "end": "09:30",
           "title": "Setting the stage: our next S-curve",
           "type": "talk",
-          "room": "Banquet hall",
+          "room": "Majestic 2, Level 50",
           "description": "An overview of the business plan, MBOs and priorities for 2027, and how the breakouts will work.",
           "objectives": ["Know the 2027 priorities", "Know how the breakout workshop runs"],
           "speakerIds": ["sp-sbi"],
@@ -420,7 +425,7 @@
           "end": "10:30",
           "title": "Breakout 1: Sustain, Strengthen and Step Up",
           "type": "breakout",
-          "room": "Breakout rooms",
+          "room": "Majestic 2, Level 50",
           "description": "Explore focus areas such as modernisation, workforce and operational hygiene.",
           "speakerIds": ["sp-facilitators"],
           "feedbackEnabled": true
@@ -442,7 +447,8 @@
           "start": "10:30",
           "end": "10:45",
           "title": "Tea break",
-          "type": "break"
+          "type": "break",
+          "room": "Majestic 2, Level 50"
         },
         {
           "id": "d2-breakout-2",
@@ -450,7 +456,7 @@
           "end": "12:30",
           "title": "Breakout 2: From Issues to Interventions",
           "type": "breakout",
-          "room": "Breakout rooms",
+          "room": "Majestic 2, Level 50",
           "description": "Identify root causes, priority interventions and 2027 initiatives.",
           "speakerIds": ["sp-facilitators"],
           "feedbackEnabled": true
@@ -460,7 +466,9 @@
           "start": "12:30",
           "end": "14:00",
           "title": "Lunch",
-          "type": "meal"
+          "type": "meal",
+          "room": "Ambrosia Restaurant, Level 12",
+          "image": "/venue/ambrosia.webp"
         },
         {
           "id": "d2-presentations",
@@ -468,7 +476,7 @@
           "end": "17:00",
           "title": "Shaping our next S-curve: group presentations",
           "type": "panel",
-          "room": "Banquet hall",
+          "room": "Majestic 2, Level 50",
           "description": "Each group presents its priorities and proposed actions. Cut off at 5 pm.",
           "objectives": ["Agree the priorities for 2027", "Agree the proposed actions"],
           "speakerIds": ["sp-facilitators"],
@@ -481,7 +489,9 @@
           "end": "20:30",
           "title": "Group dinner",
           "type": "meal",
-          "description": "End time to confirm."
+          "description": "End time to confirm.",
+          "room": "Ambrosia Restaurant, Level 12",
+          "image": "/venue/ambrosia.webp"
         }
       ]
     },
@@ -505,7 +515,7 @@
           "end": "11:00",
           "title": "External speaker",
           "type": "talk",
-          "room": "Theatre hall",
+          "room": "Majestic 2, Level 50",
           "description": "A sharing session with our guest speaker.",
           "qaEnabled": true,
           "feedbackEnabled": true
@@ -516,7 +526,7 @@
           "end": "11:30",
           "title": "Recap video",
           "type": "activity",
-          "room": "Theatre hall",
+          "room": "Majestic 2, Level 50",
           "description": "Three days in a few minutes.",
           "plain": true
         },
@@ -526,7 +536,7 @@
           "end": "12:15",
           "title": "CDIO closing remarks",
           "type": "talk",
-          "room": "Theatre hall",
+          "room": "Majestic 2, Level 50",
           "description": "Closing remarks and the way forward for 2027.",
           "speakerIds": ["sp-cdio"],
           "feedbackEnabled": true
@@ -537,7 +547,7 @@
           "end": "12:30",
           "title": "Adjourn",
           "type": "logistics",
-          "room": "Theatre hall"
+          "room": "Majestic 2, Level 50"
         },
         {
           "id": "d3-lunch",
@@ -545,7 +555,9 @@
           "end": "14:00",
           "title": "Lunch",
           "type": "meal",
-          "description": "End time to confirm."
+          "description": "End time to confirm.",
+          "room": "Ambrosia Restaurant, Level 12",
+          "image": "/venue/ambrosia.webp"
         }
       ]
     }
@@ -704,7 +716,7 @@
   },
   "info": {
     "_readme": "Venue info, at /info. Four sections: getting started (the dress code pictures show at its top, from each day's subtitle and /branding/dress/<day id>.webp), getting around, health and safety, contact us. Write 'to confirm' in a line not settled yet: it stays hidden until filled in. A line with a phone number gets Call and WhatsApp buttons; a place in getting around gets a Google Maps button; a link gets an Open button. The secretariat numbers here are meant for every participant to see. 'photos': pictures of the venue in /venue/, in a row at the top. An item's 'image' (also /venue/...) shows in its tile, tap to enlarge. 'dressWomen': true when /branding/dress/<day id>-women.webp is there for each day. 'version': raise it when this page is rewritten, so an older copy saved in Admin gives way to this one.",
-    "version": 5,
+    "version": 6,
     "title": "Venue Info",
     "sections": [
       {
@@ -712,8 +724,12 @@
         "heading": "Getting Started",
         "items": [
           {
+            "label": "Venue",
+            "text": "Majestic 2, Level 50, Tower 3"
+          },
+          {
             "label": "Registration and check in",
-            "text": "Every morning at the hall entrance, before the first session. Day 1 opens at 10:00 am."
+            "text": "Every morning at the Majestic 2 entrance, before the first session. Day 1 opens at 10:00 am."
           },
           {
             "label": "Hotel check in",
@@ -723,40 +739,39 @@
             "label": "Wi-Fi",
             "text": "Free Wi-Fi across the hotel."
           }
-        ],
-        "body": ""
+        ]
       },
       {
         "id": "getting-around",
         "heading": "Getting Around",
         "items": [
           {
-            "label": "Shuttle to SkyAvenue",
-            "text": "Every hour from the 1001 Hotel Lobby, 8 am to 11 pm. Back from First World Hotel at half past. Book: https://mytourism.com.my/shuttle",
-            "image": "/venue/shuttle-schedule.webp"
+            "label": "All in Tower 3",
+            "text": "The hall, your room, the toilets and the surau."
+          },
+          {
+            "label": "Parking",
+            "text": "Any level, basement or upper. 2 free per room: validate at the counter with your room number."
           },
           {
             "label": "Nearest mosque",
             "text": "Masjid Yayasan Mohamed Noah, Genting Highlands"
           },
           {
-            "label": "Surau",
-            "text": "To confirm"
-          },
-          {
             "label": "Floor plan",
             "text": "To confirm"
           }
-        ],
-        "body": ""
+        ]
       },
       {
-        "id": "dining",
-        "heading": "Dining",
+        "id": "dining-majestic",
+        "heading": "Dining, Majestic Wing",
+        "parent": "getting-around",
+        "link": "https://wyndham.ionmajestichotel.com/experience/",
         "items": [
           {
-            "label": "Ambrosia, all-day dining",
-            "text": "Atrium M1, Level 12 · 7 am to 10:30 pm. Menu: https://wyndham.ionmajestichotel.com/wp-content/uploads/2026/12/Menu-ambrosia_2-1-2.pdf",
+            "label": "Ambrosia",
+            "text": "Atrium M1, Level 12 · 7 am to 10:30 pm · Our lunches and dinners",
             "image": "/venue/ambrosia.webp"
           },
           {
@@ -766,11 +781,11 @@
           },
           {
             "label": "Cloof Café and Bar",
-            "text": "Atrium M1, Level G · 8 am to 2 am. Menu: https://drive.google.com/file/d/1zASLAleOi6lCACffl-gIFNEf7zp-gpV1/view",
+            "text": "Atrium M1, Level G · 8 am to 2 am, Fri and Sat to 3 am. Menu: https://drive.google.com/file/d/1zASLAleOi6lCACffl-gIFNEf7zp-gpV1/view",
             "image": "/venue/cloof.webp"
           },
           {
-            "label": "Souper Hot, Yunnan stone pot",
+            "label": "Souper Hot",
             "text": "Atrium M2, Level 50 · Tue to Sun, 11:30 am to 2:30 pm, 6 to 10:30 pm",
             "image": "/venue/souper-hot.webp"
           },
@@ -778,11 +793,19 @@
             "label": "Hard Rock Cafe",
             "text": "Atrium M3, Level 50 · 12 pm to 12 am. Details: https://cafe.hardrock.com/genting-highlands/",
             "image": "/venue/hard-rock-cafe.webp"
-          },
+          }
+        ]
+      },
+      {
+        "id": "dining-delemen",
+        "heading": "Dining, Delemen Wing",
+        "parent": "getting-around",
+        "link": "https://wyndham.ionmajestichotel.com/experience/",
+        "items": [
           {
-            "label": "Kompas Cafe",
-            "text": "Sky Garden, Tower 7, Level 7 · 8 am to 10 pm. Menu: https://drive.google.com/file/d/12ZDC9_oyYxgcPZfevaS13rrZ290S5EUz/view",
-            "image": "/venue/kompas.webp"
+            "label": "Kembali Food Merchant",
+            "text": "Tower 7, Level 7 · 24 hours",
+            "image": "/venue/kembali.webp"
           },
           {
             "label": "Pearl of India",
@@ -790,33 +813,50 @@
             "image": "/venue/pearl-of-india.webp"
           },
           {
-            "label": "Fairy Tales Flea Market",
-            "text": "Tower 7, Level 7 · 24 hours",
-            "image": "/venue/fairy-tales.webp"
-          },
-          {
-            "label": "Kembali Food Merchant",
-            "text": "Tower 7, Level 7 · 24 hours"
-          },
-          {
-            "label": "Neighbourhood Hotpot",
-            "text": "Tower 2, Level G · 11:30 am to 2 am. Menu: https://drive.google.com/file/d/11FD3k9XZn7pEVUKFazbNn7V7Gf4L2Hpt/view"
+            "label": "Kompas Cafe",
+            "text": "Sky Garden, Tower 7, Level 7 · 8 am to 10 pm. Menu: https://drive.google.com/file/d/12ZDC9_oyYxgcPZfevaS13rrZ290S5EUz/view",
+            "image": "/venue/kompas.webp"
           },
           {
             "label": "Cukmore Food",
-            "text": "Sky Garden, Tower 2 link bridge · 8 am to 10 pm. Menu: https://drive.google.com/file/d/1B5Q507Lg97CqjEZ_s7celXbqp5D3IkQQ/view"
+            "text": "Sky Garden, Tower 2 link bridge · 8 am to 10 pm. Menu: https://drive.google.com/file/d/1B5Q507Lg97CqjEZ_s7celXbqp5D3IkQQ/view",
+            "image": "/venue/cukmore.webp"
           },
           {
-            "label": "Mr. Siew Bao",
-            "text": "Tower 7, Level G · 8 am to 8 pm"
+            "label": "Bite Square",
+            "text": "Tower 7, Level G, outdoor · 2 pm to 2 am",
+            "image": "/venue/bite-square.webp"
+          },
+          {
+            "label": "Neighbourhood Hotpot",
+            "text": "Tower 2, Level G · 11:30 am to 2 am · Non-halal. Menu: https://drive.google.com/file/d/11FD3k9XZn7pEVUKFazbNn7V7Gf4L2Hpt/view",
+            "image": "/venue/neighbourhood-hotpot.webp"
           }
-        ],
-        "body": ""
+        ]
+      },
+      {
+        "id": "activities",
+        "heading": "Activities",
+        "parent": "getting-around",
+        "link": "https://wyndham.ionmajestichotel.com/experience/",
+        "items": [
+          {
+            "label": "M1 Billiards",
+            "text": "Atrium M1, Level 11 · 3:30 pm to 4 am",
+            "image": "/venue/billiards.webp"
+          },
+          {
+            "label": "Black Cat Wellness",
+            "text": "Atrium M2, Level 11 · 2 pm to 12 am",
+            "image": "/venue/black-cat.webp"
+          }
+        ]
       },
       {
         "id": "facilities",
         "heading": "Facilities",
-        "body": "",
+        "parent": "getting-around",
+        "link": "https://wyndham.ionmajestichotel.com/facilities/",
         "items": [
           {
             "label": "Pools",
@@ -832,17 +872,14 @@
             "label": "Sauna and steam",
             "text": "Atrium M1, Level 13 · 8 am to 9 pm",
             "image": "/venue/sauna.webp"
-          },
-          {
-            "label": "All hotel facilities",
-            "text": "Kids' pool, playroom, theatre room, rooftop and more. Details: https://wyndham.ionmajestichotel.com/facilities/"
           }
         ]
       },
       {
         "id": "shops",
         "heading": "Shops",
-        "body": "",
+        "parent": "getting-around",
+        "link": "https://wyndham.ionmajestichotel.com/experience/",
         "items": [
           {
             "label": "7-Eleven",
@@ -864,8 +901,14 @@
             "image": "/venue/rock-shop.webp"
           },
           {
+            "label": "Fairy Tales Flea Market",
+            "text": "Tower 7, Level 7 · 24 hours",
+            "image": "/venue/fairy-tales.webp"
+          },
+          {
             "label": "Money changer",
-            "text": "Ria, Atrium M1, Level G · 10 am to 6 pm"
+            "text": "Ria, Atrium M1, Level G · 10 am to 6 pm",
+            "image": "/venue/money-changer.webp"
           }
         ]
       },
@@ -874,81 +917,63 @@
         "heading": "Health & Safety",
         "items": [
           {
-            "label": "Emergency",
-            "text": "Police, ambulance and fire: 999"
-          },
-          {
-            "label": "Fire alarm",
-            "text": "Take the stairs, not the lifts. Follow hotel staff to the assembly point."
+            "label": "Fire emergency",
+            "text": "Will be updated soon."
           },
           {
             "label": "First aid",
-            "text": "Tell the registration desk or the hotel front desk, open 24 hours."
+            "text": "Tell any committee member or the hotel front desk, open 24 hours."
           },
           {
             "label": "Nearest clinic",
             "text": "To confirm"
           }
-        ],
-        "body": ""
+        ]
       },
       {
         "id": "contact",
         "heading": "Contact Us",
         "items": [
           {
-            "label": "Kamal",
-            "text": "014-216 6649"
+            "label": "Support",
+            "text": "Kamal · 014-216 6649"
           },
           {
-            "label": "Alia",
-            "text": "018-987 0418"
+            "label": "Programme",
+            "text": "Alia · 018-987 0418"
+          },
+          {
+            "label": "Accommodation",
+            "text": "Nurel"
           },
           {
             "label": "Hotel front desk",
             "text": "+603-5115 8555"
-          },
-          {
-            "label": "Registration desk",
-            "text": "Ask anyone at the desk, any time."
           }
-        ],
-        "body": ""
+        ]
       }
     ],
     "dressWomen": true,
     "photos": [
       {
-        "src": "/venue/hotel-entrance.webp",
-        "caption": "Hotel entrance"
+        "src": "/venue/majestic-2.webp",
+        "caption": "Majestic 2, Level 50"
       },
       {
-        "src": "/venue/grand-ballroom.webp",
-        "caption": "Grand Ballroom"
-      },
-      {
-        "src": "/venue/meeting-room.webp",
-        "caption": "Meeting room"
+        "src": "/venue/majestic-2-dinner.webp",
+        "caption": "Majestic 2, set for dinner"
       },
       {
         "src": "/venue/sky-pyramid.webp",
         "caption": "Sky Glass Pyramid"
       },
       {
-        "src": "/venue/infinity-pool.webp",
-        "caption": "Infinity pool, Level 13"
+        "src": "/venue/room.webp",
+        "caption": "Studio room"
       },
       {
         "src": "/venue/rooftop-sunset.webp",
         "caption": "Hoverland rooftop"
-      },
-      {
-        "src": "/venue/gym.webp",
-        "caption": "Gym, Level 13"
-      },
-      {
-        "src": "/venue/room.webp",
-        "caption": "Studio room"
       }
     ]
   },

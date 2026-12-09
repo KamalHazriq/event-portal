@@ -5,6 +5,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { getEventConfig } from '@/lib/config';
 import { looksUnconfirmed } from '@/lib/placeholder';
 import { DressGallery } from '@/modules/info/DressGallery';
+import { InfoCarousel } from '@/modules/info/InfoCarousel';
 import { InfoTabs } from '@/modules/info/InfoTabs';
 import { TilePhoto, VenuePhotos } from '@/modules/info/VenuePhotos';
 import { infoActions, infoText, type InfoAction } from '@/modules/info/links';
@@ -35,7 +36,10 @@ const ICONS: [RegExp, IconName][] = [
   [/wi-?fi|internet/i, 'wifi'],
   [/teams/i, 'chat'],
   [/secretariat|contact|help|phone/i, 'phone'],
-  [/parking|transport|venue/i, 'pin'],
+  [/parking/i, 'car'],
+  [/tower|venue/i, 'building'],
+  [/accommodation/i, 'building'],
+  [/programme|support/i, 'phone'],
 ];
 const iconFor = (label: string, actions: InfoAction[], fallback: IconName = 'pin'): IconName =>
   // A person's number: a phone, whatever the label says.
@@ -49,6 +53,9 @@ const SECTION_LOOK: Record<string, { icon: IconName; tone: string }> = {
   'getting-around': { icon: 'map', tone: 'teal' },
   'health-safety': { icon: 'health', tone: 'rose' },
   dining: { icon: 'food', tone: 'orange' },
+  'dining-majestic': { icon: 'food', tone: 'orange' },
+  'dining-delemen': { icon: 'food', tone: 'orange' },
+  activities: { icon: 'star', tone: 'blue' },
   facilities: { icon: 'building', tone: 'violet' },
   shops: { icon: 'tag', tone: 'teal' },
   contact: { icon: 'phone', tone: 'gold' },
@@ -83,9 +90,13 @@ export default function InfoPage() {
   const info = config.info;
   if (!info) notFound();
 
-  const sections = info.sections
+  const settled = info.sections
     .map((s) => ({ ...s, items: s.items.filter((i) => !looksUnconfirmed(i.text)) }))
     .filter((s) => s.items.length > 0);
+  // Sections with a parent are rows of sliding cards inside that tab, not tabs of their own.
+  const tabIds = new Set(settled.filter((s) => !s.parent).map((s) => s.id));
+  const sections = settled.filter((s) => !s.parent || !tabIds.has(s.parent));
+  const rowsOf = (id: string) => settled.filter((s) => s.parent === id && tabIds.has(id));
   // "Dress code: Formal full suit" on each day, with /branding/dress/<day id>.webp.
   const dress = config.days
     .map((d) => ({
@@ -138,7 +149,7 @@ export default function InfoPage() {
                   {section.heading}
                 </h2>
                 {section.id === 'getting-started' ? dressBlock : null}
-                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="mb-6 grid gap-3 last:mb-0 sm:grid-cols-2 lg:grid-cols-3">
                   {section.items.map((item) => {
                     const actions = infoActions(item.label, item.text);
                     return (
@@ -186,6 +197,26 @@ export default function InfoPage() {
                     );
                   })}
                 </ul>
+                {rowsOf(section.id).map((row) => {
+                  const rowLook = SECTION_LOOK[row.id] ?? look;
+                  return (
+                    <InfoCarousel
+                      key={row.id}
+                      heading={row.heading}
+                      icon={rowLook.icon}
+                      tone={rowLook.tone}
+                      cards={row.items.map((item) => ({
+                        label: item.label,
+                        text: infoText(item.text),
+                        image: item.image,
+                        // Its own menu or page when it has one, else the section's link.
+                        href:
+                          infoActions(item.label, item.text).find((a) => a.kind === 'link')?.href ??
+                          row.link,
+                      }))}
+                    />
+                  );
+                })}
               </section>
             ),
           };

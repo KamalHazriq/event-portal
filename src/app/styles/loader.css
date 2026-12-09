@@ -118,7 +118,7 @@
     animation: none;
   }
   .hex-core,
-  .hex-dots::after {
+  .hex-dots:not(.keep-motion *)::after {
     animation: none;
   }
 }
