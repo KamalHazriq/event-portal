@@ -245,6 +245,9 @@ export const ResourceSchema = z.object({
     .default([]),
 });
 
+/** A picture shipped with the site, under /venue/. Nothing from elsewhere. */
+const venuePhoto = z.string().regex(/^\/venue\/[a-z0-9-]+\.webp$/, 'a file like /venue/name.webp');
+
 /**
  * "Know before you go": a short page of practical details (getting there,
  * what to bring, Wi-Fi). Write "to confirm" in a line that is not settled
@@ -266,11 +269,25 @@ export const InfoSchema = z.object({
         heading: z.string().min(1).max(100),
         body: z.string().max(2000).default(''),
         items: z
-          .array(z.object({ label: z.string().min(1).max(80), text: z.string().min(1).max(400) }))
+          .array(
+            z.object({
+              label: z.string().min(1).max(80),
+              text: z.string().min(1).max(400),
+              /** A picture to open from the tile, like the shuttle timetable. */
+              image: venuePhoto.optional(),
+            }),
+          )
           .default([]),
       }),
     )
     .min(1),
+  /** True when /branding/dress/<day id>-women.webp is there for every day: a Men / Women switch. */
+  dressWomen: z.boolean().default(false),
+  /** Photos of the venue, in a row under the title. Tap one to see it full screen. */
+  photos: z
+    .array(z.object({ src: venuePhoto, caption: z.string().min(1).max(60) }))
+    .max(16)
+    .default([]),
 });
 
 export const SurpriseSchema = z.object({

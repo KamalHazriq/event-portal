@@ -703,8 +703,8 @@
     "targetAt": "2026-12-14T20:00"
   },
   "info": {
-    "_readme": "Venue info, at /info. Four sections: getting started (the dress code pictures show at its top, from each day's subtitle and /branding/dress/<day id>.webp), getting around, health and safety, contact us. Write 'to confirm' in a line not settled yet: it stays hidden until filled in. A line with a phone number gets Call and WhatsApp buttons; a place in getting around gets a Google Maps button; a link gets an Open button. The secretariat numbers here are meant for every participant to see. 'version': raise it when this page is rewritten, so an older copy saved in Admin gives way to this one.",
-    "version": 2,
+    "_readme": "Venue info, at /info. Four sections: getting started (the dress code pictures show at its top, from each day's subtitle and /branding/dress/<day id>.webp), getting around, health and safety, contact us. Write 'to confirm' in a line not settled yet: it stays hidden until filled in. A line with a phone number gets Call and WhatsApp buttons; a place in getting around gets a Google Maps button; a link gets an Open button. The secretariat numbers here are meant for every participant to see. 'photos': pictures of the venue in /venue/, in a row at the top. An item's 'image' (also /venue/...) shows in its tile, tap to enlarge. 'dressWomen': true when /branding/dress/<day id>-women.webp is there for each day. 'version': raise it when this page is rewritten, so an older copy saved in Admin gives way to this one.",
+    "version": 3,
     "title": "Venue info",
     "sections": [
       {
@@ -713,15 +713,15 @@
         "items": [
           {
             "label": "Registration and check in",
-            "text": "Register at the main hall from 10:00 am on the first morning. After that, scan at the hall door each morning before the first session."
+            "text": "Every morning at the hall entrance, before the first session. Day 1 opens at 10:00 am."
           },
           {
             "label": "Hotel check in",
-            "text": "From 3:00 pm. Check out by 12 noon."
+            "text": "To be announced by the secretariat."
           },
           {
             "label": "Wi-Fi",
-            "text": "To confirm"
+            "text": "Free Wi-Fi across the hotel. Ask the front desk for the network name and password."
           }
         ]
       },
@@ -731,7 +731,16 @@
         "items": [
           {
             "label": "Venue",
-            "text": "Wyndham Ion Majestic, Genting Highlands"
+            "text": "Wyndham Ion Majestic, Jalan Grand Ion Majestic, 69000 Genting Highlands, Pahang"
+          },
+          {
+            "label": "Shuttle to SkyAvenue",
+            "text": "Every hour from the 1001 Hotel Lobby, 8:00 am to 11:00 pm. Back from the First World Hotel entrance at half past. Book a seat online. https://mytourism.com.my/shuttle",
+            "image": "/venue/shuttle-schedule.webp"
+          },
+          {
+            "label": "24-hour shops",
+            "text": "7-Eleven, Atrium M3, Level G. KK Supermart, Block 1, Level G."
           },
           {
             "label": "Nearest mosque",
@@ -752,8 +761,16 @@
         "heading": "Health & safety",
         "items": [
           {
+            "label": "Emergency",
+            "text": "Police, ambulance and fire: 999"
+          },
+          {
             "label": "Fire alarm",
             "text": "Take the stairs, not the lifts. Follow hotel staff to the assembly point."
+          },
+          {
+            "label": "First aid",
+            "text": "Tell the registration desk or the hotel front desk, open 24 hours."
           },
           {
             "label": "Nearest clinic",
@@ -774,10 +791,57 @@
             "text": "018-987 0418"
           },
           {
+            "label": "Hotel front desk",
+            "text": "+603-5115 8555"
+          },
+          {
             "label": "Registration desk",
             "text": "Ask anyone at the desk, any time."
           }
         ]
+      }
+    ],
+    "dressWomen": true,
+    "photos": [
+      {
+        "src": "/venue/hotel-entrance.webp",
+        "caption": "Hotel entrance"
+      },
+      {
+        "src": "/venue/grand-ballroom.webp",
+        "caption": "Grand Ballroom"
+      },
+      {
+        "src": "/venue/meeting-room.webp",
+        "caption": "Meeting room"
+      },
+      {
+        "src": "/venue/sky-pyramid.webp",
+        "caption": "Sky Glass Pyramid"
+      },
+      {
+        "src": "/venue/infinity-pool.webp",
+        "caption": "Infinity pool, Level 13"
+      },
+      {
+        "src": "/venue/rooftop-sunset.webp",
+        "caption": "Hoverland rooftop"
+      },
+      {
+        "src": "/venue/gym.webp",
+        "caption": "Gym, Level 13"
+      },
+      {
+        "src": "/venue/room.webp",
+        "caption": "Studio room"
+      },
+      {
+        "src": "/venue/cafe.webp",
+        "caption": "Café and lounge"
+      },
+      {
+        "src": "/venue/store-24h.webp",
+        "caption": "24-hour store"
       }
     ]
   },

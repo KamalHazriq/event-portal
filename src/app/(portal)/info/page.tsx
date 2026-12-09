@@ -5,6 +5,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { getEventConfig } from '@/lib/config';
 import { looksUnconfirmed } from '@/lib/placeholder';
 import { DressGallery } from '@/modules/info/DressGallery';
+import { TilePhoto, VenuePhotos } from '@/modules/info/VenuePhotos';
 import { infoActions, infoText, type InfoAction } from '@/modules/info/links';
 import { PageHero } from '@/components/PageHero';
 
@@ -22,6 +23,8 @@ const ICONS: [RegExp, IconName][] = [
   [/clinic|hospital|first aid|pharmacy|medical/i, 'health'],
   [/daily check|attendance/i, 'check'],
   [/registration|check.?in desk/i, 'scan'],
+  [/shuttle|bus|taxi|transport/i, 'car'],
+  [/shop|store|supermart|food/i, 'tag'],
   [/hotel|check in|check out/i, 'clock'],
   [/wi-?fi|internet/i, 'wifi'],
   [/teams/i, 'chat'],
@@ -50,13 +53,6 @@ const ACTION_LOOK: Record<InfoAction['kind'], { label: string; icon: IconName }>
   link: { label: 'Open', icon: 'external' },
 };
 
-/**
- * Venue info: the practical details from the event config, as icon tiles
- * with few words. Getting started opens with the dress code pictures. Only
- * what is settled shows: a line still marked "to confirm" is left out (the
- * secretariat home lists it), and a section with nothing settled too. Phone
- * numbers get Call and WhatsApp, places get Google Maps.
- */
 /** A caption short enough for one line on a phone: "Formal full suit" to "Full suit", "Black F1 shirt" to "Black F1". */
 function shortLook(look: string): string {
   const s = look
@@ -66,6 +62,13 @@ function shortLook(look: string): string {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : look;
 }
 
+/**
+ * Venue info: the practical details from the event config, as icon tiles
+ * with few words. Getting started opens with the dress code pictures. Only
+ * what is settled shows: a line still marked "to confirm" is left out (the
+ * secretariat home lists it), and a section with nothing settled too. Phone
+ * numbers get Call and WhatsApp, places get Google Maps.
+ */
 export default function InfoPage() {
   const config = getEventConfig();
   const info = config.info;
@@ -83,6 +86,9 @@ export default function InfoPage() {
     }))
     .filter((d) => d.look)
     .map((d) => ({ ...d, short: shortLook(d.look) }));
+  // With women's pictures too (/branding/dress/<day id>-women.webp), a Men / Women switch.
+  const women = info.dressWomen ?? false;
+  const photos = info.photos ?? [];
   // The dress code opens Getting started; without that section, it leads the page.
   const dressInStart = sections.some((s) => s.id === 'getting-started');
   const dressBlock =
@@ -92,7 +98,7 @@ export default function InfoPage() {
           <Icon name="shirt" className="size-5 text-accent" />
           Dress code
         </h3>
-        <DressGallery looks={dress} />
+        <DressGallery looks={dress} women={women} />
       </div>
     ) : null;
 
@@ -115,6 +121,15 @@ export default function InfoPage() {
           </a>
         ))}
       </nav>
+
+      {photos.length > 0 ? (
+        <section aria-labelledby="h-venue-photos" className="!mt-6">
+          <h2 id="h-venue-photos" className="sr-only">
+            The venue
+          </h2>
+          <VenuePhotos photos={photos} />
+        </section>
+      ) : null}
 
       {!dressInStart ? dressBlock : null}
 
@@ -140,7 +155,7 @@ export default function InfoPage() {
               {section.heading}
             </h2>
             {section.id === 'getting-started' ? dressBlock : null}
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {section.items.map((item) => {
                 const actions = infoActions(item.label, item.text);
                 return (
@@ -161,6 +176,7 @@ export default function InfoPage() {
                       <span className="mt-0.5 block font-semibold leading-snug text-ink">
                         {infoText(item.text)}
                       </span>
+                      {item.image ? <TilePhoto src={item.image} title={item.label} /> : null}
                       {actions.length > 0 ? (
                         <span className="mt-3 flex flex-wrap gap-2">
                           {actions.map((a) => (

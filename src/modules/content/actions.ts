@@ -153,10 +153,17 @@ export async function saveDepartments(formData: FormData): Promise<void> {
 
 export async function saveInfo(formData: FormData): Promise<void> {
   const { operator, overlay } = await begin();
-  const taken = new Set(getEventConfig().info?.sections.map((s) => s.id) ?? []);
+  const current = getEventConfig().info;
+  const taken = new Set(current?.sections.map((s) => s.id) ?? []);
+  // Pictures are not edited here: a line keeps the picture it had, by its label.
+  const images = new Map(
+    (current?.sections ?? []).flatMap((s) =>
+      s.items.flatMap((i) => (i.image ? [[i.label, i.image] as const] : [])),
+    ),
+  );
 
   const readItems = (prefix: string) => {
-    const items: { label: string; text: string }[] = [];
+    const items: { label: string; text: string; image?: string }[] = [];
     for (let j = 0; j < 60; j += 1) {
       const label = formData.get(`${prefix}.i${j}.label`);
       if (label === null) break;
@@ -164,9 +171,11 @@ export async function saveInfo(formData: FormData): Promise<void> {
       const cleanLabel = plainText(label, 80);
       if (!cleanLabel) continue;
       // A label with no text stays on the page as "Coming soon".
+      const image = images.get(cleanLabel);
       items.push({
         label: cleanLabel,
         text: plainText(formData.get(`${prefix}.i${j}.text`), 400) || 'To confirm',
+        ...(image ? { image } : {}),
       });
     }
     return items;
@@ -176,7 +185,7 @@ export async function saveInfo(formData: FormData): Promise<void> {
     id: string;
     heading: string;
     body: string;
-    items: { label: string; text: string }[];
+    items: { label: string; text: string; image?: string }[];
   }[] = [];
   for (let i = 0; i < 40; i += 1) {
     const id = formData.get(`s${i}.id`);
