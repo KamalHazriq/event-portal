@@ -131,6 +131,28 @@ test('a person is added by hand, a taken staff number is refused, and the list d
   expect(sheet?.rows.some((row) => row[2] === `Hand Added ${tag}`)).toBe(true);
 });
 
+test('one person is removed from the list, only with the box ticked', async ({ page }) => {
+  const tag = Math.random().toString(36).slice(2, 7).toUpperCase();
+  await signIn(page);
+  await page.goto('/admin/attendees');
+  const form = page.locator('#add');
+  await form.getByText('Add a person').click();
+  await form.getByLabel('Full name').fill(`Not Coming ${tag}`);
+  await form.getByLabel(/^Staff number/).fill(`R${tag}`);
+  await form.getByRole('button', { name: 'Add to the list' }).click();
+  await page.getByLabel('Search the list').fill(tag);
+  await page.getByRole('link', { name: `Edit Not Coming ${tag}` }).click();
+
+  const remove = page.getByRole('button', { name: `Remove Not Coming ${tag}` });
+  await remove.click();
+  await expect(page.getByText('Tick the box first to confirm.')).toBeVisible();
+  await page.getByLabel(`Yes, remove Not Coming ${tag}`).check();
+  await page.getByRole('button', { name: `Remove Not Coming ${tag}` }).click();
+  await expect(page.getByText('Removed from the list.')).toBeVisible();
+  await page.getByLabel('Search the list').fill(tag);
+  await expect(page.getByRole('cell', { name: new RegExp(`^Not Coming ${tag}`) })).toHaveCount(0);
+});
+
 test('the attendee download needs the PIN', async ({ request }) => {
   expect((await request.get('/api/attendees/export')).status()).toBe(401);
 });
