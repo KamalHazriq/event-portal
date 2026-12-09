@@ -6,7 +6,7 @@ import { FormPending } from '@/components/FormPending';
 import { getData } from '@/data';
 import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
-import { saveAttendee } from '@/modules/attendees/actions';
+import { removeAttendee, saveAttendee } from '@/modules/attendees/actions';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
@@ -101,6 +101,33 @@ export default async function EditAttendeePage({ params, searchParams }: Props) 
           Save
         </button>
       </form>
+
+      <section aria-labelledby="remove" className={cardClass('space-y-3 border-danger/40')}>
+        <h2 id="remove" className="font-bold text-ink">
+          Remove from the list
+        </h2>
+        <p className="text-sm text-ink-soft">
+          For someone who is not coming. Their check ins, phone link and any lucky draw win are
+          deleted; feedback they gave stays, without their name. This cannot be undone. Take them
+          off the Excel too, or the next upload adds them back.
+        </p>
+        {query.error === 'confirm' ? (
+          <p role="alert" className="font-semibold text-warning">
+            Tick the box first to confirm.
+          </p>
+        ) : null}
+        <form action={removeAttendee} className="space-y-3">
+          <FormPending label="Removing" />
+          <input type="hidden" name="id" value={person.id} />
+          <label className="flex min-h-11 items-center gap-3 text-ink">
+            <input type="checkbox" name="confirm" className="size-5" />
+            Yes, remove {person.name}
+          </label>
+          <button type="submit" className={buttonClass('danger', 'md')}>
+            Remove {person.name}
+          </button>
+        </form>
+      </section>
     </div>
   );
 }
