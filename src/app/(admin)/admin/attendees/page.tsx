@@ -268,6 +268,11 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
         <h2 id="who" className="font-bold text-ink">
           On the list
         </h2>
+        {params.removed === '1' ? (
+          <p role="status" className="mt-1 font-semibold text-ink">
+            Removed from the list.
+          </p>
+        ) : null}
         {params.edited === '1' ? (
           <p role="status" className="mt-1 font-semibold text-ink">
             Saved. The changes show everywhere now.

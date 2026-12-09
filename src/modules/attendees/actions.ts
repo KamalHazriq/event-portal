@@ -131,3 +131,29 @@ export async function addAttendee(formData: FormData): Promise<void> {
   revalidatePath('/', 'layout');
   redirect(`/admin/attendees?result=added&name=${encodeURIComponent(name)}#who`);
 }
+
+/**
+ * Takes one person off the list: their check ins, phone link and any lucky
+ * draw win go too; feedback they gave stays, without their name. Uploading a
+ * list that still has them adds them back.
+ */
+export async function removeAttendee(formData: FormData): Promise<void> {
+  const auth = await requireAdminApi();
+  if (!auth.ok) throw new Error('Not signed in.');
+  const id = String(formData.get('id') ?? '').slice(0, 64);
+  if (formData.get('confirm') !== 'on') redirect(`/admin/attendees/${id}?error=confirm#remove`);
+  const data = getData();
+  const person = await data.attendees.get(id);
+  if (!person) redirect('/admin/attendees#who');
+  await data.attendees.remove(id);
+  // Off the secretariat lists too, so a later upload does not mark a stranger.
+  const staffNo = person.staffNo.toUpperCase();
+  for (const key of [SECRETARIAT_KEY, PARTICIPANT_KEY]) {
+    const list = parseStaffNos(await data.settings.get(key));
+    if (list.includes(staffNo))
+      await data.settings.set(key, list.filter((s) => s !== staffNo).join('\n'));
+  }
+  await recordActivity(`Removed ${person.name} from the list`, auth.session.operator);
+  revalidatePath('/', 'layout');
+  redirect('/admin/attendees?removed=1#who');
+}
