@@ -152,22 +152,22 @@ export const FACTS: Fact[] = [
   },
   {
     topic: 'Market outlook',
-    text: 'Gartner expects world IT spending to reach about US$6.15 trillion in 2026, up almost 11% on 2025.',
+    text: 'Gartner now expects world IT spending of US$6.39 trillion in 2026, up 14.5% on 2025.',
     image: '/trivia/it-spending.webp',
   },
   {
     topic: 'Data centres',
-    text: 'Spending on data centre systems is forecast to grow about 32% in 2026, driven by servers built for AI.',
+    text: 'Data centre systems spending is set to jump about 55%, from US$879 billion in 2026 to US$1.37 trillion in 2027, driven by AI servers.',
     image: '/trivia/data-centre-spend.webp',
   },
   {
     topic: 'Market outlook',
-    text: 'Software is one of the fastest growing IT costs: up about 15% in 2026 to more than US$1.4 trillion.',
+    text: 'Software spending is forecast at US$1.46 trillion in 2026, rising 14.6% to US$1.68 trillion in 2027.',
     image: '/trivia/software-spend.webp',
   },
   {
     topic: 'Market outlook',
-    text: 'IT services are the biggest pool of IT spending, near US$1.9 trillion, as companies pay for help putting AI to work.',
+    text: 'IT services are worth about US$1.56 trillion in 2026, but grow only about 5% in 2027: the slowest of the big IT segments.',
     image: '/trivia/it-services.webp',
   },
   {
@@ -197,8 +197,38 @@ export const FACTS: Fact[] = [
   },
   {
     topic: 'Market outlook',
-    text: 'Rising memory chip prices are pushing up the cost of laptops and phones, so planning when to refresh devices matters more.',
+    text: 'Gartner calls it memflation: dearer memory chips push up the price of laptops and phones, and it should last through 2027.',
     image: '/trivia/memory-chips.webp',
+  },
+  {
+    topic: 'Market outlook',
+    text: 'World IT spending should pass US$7 trillion for the first time in 2027: about US$7.35 trillion, up 15%.',
+    image: '/trivia/it-spending-2027.webp',
+  },
+  {
+    topic: 'AI',
+    text: 'Gartner forecasts world AI spending of about US$2.59 trillion in 2026, up 47%, most of it on servers, chips and data centres.',
+    image: '/trivia/ai-spending.webp',
+  },
+  {
+    topic: 'Market outlook',
+    text: 'Spending on devices is forecast at US$847 billion in 2026, growing about 8% to US$916 billion in 2027.',
+    image: '/trivia/devices.webp',
+  },
+  {
+    topic: 'Malaysia',
+    text: 'Malaysia’s data centre capacity is set to more than double to about 2,055 MW by the end of 2026 (JLL).',
+    image: '/trivia/malaysia-data-centres.webp',
+  },
+  {
+    topic: 'Malaysia',
+    text: 'Data centres in Peninsular Malaysia could need 8,391 MW of power by 2030, more than half of it in Johor (PETRA).',
+    image: '/trivia/dc-power-2030.webp',
+  },
+  {
+    topic: 'Malaysia',
+    text: 'By August 2026, 45 data centres were running in Peninsular Malaysia, with 6,041 MW of supply capacity from TNB.',
+    image: '/trivia/tnb-supply.webp',
   },
 ];
 

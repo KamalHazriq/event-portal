@@ -24,11 +24,17 @@ export function infoActions(label: string, text: string): InfoAction[] {
     actions.push({ kind: /teams\.(microsoft|live)\.com/i.test(url) ? 'teams' : 'link', href: url });
     return actions;
   }
+  // Emergency (999): Call only.
+  if (/(^|\D)999($|\D)/.test(text) && !PHONE.test(text)) {
+    actions.push({ kind: 'call', href: 'tel:999' });
+    return actions;
+  }
   const phone = PHONE.exec(text)?.[1];
   if (phone) {
     const digits = phoneDigits(phone);
     actions.push({ kind: 'call', href: `tel:+${digits}` });
-    actions.push({ kind: 'whatsapp', href: `https://wa.me/${digits}` });
+    // WhatsApp only for a mobile (601...): a hotel landline cannot take one.
+    if (/^601/.test(digits)) actions.push({ kind: 'whatsapp', href: `https://wa.me/${digits}` });
     return actions;
   }
   if (PLACE.test(label)) {

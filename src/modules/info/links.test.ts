@@ -15,6 +15,15 @@ describe('Venue info buttons', () => {
     ]);
   });
 
+  it('gives a landline Call only, and 999 a Call button', () => {
+    expect(infoActions('Hotel front desk', '+603-5115 8555')).toEqual([
+      { kind: 'call', href: 'tel:+60351158555' },
+    ]);
+    expect(infoActions('Emergency', 'Police, ambulance and fire: 999')).toEqual([
+      { kind: 'call', href: 'tel:999' },
+    ]);
+  });
+
   it('gives a place a Google Maps button, and a time nothing', () => {
     expect(infoActions('Nearest mosque', 'Masjid Example')[0]?.kind).toBe('maps');
     expect(infoActions('Hotel check in', 'From 3:00 pm')).toEqual([]);
