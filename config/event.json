@@ -973,10 +973,6 @@
       }
     ]
   },
-  "weather": {
-    "metLocationId": "Rc016",
-    "place": "Genting Highlands"
-  },
   "departments": [
     {
       "name": "Digital & Information Division",
