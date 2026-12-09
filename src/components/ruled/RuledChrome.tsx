@@ -32,6 +32,8 @@ export function portalTabItems(config: EventConfig): TabItem[] {
   const { features } = config;
   const items: TabItem[] = [{ href: '/', label: 'Home', icon: 'home' }];
   if (features.schedule) items.push({ href: '/agenda', label: 'Agenda', icon: 'calendar' });
+  // Venue Info has its own tab on phones too, not only the card on Home.
+  if (config.info) items.push({ href: '/info', label: 'Venue', icon: 'map' });
   if (features.photoWall) items.push({ href: '/photos', label: 'Photos', icon: 'image' });
   if (features.resources && config.resources.some(resourceHasSomethingReady)) {
     items.push({ href: '/resources', label: 'Resources', icon: 'folder' });
@@ -153,7 +155,7 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
       }}
     >
       <div aria-hidden="true" className="ruled-footer-glow" />
-      <div className={`${RULED_CONTAINER} relative pb-6 pt-8 sm:pb-8 sm:pt-12`}>
+      <div className={`${RULED_CONTAINER} relative pb-4 pt-8 sm:pb-6 sm:pt-10`}>
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
             {/* The event's own logo, then the organiser's, side by side. */}
@@ -207,7 +209,7 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
             {event.helpText || 'The registration desk, any time.'}
           </p>
           <FooterColumn title="Event" className={group} links={portalNavItems(config)} />
-          <FooterColumn title="Taking part" className={group} links={takingPart} />
+          <FooterColumn title="Taking Part" className={group} links={takingPart} />
           <div className="hidden sm:block">
             <FooterColumn title="Help" className={group} links={help} />
             <p className="mt-3 text-ink-soft">
@@ -218,15 +220,18 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
       </div>
       <div className="relative border-t border-white/15">
         <div
-          className={`${RULED_CONTAINER} flex flex-col gap-2 py-5 text-xs text-ink-soft sm:flex-row sm:items-center sm:justify-between`}
+          className={`${RULED_CONTAINER} flex flex-col gap-2 py-5 text-xs text-ink-soft sm:flex-row sm:items-end sm:justify-between`}
         >
-          <span>
-            {branding.footerText || `© ${year} ${branding.organisationName || event.shortName}`}
-          </span>
-          <span>
-            For summit participants only.
-            <br />
-            Please keep the event code within the summit.
+          {/* The note first, then the copyright under it. */}
+          <span className="flex flex-col gap-2">
+            <span>
+              For summit participants only.
+              <br />
+              Please keep the event code within the summit.
+            </span>
+            <span>
+              {branding.footerText || `© ${year} ${branding.organisationName || event.shortName}`}
+            </span>
           </span>
           <a href="#top" className="footer-link self-start sm:self-auto">
             Back to top <span aria-hidden="true">↑</span>

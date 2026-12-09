@@ -26,6 +26,7 @@ import { TypeBadge } from '@/modules/schedule/components/TypeBadge';
 import { buildAgenda, nowLinkSuffix, readNowParam, sessionStatus } from '@/modules/schedule/logic';
 import { buttonClass, capsLabelClass, cardClass } from '@/components/ui/classes';
 import { PageHero } from '@/components/PageHero';
+import { Icon } from '@/components/icons';
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -168,31 +169,33 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
           </div>
         }
       >
-        <dl className="mt-3 space-y-1 text-sm">
-          <div className="flex gap-2">
-            <dt className="font-semibold text-ink">When</dt>
-            <dd className="text-ink-soft">
+        {/* When, where and who, as gold-edged chips like the Home hero. */}
+        <dl className="mt-3 flex flex-wrap gap-2">
+          <div className="hero-chip">
+            <dt className="sr-only">When</dt>
+            <Icon name="calendar" className="size-4" />
+            <dd>
               {formatLongDate(session.date, config.event.timezone)},{' '}
               {formatTimeRange(session.start, session.end)}
             </dd>
           </div>
           {session.room ? (
-            <div className="flex gap-2">
-              <dt className="font-semibold text-ink">Where</dt>
-              <dd className="text-ink-soft">{session.room}</dd>
+            <div className="hero-chip">
+              <dt className="sr-only">Where</dt>
+              <Icon name="pin" className="size-4" />
+              <dd>{session.room}</dd>
             </div>
           ) : null}
           {session.speakers.length > 0 ? (
-            <div className="flex gap-2">
-              <dt className="font-semibold text-ink">
-                {session.speakers.length === 1 ? 'Speaker' : 'Speakers'}
-              </dt>
-              <dd className="min-w-0 text-ink-soft">
+            <div className="hero-chip">
+              <dt className="sr-only">{session.speakers.length === 1 ? 'Speaker' : 'Speakers'}</dt>
+              <Icon name="users" className="size-4" />
+              <dd className="min-w-0">
                 {session.speakers.map((sp, i) => (
                   <span key={sp.id}>
                     {i > 0 ? '; ' : ''}
-                    <span className="text-ink">{sp.name}</span>
-                    {sp.title ? `, ${sp.title}` : ''}
+                    {sp.name}
+                    {sp.title ? <span className="opacity-80">, {sp.title}</span> : null}
                   </span>
                 ))}
               </dd>
@@ -202,10 +205,41 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
       </PageHero>
       <DevTimeNotice now={now} timezone={config.event.timezone} />
 
-      {session.description ? (
-        <section>
-          <h2 className="sr-only">About this session</h2>
-          <p className="text-ink">{session.description}</p>
+      {session.image ? (
+        // The place, for a meal: the restaurant.
+        <figure className="overflow-hidden rounded-2xl border border-line bg-surface">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={session.image}
+            alt=""
+            decoding="async"
+            className="aspect-[16/7] w-full object-cover"
+          />
+          {session.room ? (
+            <figcaption className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-ink">
+              <Icon name="pin" className="size-4 text-accent" />
+              {session.room}
+            </figcaption>
+          ) : null}
+        </figure>
+      ) : null}
+
+      {session.description || session.objectives.length > 0 ? (
+        <section className="fact-card rounded-2xl border p-4 sm:p-5">
+          <h2 className="fact-kicker text-sm font-bold">About this session</h2>
+          {session.description ? (
+            <p className="mt-1 leading-relaxed text-ink">{session.description}</p>
+          ) : null}
+          {session.objectives.length > 0 ? (
+            <ul className="mt-3 space-y-1.5">
+              {session.objectives.map((o) => (
+                <li key={o} className="flex gap-2 text-ink">
+                  <Icon name="check" className="mt-1 size-4 shrink-0 text-accent" />
+                  {o}
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </section>
       ) : null}
 
@@ -217,7 +251,7 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
       {takePart}
 
       {config.features.feedback && session.feedbackEnabled && interactive ? (
-        <section className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-2.5">
+        <section className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E2A93B]/45 bg-[#E2A93B]/10 px-4 py-3">
           <p className="text-sm text-ink-soft">
             <strong className="font-semibold text-ink">Feedback</strong>: a minute, stars and an
             optional comment.

@@ -48,7 +48,7 @@ export function announcement(
   return {
     strong: `${nowAndNext.focusDay?.label ?? 'Day 1'}, ${f.shortDate(nowAndNext.focusDay?.date ?? event.startDate)}.`,
     text: first
-      ? `${first.title} from ${f.clock(first.start)}${first.room ? ` in the ${first.room}` : ''}.`
+      ? `${first.title} from ${f.clock(first.start)}${first.room ? `, ${first.room}` : ''}.`
       : `${event.name} begins.`,
     link: { href: '/agenda', label: 'See the agenda' },
   };

@@ -10,7 +10,8 @@
  *    related is stored.
  */
 const PAGES = 'pages-v1';
-const ASSETS = 'assets-v1';
+// Raise the number when a file under /branding/ is replaced under the same name.
+const ASSETS = 'assets-v2';
 const KEEP = [PAGES, ASSETS];
 const PAGE_PATHS = /^\/(|agenda|info|resources|guide|session\/[a-z0-9-]+)$/;
 

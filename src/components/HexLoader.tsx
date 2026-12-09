@@ -52,7 +52,12 @@ export function HexEmblem({ className = '' }: { className?: string }) {
 
 export function HexLoader({ label, className = '' }: { label?: string; className?: string }) {
   return (
-    <div role="status" className={`hex-loader flex flex-col items-center gap-4 ${className}`}>
+    // keep-motion: a loader that stands still looks frozen, so it keeps turning even
+    // on a phone set to reduce motion (power saving on many Android phones does that).
+    <div
+      role="status"
+      className={`hex-loader keep-motion flex flex-col items-center gap-4 ${className}`}
+    >
       <HexEmblem className="hex-emblem-loader" />
       <p className="hex-label text-base font-semibold tracking-wide text-ink">
         {label ?? 'Loading'}

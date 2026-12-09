@@ -49,6 +49,7 @@ import { FeedbackPrompt } from './FeedbackPrompt';
 import { HomePhotos } from './HomePhotos';
 import { SetupBar } from './SetupBar';
 import { ShowMore } from './ShowMore';
+import { TypeBadge } from '@/modules/schedule/components/TypeBadge';
 
 import { readWhoIsHere } from './who-server';
 
@@ -175,7 +176,7 @@ export async function RuledHome({
         // inside, whatever the theme.
         data-theme={whoBlue ? 'dark' : undefined}
         // Edge to edge, like the hero, with a slow drifting glow behind.
-        className={`${SECTION} blue-band relative ml-[calc(50%-50vw)] w-screen overflow-hidden text-ink ${whoBlue ? 'py-6 sm:py-8' : ''}`}
+        className={`${whoFirst ? 'mt-5 lg:mt-8' : SECTION} blue-band relative ml-[calc(50%-50vw)] w-screen overflow-hidden text-ink ${whoBlue ? 'py-6 sm:py-8' : ''}`}
         style={
           whoBlue
             ? {
@@ -194,7 +195,7 @@ export async function RuledHome({
         <div className={`${RULED_CONTAINER} relative`}>
           <h2 id="who-h" className={`${H2} flex items-center gap-3`}>
             <SectionIcon name="users" tone="blue" />
-            Who&apos;s here
+            Who&apos;s Here
           </h2>
           {/* Compact: the numbers in a narrow column (laptop) or a row (phone), then the departments. */}
           <div className="mt-3 grid gap-2.5 sm:mt-5 lg:grid-cols-[16rem_1fr] lg:items-start lg:gap-4">
@@ -236,7 +237,7 @@ export async function RuledHome({
               className={`band-card rounded-xl border ${bandCard} p-3 sm:p-4`}
             >
               <h3 className="flex items-baseline justify-between gap-2 text-sm font-semibold text-ink">
-                By department
+                By Department
                 <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
                   <Icon name="users" className="size-4" />
                   Tap to see delegates
@@ -383,14 +384,14 @@ export async function RuledHome({
             <div className="flex items-center justify-between border-b border-line px-4 py-2.5 text-meta text-ink-soft">
               <span>
                 <span className="font-semibold text-ink">
-                  {nowAndNext.today ? 'Today' : 'Coming up'}
+                  {nowAndNext.today ? 'Today' : 'Coming Up'}
                 </span>
               </span>
               <Link
                 href={`/agenda${linkSuffix}`}
                 className="shrink-0 whitespace-nowrap pl-3 font-semibold text-accent"
               >
-                Full agenda
+                Full Agenda
               </Link>
             </div>
             <div className="grid md:grid-cols-[1.15fr_1fr_1fr] md:divide-x md:divide-line">
@@ -563,7 +564,7 @@ export async function RuledHome({
             alt=""
             loading="lazy"
             decoding="async"
-            className="-mx-5 -mt-5 aspect-[16/9] w-[calc(100%+2.5rem)] max-w-none object-cover sm:m-0 sm:aspect-square sm:w-32 sm:rounded-xl"
+            className="-mx-5 -mt-5 aspect-[5/2] w-[calc(100%+2.5rem)] max-w-none object-cover sm:m-0 sm:aspect-square sm:w-24 sm:rounded-xl"
           />
         ) : null}
         <span
@@ -586,13 +587,13 @@ export async function RuledHome({
           <div className="flex items-end justify-between gap-4">
             <h2 id="gallery" className={`${H2} flex items-center gap-3`}>
               <SectionIcon name="image" tone="rose" />
-              Photo wall
+              Photo Wall
             </h2>
             <Link
               href="/photos"
               className={buttonClass('primary', 'sm', 'shrink-0 whitespace-nowrap')}
             >
-              Share a photo
+              Share a Photo
             </Link>
           </div>
           {photos.length === 0 ? (
@@ -608,17 +609,9 @@ export async function RuledHome({
   );
 }
 
-/** Venue Info's sections a tap away from Home, by their tab on that page. */
-const VENUE_LINKS = [
-  { href: '/info#info-getting-started', label: 'Dress Code', icon: 'shirt' },
-  { href: '/info#info-dining', label: 'Dining', icon: 'food' },
-  { href: '/info#info-facilities', label: 'Facilities', icon: 'building' },
-  { href: '/info#info-contact', label: 'Contact Us', icon: 'phone' },
-] as const;
-
 /**
- * The way to Venue Info. Phones have no tab for it, so it stands out: the
- * hotel photo, the gold edge and a row of shortcuts to its main sections.
+ * The way to Venue Info, in the bottom tabs too: the hotel photo and the gold
+ * edge make it stand out.
  */
 function VenueCard({ photo }: { photo?: string }) {
   return (
@@ -657,19 +650,6 @@ function VenueCard({ photo }: { photo?: string }) {
           <Icon name="arrow" className="size-5" />
         </span>
       </Link>
-      <ul className="grid grid-cols-4 border-t border-line">
-        {VENUE_LINKS.map((l) => (
-          <li key={l.href} className="border-l border-line first:border-l-0">
-            <Link
-              href={l.href}
-              className="flex min-h-11 flex-col items-center justify-center gap-1 px-1 py-2.5 text-center text-xs font-semibold text-ink no-underline hover:bg-accent/10 sm:flex-row sm:gap-2 sm:text-sm"
-            >
-              <Icon name={l.icon} className="size-5 shrink-0 text-accent" />
-              {l.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
@@ -687,11 +667,15 @@ function PanelCell({
   linkSuffix: string;
   children?: React.ReactNode;
 }) {
+  // As on the agenda: meals and breaks in gold, every session with its kind's badge.
+  const golden = session?.type === 'meal' || session?.type === 'break';
   return (
-    <div className="border-t border-line p-3.5 first:border-t-0 sm:p-4 md:border-t-0">
+    <div
+      className={`border-t border-line p-3.5 first:border-t-0 sm:p-4 md:border-t-0 ${golden ? 'bg-[#E2A93B]/10' : ''}`}
+    >
       <p
         // Capitals only for the short live status; longer labels read better in sentence case.
-        className={`flex items-center gap-2 ${
+        className={`flex flex-wrap items-center gap-2 ${
           live
             ? 'text-xs font-bold uppercase tracking-label text-live'
             : 'text-sm font-semibold text-ink-soft'
@@ -699,6 +683,7 @@ function PanelCell({
       >
         {live ? <span aria-hidden="true" className="size-2 rounded-full bg-live" /> : null}
         {tag}
+        {session ? <TypeBadge type={session.type} /> : null}
       </p>
       {session ? (
         <>
@@ -761,8 +746,11 @@ function SectionIcon({ name, tone }: { name: IconName; tone: 'blue' | 'gold' | '
   );
 }
 
-/** Four small departments a row; an opened one spans the row to show its names. */
-const DEPT_GRID = 'grid grid-cols-4 gap-x-3 gap-y-1.5 sm:gap-x-5';
+/**
+ * Four small departments a row; an opened one spans the row to show its names,
+ * and the next ones fill the gap it leaves (dense), so no department sits alone.
+ */
+const DEPT_GRID = 'grid grid-flow-row-dense grid-cols-4 gap-x-3 gap-y-1.5 sm:gap-x-5';
 
 /** One department: name, count and a thin bar; its people's names when tapped. */
 function DepartmentRow({

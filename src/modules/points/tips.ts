@@ -52,7 +52,7 @@ export function pointsTips(input: TipInput): Tip[] {
       tips.push({
         key: 'photo',
         text: `Share a photo from today: ${left} more ${left === 1 ? 'counts' : 'count'} for points, +${POINTS.photo} each.`,
-        link: { href: '/photos', label: 'Share a photo' },
+        link: { href: '/photos', label: 'Share a Photo' },
       });
     }
   }
