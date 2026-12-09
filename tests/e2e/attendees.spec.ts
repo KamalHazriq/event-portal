@@ -143,6 +143,14 @@ test('one person is removed from the list, only with the box ticked', async ({ p
   await page.getByLabel('Search the list').fill(tag);
   await page.getByRole('link', { name: `Edit Not Coming ${tag}` }).click();
 
+  // A wrong staff number is corrected here.
+  await page.getByLabel('Staff number').fill(`s${tag}`);
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Saved. The changes show everywhere now.')).toBeVisible();
+  await page.getByLabel('Search the list').fill(tag);
+  await page.getByRole('link', { name: `Edit Not Coming ${tag}` }).click();
+  await expect(page.getByLabel('Staff number')).toHaveValue(`S${tag}`);
+
   const remove = page.getByRole('button', { name: `Remove Not Coming ${tag}` });
   await remove.click();
   await expect(page.getByText('Tick the box first to confirm.')).toBeVisible();

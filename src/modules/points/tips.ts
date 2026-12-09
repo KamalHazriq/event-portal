@@ -61,7 +61,7 @@ export function pointsTips(input: TipInput): Tip[] {
     tips.push({
       key: 'rank',
       text: `You are number ${input.rank.rank} of ${input.rank.of}, with ${input.rank.points} points.`,
-      link: { href: '/leaderboard', label: 'See the leaderboard' },
+      link: { href: '/leaderboard#me', label: 'See where you are' },
     });
   }
 

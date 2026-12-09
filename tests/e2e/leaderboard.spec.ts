@@ -30,6 +30,9 @@ test('a phone joins with its staff number, and sees its points', async ({ page }
 
   // The leaderboard shows them, either in the top ten or as "you are number".
   await page.getByRole('link', { name: 'See the leaderboard' }).click();
+  // It jumps to their own row.
+  await expect(page).toHaveURL(/\/leaderboard#me$/);
+  await expect(page.locator('#me')).toContainText('Lailatul Zainal');
   await expect(
     page
       .locator('li', { hasText: 'Lailatul Zainal' })

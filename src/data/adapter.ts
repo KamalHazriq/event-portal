@@ -79,7 +79,15 @@ export interface AttendeeRepository {
   /** Corrects one person's details by hand. Their check ins and points stay. */
   update(
     id: string,
-    patch: { name: string; title: string; department: string; remark: string; email: string },
+    patch: {
+      name: string;
+      title: string;
+      department: string;
+      remark: string;
+      email: string;
+      /** A corrected staff number. The caller checks nobody else has it. */
+      staffNo?: string;
+    },
   ): Promise<boolean>;
   /** Marks people as secretariat, or not. Returns how many changed. */
   setSecretariat(ids: string[], value: boolean): Promise<number>;
