@@ -181,6 +181,11 @@ export function formatLongDate(isoDate: string, timezone: string): string {
   });
 }
 
+/** "2026-12-14" to "Monday 14 December": the full words, no year. */
+export function formatDayMonth(isoDate: string, timezone: string): string {
+  return formatDateParts(isoDate, timezone, { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
 /** "2026-12-14" to "Mon 14 Dec". Used where space is tight. */
 export function formatShortDate(isoDate: string, timezone: string): string {
   return formatDateParts(isoDate, timezone, {
