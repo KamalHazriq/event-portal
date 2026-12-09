@@ -5,7 +5,6 @@ import { NameGate } from '@/modules/identity/components/NameGate';
 import { NetworkArt } from '@/components/NetworkArt';
 import { RULED_CONTAINER, RuledFooter, RuledHeader } from '@/components/ruled/RuledChrome';
 import { AnnouncementBanner } from '@/modules/announce/components/AnnouncementBanner';
-import { LuckyWinBanner } from '@/modules/lucky-draw/components/LuckyWinBanner';
 import { getEventConfig } from '@/lib/config';
 import { markFor } from '@/lib/theme';
 import { readPortalTheme } from '@/lib/theme-server';
@@ -38,7 +37,6 @@ export default async function PortalLayout({ children }: { children: React.React
         <div className="portal-banners mb-14 w-full !max-w-none empty:hidden lg:mb-[4.5rem]">
           <EventEndedBanner />
           <AnnouncementBanner />
-          <LuckyWinBanner />
         </div>
         {children}
       </main>

@@ -81,9 +81,10 @@ export default async function QrAssetsPage() {
         <section className={cardClass()}>
           <h2 className="font-bold text-ink">Table tents</h2>
           <p className="mt-1 text-sm text-ink-soft">
-            {tentCount} tents below, one per A4 page. Fold each page across the middle, on the
-            dashed line: the top half is printed upside down, so the tent stands up and reads the
-            same from both sides of the table. Leave the print margins on Default.
+            {tentCount} tents below, one per A4 page, in four equal strips. Fold on the three dashed
+            lines into a triangle: the two middle strips are the faces (the upper one is printed
+            upside down), and the two end strips overlap underneath as the base, so it stands firm
+            and reads the same from both sides of the table. Leave the print margins on Default.
           </p>
           <p className="mt-3 rounded-lg border border-line bg-muted p-3 text-sm text-ink">
             Press <span className="font-mono font-bold">Ctrl</span> and{' '}
@@ -96,7 +97,10 @@ export default async function QrAssetsPage() {
       <div className="tent-sheet" tabIndex={0} role="region" aria-label="Table tents (scrolls)">
         {Array.from({ length: tentCount }, (_, index) => (
           <div key={index} className="tent">
-            {/* The same face twice; the top one upside down, for the fold. */}
+            {/* A base strip, the same face twice (the upper one upside down), a base strip. */}
+            <div className="tent-flap" aria-hidden="true">
+              <span>Base: overlaps the other end</span>
+            </div>
             {(['tent-face tent-face-flipped', 'tent-face'] as const).map((faceClass) => (
               <div key={faceClass} className={faceClass}>
                 <div>
@@ -116,6 +120,9 @@ export default async function QrAssetsPage() {
                 />
               </div>
             ))}
+            <div className="tent-flap" aria-hidden="true">
+              <span>Base: goes under the other end</span>
+            </div>
           </div>
         ))}
       </div>

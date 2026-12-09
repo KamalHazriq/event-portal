@@ -19,6 +19,7 @@
  * The general Q&A lives on the venue info page.
  */
 import { cookies } from 'next/headers';
+import { Suspense } from 'react';
 import Link from 'next/link';
 
 import { Icon, type IconName } from '@/components/icons';
@@ -50,6 +51,7 @@ import { HomePhotos } from './HomePhotos';
 import { SetupBar } from './SetupBar';
 import { ShowMore } from './ShowMore';
 import { TypeBadge } from '@/modules/schedule/components/TypeBadge';
+import { WeatherCard } from '@/modules/weather/WeatherCard';
 
 import { readWhoIsHere } from './who-server';
 
@@ -513,6 +515,9 @@ export async function RuledHome({
       ))}
       {eventFeedbackOpen ? <FeedbackPrompt href={eventFeedbackHref} /> : null}
       {config.info ? <VenueCard photo={config.info.photos[0]?.src} /> : null}
+      <Suspense fallback={null}>
+        <WeatherCard config={config} now={now} />
+      </Suspense>
 
       {/* 4. Get the app and alerts: open before the event, when people set up; folded after. */}
       <SetupBar>

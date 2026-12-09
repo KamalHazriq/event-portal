@@ -377,6 +377,16 @@ export const EventConfigSchema = z
     surprise: SurpriseSchema.optional(),
     info: InfoSchema.optional(),
     /**
+     * The Home weather card: a MET Malaysia location id from data.gov.my
+     * (Rc016 is Genting Highlands) and the name to show. Left out, no card.
+     */
+    weather: z
+      .object({
+        metLocationId: z.string().regex(/^[A-Za-z]{2}\d{3}$/),
+        place: z.string().min(1).max(80),
+      })
+      .optional(),
+    /**
      * Department short names, such as CORES. Shown on screens and phones;
      * name tags and reports carry both. See src/lib/departments.ts.
      */

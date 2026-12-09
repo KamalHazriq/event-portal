@@ -12,9 +12,9 @@
 .tent-logo {
   display: block;
   width: 100%;
-  max-width: 90mm;
+  max-width: 70mm;
   height: auto;
-  margin-bottom: 4mm;
+  margin-bottom: 3mm;
 }
 
 .tag-sheet {
@@ -180,9 +180,9 @@
 }
 
 /*
- * Table tents: one per A4 page, folded across the middle. The same face is
- * printed on both halves, the top one upside down, so the folded tent reads
- * the same from both sides of the table. Sized to fit inside the default
+ * Table tents: one per A4 page in four strips, folded into a triangle. The
+ * same face is printed on both middle strips, the upper one upside down, so
+ * the tent reads the same from both sides of the table. Sized to fit inside the default
  * 8 mm print margins (194 x 281 mm).
  */
 .tent-sheet {
@@ -208,18 +208,29 @@
   break-after: auto;
 }
 
+/* Four equal strips: base, face, face, base. Folded on the three dashed lines
+   they make a triangle, with the two base strips overlapping on the table. */
+.tent-flap,
 .tent-face {
   flex: 1 1 0;
   box-sizing: border-box;
-  padding: 10mm 12mm;
+}
+.tent-flap {
+  display: grid;
+  place-items: center;
+  color: #9aa7b8;
+  font-size: 3.5mm;
+}
+.tent-face {
+  padding: 6mm 12mm;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10mm;
 }
 
-/* The fold line. */
-.tent-face + .tent-face {
+/* The fold lines. */
+.tent > * + * {
   border-top: 0.2mm dashed #9aa7b8;
 }
 
@@ -229,8 +240,8 @@
 
 .tent-qr {
   flex: 0 0 auto;
-  width: 70mm;
-  height: 70mm;
+  width: 56mm;
+  height: 56mm;
 }
 
 .tent-title {
@@ -299,7 +310,7 @@
 /*
  * On a screen narrower than the paper, the printable sheets still have to be
  * exact sizes for printing. So on screen only: tags drop to one column, and
- * the A5 tents scroll sideways inside their own box instead of the page.
+ * the A4 tents scroll sideways inside their own box instead of the page.
  */
 @media screen and (max-width: 47.5rem) {
   .tag-sheet {
