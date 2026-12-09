@@ -28,7 +28,7 @@ import { InstallApp } from '@/components/InstallApp';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { getData } from '@/data';
 import type { EventConfig } from '@/lib/event-schema';
-import { formatClock, formatShortDate, type EventNow } from '@/lib/time';
+import { formatClock, formatDateRange, type EventNow } from '@/lib/time';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { openPoll, readBackupMode } from '@/modules/backup/server';
 import {
@@ -48,6 +48,7 @@ import { FeedbackPrompt } from './FeedbackPrompt';
 
 import { HomePhotos } from './HomePhotos';
 import { SetupBar } from './SetupBar';
+import { ShowMore } from './ShowMore';
 
 import { readWhoIsHere } from './who-server';
 
@@ -114,7 +115,7 @@ export async function RuledHome({
       .catch(() => null),
   ]);
 
-  const dates = `${formatShortDate(event.startDate, tz)} to ${formatShortDate(event.endDate, tz)}`;
+  const dates = formatDateRange(event.startDate, event.endDate, tz);
   // The secretariat's own list when saved, else the built-in one.
   const fact = savedFacts
     ? factFrom(savedFacts, now.date, now.minutes)
@@ -247,14 +248,9 @@ export async function RuledHome({
                 ))}
               </ul>
               {who.departments.length > TOP_DEPARTMENTS ? (
-                <details className="group/more mt-2">
-                  <summary className="cursor-pointer list-none pb-1 pt-1.5 text-sm font-semibold text-primary">
-                    <span className="group-open/more:hidden">
-                      Show all {who.departments.length} departments
-                    </span>
-                    <span className="hidden group-open/more:inline">Show fewer</span>
-                  </summary>
-                  <ul className={DEPT_GRID}>
+                // The rest open above the button, so "Show fewer" sits under the list.
+                <ShowMore label={`Show all ${who.departments.length} departments`}>
+                  <ul className={`mt-1.5 ${DEPT_GRID}`}>
                     {who.departments.slice(TOP_DEPARTMENTS).map((d) => (
                       <DepartmentRow
                         key={d.name}
@@ -263,7 +259,7 @@ export async function RuledHome({
                       />
                     ))}
                   </ul>
-                </details>
+                </ShowMore>
               ) : null}
             </div>
           </div>
@@ -778,7 +774,8 @@ function DepartmentRow({
 }) {
   return (
     <li className="min-w-0 has-[details[open]]:col-span-full">
-      <details className="group/dept">
+      {/* One department open at a time: the browser closes the others in the group. */}
+      <details name="who-dept" className="group/dept">
         <summary className="block cursor-pointer list-none group-open/dept:w-[calc(25%-0.6rem)]">
           <span className="flex items-baseline justify-between gap-1 text-xs">
             <span className="truncate text-ink-soft">{d.name}</span>

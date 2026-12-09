@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   compareMoments,
   formatClock,
+  formatDateRange,
   formatLongDate,
   formatTimeRange,
   fromMinutes,
@@ -156,5 +157,18 @@ describe('localDateTimeToInstant', () => {
 
   it('returns null for a value it cannot read', () => {
     expect(localDateTimeToInstant('not a time', KL)).toBeNull();
+  });
+});
+
+describe('formatDateRange', () => {
+  const tz = 'Asia/Kuala_Lumpur';
+  it('shows days in one month once, with the year', () => {
+    expect(formatDateRange('2026-12-14', '2026-12-16', tz)).toBe('14–16 December 2026');
+  });
+  it('names both months across a month end', () => {
+    expect(formatDateRange('2026-11-30', '2026-12-02', tz)).toBe('30 November – 2 December 2026');
+  });
+  it('shows one date for a one-day event', () => {
+    expect(formatDateRange('2026-12-14', '2026-12-14', tz)).toBe('14 December 2026');
   });
 });

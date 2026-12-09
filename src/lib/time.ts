@@ -181,9 +181,23 @@ export function formatLongDate(isoDate: string, timezone: string): string {
   });
 }
 
-/** "2026-12-14" to "Monday 14 December": the full words, no year. */
-export function formatDayMonth(isoDate: string, timezone: string): string {
-  return formatDateParts(isoDate, timezone, { weekday: 'long', day: 'numeric', month: 'long' });
+/**
+ * The event's dates, short: "14–16 December 2026", or "30 November – 2 December 2026"
+ * across a month, or a single day when they are the same.
+ */
+export function formatDateRange(start: string, end: string, timezone: string): string {
+  const full = (d: string) =>
+    formatDateParts(d, timezone, { day: 'numeric', month: 'long', year: 'numeric' });
+  if (start === end) return full(start);
+  const [sy, sm] = start.split('-');
+  const [ey, em] = end.split('-');
+  const day = (d: string) => formatDateParts(d, timezone, { day: 'numeric' });
+  if (sy === ey && sm === em) return `${day(start)}–${full(end)}`;
+  if (sy === ey) {
+    const dayMonth = formatDateParts(start, timezone, { day: 'numeric', month: 'long' });
+    return `${dayMonth} – ${full(end)}`;
+  }
+  return `${full(start)} – ${full(end)}`;
 }
 
 /** "2026-12-14" to "Mon 14 Dec". Used where space is tight. */
