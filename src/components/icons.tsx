@@ -61,6 +61,10 @@ const PATHS = {
   rocket:
     'M12 2c3 2 5 6 4 11l-2 3h-4l-2-3c-1-5 1-9 4-11zM12 9h.01M8 13l-3 3v3l3-2M16 13l3 3v3l-3-2',
   health: 'M3 12h4l2-4 3 8 2-4h7',
+  cloud: 'M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z',
+  rain: 'M7 15a4 4 0 0 1-.6-8A6 6 0 0 1 18 6a4.5 4.5 0 0 1-.5 9zM8 18l-1 3M12 18l-1 3M16 18l-1 3',
+  storm: 'M7 15a4 4 0 0 1-.6-8A6 6 0 0 1 18 6a4.5 4.5 0 0 1-.5 9zM13 13l-3 4.5h4L11 22',
+  haze: 'M4 8h16M2 12h20M4 16h16M7 20h10',
 } as const;
 
 export type IconName = keyof typeof PATHS;
