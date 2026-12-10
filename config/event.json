@@ -716,7 +716,7 @@
   },
   "info": {
     "_readme": "Venue info, at /info. Four sections: getting started (the dress code pictures show at its top, from each day's subtitle and /branding/dress/<day id>.webp), getting around, health and safety, contact us. Write 'to confirm' in a line not settled yet: it stays hidden until filled in. A line with a phone number gets Call and WhatsApp buttons; a place in getting around gets a Google Maps button; a link gets an Open button. The secretariat numbers here are meant for every participant to see. 'photos': pictures of the venue in /venue/, in a row at the top. An item's 'image' (also /venue/...) shows in its tile, tap to enlarge. 'dressWomen': true when /branding/dress/<day id>-women.webp is there for each day. 'version': raise it when this page is rewritten, so an older copy saved in Admin gives way to this one.",
-    "version": 7,
+    "version": 8,
     "title": "Venue Info",
     "sections": [
       {
@@ -935,16 +935,16 @@
         "heading": "Contact Us",
         "items": [
           {
-            "label": "Support",
-            "text": "Kamal · 014-216 6649"
-          },
-          {
             "label": "Programme",
             "text": "Alia · 018-987 0418"
           },
           {
             "label": "Accommodation",
             "text": "Nurel · 019-222 2468"
+          },
+          {
+            "label": "Support",
+            "text": "Kamal · 014-216 6649"
           },
           {
             "label": "Hotel front desk",

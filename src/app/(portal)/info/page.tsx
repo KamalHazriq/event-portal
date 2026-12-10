@@ -156,9 +156,23 @@ export default function InfoPage() {
                   {section.heading}
                 </h2>
                 {section.id === 'getting-started' ? dressBlock : null}
-                <ul className="mb-6 grid gap-3 last:mb-0 sm:grid-cols-2 lg:grid-cols-3">
+                <ul
+                  className={`mb-6 grid last:mb-0 ${section.id === 'contact' ? 'gap-2 sm:grid-cols-2' : 'gap-3 sm:grid-cols-2 lg:grid-cols-3'}`}
+                >
                   {section.items.map((item) => {
                     const actions = infoActions(item.label, item.text);
+                    // Contacts: one slim row each, with round Call and WhatsApp buttons.
+                    if (section.id === 'contact')
+                      return (
+                        <ContactRow
+                          key={item.label}
+                          label={item.label}
+                          text={item.text}
+                          icon={iconFor(item.label, actions, look.icon)}
+                          tone={look.tone}
+                          actions={actions}
+                        />
+                      );
                     return (
                       <li
                         key={item.label}
@@ -230,5 +244,55 @@ export default function InfoPage() {
         })}
       />
     </div>
+  );
+}
+
+/** One contact on one slim line: who, their number, and round buttons. */
+function ContactRow({
+  label,
+  text,
+  icon,
+  tone,
+  actions,
+}: {
+  label: string;
+  text: string;
+  icon: IconName;
+  tone: string;
+  actions: InfoAction[];
+}) {
+  const [who, number] = text.includes(' · ') ? text.split(' · ', 2) : ['', text];
+  return (
+    <li
+      className={`info-tile tone-${tone} flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5`}
+    >
+      <span
+        aria-hidden="true"
+        className={`badge-${tone} grid size-9 shrink-0 place-items-center rounded-full`}
+      >
+        <Icon name={icon} className="size-[1.125rem]" />
+      </span>
+      <span className="min-w-0 grow leading-tight">
+        <span className="block text-xs font-semibold text-ink-soft">{label}</span>
+        <span className="block truncate text-[0.9375rem] font-semibold text-ink">
+          {who ? `${who} · ` : ''}
+          <span className="tabular-nums">{number}</span>
+        </span>
+      </span>
+      {actions.map((a) => (
+        <a
+          key={a.kind}
+          href={a.href}
+          aria-label={`${ACTION_LOOK[a.kind].label} ${who || label}`}
+          title={ACTION_LOOK[a.kind].label}
+          {...(a.kind === 'call' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+          className={`pressable grid size-10 shrink-0 place-items-center rounded-full no-underline ${
+            a.kind === 'whatsapp' ? 'bg-[#25D366] text-[#073b1f]' : 'bg-primary text-on-primary'
+          }`}
+        >
+          <Icon name={ACTION_LOOK[a.kind].icon} className="size-5" />
+        </a>
+      ))}
+    </li>
   );
 }
