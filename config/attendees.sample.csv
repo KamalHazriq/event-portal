@@ -1,18 +1,18 @@
 no,staff_no,name,title,department,remark
-1,D10001,Mei Ling Nathan,Head,DAX,Vegetarian meal
+1,D10001,Mei Ling Nathan,Head,DDAI,Vegetarian meal
 2,D10002,Lailatul Zainal,Lead,ECS,
 3,D10003,Hafiz Mahmud,Lead,CS,Halal meal
 4,D10004,Bella Rahman,Head,CSM,Wheelchair access
 5,D10005,Shanti Fernandez,Lead,EOTF,
 6,D10006,Suhaimi Jalil,Lead,GRC,Halal meal
-7,D10007,Hafiz Tai,Technical Expert,DAX,
+7,D10007,Hafiz Tai,Technical Expert,DDAI,
 8,D10008,Kamala Mansor,Head,GRC,
 9,D10009,Bella Ibrahim,Lead,EOTF,Joining Day 2 only
 10,D10010,Faizal Veerasamy,Lead,Cores,Halal meal
 11,D10011,Zarina Osman,Lead,CSM,
-12,D10012,Ramesh Abdullah,Technical Expert,DAX,Joining Day 2 only
+12,D10012,Ramesh Abdullah,Technical Expert,DDAI,Joining Day 2 only
 13,D10013,Lailatul Veerasamy,Lead,CS,Wheelchair access
-14,D10014,Wan Ghani,Lead,DAX,Vegetarian meal
+14,D10014,Wan Ghani,Lead,DDAI,Vegetarian meal
 15,D10015,Arif Yahya,Lead,Cores,Halal meal
 16,D10016,Imran Lai,Lead,CSM,Wheelchair access
 17,D10017,Imran Ng,Head,EOTF,
@@ -34,7 +34,7 @@ no,staff_no,name,title,department,remark
 33,D10033,Rahim Osman,Team Lead,SPTx,Vegetarian meal
 34,D10034,Vijay Nathan,Lead,CDOS,Joining Day 2 only
 35,D10035,Ramesh Chandran,Head,TNS,Wheelchair access
-36,D10036,Tan Ibrahim,Team Lead,DAX,Halal meal
+36,D10036,Tan Ibrahim,Team Lead,DDAI,Halal meal
 37,D10037,Gopal Nathan,Lead,GRC,Joining Day 2 only
 38,D10038,Shanti Sulaiman,Technical Expert,GRC,
 39,D10039,Noraini Kamaruddin,Lead,CSM,Vegetarian meal
@@ -65,7 +65,7 @@ no,staff_no,name,title,department,remark
 64,D10064,Kamala Samad,Team Lead,TNS,Wheelchair access
 65,D10065,Aisyah Lai,Lead,CDOS,
 66,D10066,Khairul Raju,Head,TNS,Vegetarian meal
-67,D10067,Pavithra Tai,Lead,DAX,
+67,D10067,Pavithra Tai,Lead,DDAI,
 68,D10068,Rina Hashim,SGM,TNS,Halal meal
 69,D10069,Ida Mahmud,Lead,EOTF,Joining Day 2 only
 70,D10070,Siti Hashim,SGM,SPTx,
@@ -76,7 +76,7 @@ no,staff_no,name,title,department,remark
 75,D10075,Maria Shariff,Lead,ERP,Joining Day 2 only
 76,D10076,Gopal Fernandez,Lead,TA,
 77,D10077,Aisyah Raju,Lead,TA,
-78,D10078,Wan Rahman,Senior Manager,DAX,Wheelchair access
+78,D10078,Wan Rahman,Senior Manager,DDAI,Wheelchair access
 79,S90001,Kamala Mahmud,Registration Desk,SPTx,Secretariat
 80,S90002,Daniel Zainal,Secretariat,SPTx,Secretariat
 81,S90003,Rina Samad,Secretariat,SPTx,Secretariat

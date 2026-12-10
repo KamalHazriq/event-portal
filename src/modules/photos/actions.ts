@@ -7,7 +7,12 @@ import { requireAdminApi } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { plainText } from '@/lib/text';
 import { SCREEN_KEYS } from '@/modules/big-screen/logic';
-import { PHOTO_KEYS, PHOTO_LAYOUT_INFO, resolvePhotoLayout } from '@/modules/photos/logic';
+import {
+  PHOTO_KEYS,
+  PHOTO_LAYOUT_INFO,
+  resolvePhotoDay,
+  resolvePhotoLayout,
+} from '@/modules/photos/logic';
 import { forgetImages } from './image-cache';
 import { recordActivity } from '@/modules/admins/record';
 
@@ -92,7 +97,10 @@ export async function setPhotoLayout(formData: FormData): Promise<void> {
 /** Which day's photos the big screen shows: one day, or all of them. */
 export async function setPhotoDay(formData: FormData): Promise<void> {
   const operator = await assertAdmin();
-  const day = String(formData.get('day') ?? 'all').slice(0, 40) || 'all';
+  const day = resolvePhotoDay(
+    String(formData.get('day') ?? 'all').slice(0, 40),
+    getEventConfig().days,
+  );
   await getData().settings.set(PHOTO_KEYS.day, day);
   await recordActivity(`Set the photo wall to ${day === 'all' ? 'all days' : day}`, operator);
   revalidatePath('/admin/big-screen');

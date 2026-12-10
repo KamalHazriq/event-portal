@@ -121,7 +121,7 @@ const DEPARTMENT_COUNTS: [string, number][] = [
   ['TNS', 13],
   ['CSM', 9],
   ['CS', 8],
-  ['DAX', 7],
+  ['DDAI', 7],
   ['EOTF', 7],
   ['CDOS', 5],
   ['TA', 5],

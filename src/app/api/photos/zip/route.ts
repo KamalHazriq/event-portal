@@ -1,25 +1,41 @@
 /**
  * Every approved photo as one zip, for after the event. Admin only.
+ * `?day=day-0|day-1|...` keeps one day (Day 0 is before the event); anything
+ * else gives every day.
  */
 import { getData } from '@/data';
 import { requireAdminApi } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { writeZip } from '@/lib/xlsx/zip';
-import { zipName } from '@/modules/photos/logic';
+import { photoDayOf, resolvePhotoDay, zipName } from '@/modules/photos/logic';
+import { wallClockInZone } from '@/lib/time';
 import { localDateTime } from '@/modules/reports/logic';
 import { recordActivity } from '@/modules/admins/record';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   const auth = await requireAdminApi();
   if (!auth.ok) return auth.response;
 
-  await recordActivity('Downloaded the approved photos', auth.session.operator);
   const config = getEventConfig();
+  const day = resolvePhotoDay(new URL(request.url).searchParams.get('day'), config.days);
+  await recordActivity(
+    `Downloaded the approved photos (${day === 'all' ? 'all days' : day})`,
+    auth.session.operator,
+  );
   const data = getData();
   // Oldest first, so the numbering follows the event.
-  const approved = (await data.photos.list('approved')).reverse();
+  const approved = (await data.photos.list('approved'))
+    .reverse()
+    .filter(
+      (p) =>
+        day === 'all' ||
+        photoDayOf(
+          wallClockInZone(config.event.timezone, new Date(p.createdAt)).date,
+          config.days,
+        ) === day,
+    );
 
   const entries = [];
   const captions = ['file,caption,sent'];
@@ -37,10 +53,11 @@ export async function GET(): Promise<Response> {
   entries.push({ name: 'captions.csv', data: Buffer.from(captions.join('\n'), 'utf8') });
 
   const slug = config.event.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'event';
+  const suffix = day === 'all' ? '' : `-${day}`;
   return new Response(new Uint8Array(writeZip(entries)), {
     headers: {
       'Content-Type': 'application/zip',
-      'Content-Disposition': `attachment; filename="${slug}-photos.zip"`,
+      'Content-Disposition': `attachment; filename="${slug}-photos${suffix}.zip"`,
       'Cache-Control': 'no-store',
     },
   });
