@@ -56,6 +56,10 @@
 [data-style='ruled'] h1 {
   letter-spacing: -0.02em;
 }
+/* The event name on Home stands out in bold. */
+[data-style='ruled'] #hero-title {
+  font-weight: 700;
+}
 [data-style='ruled'] main h1::after {
   display: none;
 }

@@ -26,6 +26,10 @@ export function InfoTabs({ tabs }: { tabs: InfoTab[] }) {
 
   const choose = (id: string) => {
     setActive(id);
+    // Slide the row so the chosen tab, and the ones beside it, are in view.
+    document
+      .getElementById(`tab-${id}`)
+      ?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     // Keep the address in step, without a jump, so the tab can be shared.
     window.history.replaceState(null, '', `#info-${id}`);
   };
@@ -44,7 +48,7 @@ export function InfoTabs({ tabs }: { tabs: InfoTab[] }) {
       <div
         role="tablist"
         aria-label="Venue Info"
-        className="sticky top-0 z-30 -mx-6 flex gap-2 overflow-x-auto bg-canvas/90 py-2 pl-6 pr-20 backdrop-blur [scrollbar-width:none] lg:top-[var(--float-header-h)] lg:pr-6"
+        className="sticky top-0 z-30 -mx-6 flex gap-2 overflow-x-auto bg-canvas/90 py-2 pl-6 pr-20 backdrop-blur [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-6 lg:top-[var(--float-header-h)]"
       >
         {tabs.map((t, i) => {
           const on = t.id === active;
@@ -59,7 +63,7 @@ export function InfoTabs({ tabs }: { tabs: InfoTab[] }) {
               tabIndex={on ? 0 : -1}
               onClick={() => choose(t.id)}
               onKeyDown={(e) => onKey(e, i)}
-              className={`pressable inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-sm font-semibold ${
+              className={`pressable inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-4 text-sm font-semibold ${
                 on ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-ink'
               }`}
             >
