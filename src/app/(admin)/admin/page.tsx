@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { testModeOn } from '@/modules/test-mode/server';
-import { ADMIN_GROUPS, hiddenAdminPages } from '@/components/admin-pages';
+import { hiddenAdminPages } from '@/components/admin-pages';
 import { AutoRefresh } from '@/components/AutoRefresh';
 import { Icon, type IconName } from '@/components/icons';
 import { formatBytes } from '@/modules/uploads/logic';
@@ -16,7 +16,7 @@ import { readStyle } from '@/modules/look/server';
 import { departmentsWithoutShortName } from '@/lib/departments';
 import { isPlaceholderUrl, looksUnconfirmed } from '@/lib/placeholder';
 import { formatClock, formatShortDate, resolveEventNow } from '@/lib/time';
-import { questionsChannel, readBackupMode } from '@/modules/backup/server';
+import { readBackupMode } from '@/modules/backup/server';
 import { arrivalRate, resolveCheckInDay } from '@/modules/check-in/logic';
 import { buildAgenda, findNowAndNext } from '@/modules/schedule/logic';
 import { loadInsightsInput } from '@/modules/insights/load';
@@ -143,18 +143,12 @@ export default async function AdminHomePage() {
 
   // What is still a placeholder, so the secretariat sees what is left before
   // the event. Disappears once everything is filled in.
-  const slido = config.integrations.slido;
   const unpublished = config.resources.filter((r) => isPlaceholderUrl(r.url));
   const unconfirmed = config.speakers.filter((s) =>
     looksUnconfirmed(`${s.name} ${s.title ?? ''} ${s.bio ?? ''}`),
   );
   const todo: string[] = [
     ...(people === 0 ? ['Upload the participant list (Attendees page).'] : []),
-    ...(slido?.enabled && slido.eventUrl && isPlaceholderUrl(slido.eventUrl)
-      ? [
-          'The Slido link and code. Session pages say "the link appears here on the day" until then.',
-        ]
-      : []),
     ...(unpublished.length > 0
       ? [
           `${unpublished.length} resource link${unpublished.length === 1 ? '' : 's'} (${unpublished
@@ -199,9 +193,9 @@ export default async function AdminHomePage() {
       .then((u) => u.length)
       .catch(() => 0),
   ]);
-  // Neon's free plan keeps about 0.5 GB.
+  // Neon's free plan keeps 1 GB per project; writes stop above it.
   const dbPercent =
-    dbBytes === null ? 0 : Math.min(100, Math.round((dbBytes / (512 * 1024 * 1024)) * 100));
+    dbBytes === null ? 0 : Math.min(100, Math.round((dbBytes / (1024 * 1024 * 1024)) * 100));
   const rate = headcount ? arrivalRate(headcount.arrived, headcount.expected) : null;
   const answers = summaries.reduce((sum, s) => sum + s.responses, 0);
   const rated = summaries.filter((s) => s.averageRating !== null);
@@ -245,41 +239,26 @@ export default async function AdminHomePage() {
           },
         ]
       : []),
-    backupOn
-      ? {
-          label: 'Questions waiting',
-          value: String(waitingQuestions),
-          note:
-            questionsChannel() === 'portal'
-              ? waitingQuestions > 0
-                ? 'Approve them on Q&A'
-                : 'All caught up'
-              : 'Backup Q&A is on',
-          href: '/admin/qa',
-          icon: 'message',
-          alert: waitingQuestions > 0,
-        }
-      : {
-          label: 'Q&A and polls',
-          value: 'Slido',
-          note: 'The portal backup is ready if needed',
-          href: '/admin/qa',
-          icon: 'message',
-        },
+    // Only while the portal's own Q&A stands in for Slido.
+    ...(backupOn
+      ? [
+          {
+            label: 'Questions waiting',
+            value: String(waitingQuestions),
+            note: waitingQuestions > 0 ? 'Approve them on Q&A' : 'All caught up',
+            href: '/admin/qa',
+            icon: 'message' as const,
+            alert: waitingQuestions > 0,
+          },
+        ]
+      : []),
   ];
 
+  // The pages used most during the event, as big gold tiles, with what waits on each.
   const quick: { href: string; label: string; icon: IconName; badge?: string }[] = [
     { href: '/admin/desk', label: 'Check in', icon: 'scan' },
-    { href: '/admin/polls', label: 'Polls', icon: 'poll' },
-    {
-      href: '/admin/qa',
-      label: 'Q&A',
-      icon: 'message',
-      badge:
-        waitingQuestions > 0
-          ? `${waitingQuestions} ${waitingQuestions === 1 ? 'question' : 'questions'} waiting`
-          : undefined,
-    },
+    { href: '/admin/headcount', label: 'Headcount', icon: 'users' },
+    { href: '/admin/big-screen', label: 'Stage control', icon: 'monitor' },
     {
       href: '/admin/photos',
       label: 'Photos',
@@ -289,9 +268,11 @@ export default async function AdminHomePage() {
           ? `${waitingPhotos.length} ${waitingPhotos.length === 1 ? 'photo' : 'photos'} to approve`
           : undefined,
     },
-    { href: '/admin/big-screen', label: 'Big screen', icon: 'monitor' },
+    { href: '/admin/comments', label: 'Comments', icon: 'message' },
+    { href: '/admin/announce', label: 'Announce', icon: 'megaphone' },
+    { href: '/admin/lucky-draw', label: 'Lucky draw', icon: 'gift' },
+    { href: '/admin/name-picker', label: 'Name picker', icon: 'sparkle' },
   ];
-  const badgeFor = (href: string) => quick.find((t) => t.href === href)?.badge;
   const onNow = live.live[0];
   const clock = `${String(Math.floor(now.minutes / 60)).padStart(2, '0')}:${String(now.minutes % 60).padStart(2, '0')}`;
 
@@ -341,11 +322,8 @@ export default async function AdminHomePage() {
         </Link>
       </section>
 
-      {/* The five things used most, as big tiles, with what is waiting on each. */}
-      <nav
-        aria-label="Quick tiles"
-        className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
-      >
+      {/* The pages used most during the event. Everything else is in the menu. */}
+      <nav aria-label="Quick tiles" className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
         {quick
           .filter((t) => !hidden.includes(t.href))
           .map((t) => (
@@ -372,16 +350,6 @@ export default async function AdminHomePage() {
         <InstallApp laptopSteps />
         <AlertsOptIn team />
       </div>
-
-      <Link
-        href="/admin/test-plan"
-        className="card-hover pressable flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-4 py-3 no-underline hover:border-primary"
-      >
-        <span className="font-bold text-ink">Before the event: the test plan</span>
-        <span className="text-sm text-ink-soft">
-          Every step to check, as an attendee and as the secretariat
-        </span>
-      </Link>
 
       <section
         aria-label="At a glance"
@@ -435,80 +403,11 @@ export default async function AdminHomePage() {
           </ul>
           <p className="mt-2 text-sm text-ink-soft">
             Fill these in yourself: speakers and the agenda are on the{' '}
-            <Link href="/admin/agenda">Agenda page</Link>; the info page, resource links and Slido
-            are on the <Link href="/admin/event-info">Event info page</Link>.
+            <Link href="/admin/agenda">Agenda page</Link>; the info page and resource links are on
+            the <Link href="/admin/event-info">Event info page</Link>.
           </p>
         </section>
       ) : null}
-
-      {ADMIN_GROUPS.filter((group) => !group.folded).map((group) => (
-        <section key={group.name} aria-labelledby={`g-${group.name}`}>
-          <h2
-            id={`g-${group.name}`}
-            className={capsLabelClass('mb-3 text-ink-soft tracking-label-wide')}
-          >
-            {group.name}
-          </h2>
-          <ul className="stagger grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-3 2xl:grid-cols-4">
-            {group.pages
-              .filter((page) => !hidden.includes(page.href))
-              .map((page) => (
-                <li key={page.href}>
-                  <Link
-                    href={page.href}
-                    className="pressable card-hover group flex h-full items-center gap-2.5 rounded-xl border border-line bg-surface p-3 no-underline sm:gap-4 sm:p-4"
-                  >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#E2A93B]/15 text-[#E2A93B] transition-colors group-hover:bg-[#E2A93B] group-hover:text-[#0B1F45] sm:size-11 sm:rounded-xl">
-                      <Icon name={page.icon} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-1.5 text-sm font-bold leading-tight text-ink sm:text-base">
-                        {page.title}
-                        <Icon
-                          name="arrow"
-                          className="size-4 -translate-x-1 text-primary opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100"
-                        />
-                      </span>
-                      {badgeFor(page.href) ? (
-                        <span className="mt-1 inline-block rounded-full bg-warning px-2 py-0.5 text-xs font-bold text-canvas">
-                          {badgeFor(page.href)}
-                        </span>
-                      ) : null}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-          </ul>
-        </section>
-      ))}
-
-      {ADMIN_GROUPS.filter((group) => group.folded).map((group) => (
-        <section key={group.name} id="more" aria-labelledby="more-heading" className="scroll-mt-24">
-          <h2
-            id="more-heading"
-            className={capsLabelClass('mb-3 text-ink-soft tracking-label-wide')}
-          >
-            More tools
-          </h2>
-          <ul className="grid grid-cols-2 gap-2 xl:grid-cols-3">
-            {group.pages
-              .filter((page) => !hidden.includes(page.href))
-              .map((page) => (
-                <li key={page.href}>
-                  <Link
-                    href={page.href}
-                    className="card-hover pressable flex items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2.5 no-underline hover:border-primary"
-                  >
-                    <Icon name={page.icon} className="size-4 shrink-0 text-primary" />
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-ink">{page.title}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-          </ul>
-        </section>
-      ))}
 
       <section className="grid gap-3 md:grid-cols-2">
         <section aria-labelledby="look" className={cardClass('p-4')}>
@@ -553,7 +452,7 @@ export default async function AdminHomePage() {
             <>
               <p className="mt-1 text-ink">
                 <strong>{formatBytes(dbBytes)}</strong>
-                <span className="text-ink-soft"> used of about 500 MB</span>
+                <span className="text-ink-soft"> used of 1 GB</span>
               </p>
               <span className="mt-2 block h-2 w-full overflow-hidden rounded-full bg-muted">
                 <span

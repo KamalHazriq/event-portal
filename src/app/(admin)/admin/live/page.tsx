@@ -98,7 +98,6 @@ export default async function LiveControlPage() {
   // Held, and the printed time of the next session has come: ask to move on.
   const nextDue = !!pin && !!next && realNow.minutes >= next.startMinutes;
   const minutesUntilNext = next ? next.startMinutes - realNow.minutes : null;
-  const slido = current?.slidoLink ?? null;
   const doneIds = new Set(
     choices.today
       .filter((s) =>
@@ -264,7 +263,7 @@ export default async function LiveControlPage() {
         </section>
       ) : null}
 
-      {/* ------------------------------------------- room and Slido */}
+      {/* ------------------------------------------------ the room */}
       <div className="grid gap-4 sm:grid-cols-2">
         {rate && day ? (
           <Link
@@ -285,24 +284,6 @@ export default async function LiveControlPage() {
               />
             </span>
           </Link>
-        ) : null}
-        {slido?.eventUrl ? (
-          <div className={cardClass()}>
-            <p className="text-sm font-bold uppercase tracking-wide text-ink-soft">Slido</p>
-            <div className="mt-2 flex flex-wrap items-center gap-3">
-              <a
-                href={slido.eventUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonClass('primary', 'md')}
-              >
-                {slido.label}
-              </a>
-              {slido.eventCode ? (
-                <span className="font-mono font-bold text-ink">{slido.eventCode}</span>
-              ) : null}
-            </div>
-          </div>
         ) : null}
       </div>
     </div>
