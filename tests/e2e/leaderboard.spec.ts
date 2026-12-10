@@ -12,17 +12,12 @@ test('a phone joins with its staff number, and sees its points', async ({ page }
   await expect(page.getByRole('heading', { name: 'Leaderboard', level: 1 })).toBeVisible();
   await page.getByRole('link', { name: 'Join the leaderboard' }).click();
 
-  // The other way in: the staff number alone.
-  await page.getByText('Or sign in with your staff number').click();
-
+  // The way in: the staff number alone.
   // A staff number that is not on the list does not get in.
-  await page.getByLabel('Staff number').fill('D99999');
+  await page.getByLabel('Your staff number').fill('D99999');
   await page.getByRole('button', { name: 'Join' }).click();
   await expect(page.getByText(/is not on the list/)).toBeVisible();
-  // The page reloads with the staff number form closed again.
-  await page.getByText('Or sign in with your staff number').click();
-
-  await page.getByLabel('Staff number').fill('D10002');
+  await page.getByLabel('Your staff number').fill('D10002');
   await page.getByRole('button', { name: 'Join' }).click();
   await expect(page.getByText(/^You are in./)).toBeVisible();
   await expect(page.getByText('Lailatul Zainal', { exact: true })).toBeVisible();
@@ -62,54 +57,37 @@ test('the projector has a leaderboard view', async ({ page }) => {
 });
 
 // Shanti Fernandez (D10005) is one the demo seed leaves unlinked.
-test('a phone joins by picking its name, and a second phone must prove it', async ({
+test('the Welcome page signs in by staff number only, on more than one device', async ({
   page,
   browser,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Changes shared state, so runs once.');
 
-  // Pick the name from the list: no staff number typed.
-  await page.goto('/me');
-  await page.getByLabel('Type your name').fill('shanti fernandez');
-  await page.getByRole('button', { name: 'Find me' }).click();
-  const choice = page.getByRole('button', { name: /Shanti Fernandez/ });
-  await expect(choice).toBeVisible();
-  // Only the name, title and department show, never a staff number.
-  await expect(choice).not.toContainText('D10005');
-  await choice.click();
-  await expect(page.getByText(/^You are in./)).toBeVisible();
-  await expect(page.getByText('Shanti Fernandez', { exact: true })).toBeVisible();
-
-  // A second phone picking the same name is asked for the staff number.
-  const other = await browser.newPage();
-  await other.goto('/me?find=shanti+fernandez');
-  await other.getByRole('button', { name: /Shanti Fernandez/ }).click();
+  // A number that is not on the list says so.
+  await page.goto('/welcome?next=/agenda');
+  await expect(page.getByLabel('Type your name')).toHaveCount(0);
+  await page.getByLabel('Your staff number').fill('D99999');
+  await page.getByRole('button', { name: 'Continue' }).click();
   await expect(
-    other.getByText('Shanti Fernandez is already signed in on another phone.'),
+    page.getByText('That staff number is not on the list.', { exact: false }),
   ).toBeVisible();
-  await other.getByLabel('Your staff number').fill('D99999');
-  await other.getByRole('button', { name: 'This is me' }).click();
-  await expect(other.getByText(/That staff number is not theirs/)).toBeVisible();
-  await other.getByLabel('Your staff number').fill('d10005');
-  await other.getByRole('button', { name: 'This is me' }).click();
-  await expect(other.getByText(/^You are in./)).toBeVisible();
+
+  // Capitals and spaces do not matter; it asks before signing in.
+  await page.getByLabel('Your staff number').fill(' d10005 ');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('Shanti Fernandez?')).toBeVisible();
+  await page.getByRole('button', { name: 'Yes, that is me' }).click();
+  await expect(page).toHaveURL(/\/agenda$/);
+
+  // A second device with the same number gets in too.
+  const other = await browser.newPage();
+  await other.goto('/welcome?staff=D10005');
+  await other.getByRole('button', { name: 'Yes, that is me' }).click();
+  await other.goto('/me');
+  await expect(other.getByText('Shanti Fernandez', { exact: true })).toBeVisible();
   // Leave nothing linked behind, so the test can run again.
   await other.getByRole('button', { name: 'Not you? Sign out' }).click();
   await other.close();
-
-  // A name that is not on the list says so.
+  await page.goto('/me');
   await page.getByRole('button', { name: 'Not you? Sign out' }).click();
-  await page.goto('/me?find=zzzzzz');
-  await expect(page.getByText(/Nobody on the list has that name/)).toBeVisible();
-});
-
-test('finding your name needs three letters, so the list cannot be read out', async ({ page }) => {
-  await page.goto('/me?find=sh');
-  await expect(page.getByText('Type at least three letters of your name.')).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Names that match' })).toHaveCount(0);
-  // The middle of a name does not match, the start does.
-  await page.goto('/me?find=anti');
-  await expect(page.getByRole('list', { name: 'Names that match' })).toHaveCount(0);
-  await page.goto('/me?find=shan');
-  await expect(page.getByRole('list', { name: 'Names that match' })).toBeVisible();
 });

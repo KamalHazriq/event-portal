@@ -101,7 +101,7 @@ export const TEST_PLAN: Part[] = [
             id: 'a-in-welcome',
             must: true,
             rev: 2,
-            do: 'Still in the private window, open any page (say the Agenda). Type "Test", tap Test Participant, then press "Yes, that is me".',
+            do: 'Still in the private window, open any page (say the Agenda). Type the test staff number TEST0001, tap Continue, then press "Yes, that is me".',
             expect:
               'Before the page, it asks "Welcome! Who are you?" (someone not on the list asks at the registration desk). After a name is picked it asks "Are you Test Participant?". "No, that is not me" goes back. Once confirmed the phone goes on to the page it was opening, and is not asked again unless it is signed out.',
             links: [{ href: '/agenda', label: 'Agenda (in a private window)' }],
@@ -404,7 +404,7 @@ export const TEST_PLAN: Part[] = [
             id: 'a-points-join',
             must: true,
             rev: 2,
-            do: 'On My points, type your staff number and tap Find me.',
+            do: 'On My points, type your staff number and tap Join.',
             expect:
               '"You are in." Your points show, and the leaderboard lists you and your department.',
             links: [
@@ -1417,7 +1417,7 @@ export const TEST_PLAN: Part[] = [
             id: 's-clean-board',
             do: 'On Admins, under Resets, tick the box and press Sign every participant out.',
             expect:
-              'Every attendee phone is signed out of the leaderboard, so testers pick their name again.',
+              'Every attendee phone is signed out of the leaderboard, so testers type their staff number again.',
             links: [{ href: '/admin/admins', label: 'Admins, Resets' }],
           },
           {

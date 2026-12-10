@@ -349,6 +349,8 @@ export const EventInfoSchema = z.object({
   timezone: timezone.default('Asia/Kuala_Lumpur'),
   /** The one URL behind every QR code. Used by the big screen and name tags. */
   portalUrl: z.string().url().default('https://example.invalid/portal'),
+  /** A short link to the portal (a bit.ly or similar), printed on the table tents. */
+  shortUrl: z.string().max(100).optional(),
   helpText: z.string().max(300).default(''),
 });
 

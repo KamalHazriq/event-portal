@@ -221,11 +221,58 @@
   font-size: 3.5mm;
 }
 .tent-face {
-  padding: 6mm 12mm;
+  padding: 5mm 14mm 3mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.tent-main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10mm;
+  gap: 8mm;
+}
+.tent-info {
+  min-width: 0;
+}
+.tent-logos {
+  display: flex;
+  align-items: center;
+  gap: 5mm;
+  margin-bottom: 3mm;
+}
+.tent-logos .tent-logo {
+  width: auto;
+  height: 13mm;
+  max-width: 60mm;
+  margin: 0;
+}
+.tent-org-logo {
+  display: block;
+  height: 10mm;
+  width: auto;
+  max-width: 45mm;
+}
+.tent-small {
+  font-size: 3.6mm;
+  margin: 1.5mm 0 0;
+  color: #33445c;
+}
+.tent-mono {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  color: #0b1b33;
+}
+.tent-code {
+  font-weight: 700;
+  font-size: 5mm;
+  letter-spacing: 0.08em;
+  color: #0b1b33;
+}
+.tent-powered {
+  margin: 3mm 0 0;
+  text-align: center;
+  font-size: 3.2mm;
+  color: #5b6b80;
 }
 
 /* The fold lines. */
@@ -239,8 +286,8 @@
 
 .tent-qr {
   flex: 0 0 auto;
-  width: 56mm;
-  height: 56mm;
+  width: 48mm;
+  height: 48mm;
 }
 
 .tent-title {
@@ -251,8 +298,9 @@
 }
 
 .tent-line {
-  font-size: 6mm;
-  margin: 4mm 0 0;
+  font-size: 5.5mm;
+  font-weight: 600;
+  margin: 0;
 }
 
 @media print {

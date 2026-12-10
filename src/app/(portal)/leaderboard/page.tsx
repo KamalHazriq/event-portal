@@ -127,7 +127,7 @@ export default async function LeaderboardPage({
         ) : (
           <>
             <span className="min-w-0 grow font-semibold text-ink">
-              Pick your name to earn points for you and your department.
+              Type your staff number to earn points for you and your department.
             </span>
             <Link href="/me" className={buttonClass('primary', 'md')}>
               Join the leaderboard

@@ -4,6 +4,7 @@ import { encode } from 'uqr';
 import { QrCode } from '@/components/QrCode';
 import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
+import { displayUrl } from '@/lib/event-pass';
 import { eventPass, passLink } from '@/lib/event-pass-server';
 import { QrDownload } from '@/modules/check-in/components/QrDownload';
 import { cardClass } from '@/components/ui/classes';
@@ -36,6 +37,11 @@ export default async function QrAssetsPage() {
   const rows = encoded.data.map((row) => row.map((filled) => (filled ? '1' : '0')).join(''));
 
   const tentCount = 12;
+  // Printed on the tents for anyone whose camera will not scan: the address
+  // to type, and the event code in capitals (capitals do not matter).
+  const typedUrl = config.event.shortUrl?.trim() || displayUrl(portalUrl);
+  const printedCode = eventPass()?.toUpperCase() ?? null;
+  const branding = config.branding;
 
   return (
     <div className="space-y-5">
@@ -102,21 +108,47 @@ export default async function QrAssetsPage() {
             <div className="tent-flap" aria-hidden="true" />
             {(['tent-face tent-face-flipped', 'tent-face'] as const).map((faceClass) => (
               <div key={faceClass} className={faceClass}>
-                <div>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={config.branding.logoPath}
-                    alt={faceClass === 'tent-face' ? config.event.shortName : ''}
-                    className="tent-logo"
+                <div className="tent-main">
+                  <div className="tent-info">
+                    <div className="tent-logos">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={branding.logoPath}
+                        alt={faceClass === 'tent-face' ? config.event.shortName : ''}
+                        className="tent-logo"
+                      />
+                      {branding.organisationLogoPath ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={branding.organisationLogoPath}
+                          alt={
+                            faceClass === 'tent-face'
+                              ? branding.organisationName || 'Organiser'
+                              : ''
+                          }
+                          className="tent-org-logo"
+                        />
+                      ) : null}
+                    </div>
+                    <p className="tent-line">Scan to enter the event portal</p>
+                    <p className="tent-small">
+                      Or type <span className="tent-mono">{typedUrl}</span>
+                    </p>
+                    {printedCode ? (
+                      <p className="tent-small">
+                        Code <span className="tent-code">{printedCode}</span>
+                      </p>
+                    ) : null}
+                  </div>
+                  <QrCode
+                    value={qrUrl}
+                    label={faceClass === 'tent-face' ? 'Event portal' : 'Event portal, folded side'}
+                    className="tent-qr"
                   />
-                  {/* No web address: the code is the way in. */}
-                  <p className="tent-line">Scan to enter the event portal</p>
                 </div>
-                <QrCode
-                  value={qrUrl}
-                  label={faceClass === 'tent-face' ? 'Event portal' : 'Event portal, folded side'}
-                  className="tent-qr"
-                />
+                <p className="tent-powered">
+                  Powered by Strategy, Partnership &amp; Transformation
+                </p>
               </div>
             ))}
             <div className="tent-flap" aria-hidden="true" />

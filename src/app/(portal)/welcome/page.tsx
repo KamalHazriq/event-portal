@@ -1,27 +1,23 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { cookies, headers } from 'next/headers';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { FormPending } from '@/components/FormPending';
-import { getData } from '@/data';
 import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
-import { DEVICE_COOKIE, readDeviceId } from '@/lib/device';
-import { LIMITS, rateLimit } from '@/lib/rate-limit';
 import { ADMIN_COOKIE, readSessionValue } from '@/lib/admin-session';
 import { skipNameForVisit } from '@/modules/identity/actions';
 import { safeNext } from '@/modules/identity/logic';
 import { joinAsPerson } from '@/modules/points/actions';
-import { findByName } from '@/modules/points/logic';
-import { currentPlayer } from '@/modules/points/server';
+import { currentPlayer, findByStaffNumber } from '@/modules/points/server';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Welcome' };
 
-type Params = { find?: string; who?: string; state?: string; wrong?: string; next?: string };
+type Params = { staff?: string; state?: string; next?: string };
 
 const field =
   'mt-1 block min-h-12 w-full rounded-lg border border-line bg-background px-4 text-lg text-ink focus:border-primary';
@@ -38,8 +34,8 @@ function initials(name: string): string {
 }
 
 /**
- * The first page on a new phone or laptop: type your name, pick it, and
- * confirm it is you. From then on everything this device does (points,
+ * The first page on a new phone or laptop: type your staff number and
+ * confirm the name it finds is you. From then on everything this device does (points,
  * photos, feedback, the door gift) is linked to that person.
  */
 export default async function WelcomePage({ searchParams }: { searchParams: Promise<Params> }) {
@@ -50,7 +46,6 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
 
   const me = await currentPlayer();
   const keep = `next=${encodeURIComponent(next)}`;
-  const data = getData();
 
   if (me) {
     return (
@@ -68,18 +63,9 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
     );
   }
 
-  const who = params.who ? await data.attendees.get(params.who.slice(0, 64)) : null;
-  const typed = (params.find ?? '').slice(0, 60);
-  const searching = !who && typed.trim().length >= 3;
-  let tooMany = false;
-  if (searching) {
-    const device = readDeviceId((await cookies()).get(DEVICE_COOKIE)?.value) ?? 'none';
-    const address = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
-    tooMany =
-      !rateLimit(`find:${device}`, LIMITS.nameFind).allowed ||
-      !rateLimit(`find-ip:${address}`, LIMITS.nameFindAddress).allowed;
-  }
-  const choices = searching && !tooMany ? findByName(await data.attendees.list(), typed) : [];
+  // Step 1 is typing a staff number; step 2 is "Are you ...?".
+  const typed = (params.staff ?? '').slice(0, 40);
+  const who = typed.trim() ? await findByStaffNumber(typed) : null;
   const secretariat = Boolean(readSessionValue((await cookies()).get(ADMIN_COOKIE)?.value));
 
   return (
@@ -88,15 +74,9 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
         <p className="eyebrow">{config.event.shortName}</p>
         <h1 className="mt-1 text-3xl font-bold text-ink">Welcome! Who are you?</h1>
         <p className="mt-2 text-ink-soft">
-          Type your name once on this device. After that everything you do is yours.
+          Type your staff number once on this device. After that everything you do is yours.
         </p>
       </header>
-
-      {params.state === 'too-many' ? (
-        <p role="alert" className="rounded-lg border border-warning bg-warning/10 p-3 text-ink">
-          Too many tries. Wait a few minutes, or ask the registration desk.
-        </p>
-      ) : null}
 
       {who ? (
         // Step 2: are you sure this is you?
@@ -120,26 +100,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
             <input type="hidden" name="attendeeId" value={who.id} />
             <input type="hidden" name="from" value="welcome" />
             <input type="hidden" name="next" value={next} />
-            {params.state === 'taken' ? (
-              <div className="space-y-2">
-                <p className="font-semibold text-ink">
-                  {who.name} is already signed in on another device.
-                </p>
-                <p className="text-ink-soft">
-                  If that is you (a second device, or you cleared your browser), type your staff
-                  number to use this one too.
-                </p>
-                {params.wrong ? (
-                  <p role="alert" className="font-semibold text-warning">
-                    That staff number is not theirs. Try again, or ask the registration desk.
-                  </p>
-                ) : null}
-                <label className="block text-sm font-semibold text-ink">
-                  Your staff number
-                  <input name="staffNo" required autoComplete="off" className={field} />
-                </label>
-              </div>
-            ) : null}
+            <input type="hidden" name="staffNo" value={typed} />
             <button type="submit" className={primary}>
               Yes, that is me
             </button>
@@ -152,79 +113,42 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
           </Link>
         </section>
       ) : (
-        // Step 1: type a name and pick it.
+        // Step 1: type your staff number.
         <section className={cardClass('rise rounded-2xl p-5')}>
           <form method="get" action="/welcome" data-loader="Finding you" className="space-y-3">
             <input type="hidden" name="next" value={next} />
-            <label htmlFor="welcome-name" className="block text-sm font-semibold text-ink">
-              Type your name
+            <label htmlFor="welcome-staff" className="block text-sm font-semibold text-ink">
+              Your staff number
             </label>
             <input
-              id="welcome-name"
-              name="find"
+              id="welcome-staff"
+              name="staff"
               defaultValue={typed}
+              required
               autoComplete="off"
+              autoCapitalize="characters"
               autoFocus
-              minLength={3}
-              placeholder="e.g. Aisyah Rahman"
-              className={field}
+              inputMode="text"
+              placeholder="e.g. 10012345"
+              className={`${field} font-mono tracking-wide`}
             />
             <button type="submit" className={primary}>
-              Find me
+              Continue
             </button>
           </form>
-
-          {typed.trim().length > 0 && typed.trim().length < 3 ? (
-            <p className="mt-4 text-ink-soft">Type at least three letters of your name.</p>
-          ) : null}
-          {searching ? (
-            tooMany ? (
-              <p role="alert" className="mt-4 font-semibold text-ink">
-                Too many searches from this device. Wait a few minutes, or ask the registration
-                desk.
-              </p>
-            ) : choices.length === 0 ? (
-              <p
-                role="status"
-                className="mt-4 rounded-lg border border-warning bg-warning/10 p-3 font-semibold text-ink"
-              >
-                Nobody on the list has that name. Try the start of your first or last name.
-              </p>
-            ) : (
-              <ul className="mt-4 space-y-2" aria-label="Names that match">
-                {choices.map((person) => (
-                  <li key={person.id}>
-                    <Link
-                      href={`/welcome?who=${encodeURIComponent(person.id)}&${keep}`}
-                      className="pick-me group no-underline"
-                      aria-label={`That is me: ${person.name}`}
-                    >
-                      <span aria-hidden="true" className="pick-me-initials">
-                        {initials(person.name)}
-                      </span>
-                      <span className="min-w-0 grow basis-36 text-left">
-                        <span className="block font-bold text-ink">{person.name}</span>
-                        <span className="block text-sm text-ink-soft">
-                          {[person.title, shortDepartment(config, person.department)]
-                            .filter(Boolean)
-                            .join(', ')}
-                        </span>
-                      </span>
-                      <span className="pick-me-cta">
-                        That is me <span aria-hidden="true">→</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )
+          {typed.trim() || params.state === 'wrong' ? (
+            <p
+              role="alert"
+              className="mt-4 rounded-lg border border-warning bg-warning/10 p-3 font-semibold text-ink"
+            >
+              That staff number is not on the list. Check it and try again.
+            </p>
           ) : null}
         </section>
       )}
 
       <p className="text-center text-sm text-ink-soft">
-        Cannot find your name? Ask at the registration desk: they will add you to the list, then you
-        can try again.
+        Not on the list? Ask any committee member: they will add you, then you can try again.
       </p>
 
       {secretariat ? (

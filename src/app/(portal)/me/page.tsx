@@ -5,12 +5,7 @@ import { notFound } from 'next/navigation';
 import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
 import { getData } from '@/data';
-import { joinAsPerson, joinLeaderboard, leaveLeaderboard } from '@/modules/points/actions';
-import { cookies, headers } from 'next/headers';
-
-import { DEVICE_COOKIE, readDeviceId } from '@/lib/device';
-import { LIMITS, rateLimit } from '@/lib/rate-limit';
-import { findByName } from '@/modules/points/logic';
+import { joinLeaderboard, leaveLeaderboard } from '@/modules/points/actions';
 import { POINT_LABELS, POINT_RULES, POINTS, type PointKind } from '@/modules/points/logic';
 import { formatClock, formatShortDate, resolveEventNow } from '@/lib/time';
 import {
@@ -37,15 +32,14 @@ const MESSAGES: Record<string, { text: string; good: boolean }> = {
   joined: { text: 'You are in. Everything this device does now counts for you.', good: true },
   left: { text: 'Signed out. This device no longer collects points for anyone.', good: true },
   'no-match': {
-    text: 'That staff number is not on the list. Check it, or ask the registration desk.',
+    text: 'That staff number is not on the list. Check it and try again.',
     good: false,
   },
-  'taken-wrong': {
-    text: 'That staff number is not theirs. Try again, or ask the registration desk.',
+  wrong: {
+    text: 'That staff number is not on the list. Check it and try again.',
     good: false,
   },
   missing: { text: 'Type your staff number.', good: false },
-  'too-many': { text: 'Too many tries. Wait a few minutes, or ask the secretariat.', good: false },
 };
 
 /** Which activities count, in the order people will meet them. */
@@ -64,17 +58,17 @@ const EARN_ORDER: PointKind[] = [
 export default async function MyPointsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ state?: string; find?: string; who?: string; wrong?: string }>;
+  searchParams: Promise<{ state?: string }>;
 }) {
   const config = getEventConfig();
   if (!config.features.leaderboard) notFound();
 
-  const { state, find, who, wrong } = await searchParams;
-  const message = wrong ? MESSAGES['taken-wrong'] : state ? MESSAGES[state] : undefined;
+  const { state } = await searchParams;
+  const message = state ? MESSAGES[state] : undefined;
   const me = await currentPlayer();
   // Fresh right after joining or acting (the page says what happened), so the
   // new points show; otherwise the shared copy, a few seconds old at most.
-  const board = me ? await loadScoreboard({ shared: !state && !wrong }) : null;
+  const board = me ? await loadScoreboard({ shared: !state }) : null;
   const rules = await attendanceRules();
   // This person's own scan each day, early or not, for the arrival card.
   const myArrivals = me
@@ -107,23 +101,6 @@ export default async function MyPointsPage({
     : [];
   const score = me ? board?.scores.get(me.id) : undefined;
   const row = me ? board?.people.find((p) => p.attendeeId === me.id) : undefined;
-
-  // Not signed in yet: the names that match what was typed, and, when someone
-  // has already joined as the person picked, who it is.
-  const typed = (find ?? '').slice(0, 60);
-  const data = getData();
-  const searching = !me && typed.trim().length >= 3;
-  // Slowed down per phone and per address, so the names cannot be read out in bulk.
-  let tooManyFinds = false;
-  if (searching) {
-    const device = readDeviceId((await cookies()).get(DEVICE_COOKIE)?.value) ?? 'none';
-    const address = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
-    tooManyFinds =
-      !rateLimit(`find:${device}`, LIMITS.nameFind).allowed ||
-      !rateLimit(`find-ip:${address}`, LIMITS.nameFindAddress).allowed;
-  }
-  const choices = searching && !tooManyFinds ? findByName(await data.attendees.list(), typed) : [];
-  const taken = !me && state === 'taken' && who ? await data.attendees.get(who.slice(0, 64)) : null;
 
   const backupOn = await readBackupMode().catch(() => false);
   // Only what is switched on is worth offering.
@@ -215,144 +192,26 @@ export default async function MyPointsPage({
               : ''}
           </p>
 
-          {taken ? (
-            <form action={joinAsPerson} className="mt-4 space-y-3">
-              <FormPending label="Signing you in" />
-              <input type="hidden" name="attendeeId" value={taken.id} />
-              <p className="font-semibold text-ink">
-                {taken.name} is already signed in on another phone.
-              </p>
-              <p className="text-ink-soft">
-                If that is you (a new phone, or you cleared your browser), type your staff number to
-                use this device too.
-              </p>
-              <div>
-                <label htmlFor="proof-staff-no" className="block text-sm font-semibold text-ink">
-                  Your staff number
-                </label>
-                <input
-                  id="proof-staff-no"
-                  name="staffNo"
-                  required
-                  autoComplete="off"
-                  className={fieldClass('mt-1 block min-h-12 w-full px-4 text-lg')}
-                />
-              </div>
-              <button type="submit" className={buttonClass('primary', 'lg', 'w-full')}>
-                This is me
-              </button>
-              <Link href="/me">Not you? Find your own name</Link>
-            </form>
-          ) : (
-            <>
-              {/* A plain form that reloads the page with matches, so it needs no JavaScript. */}
-              <form method="get" action="/me" data-loader="Finding you" className="mt-4 space-y-3">
-                <div>
-                  <label htmlFor="find-name" className="block text-sm font-semibold text-ink">
-                    Type your name
-                  </label>
-                  <input
-                    id="find-name"
-                    name="find"
-                    defaultValue={typed}
-                    autoComplete="off"
-                    placeholder="For example Aisyah"
-                    minLength={3}
-                    className={fieldClass('mt-1 block min-h-12 w-full px-4 text-lg')}
-                  />
-                </div>
-                <button type="submit" className={buttonClass('primary', 'lg', 'w-full')}>
-                  Find me
-                </button>
-              </form>
-
-              {typed.trim().length > 0 && typed.trim().length < 3 ? (
-                <p className="mt-4 text-ink-soft">Type at least three letters of your name.</p>
-              ) : null}
-              {searching ? (
-                tooManyFinds ? (
-                  <p role="alert" className="mt-4 font-semibold text-ink">
-                    Too many searches from this device. Wait a few minutes, or ask the registration
-                    desk.
-                  </p>
-                ) : choices.length === 0 ? (
-                  <p
-                    role="status"
-                    className="mt-4 rounded-lg border border-warning bg-warning/10 p-3 font-semibold text-ink"
-                  >
-                    Nobody on the list has that name. Type the start of your first or last name, or
-                    ask the registration desk.
-                  </p>
-                ) : (
-                  <ul className="mt-4 space-y-2" aria-label="Names that match">
-                    {choices.map((person) => (
-                      <li key={person.id}>
-                        <form action={joinAsPerson}>
-                          <FormPending label="Signing you in" />
-                          <input type="hidden" name="attendeeId" value={person.id} />
-                          <button
-                            type="submit"
-                            className="pick-me group"
-                            aria-label={`That is me: ${person.name}`}
-                          >
-                            <span aria-hidden="true" className="pick-me-initials">
-                              {person.name
-                                .split(/\s+/)
-                                .filter((w) => !/^(bin|binti|bt|b|a\/l|a\/p)$/i.test(w))
-                                .slice(0, 2)
-                                .map((w) => w[0])
-                                .join('')
-                                .toUpperCase()}
-                            </span>
-                            <span className="min-w-0 grow basis-36 text-left">
-                              <span className="block font-bold text-ink">{person.name}</span>
-                              <span className="block text-sm text-ink-soft">
-                                {[person.title, shortDepartment(config, person.department)]
-                                  .filter(Boolean)
-                                  .join(', ')}
-                              </span>
-                            </span>
-                            <span className="pick-me-cta">
-                              That is me <span aria-hidden="true">→</span>
-                            </span>
-                          </button>
-                        </form>
-                      </li>
-                    ))}
-                  </ul>
-                )
-              ) : null}
-
-              <details className="mt-5">
-                <summary className="cursor-pointer text-sm font-semibold text-ink-soft">
-                  Or sign in with your staff number
-                </summary>
-                <form
-                  action={joinLeaderboard}
-
-                  className="mt-3 space-y-3"
-                >
-                  <FormPending label="Signing you in" />
-                  <div>
-                    <label htmlFor="staff-no" className="block text-sm font-semibold text-ink">
-                      Staff number
-                    </label>
-                    <input
-                      id="staff-no"
-                      name="staffNo"
-                      required
-                      autoCapitalize="characters"
-                      autoComplete="off"
-                      className={fieldClass('mt-1 block min-h-12 w-full px-4 text-lg')}
-                    />
-                  </div>
-                  <button type="submit" className={buttonClass('primary', 'lg', 'w-full')}>
-                    Join
-                  </button>
-                </form>
-              </details>
-            </>
-          )}
+          <form action={joinLeaderboard} className="mt-4 space-y-3">
+            <FormPending label="Signing you in" />
+            <div>
+              <label htmlFor="staff-no" className="block text-sm font-semibold text-ink">
+                Your staff number
+              </label>
+              <input
+                id="staff-no"
+                name="staffNo"
+                required
+                autoCapitalize="characters"
+                autoComplete="off"
+                placeholder="e.g. 10012345"
+                className={fieldClass('mt-1 block min-h-12 w-full px-4 font-mono text-lg')}
+              />
+            </div>
+            <button type="submit" className={buttonClass('primary', 'lg', 'w-full')}>
+              Join
+            </button>
+          </form>
         </section>
       )}
 
