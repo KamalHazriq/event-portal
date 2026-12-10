@@ -80,7 +80,7 @@ test('a new phone says who it is, spins for a door gift, and the desk can change
     await phone.getByRole('button', { name: 'Continue' }).click();
     await expect(phone.getByText(`${name}?`)).toBeVisible();
     await phone.getByRole('button', { name: 'Yes, that is me' }).click();
-    await expect(phone).toHaveURL(/\/agenda$/);
+    await expect(phone).toHaveURL(/:\d+\/agenda$/);
     await phone.goto('/door-gift');
     await expect(phone.getByText(/spin for your door gift at the registration desk/)).toBeVisible();
 
@@ -126,12 +126,12 @@ test('a new phone says who it is, spins for a door gift, and the desk can change
   }
 });
 
-test('the welcome page says when a name is not on the list, with no way round it', async ({
+test('the welcome page says when a staff number is not on the list, with no way round it', async ({
   page,
 }) => {
-  await page.goto('/welcome?find=zzzzzz&next=https://evil.example');
-  await expect(page.getByText(/Nobody on the list has that name/)).toBeVisible();
-  await expect(page.getByText(/they will add you to the list/)).toBeVisible();
+  await page.goto('/welcome?staff=ZZ000000&next=https://evil.example');
+  await expect(page.getByText(/That staff number is not on the list/)).toBeVisible();
+  await expect(page.getByText(/they will add you/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'continue without a name' })).toHaveCount(0);
 });
 

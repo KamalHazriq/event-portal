@@ -77,12 +77,13 @@ test('the Welcome page signs in by staff number only, on more than one device', 
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('Shanti Fernandez?')).toBeVisible();
   await page.getByRole('button', { name: 'Yes, that is me' }).click();
-  await expect(page).toHaveURL(/\/agenda$/);
+  await expect(page).toHaveURL(/:\d+\/agenda$/);
 
   // A second device with the same number gets in too.
   const other = await browser.newPage();
-  await other.goto('/welcome?staff=D10005');
+  await other.goto('/welcome?staff=D10005&next=/agenda');
   await other.getByRole('button', { name: 'Yes, that is me' }).click();
+  await expect(other).toHaveURL(/:\d+\/agenda$/);
   await other.goto('/me');
   await expect(other.getByText('Shanti Fernandez', { exact: true })).toBeVisible();
   // Leave nothing linked behind, so the test can run again.

@@ -73,10 +73,10 @@ export const TEST_PLAN: Part[] = [
         steps: [
           {
             id: 'a-in-noskip',
-            rev: 4,
-            do: 'On a phone with no name chosen, open any page, then try to carry on without picking a name.',
+            rev: 5,
+            do: 'On a phone not signed in, open any page, then try to carry on without a staff number.',
             expect:
-              'You land on "Welcome! Who are you?". Typing a name shows the matches; there is no "continue without a name". A name that is not on the list tells you to ask the registration desk to add you.',
+              'You land on "Welcome! Who are you?", which asks only for a staff number; there is no "continue without a name". A number that is not on the list says so, and tells you to ask a committee member to add you.',
             links: [{ href: '/welcome', label: 'Welcome page' }],
           },
           {
@@ -100,10 +100,10 @@ export const TEST_PLAN: Part[] = [
           {
             id: 'a-in-welcome',
             must: true,
-            rev: 2,
+            rev: 3,
             do: 'Still in the private window, open any page (say the Agenda). Type the test staff number TEST0001, tap Continue, then press "Yes, that is me".',
             expect:
-              'Before the page, it asks "Welcome! Who are you?" (someone not on the list asks at the registration desk). After a name is picked it asks "Are you Test Participant?". "No, that is not me" goes back. Once confirmed the phone goes on to the page it was opening, and is not asked again unless it is signed out.',
+              'Before the page, it asks "Welcome! Who are you?" and asks only for a staff number. A number not on the list is refused. After a right number it asks "Are you Test Participant?". "No, that is not me" goes back. Once confirmed the phone goes on to the page it was opening, and is not asked again unless it is signed out.',
             links: [{ href: '/agenda', label: 'Agenda (in a private window)' }],
           },
           {
@@ -120,10 +120,10 @@ export const TEST_PLAN: Part[] = [
           },
           {
             id: 'a-in-taken',
-            rev: 2,
-            do: 'On a second phone, pick Test Participant on the welcome page too.',
+            rev: 3,
+            do: 'On a second phone, type TEST0001 on the welcome page too.',
             expect:
-              'It says the name is already signed in on another device and asks for the staff number (TEST0001). A wrong number is refused.',
+              'It asks "Are you Test Participant?" and signs in. Both phones stay signed in, and points from either count for the same person.',
             links: [{ href: '/agenda', label: 'Agenda (second phone)' }],
           },
           {
@@ -423,9 +423,10 @@ export const TEST_PLAN: Part[] = [
           },
           {
             id: 'a-points-second',
-            do: 'On a second phone, pick the same name.',
+            rev: 2,
+            do: 'On a second phone, type the same staff number.',
             expect:
-              'It says that name is already signed in and asks for the staff number. A wrong number is refused; the right one works.',
+              'It signs in as the same person. Both phones stay signed in. A number not on the list is refused.',
             links: [{ href: '/me', label: 'My points' }],
           },
           {
