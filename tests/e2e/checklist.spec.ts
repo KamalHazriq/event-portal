@@ -97,10 +97,11 @@ test('a test participant can be added, found on My points, and removed; the test
 
   // An attendee phone finds them.
   const phone = await (await browser.newContext()).newPage();
-  await phone.goto('/me?find=test');
-  await expect(phone.getByRole('list', { name: 'Names that match' })).toContainText(
-    'Test Participant',
-  );
+  await phone.goto('/me');
+  await phone.getByLabel('Your staff number').fill('TEST0001');
+  await phone.getByRole('button', { name: 'Join' }).click();
+  await expect(phone.getByText(/^You are in./)).toBeVisible();
+  await expect(phone.getByText('Test Participant', { exact: true })).toBeVisible();
 
   // The test clock links pretend a moment during the chosen session.
   const session = page.getByRole('link', { name: /^This session/ });
@@ -111,15 +112,19 @@ test('a test participant can be added, found on My points, and removed; the test
 
   await page.getByRole('button', { name: 'Remove the test participant' }).click();
   await expect(page.getByText(/Test Participant is off the list/)).toBeVisible();
-  await phone.goto('/me?find=test');
-  await expect(phone.getByRole('list', { name: 'Names that match' })).toHaveCount(0);
+  const later = await (await browser.newContext()).newPage();
+  await later.goto('/me');
+  await later.getByLabel('Your staff number').fill('TEST0001');
+  await later.getByRole('button', { name: 'Join' }).click();
+  await expect(later.getByText(/That staff number is not on the list/)).toBeVisible();
 });
 
 test('reset the leaderboard sign ins, then sign every desk out', async ({ page, browser }) => {
-  // A phone joins the leaderboard by picking its name.
+  // A phone joins the leaderboard by its staff number.
   const phone = await browser.newPage();
-  await phone.goto('/me?find=shanti+fernandez');
-  await phone.getByRole('button', { name: /Shanti Fernandez/ }).click();
+  await phone.goto('/me');
+  await phone.getByLabel('Your staff number').fill('D10005');
+  await phone.getByRole('button', { name: 'Join' }).click();
   await expect(phone.getByText(/^You are in./)).toBeVisible();
 
   // Desk one signs in; a second desk is signed in too.
@@ -141,7 +146,7 @@ test('reset the leaderboard sign ins, then sign every desk out', async ({ page, 
   await page.getByRole('button', { name: 'Sign every participant out' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Tick the box' })).toBeVisible();
 
-  // Reset the leaderboard: the phone has to pick its name again.
+  // Reset the leaderboard: the phone has to type its staff number again.
   await page.getByLabel('Yes, sign every participant phone out').check();
   await page.getByRole('button', { name: 'Sign every participant out' }).click();
   await expect(page.getByText(/phones? (was|were) signed out\. Each one types/)).toBeVisible();

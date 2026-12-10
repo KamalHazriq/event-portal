@@ -37,7 +37,7 @@ test('the stage console runs the programme: cues, tiles and the controls of the 
 
   // Draw and picker panels.
   await page.getByRole('button', { name: /^Lucky draw/ }).click();
-  await expect(page.getByText(/in the hat/)).toBeVisible();
+  await expect(page.getByText(/\d+ in the hat/)).toBeVisible();
   await page.getByRole('button', { name: /^Name picker/ }).click();
   await expect(page.getByRole('button', { name: 'Pick', exact: true })).toBeVisible();
 
