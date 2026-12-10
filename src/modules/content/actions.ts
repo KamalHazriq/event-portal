@@ -257,6 +257,21 @@ function parseResourceFiles(text: unknown): { title: string; url: string }[] {
   return out;
 }
 
+/** The file rows of one resource (Title, link), or the older one-per-line box. */
+function resourceFiles(formData: FormData, key: string): { title: string; url: string }[] {
+  if (formData.has(`${key}.files`)) return parseResourceFiles(formData.get(`${key}.files`));
+  const out: { title: string; url: string }[] = [];
+  for (let k = 0; k < 82; k += 1) {
+    if (!formData.has(`${key}.f${k}.title`)) break;
+    const title = plainText(formData.get(`${key}.f${k}.title`), 160);
+    const typed = plainText(formData.get(`${key}.f${k}.url`), 600);
+    if (!title) continue;
+    out.push({ title, url: linkOrComingSoon(typed) });
+    if (out.length >= 80) break;
+  }
+  return out;
+}
+
 export async function saveResources(formData: FormData): Promise<void> {
   const { operator, overlay } = await begin();
   const taken = new Set<string>();
@@ -284,7 +299,7 @@ export async function saveResources(formData: FormData): Promise<void> {
       url,
       description: plainText(formData.get(`r${j}.description`), 400),
       kind: formData.get(`r${j}.kind`) === 'file' ? 'file' : 'link',
-      files: parseResourceFiles(formData.get(`r${j}.files`)),
+      files: resourceFiles(formData, `r${j}`),
     });
   }
   for (let j = 0; j < 5; j += 1) {
@@ -298,7 +313,7 @@ export async function saveResources(formData: FormData): Promise<void> {
       url,
       description: plainText(formData.get(`n${j}.description`), 400),
       kind: formData.get(`n${j}.kind`) === 'file' ? 'file' : 'link',
-      files: parseResourceFiles(formData.get(`n${j}.files`)),
+      files: resourceFiles(formData, `n${j}`),
     });
   }
   overlay.resources = kept;
@@ -311,6 +326,12 @@ export async function saveResources(formData: FormData): Promise<void> {
 function slidesLink(value: FormDataEntryValue | null): string | undefined {
   const url = plainText(value, 600);
   return /^https:\/\/[^\s]+$/.test(url) ? url : undefined;
+}
+
+/** A poster: an uploaded file in this portal, or a link. */
+function posterLink(value: FormDataEntryValue | null): string | undefined {
+  const url = plainText(value, 600);
+  return /^(https:\/\/[^\s]+|\/files\/[A-Za-z0-9_-]+)$/.test(url) ? url : undefined;
 }
 
 export async function saveSession(formData: FormData): Promise<void> {
@@ -333,8 +354,11 @@ export async function saveSession(formData: FormData): Promise<void> {
       .filter(Boolean),
     slidesUrl: slidesLink(formData.get('slidesUrl')),
     slidesLabel: plainText(formData.get('slidesLabel'), 40),
+    posterUrl: posterLink(formData.get('posterUrl')),
   };
   if (!patch.slidesUrl) delete patch.slidesUrl;
+  if (!patch.posterUrl) delete patch.posterUrl;
+  const clearPoster = !posterLink(formData.get('posterUrl'));
   if (!patch.slidesLabel) delete patch.slidesLabel;
   const clearLabel = !plainText(formData.get('slidesLabel'), 40);
   const clearSlides = !slidesLink(formData.get('slidesUrl'));
@@ -369,12 +393,14 @@ export async function saveSession(formData: FormData): Promise<void> {
     added.session = { ...added.session, ...patch } as typeof added.session;
     if (clearSlides) delete added.session.slidesUrl;
     if (clearLabel) delete added.session.slidesLabel;
+    if (clearPoster) delete added.session.posterUrl;
   } else if (getEventConfig().days.some((d) => d.sessions.some((s) => s.id === id))) {
     const merged: SessionPatch = { ...overlay.sessions?.[id], ...patch };
     // An empty value, not a missing one: the event file may have a link of
     // its own, and leaving the key out would let that link come back.
     if (clearSlides) merged.slidesUrl = '';
     if (clearLabel) merged.slidesLabel = '';
+    if (clearPoster) merged.posterUrl = '';
     overlay.sessions = { ...overlay.sessions, [id]: merged };
   } else {
     back(AGENDA_PATH, { error: 'That session no longer exists.' });

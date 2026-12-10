@@ -31,13 +31,11 @@ test('live control starts on the printed times, with the agenda as a suggestion'
   test.skip(testInfo.project.name !== 'desktop', 'one run is enough');
   await signIn(page);
   await page.goto('/admin/live');
-  await expect(page.getByRole('heading', { name: 'What is on now' })).toBeVisible();
-  await expect(page.getByText('Automatic: follows the printed times')).toBeVisible();
-  // Manual mode only takes today's sessions, and the test agenda is not on today.
+  await expect(page.getByRole('heading', { name: /^On now/ })).toBeVisible();
+  await expect(page.getByText('Auto: printed times')).toBeVisible();
+  // Only today's sessions can be put on, and the test agenda is not on today.
   await expect(
-    page.getByText(
-      /By the printed times|Nothing more on the printed agenda today|No sessions today/,
-    ),
+    page.getByText(/No sessions today|Nothing on right now|That was the last session today/),
   ).toBeVisible();
 });
 

@@ -147,11 +147,11 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
       {config.features.askNameFirst ? (
         <section className={cardClass('flex flex-wrap items-center gap-3')}>
           <div className="min-w-0 grow basis-60">
-            <h2 className="font-bold text-ink">Ask new phones who they are</h2>
+            <h2 className="font-bold text-ink">Ask new phones for a staff number</h2>
             <p className="text-sm text-ink-soft">
               {askFirst
-                ? 'On: a new phone types and confirms its name first. Secretariat devices can skip it for one visit.'
-                : 'Off: phones go straight in. People can still say who they are on My points.'}
+                ? 'On: a new phone types its staff number first.'
+                : 'Off: phones go straight in. People can sign in later on My points.'}
             </p>
           </div>
           <form action={setAskNameFirst}>

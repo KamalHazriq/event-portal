@@ -307,3 +307,18 @@ model PushSubscription {
 
   @@index([deviceId])
 }
+
+/// A file the secretariat put up for attendees: a session poster or a PDF
+/// handout. Slides stay as links (they are sensitive); only these are kept.
+model Upload {
+  id         String   @id
+  name       String
+  title      String   @default("")
+  mime       String
+  sizeBytes  Int
+  data       Bytes
+  byOperator String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}

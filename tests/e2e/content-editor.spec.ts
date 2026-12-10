@@ -152,3 +152,51 @@ test('the editor pages are shut to anyone without the PIN', async ({ request }) 
     expect(response.headers().location).toContain('/admin/sign-in');
   }
 });
+
+test('a poster PDF is uploaded onto a session, shows to attendees, and is removed', async ({
+  page,
+  request,
+}) => {
+  await signIn(page);
+  await reset(page);
+  try {
+    await page.goto('/admin/event-info?tab=resources');
+    const form = page.locator('#upload form').first();
+    await form.locator('input[type=file]').setInputFiles({
+      name: 'Opening poster.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\n%test poster\n%%EOF\n'),
+    });
+    await form.getByLabel('Title').fill('Opening poster');
+    const target = await form
+      .locator('option', { hasText: 'Welcome and opening remarks' })
+      .first()
+      .getAttribute('value');
+    await form.getByLabel('Add it to').selectOption(target ?? '');
+    await form.getByRole('button', { name: 'Upload' }).click();
+    await expect(page.getByText('Uploaded and added. Attendees can open it now.')).toBeVisible();
+
+    // Attendees find it on the Resources page, and the file opens.
+    const link = page.getByRole('link', { name: 'Opening poster' });
+    const href = (await link.getAttribute('href')) ?? '';
+    expect(href).toMatch(/^\/files\/[A-Za-z0-9_-]+$/);
+    const file = await request.get(href);
+    expect(file.headers()['content-type']).toBe('application/pdf');
+    expect(await (await request.get('/resources')).text()).toContain('From the sessions');
+
+    // A slide deck is refused: slides stay as links.
+    await form.locator('input[type=file]').setInputFiles({
+      name: 'deck.pptx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      buffer: Buffer.from([0x50, 0x4b, 0x03, 0x04, 0, 0, 0, 0]),
+    });
+    await form.getByRole('button', { name: 'Upload' }).click();
+    await expect(page.getByText('Only PDF or image files. Share slides as a link.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Remove Opening poster' }).click();
+    await expect(page.getByText('Removed, and taken off where it was used.')).toBeVisible();
+    expect((await request.get(href)).status()).toBe(404);
+  } finally {
+    await reset(page);
+  }
+});

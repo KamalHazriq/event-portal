@@ -555,8 +555,7 @@ export function DeskConsole({
         ) : (
           <p className="text-sm text-ink-soft">
             <span aria-hidden="true">↓ </span>
-            Scan a name tag or the business card in the TNB app, or search for a name below. The
-            result shows here.
+            The result shows here.
           </p>
         )}
       </section>
@@ -598,8 +597,8 @@ export function DeskConsole({
             />
             <canvas ref={canvasRef} className="hidden" />
             <p className="mt-1 text-sm text-ink-soft">
-              Hold the name tag, or the phone showing the business card, in the picture. Ask people
-              to turn their screen brightness up. It checks people in as it reads them.
+              Hold the name tag or business card in the picture. Screen brightness up. It checks
+              people in as it reads them.
             </p>
           </div>
 
@@ -615,8 +614,7 @@ export function DeskConsole({
             }}
           >
             <label htmlFor="manual-code" className="block text-sm font-semibold text-ink">
-              For a handheld barcode scanner (it types the code here), or to paste the text of a QR
-              code. Most people will not need this: use the camera, or Find someone below.
+              Code (for a handheld barcode scanner, or paste one)
             </label>
             <input
               id="manual-code"

@@ -119,6 +119,17 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
           <span aria-hidden="true">↗</span>
         </a>
       ) : null}
+      {session.posterUrl ? (
+        <a
+          href={session.posterUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonClass('secondary', 'md', 'btn-ghost gap-2')}
+        >
+          View the summary poster
+          <span aria-hidden="true">↗</span>
+        </a>
+      ) : null}
     </>
   );
 

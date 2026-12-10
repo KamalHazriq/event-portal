@@ -1,4 +1,4 @@
-import { linkForEditor } from '@/lib/placeholder';
+import { isPlaceholderUrl, linkForEditor } from '@/lib/placeholder';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -17,6 +17,8 @@ import {
 import { FormPending } from '@/components/FormPending';
 import { buttonClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { getData } from '@/data';
+import { formatBytes, uploadUrl } from '@/modules/uploads/logic';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,6 +32,17 @@ const TABS = [
   ['resources', 'Resources'],
   ['departments', 'Departments'],
 ] as const;
+
+const UPLOAD_MESSAGES: Record<string, { text: string; good: boolean }> = {
+  ok: { text: 'Uploaded and added. Attendees can open it now.', good: true },
+  stored: { text: 'Uploaded. Copy its link below to use it.', good: true },
+  removed: { text: 'Removed, and taken off where it was used.', good: true },
+  'too-big': { text: 'That file is over 8 MB. Make it smaller and try again.', good: false },
+  'wrong-type': { text: 'Only PDF or image files. Share slides as a link.', good: false },
+  'no-file': { text: 'Choose a file first.', good: false },
+  'too-many': { text: 'Too many uploads in a row. Wait a few minutes.', good: false },
+  full: { text: 'The file list is full. Remove one first.', good: false },
+};
 
 const first = (v: string | string[] | undefined) => (typeof v === 'string' ? v : '');
 
@@ -77,6 +90,7 @@ export default async function EventInfoEditorPage({
   const slido = config.integrations.slido;
   const wanted = first(params.tab);
   const tab = TABS.some(([id]) => id === wanted) ? wanted : 'details';
+  const uploads = tab === 'resources' ? await getData().uploads.list() : [];
 
   return (
     <div className="space-y-10">
@@ -374,6 +388,150 @@ export default async function EventInfoEditorPage({
       {tab === 'resources' ? (
         <>
           <Section
+            id="upload"
+            title="Upload a poster or PDF"
+            hint="PDF or image, up to 8 MB. Slides stay as links: they are sensitive."
+          >
+            {UPLOAD_MESSAGES[first(params.up)] ? (
+              <p
+                role="status"
+                className={[
+                  'mb-3 rounded-lg border p-3 font-semibold text-ink',
+                  UPLOAD_MESSAGES[first(params.up)]!.good
+                    ? 'border-success bg-success/10'
+                    : 'border-warning bg-warning/10',
+                ].join(' ')}
+              >
+                {UPLOAD_MESSAGES[first(params.up)]!.text}
+              </p>
+            ) : null}
+            <form
+              action="/api/uploads"
+              method="post"
+              encType="multipart/form-data"
+              className={`${card} space-y-3`}
+            >
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className={label}>
+                  File
+                  <input
+                    name="file"
+                    type="file"
+                    required
+                    accept="application/pdf,image/png,image/jpeg,image/webp"
+                    className={`${input} file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-ink`}
+                  />
+                </label>
+                <label className={label}>
+                  Title
+                  <input
+                    name="title"
+                    maxLength={160}
+                    placeholder="Keynote summary"
+                    className={input}
+                  />
+                </label>
+              </div>
+              <label className={label}>
+                Add it to
+                <select name="for" defaultValue={first(params.for)} className={input}>
+                  <option value="">Nowhere yet (keep it, copy its link)</option>
+                  <optgroup label="A session's summary poster">
+                    {config.days.flatMap((d) =>
+                      d.sessions
+                        .filter((x) => !x.hidden)
+                        .map((x) => (
+                          <option key={x.id} value={`session:${x.id}`}>
+                            {d.label} · {x.title}
+                            {x.posterUrl ? ' (replaces its poster)' : ''}
+                          </option>
+                        )),
+                    )}
+                  </optgroup>
+                  {resources.some((x) => x.files.some((f) => isPlaceholderUrl(f.url))) ? (
+                    <optgroup label="Fill a file marked soon">
+                      {resources.flatMap((x) =>
+                        x.files.flatMap((f, k) =>
+                          isPlaceholderUrl(f.url)
+                            ? [
+                                <option key={`${x.id}-${k}`} value={`file:${x.id}:${k}`}>
+                                  {x.title} › {f.title}
+                                </option>,
+                              ]
+                            : [],
+                        ),
+                      )}
+                    </optgroup>
+                  ) : null}
+                  <optgroup label="A new file under a resource">
+                    {resources.map((x) => (
+                      <option key={x.id} value={`resource:${x.id}`}>
+                        {x.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+              </label>
+              <button type="submit" className={primaryButton}>
+                Upload
+              </button>
+            </form>
+
+            {uploads.length > 0 ? (
+              <div className={`${card} mt-3 p-0 sm:p-0`}>
+                <p className="px-4 pt-3 text-sm font-semibold text-ink-soft">
+                  {uploads.length} {uploads.length === 1 ? 'file' : 'files'} ·{' '}
+                  {formatBytes(uploads.reduce((n, u) => n + u.sizeBytes, 0))}
+                </p>
+                <ul className="mt-2 divide-y divide-line border-t border-line">
+                  {uploads.map((u) => {
+                    const url = uploadUrl(u.id);
+                    const usedBy = [
+                      ...config.days.flatMap((d) =>
+                        d.sessions.filter((x) => x.posterUrl === url).map((x) => x.title),
+                      ),
+                      ...resources
+                        .filter((x) => x.url === url || x.files.some((f) => f.url === url))
+                        .map((x) => x.title),
+                    ];
+                    return (
+                      <li key={u.id} className="flex flex-wrap items-center gap-3 px-4 py-2">
+                        <span className="min-w-0 flex-1">
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-primary"
+                          >
+                            {u.title || u.name}
+                          </a>
+                          <span className="block text-xs text-ink-soft">
+                            {formatBytes(u.sizeBytes)} ·{' '}
+                            {usedBy.length > 0
+                              ? `On: ${usedBy.join(', ')}`
+                              : `Not used yet · link ${url}`}
+                          </span>
+                        </span>
+                        <form action="/api/uploads" method="post" encType="multipart/form-data">
+                          <input type="hidden" name="intent" value="remove" />
+                          <input type="hidden" name="id" value={u.id} />
+                          <button
+                            type="submit"
+                            aria-label={`Remove ${u.title || u.name}`}
+                            className={buttonClass('secondary', 'sm')}
+                          >
+                            Remove
+                          </button>
+                        </form>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : null}
+          </Section>
+
+          <Section
             id="resources"
             title="Resources"
             hint="Slides, guides and photos for the Take aways page. A link not filled in yet reads “Coming soon”."
@@ -382,7 +540,7 @@ export default async function EventInfoEditorPage({
               <FormPending label="Saving" />
               {[
                 ...resources.map((r, j) => ({ ...r, key: `r${j}`, isNew: false })),
-                ...[0, 1, 2].map((j) => ({
+                ...[0].map((j) => ({
                   id: '',
                   title: '',
                   url: '',
@@ -398,67 +556,89 @@ export default async function EventInfoEditorPage({
                     {r.isNew ? 'Add a resource' : r.title}
                   </legend>
                   {r.isNew ? null : <input type="hidden" name={`${r.key}.id`} value={r.id} />}
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <label className={label}>
-                      Title
-                      <input
-                        name={`${r.key}.title`}
-                        maxLength={160}
-                        defaultValue={r.title}
-                        className={input}
-                      />
-                    </label>
-                    <label className={label}>
-                      Link (https://…, or soon if not ready yet)
-                      <input
-                        name={`${r.key}.url`}
-                        maxLength={600}
-                        defaultValue={r.url ? linkForEditor(r.url) : ''}
-                        className={input}
-                      />
-                    </label>
-                  </div>
-                  <label className={label}>
-                    Files one by one (optional): Title | link, one per line
-                    <textarea
-                      name={`${r.key}.files`}
-                      rows={Math.min(8, Math.max(3, r.files.length + 1))}
-                      defaultValue={r.files
-                        .map((f) => `${f.title} | ${linkForEditor(f.url)}`)
-                        .join('\n')}
-                      placeholder={'Opening remarks | https://…\nKeynote | https://…'}
-                      className={`${input} font-mono text-sm`}
-                    />
-                    <span className="mt-1 block text-xs font-normal text-ink-soft">
-                      The main link above is then &ldquo;everything in one go&rdquo;, a folder or a
-                      zip. These are the files one at a time. Put the link after the last |, or soon
-                      for one not ready yet: it shows as Coming soon.
-                    </span>
-                  </label>
-                  <label className={label}>
-                    Description
-                    <input
-                      name={`${r.key}.description`}
-                      maxLength={400}
-                      defaultValue={r.description}
-                      className={input}
-                    />
-                  </label>
-                  <div className="flex flex-wrap items-center gap-4">
-                    <label className={label}>
-                      Type
-                      <select name={`${r.key}.kind`} defaultValue={r.kind} className={input}>
-                        <option value="link">Link</option>
-                        <option value="file">File to download</option>
-                      </select>
-                    </label>
-                    {r.isNew ? null : (
-                      <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
-                        <input type="checkbox" name={`${r.key}.remove`} className="size-5" />
-                        Remove
+                  <details open={r.isNew} className="group space-y-3">
+                    <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-primary">
+                      {r.isNew
+                        ? 'New resource'
+                        : `Edit · ${r.files.length} ${r.files.length === 1 ? 'file' : 'files'}, ${
+                            r.files.filter((f) => !isPlaceholderUrl(f.url)).length
+                          } ready`}
+                    </summary>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className={label}>
+                        Title
+                        <input
+                          name={`${r.key}.title`}
+                          maxLength={160}
+                          defaultValue={r.title}
+                          className={input}
+                        />
                       </label>
-                    )}
-                  </div>
+                      <label className={label}>
+                        Link (https://…, or soon if not ready yet)
+                        <input
+                          name={`${r.key}.url`}
+                          maxLength={600}
+                          defaultValue={r.url ? linkForEditor(r.url) : ''}
+                          className={input}
+                        />
+                      </label>
+                    </div>
+                    <div>
+                      <p className={label}>Files one by one (optional)</p>
+                      <ul className="mt-1 space-y-2">
+                        {[...r.files, { title: '', url: '' }, { title: '', url: '' }].map(
+                          (f, k) => (
+                            <li key={k} className="grid gap-2 sm:grid-cols-[1fr_2fr]">
+                              <input
+                                name={`${r.key}.f${k}.title`}
+                                maxLength={160}
+                                defaultValue={f.title}
+                                aria-label={`File ${k + 1} title`}
+                                placeholder="Title"
+                                className={input}
+                              />
+                              <input
+                                name={`${r.key}.f${k}.url`}
+                                maxLength={600}
+                                defaultValue={f.url ? linkForEditor(f.url) : ''}
+                                aria-label={`File ${k + 1} link`}
+                                placeholder="https://… or soon"
+                                className={input}
+                              />
+                            </li>
+                          ),
+                        )}
+                      </ul>
+                      <span className="mt-1 block text-xs font-normal text-ink-soft">
+                        Empty a row to remove it. Save to get two more empty rows.
+                      </span>
+                    </div>
+                    <label className={label}>
+                      Description
+                      <input
+                        name={`${r.key}.description`}
+                        maxLength={400}
+                        defaultValue={r.description}
+                        className={input}
+                      />
+                    </label>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <label className={label}>
+                        Type
+                        <select name={`${r.key}.kind`} defaultValue={r.kind} className={input}>
+                          <option value="link">Link</option>
+                          <option value="file">File to download</option>
+                        </select>
+                      </label>
+                      {r.isNew ? null : (
+                        <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+                          <input type="checkbox" name={`${r.key}.remove`} className="size-5" />
+                          Remove
+                        </label>
+                      )}
+                    </div>
+                  </details>
                 </fieldset>
               ))}
               <button type="submit" className={primaryButton}>

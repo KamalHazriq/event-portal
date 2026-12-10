@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
@@ -295,6 +296,25 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
                           <span className="mt-1 block text-xs font-normal text-ink-soft">
                             For example &ldquo;Open the report&rdquo;. Empty shows &ldquo;Open the
                             slides&rdquo;.
+                          </span>
+                        </label>
+                        <label className={label}>
+                          Summary poster (optional)
+                          <input
+                            name="posterUrl"
+                            maxLength={600}
+                            defaultValue={s.posterUrl ?? ''}
+                            placeholder="https://… or an uploaded file"
+                            className={input}
+                          />
+                          <span className="mt-1 block text-xs font-normal text-ink-soft">
+                            <Link
+                              href={`/admin/event-info?tab=resources&for=${encodeURIComponent(`session:${s.id}`)}#upload`}
+                              className="font-semibold text-primary"
+                            >
+                              Upload a poster
+                            </Link>{' '}
+                            (PDF or image): it is added here for you. Empty removes it.
                           </span>
                         </label>
 

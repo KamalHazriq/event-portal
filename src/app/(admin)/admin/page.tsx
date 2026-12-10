@@ -5,6 +5,7 @@ import { testModeOn } from '@/modules/test-mode/server';
 import { ADMIN_GROUPS, hiddenAdminPages } from '@/components/admin-pages';
 import { AutoRefresh } from '@/components/AutoRefresh';
 import { Icon, type IconName } from '@/components/icons';
+import { formatBytes } from '@/modules/uploads/logic';
 import { getData } from '@/data';
 import { moderationOn, PHOTO_KEYS } from '@/modules/photos/logic';
 import { requireAdmin } from '@/lib/admin-guard';
@@ -191,6 +192,16 @@ export default async function AdminHomePage() {
   ];
 
   const style = await readStyle();
+  const [dbBytes, uploadCount] = await Promise.all([
+    data.databaseBytes().catch(() => null),
+    data.uploads
+      .list()
+      .then((u) => u.length)
+      .catch(() => 0),
+  ]);
+  // Neon's free plan keeps about 0.5 GB.
+  const dbPercent =
+    dbBytes === null ? 0 : Math.min(100, Math.round((dbBytes / (512 * 1024 * 1024)) * 100));
   const rate = headcount ? arrivalRate(headcount.arrived, headcount.expected) : null;
   const answers = summaries.reduce((sum, s) => sum + s.responses, 0);
   const rated = summaries.filter((s) => s.averageRating !== null);
@@ -438,20 +449,20 @@ export default async function AdminHomePage() {
           >
             {group.name}
           </h2>
-          <ul className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          <ul className="stagger grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-3 2xl:grid-cols-4">
             {group.pages
               .filter((page) => !hidden.includes(page.href))
               .map((page) => (
                 <li key={page.href}>
                   <Link
                     href={page.href}
-                    className="pressable card-hover group flex h-full items-center gap-4 rounded-xl border border-line bg-surface p-4 no-underline"
+                    className="pressable card-hover group flex h-full items-center gap-2.5 rounded-xl border border-line bg-surface p-3 no-underline sm:gap-4 sm:p-4"
                   >
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#E2A93B]/15 text-[#E2A93B] transition-colors group-hover:bg-[#E2A93B] group-hover:text-[#0B1F45] sm:size-11 sm:rounded-xl">
                       <Icon name={page.icon} />
                     </span>
                     <span className="min-w-0">
-                      <span className="flex items-center gap-1.5 font-bold text-ink">
+                      <span className="flex items-center gap-1.5 text-sm font-bold leading-tight text-ink sm:text-base">
                         {page.title}
                         <Icon
                           name="arrow"
@@ -479,7 +490,7 @@ export default async function AdminHomePage() {
           >
             More tools
           </h2>
-          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-2 xl:grid-cols-3">
             {group.pages
               .filter((page) => !hidden.includes(page.href))
               .map((page) => (
@@ -499,69 +510,70 @@ export default async function AdminHomePage() {
         </section>
       ))}
 
-      <section aria-labelledby="look" className={cardClass('p-5')}>
-        <h2 id="look" className="font-bold text-ink">
-          Portal style
-        </h2>
-        <p className="mt-1 text-sm text-ink-soft">
-          How the whole portal is set: attendee pages, this console and the big screen. The colours
-          stay the same; switch back any time.
-        </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {STYLES.map((option) => {
-            const current = option === style;
-            return (
-              <form key={option} action={setStyle}>
-                <input type="hidden" name="style" value={option} />
-                <button
-                  type="submit"
-                  disabled={current}
-                  aria-pressed={current}
-                  className={`flex w-full flex-col items-start gap-1 rounded-lg border p-4 text-left ${
-                    current ? 'border-primary bg-primary/10' : 'border-line hover:border-primary'
-                  }`}
-                >
-                  <span className="font-semibold text-ink">
+      <section className="grid gap-3 md:grid-cols-2">
+        <section aria-labelledby="look" className={cardClass('p-4')}>
+          <h2 id="look" className="font-bold text-ink">
+            Portal style
+          </h2>
+          <p className="mt-1 text-sm text-ink-soft">Changes every page and the big screen.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {STYLES.map((option) => {
+              const current = option === style;
+              return (
+                <form key={option} action={setStyle}>
+                  <input type="hidden" name="style" value={option} />
+                  <button
+                    type="submit"
+                    disabled={current}
+                    aria-pressed={current}
+                    title={STYLE_INFO[option].description}
+                    className={`min-h-11 rounded-lg border px-4 text-sm font-semibold ${
+                      current
+                        ? 'border-[#E2A93B] bg-[#E2A93B]/15 text-ink'
+                        : 'border-line text-ink hover:border-primary'
+                    }`}
+                  >
                     {STYLE_INFO[option].title}
-                    {current ? (
-                      <span className={capsLabelClass('ml-2 text-primary')}>In use</span>
-                    ) : null}
-                  </span>
-                  <span className="text-sm text-ink-soft">{STYLE_INFO[option].description}</span>
-                </button>
-              </form>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="grid gap-3 md:grid-cols-[2fr_1fr]">
-        <Link
-          href="/admin/tour"
-          className="pressable card-hover group flex items-center gap-4 rounded-xl border border-line bg-surface p-5 no-underline"
-        >
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
-            <Icon name="book" />
-          </span>
-          <span>
-            <span className="block font-bold text-ink">Tour: demo the portal</span>
-            <span className="block text-sm text-ink-soft">
-              One page to demo everything from: what to bring, quick setup, then each step with what
-              to say.
-            </span>
-          </span>
-        </Link>
-        <div className="rounded-xl border border-line bg-muted p-5 text-sm">
-          <p className="flex items-center gap-2 font-semibold text-ink">
+                    {current ? <span className="sr-only"> (in use)</span> : null}
+                  </button>
+                </form>
+              );
+            })}
+          </div>
+        </section>
+        <div className={cardClass('p-4 text-sm')}>
+          <p className="flex items-center gap-2 font-bold text-ink">
             <span
               aria-hidden="true"
               className={`size-2 rounded-full ${health.ok ? 'live-dot bg-success' : 'bg-warning'}`}
             />
             Storage
           </p>
-          <p className={`mt-1 ${health.ok ? 'text-ink-soft' : 'font-semibold text-warning'}`}>
-            {health.detail}
-          </p>
+          {health.ok && dbBytes !== null ? (
+            <>
+              <p className="mt-1 text-ink">
+                <strong>{formatBytes(dbBytes)}</strong>
+                <span className="text-ink-soft"> used of about 500 MB</span>
+              </p>
+              <span className="mt-2 block h-2 w-full overflow-hidden rounded-full bg-muted">
+                <span
+                  className={`block h-full rounded-full ${dbPercent >= 80 ? 'bg-live' : 'bg-primary'}`}
+                  style={{ width: `${dbPercent}%` }}
+                />
+              </span>
+              <p
+                className={`mt-1 ${dbPercent >= 80 ? 'font-semibold text-live' : 'text-ink-soft'}`}
+              >
+                {dbPercent >= 80
+                  ? 'Nearly full. Download the photos, then remove old ones.'
+                  : `${people} attendees · ${uploadCount} uploaded ${uploadCount === 1 ? 'file' : 'files'}`}
+              </p>
+            </>
+          ) : (
+            <p className={`mt-1 ${health.ok ? 'text-ink-soft' : 'font-semibold text-warning'}`}>
+              {health.detail}
+            </p>
+          )}
         </div>
       </section>
     </div>

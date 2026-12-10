@@ -510,8 +510,10 @@ export default async function BigScreenControlPage({
         </section>
       ) : null}
 
-      <section className="rounded-xl border border-line bg-muted p-4 text-sm">
-        <h2 className="font-bold text-ink">Setting up the projector</h2>
+      <details className="rounded-xl border border-line bg-muted p-4 text-sm">
+        <summary className="flex min-h-11 cursor-pointer items-center font-bold text-ink">
+          Setting up the projector
+        </summary>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-ink">
           <li>
             On the laptop plugged into the projector, open{' '}
@@ -555,7 +557,7 @@ export default async function BigScreenControlPage({
           ))}
           .
         </p>
-      </section>
+      </details>
     </div>
   );
 }
