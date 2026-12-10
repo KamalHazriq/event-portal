@@ -489,7 +489,6 @@
           "end": "20:30",
           "title": "Group dinner",
           "type": "meal",
-          "description": "End time to confirm.",
           "room": "Ambrosia Restaurant, Level 12",
           "image": "/venue/ambrosia.webp"
         }
@@ -505,9 +504,9 @@
           "id": "d3-wellness",
           "start": "07:00",
           "end": "08:00",
-          "title": "Morning wellness: Pound, Zumba or Yoga",
+          "title": "Morning wellness: Zumba",
           "type": "activity",
-          "description": "One of the three, to be confirmed. Indoors if it rains. End time to confirm."
+          "description": "Zumba to start the last day. Indoors if it rains."
         },
         {
           "id": "d3-speaker",

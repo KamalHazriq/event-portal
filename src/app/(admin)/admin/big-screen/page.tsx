@@ -26,6 +26,8 @@ import {
   PHOTO_KEYS,
   PHOTO_LAYOUT_INFO,
   PHOTO_LAYOUTS,
+  photoDayOptions,
+  resolvePhotoDay,
   resolvePhotoLayout,
 } from '@/modules/photos/logic';
 import { getData } from '@/data';
@@ -126,7 +128,7 @@ export default async function BigScreenControlPage({
   const loopContent = parseLoop(await getData().settings.get(LOOP_KEY));
   const loopCommand = parseLoopCommand(await getData().settings.get(LOOP_COMMAND_KEY));
   const loopItems = buildLoopItems({ ...loopContent, liveFacts: false });
-  const photoDay = (await getData().settings.get(PHOTO_KEYS.day)) ?? 'all';
+  const photoDay = resolvePhotoDay(await getData().settings.get(PHOTO_KEYS.day), config.days);
   const [chosenRaw, commentLayoutRaw, approvalRaw] = await Promise.all([
     getData().settings.get(COMMENT_KEYS.screenSession),
     getData().settings.get(COMMENT_KEYS.screenLayout),
@@ -424,10 +426,7 @@ export default async function BigScreenControlPage({
             a few seconds first. Each photo shows how many likes it has.
           </p>
           <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Photos to show">
-            {[
-              { id: 'all', label: 'All photos' },
-              ...config.days.map((d) => ({ id: d.id, label: d.label })),
-            ].map((option) => (
+            {photoDayOptions(config.days).map((option) => (
               <form key={option.id} action={setPhotoDay}>
                 <input type="hidden" name="day" value={option.id} />
                 <button

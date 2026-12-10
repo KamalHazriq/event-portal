@@ -11,7 +11,13 @@ import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
 import { eventPass, passLink } from '@/lib/event-pass-server';
 import { shortName } from '@/modules/points/logic';
-import { LAYOUT_COUNT, PHOTO_KEYS, resolvePhotoLayout } from '@/modules/photos/logic';
+import {
+  LAYOUT_COUNT,
+  PHOTO_KEYS,
+  photoDayOf,
+  resolvePhotoDay,
+  resolvePhotoLayout,
+} from '@/modules/photos/logic';
 import {
   COMMENT_KEYS,
   screenComments,
@@ -321,15 +327,18 @@ export async function loadScreenView(
       ]);
       const layout = resolvePhotoLayout(layoutSetting);
       // One day's photos, by the day each was taken in the event's time zone.
-      const dayDate =
-        daySetting && daySetting !== 'all'
-          ? config.days.find((d) => d.id === daySetting)?.date
-          : undefined;
-      const approved = dayDate
-        ? allApproved.filter(
-            (p) => wallClockInZone(config.event.timezone, new Date(p.createdAt)).date === dayDate,
-          )
-        : allApproved;
+      // Day 0 is everything sent before the first event day.
+      const day = resolvePhotoDay(daySetting, config.days);
+      const approved =
+        day === 'all'
+          ? allApproved
+          : allApproved.filter(
+              (p) =>
+                photoDayOf(
+                  wallClockInZone(config.event.timezone, new Date(p.createdAt)).date,
+                  config.days,
+                ) === day,
+            );
       return {
         view,
         props: {

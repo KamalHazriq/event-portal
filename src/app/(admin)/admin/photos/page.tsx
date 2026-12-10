@@ -12,6 +12,7 @@ import { getEventConfig } from '@/lib/config';
 import {
   approveAllWaiting,
   reviewPhoto,
+  setPhotoDay,
   setPhotoLayout,
   setPhotoModeration,
   showSlideshow,
@@ -21,8 +22,12 @@ import {
   PHOTO_KEYS,
   PHOTO_LAYOUT_INFO,
   PHOTO_LAYOUTS,
+  photoDayOf,
+  photoDayOptions,
+  resolvePhotoDay,
   resolvePhotoLayout,
 } from '@/modules/photos/logic';
+import { wallClockInZone } from '@/lib/time';
 import { localClock } from '@/modules/reports/logic';
 import { SCREEN_KEYS } from '@/modules/big-screen/logic';
 import { buttonClass, cardClass } from '@/components/ui/classes';
@@ -50,18 +55,35 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
   const status: PhotoStatus = raw === 'approved' || raw === 'rejected' ? raw : 'pending';
 
   const data = getData();
-  const [all, moderationSetting, layoutSetting, screenView, links, people] = await Promise.all([
-    data.photos.list(),
-    data.settings.get(PHOTO_KEYS.moderation),
-    data.settings.get(PHOTO_KEYS.layout),
-    data.settings.get(SCREEN_KEYS.view),
-    data.players.links(),
-    data.attendees.list(),
-  ]);
+  const [everyPhoto, moderationSetting, layoutSetting, daySetting, screenView, links, people] =
+    await Promise.all([
+      data.photos.list(),
+      data.settings.get(PHOTO_KEYS.moderation),
+      data.settings.get(PHOTO_KEYS.layout),
+      data.settings.get(PHOTO_KEYS.day),
+      data.settings.get(SCREEN_KEYS.view),
+      data.players.links(),
+      data.attendees.list(),
+    ]);
   // Who sent each photo: the person that phone signed in as on My points, if any.
   const nameOf = new Map(people.map((p) => [p.id, p.name]));
   const senderOf = new Map(links.map((l) => [l.deviceId, nameOf.get(l.attendeeId) ?? '']));
   const onScreen = screenView === 'photos';
+  // Day 0 is anything sent before the first event day.
+  const dayOptions = photoDayOptions(config.days);
+  const day = resolvePhotoDay(typeof params.day === 'string' ? params.day : null, config.days);
+  const screenDay = resolvePhotoDay(daySetting, config.days);
+  const dayOf = (createdAt: string | Date) =>
+    photoDayOf(wallClockInZone(config.event.timezone, new Date(createdAt)).date, config.days);
+  const dayCounts = new Map<string, number>();
+  for (const p of everyPhoto) {
+    if (p.status !== 'approved') continue;
+    const id = dayOf(p.createdAt);
+    dayCounts.set(id, (dayCounts.get(id) ?? 0) + 1);
+  }
+  const all = day === 'all' ? everyPhoto : everyPhoto.filter((p) => dayOf(p.createdAt) === day);
+  const dayLabel = dayOptions.find((o) => o.id === day)?.label ?? 'All days';
+  const dayQuery = day === 'all' ? '' : `&day=${day}`;
   const moderated = moderationOn(moderationSetting);
   const layout = resolvePhotoLayout(layoutSetting);
   const counts = Object.fromEntries(
@@ -105,11 +127,67 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
         </button>
       </form>
 
+      <section
+        className="rounded-xl border border-[#E2A93B]/45 bg-[#E2A93B]/10 p-4"
+        aria-labelledby="photo-days"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="photo-days" className="font-bold text-ink">
+            Which day
+          </h2>
+          {/* A file download, so a plain link: next/link would try to navigate. */}
+          <a
+            href={`/api/photos/zip${day === 'all' ? '' : `?day=${day}`}`}
+            download
+            className={buttonClass('primary', 'md')}
+          >
+            Download {day === 'all' ? 'all photos' : `${dayLabel} photos`} (
+            {day === 'all' ? counts.approved : (dayCounts.get(day) ?? 0)})
+          </a>
+        </div>
+        <nav className="mt-3 flex flex-wrap gap-2" aria-label="Photos by day">
+          {dayOptions.map((option) => (
+            <Link
+              key={option.id}
+              href={`/admin/photos?status=${status}${option.id === 'all' ? '' : `&day=${option.id}`}`}
+              aria-current={option.id === day ? 'true' : undefined}
+              className={[
+                'inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold no-underline',
+                option.id === day
+                  ? 'border-primary bg-primary text-on-primary'
+                  : 'border-line bg-surface text-ink',
+              ].join(' ')}
+            >
+              {option.label}
+              {option.id === 'all' ? '' : ` (${dayCounts.get(option.id) ?? 0})`}
+            </Link>
+          ))}
+        </nav>
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-ink-soft">
+            Big screen shows:{' '}
+            <span className="font-semibold text-ink">
+              {dayOptions.find((o) => o.id === screenDay)?.label ?? 'All days'}
+            </span>
+          </span>
+          {screenDay !== day ? (
+            <form action={setPhotoDay}>
+              <input type="hidden" name="day" value={day} />
+              <button type="submit" className={buttonClass('secondary', 'sm')}>
+                Show {dayLabel.toLowerCase() === 'all days' ? 'all days' : dayLabel} on the big
+                screen
+              </button>
+            </form>
+          ) : null}
+        </div>
+        <p className="mt-2 text-xs text-ink-soft">Day 0 is anything sent before Day 1.</p>
+      </section>
+
       <div className="flex flex-wrap items-center gap-2">
         {TABS.map((tab) => (
           <Link
             key={tab.id}
-            href={`/admin/photos?status=${tab.id}`}
+            href={`/admin/photos?status=${tab.id}${dayQuery}`}
             aria-current={tab.id === status ? 'page' : undefined}
             className={[
               'inline-flex min-h-11 items-center rounded-lg border px-3 text-sm font-semibold no-underline',
@@ -257,11 +335,11 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
         <div className={cardClass()}>
           <h2 className="font-bold text-ink">After the event</h2>
           <p className="mt-1 text-sm text-ink-soft">
-            Every approved photo in one zip ({counts.approved}), with their captions.
+            Every approved photo in one zip, with their captions. Pick a day above for just that
+            day.
           </p>
-          {/* A file download, so a plain link: next/link would try to navigate. */}
           <a href="/api/photos/zip" download className={buttonClass('secondary', 'md', 'mt-3')}>
-            Download approved photos
+            Download all approved photos
           </a>
         </div>
       </section>

@@ -534,7 +534,7 @@ async function main(): Promise<void> {
     'Leadership pipeline review',
     'Pay equity review, terms of reference',
   ];
-  const DIVISIONS = ['TNS', 'CS', 'DAX', 'CSM', 'GRC'];
+  const DIVISIONS = ['TNS', 'CS', 'DDAI', 'CSM', 'GRC'];
   const DECISIONS = ['Approved', 'Approved', 'Approved', 'Noted', 'Deferred'];
   for (const [id, count] of [
     ['svc', 8],

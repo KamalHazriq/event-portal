@@ -174,7 +174,7 @@ describe('the dummy attendee list that ships with the repo', () => {
       'TNS',
       'CSM',
       'CS',
-      'DAX',
+      'DDAI',
       'EOTF',
       'CDOS',
       'TA',

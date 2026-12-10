@@ -236,3 +236,35 @@ export function gridShape(count: number): { columns: number; rows: number } {
 
 /** Mosaic needs a few photos around the big one; below this it shows the grid. */
 export const MOSAIC_MIN = 5;
+
+/**
+ * The days a photo can be filed under: Day 0 for anything sent before the
+ * first event day (arrival, set-up), then each event day by its date in the
+ * event's time zone. Anything after the last day stays with the last day.
+ */
+export const PHOTO_DAY_BEFORE = 'day-0';
+
+export function photoDayOptions(
+  days: { id: string; label: string }[],
+): { id: string; label: string }[] {
+  return [
+    { id: 'all', label: 'All days' },
+    { id: PHOTO_DAY_BEFORE, label: 'Day 0' },
+    ...days.map((d) => ({ id: d.id, label: d.label })),
+  ];
+}
+
+/** Which day a photo belongs to, from the date it was sent ("YYYY-MM-DD"). */
+export function photoDayOf(sentDate: string, days: { id: string; date: string }[]): string {
+  const first = days[0];
+  if (!first || sentDate < first.date) return PHOTO_DAY_BEFORE;
+  let found = first.id;
+  for (const d of days) if (d.date <= sentDate) found = d.id;
+  return found;
+}
+
+/** Whether a stored choice is one we know; anything else means all days. */
+export function resolvePhotoDay(stored: string | null, days: { id: string }[]): string {
+  if (stored === PHOTO_DAY_BEFORE || days.some((d) => d.id === stored)) return stored as string;
+  return 'all';
+}

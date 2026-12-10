@@ -9,6 +9,9 @@ import {
   zipName,
   wallPage,
   gridShape,
+  photoDayOf,
+  photoDayOptions,
+  resolvePhotoDay,
 } from './logic';
 
 /** The smallest valid looking JPEG header: SOI, an APP0, then a baseline SOF0. */
@@ -149,5 +152,32 @@ describe('wallPage', () => {
   it('is one page when they all fit', () => {
     expect(wallPage([1, 2, 3], 12, 7)).toEqual({ items: [1, 2, 3], page: 0, pages: 1 });
     expect(wallPage([], 12, 0)).toEqual({ items: [], page: 0, pages: 1 });
+  });
+});
+
+describe('photo days', () => {
+  const days = [
+    { id: 'day-1', date: '2026-12-14', label: 'Day 1' },
+    { id: 'day-2', date: '2026-12-15', label: 'Day 2' },
+    { id: 'day-3', date: '2026-12-16', label: 'Day 3' },
+  ];
+  it('files a photo under the day it was sent, with Day 0 before the event', () => {
+    expect(photoDayOf('2026-12-13', days)).toBe('day-0');
+    expect(photoDayOf('2026-12-14', days)).toBe('day-1');
+    expect(photoDayOf('2026-12-16', days)).toBe('day-3');
+    expect(photoDayOf('2026-12-18', days)).toBe('day-3');
+  });
+  it('offers all days, Day 0 and each day, and reads only known choices', () => {
+    expect(photoDayOptions(days).map((o) => o.id)).toEqual([
+      'all',
+      'day-0',
+      'day-1',
+      'day-2',
+      'day-3',
+    ]);
+    expect(resolvePhotoDay('day-0', days)).toBe('day-0');
+    expect(resolvePhotoDay('day-2', days)).toBe('day-2');
+    expect(resolvePhotoDay('nonsense', days)).toBe('all');
+    expect(resolvePhotoDay(null, days)).toBe('all');
   });
 });
