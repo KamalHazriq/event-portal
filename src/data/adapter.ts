@@ -356,6 +356,29 @@ export interface CommentRepository {
   likedIds(sessionId: string, deviceId: string): Promise<string[]>;
 }
 
+/** A file the secretariat uploaded, without its bytes. */
+export type UploadInfo = {
+  id: string;
+  name: string;
+  title: string;
+  mime: string;
+  sizeBytes: number;
+  byOperator: string;
+  createdAt: string;
+};
+
+/** Posters and PDF handouts the secretariat put up. */
+export interface UploadRepository {
+  add(input: Omit<UploadInfo, 'createdAt'> & { data: Uint8Array }): Promise<void>;
+  /** The file with its bytes, or null. */
+  get(id: string): Promise<(UploadInfo & { data: Uint8Array }) | null>;
+  /** Newest first, without the bytes. */
+  list(): Promise<UploadInfo[]>;
+  remove(id: string): Promise<boolean>;
+  /** Bytes kept in all, for the storage gauge. */
+  totalBytes(): Promise<number>;
+}
+
 /** Phones that turned on event alerts (web push). */
 export interface PushRepository {
   /**
@@ -392,6 +415,8 @@ export interface DataAdapter {
   /** Opens the connection and checks the schema is present. */
   init(): Promise<void>;
   healthCheck(): Promise<{ ok: boolean; detail: string }>;
+  /** How big the database is, in bytes, or null when it cannot say. */
+  databaseBytes(): Promise<number | null>;
   /** Clears every table. Test and demo seeding only. */
   reset(): Promise<void>;
   /**
@@ -417,6 +442,7 @@ export interface DataAdapter {
   readonly push: PushRepository;
   readonly reactions: ReactionRepository;
   readonly comments: CommentRepository;
+  readonly uploads: UploadRepository;
 }
 
 /** The value of DATA_ADAPTER in .env.local. */

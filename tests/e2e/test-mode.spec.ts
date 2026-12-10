@@ -32,6 +32,7 @@ test('test mode can be switched off, which takes the testing tools away, and on 
     await expect(page).toHaveURL(/\/admin\/admins/);
   } finally {
     await page.goto('/admin/admins#test-mode');
+    await expect(page.getByRole('heading', { name: 'Test mode', exact: true })).toBeVisible();
     const on = page.getByRole('button', { name: 'Turn test mode on' });
     if (await on.isVisible()) {
       await on.click();

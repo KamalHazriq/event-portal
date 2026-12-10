@@ -6,7 +6,16 @@ import { useId, useState, type ReactNode } from 'react';
  * The title row of a secretariat page, with the longer explanation behind a
  * small "?" that opens on tap, so the page leads with what to do.
  */
-export function HintToggle({ heading, children }: { heading: ReactNode; children: ReactNode }) {
+export function HintToggle({
+  heading,
+  sub,
+  children,
+}: {
+  heading: ReactNode;
+  /** A short line kept in view under the title. */
+  sub?: ReactNode;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
@@ -28,6 +37,7 @@ export function HintToggle({ heading, children }: { heading: ReactNode; children
           ?
         </button>
       </div>
+      {sub}
       <div
         id={id}
         hidden={!open}

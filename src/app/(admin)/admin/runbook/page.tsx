@@ -174,7 +174,7 @@ export default async function RunbookPage() {
       ],
       does: [
         'Stage control: Next and Previous move through the cues; the tiles pick any view. The settings for the view on screen sit under them.',
-        'A talk runs over? Live control keeps it on until you press Start next. "Back to automatic" follows the printed times again.',
+        'A talk runs over? Press Hold here on Live control: it stays on until you press Start next. Back to auto follows the printed times again.',
         ...(features.luckyDraw
           ? ['Lucky draw: Draw. Not in the room? Not here, then draw again. Nobody wins twice.']
           : []),

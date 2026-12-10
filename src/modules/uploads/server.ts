@@ -1,0 +1,90 @@
+/**
+ * Ties an uploaded file to where attendees will find it: a session's poster
+ * or a file under a resource. Lays the change over the saved event edits,
+ * checks the result against the event file's rules, and only then stores it.
+ */
+import { revalidatePath } from 'next/cache';
+
+import { getEventConfig, loadFileConfig } from '@/lib/config';
+import { mergeConfig, overlayRaw, parseOverlay, serialiseOverlay } from '@/lib/config-overlay';
+import { refreshConfigOverlay, storeOverlay } from '@/lib/config-sync';
+import { COMING_SOON_URL } from '@/lib/placeholder';
+
+import type { UploadTarget } from './logic';
+
+/** Saves the edit. False when the result would not be a valid event. */
+async function save(change: (o: ReturnType<typeof parseOverlay>) => boolean): Promise<boolean> {
+  await refreshConfigOverlay(true);
+  const overlay = parseOverlay(overlayRaw());
+  if (!change(overlay)) return false;
+  const raw = serialiseOverlay(overlay);
+  const { problems } = mergeConfig(loadFileConfig(), raw);
+  if (problems.length > 0) return false;
+  await storeOverlay(raw);
+  revalidatePath('/', 'layout');
+  return true;
+}
+
+/** Puts the file where it was meant to go. */
+export async function attachUpload(
+  target: UploadTarget,
+  url: string,
+  title: string,
+): Promise<boolean> {
+  if (target.kind === 'none') return true;
+  return save((overlay) => {
+    if (target.kind === 'session') {
+      const added = overlay.addedSessions?.find((a) => a.session.id === target.id);
+      if (added) {
+        added.session = { ...added.session, posterUrl: url };
+        return true;
+      }
+      const inFile = getEventConfig().days.some((d) => d.sessions.some((s) => s.id === target.id));
+      if (!inFile) return false;
+      overlay.sessions = {
+        ...overlay.sessions,
+        [target.id]: { ...overlay.sessions?.[target.id], posterUrl: url },
+      };
+      return true;
+    }
+    const resources = structuredClone(overlay.resources ?? getEventConfig().resources);
+    const resource = resources.find((r) => r.id === target.id);
+    if (!resource) return false;
+    if (target.kind === 'file') {
+      const row = resource.files[target.index];
+      if (!row) return false;
+      row.url = url;
+    } else {
+      resource.files = [...resource.files, { title: title || 'File', url }];
+    }
+    overlay.resources = resources;
+    return true;
+  });
+}
+
+/** Takes a removed file's link off every session and resource. */
+export async function detachUpload(url: string): Promise<void> {
+  await save((overlay) => {
+    const config = getEventConfig();
+    for (const day of config.days) {
+      for (const session of day.sessions) {
+        if (session.posterUrl !== url) continue;
+        const added = overlay.addedSessions?.find((a) => a.session.id === session.id);
+        if (added) delete added.session.posterUrl;
+        else
+          overlay.sessions = {
+            ...overlay.sessions,
+            [session.id]: { ...overlay.sessions?.[session.id], posterUrl: '' },
+          };
+      }
+    }
+    if (config.resources.some((r) => r.url === url || r.files.some((f) => f.url === url))) {
+      overlay.resources = structuredClone(overlay.resources ?? config.resources).map((r) => ({
+        ...r,
+        url: r.url === url ? COMING_SOON_URL : r.url,
+        files: r.files.filter((f) => f.url !== url),
+      }));
+    }
+    return true;
+  });
+}

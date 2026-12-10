@@ -25,6 +25,7 @@ import type {
   PlayerRepository,
   PollRepository,
   PushRepository,
+  UploadRepository,
   ReactionRepository,
   QuestionRepository,
   SettingsRepository,
@@ -1353,6 +1354,59 @@ export function createPrismaAdapter(
     createdAt: row.createdAt.toISOString(),
   });
 
+  const uploads: UploadRepository = {
+    async add(input) {
+      await prisma.upload.create({
+        data: {
+          id: input.id,
+          name: input.name,
+          title: input.title,
+          mime: input.mime,
+          sizeBytes: input.sizeBytes,
+          data: Buffer.from(input.data),
+          byOperator: input.byOperator,
+        },
+      });
+    },
+    async get(id) {
+      const row = await prisma.upload.findUnique({ where: { id } });
+      if (!row) return null;
+      return {
+        id: row.id,
+        name: row.name,
+        title: row.title,
+        mime: row.mime,
+        sizeBytes: row.sizeBytes,
+        byOperator: row.byOperator,
+        createdAt: row.createdAt.toISOString(),
+        data: new Uint8Array(row.data),
+      };
+    },
+    async list() {
+      const rows = await prisma.upload.findMany({
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          name: true,
+          title: true,
+          mime: true,
+          sizeBytes: true,
+          byOperator: true,
+          createdAt: true,
+        },
+      });
+      return rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }));
+    },
+    async remove(id) {
+      const { count } = await prisma.upload.deleteMany({ where: { id } });
+      return count > 0;
+    },
+    async totalBytes() {
+      const sum = await prisma.upload.aggregate({ _sum: { sizeBytes: true } });
+      return sum._sum.sizeBytes ?? 0;
+    },
+  };
+
   const push: PushRepository = {
     async save(input) {
       const data = {
@@ -1450,6 +1504,24 @@ export function createPrismaAdapter(
       }
     },
 
+    async databaseBytes() {
+      try {
+        if (options.name === 'postgres') {
+          const rows = await prisma.$queryRawUnsafe<{ size: bigint | number }[]>(
+            'SELECT pg_database_size(current_database()) AS size',
+          );
+          return Number(rows[0]?.size ?? 0);
+        }
+        const count =
+          await prisma.$queryRawUnsafe<{ page_count: bigint | number }[]>('PRAGMA page_count');
+        const size =
+          await prisma.$queryRawUnsafe<{ page_size: bigint | number }[]>('PRAGMA page_size');
+        return Number(count[0]?.page_count ?? 0) * Number(size[0]?.page_size ?? 0);
+      } catch {
+        return null;
+      }
+    },
+
     async reset() {
       // Child rows first, so foreign keys stay happy.
       await prisma.photoLike.deleteMany();
@@ -1471,6 +1543,7 @@ export function createPrismaAdapter(
       await prisma.poll.deleteMany();
       await prisma.adminActivity.deleteMany();
       await prisma.adminPresence.deleteMany();
+      await prisma.upload.deleteMany();
     },
 
     async clearActivity(clear) {
@@ -1508,5 +1581,6 @@ export function createPrismaAdapter(
     push,
     reactions,
     comments,
+    uploads,
   };
 }

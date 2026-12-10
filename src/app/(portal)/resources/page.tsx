@@ -23,6 +23,10 @@ export const dynamic = 'force-dynamic';
 export default function ResourcesPage() {
   const config = getEventConfig();
   if (!config.features.resources) notFound();
+  // Posters and slides put on a session, in agenda order.
+  const fromSessions = config.days.flatMap((d) =>
+    d.sessions.filter((x) => !x.hidden && (x.posterUrl || x.slidesUrl)),
+  );
 
   return (
     <div className="space-y-4">
@@ -125,6 +129,47 @@ export default function ResourcesPage() {
           )}
         </ul>
       )}
+
+      {fromSessions.length > 0 ? (
+        <section aria-labelledby="from-sessions" className="space-y-2 pt-2">
+          <h2 id="from-sessions" className="text-lg font-bold text-ink">
+            From the sessions
+          </h2>
+          <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+            {fromSessions.map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center gap-2 p-3">
+                <Link
+                  href={`/session/${x.id}`}
+                  className="min-w-0 grow basis-48 font-semibold text-ink no-underline hover:text-primary"
+                >
+                  {x.title}
+                </Link>
+                {x.posterUrl ? (
+                  <a
+                    href={x.posterUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonClass('secondary', 'sm')}
+                  >
+                    Poster<span className="sr-only"> for {x.title}</span>
+                  </a>
+                ) : null}
+                {x.slidesUrl ? (
+                  <a
+                    href={x.slidesUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonClass('secondary', 'sm')}
+                  >
+                    {x.slidesLabel || 'Slides'}
+                    <span className="sr-only"> for {x.title}</span>
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

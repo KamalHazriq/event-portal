@@ -356,7 +356,7 @@ export const TEST_PLAN: Part[] = [
             rev: 2,
             do: 'After a session ends, open its feedback form, give stars and a comment, send it. Then try again.',
             expect:
-              'A thank you, and the second try says it was already sent. The form says "Sent as Test Participant": no answer is anonymous. Someone not signed in is asked to find their name first. On Day 3, the whole-summit form works too.',
+              'A thank you, and the second try says it was already sent. The form says "Sent as Test Participant": no answer is anonymous. Someone not signed in is asked for their staff number first. On Day 3, the whole-summit form works too.',
             links: [
               { href: '#test-clock', label: 'Test clock' },
               { href: '/agenda', label: 'Agenda (open a finished session)' },
@@ -763,7 +763,7 @@ export const TEST_PLAN: Part[] = [
           {
             id: 's-people-askfirst',
             rev: 2,
-            do: 'At the top of Attendees, find "Ask new phones who they are". Turn it off, open the Agenda in a private window, then turn it back on.',
+            do: 'At the top of Attendees, find "Ask new phones for a staff number". Turn it off, open the Agenda in a private window, then turn it back on.',
             expect:
               'Off: the private window goes straight to the Agenda. On: it asks "Who are you?" first. A phone signed in with the PIN is asked too, and can tap "Secretariat: skip for this visit".',
             links: [
@@ -1116,10 +1116,10 @@ export const TEST_PLAN: Part[] = [
           {
             id: 's-room-livemove',
             must: true,
-            rev: 4,
-            do: 'On Live control press "Start <next session> now", then "End ... now", then "Back to the clock".',
+            rev: 5,
+            do: 'On Live control press "Hold here", then "Start next", then "Back to auto".',
             expect:
-              'Home, the agenda and the big screen move with the room at once. The status line says how far behind or ahead of the printed times you are, and Back to the clock resets it.',
+              'Hold keeps the session on past its time; once the next one is due, a yellow prompt asks to start it. Start next moves Home, the agenda and the big screen at once. Back to auto follows the printed times again.',
             links: [{ href: '/admin/live', label: 'Live control' }],
           },
           {
@@ -1190,10 +1190,14 @@ export const TEST_PLAN: Part[] = [
           {
             id: 's-room-live',
             must: true,
-            do: 'Open Live control and set a countdown.',
+            rev: 2,
+            do: 'Open Live control, then set a countdown on Stage control.',
             expect:
-              'What is on, what is next and the room count are right. The countdown shows on the projector.',
-            links: [{ href: '/admin/live', label: 'Live control' }],
+              "What is on, minutes left, today's list and the room count are right. The countdown shows on the projector.",
+            links: [
+              { href: '/admin/live', label: 'Live control' },
+              { href: '/admin/big-screen', label: 'Stage control' },
+            ],
           },
           {
             id: 's-room-announce',
