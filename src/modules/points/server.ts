@@ -176,3 +176,20 @@ export async function attendanceRules(): Promise<
     }),
   );
 }
+
+/** Staff numbers as typed: spaces gone, capitals not counted. */
+export function cleanStaffNumber(typed: string): string {
+  return typed.replace(/\s+/g, '').slice(0, 40);
+}
+
+/** The person with this staff number, whatever capitals were typed. */
+export async function findByStaffNumber(typed: string): Promise<Attendee | null> {
+  const clean = cleanStaffNumber(typed);
+  if (!clean) return null;
+  const attendees = getData().attendees;
+  return (
+    (await attendees.findByStaffNo(clean)) ??
+    (await attendees.findByStaffNo(clean.toUpperCase())) ??
+    (await attendees.findByStaffNo(clean.toLowerCase()))
+  );
+}

@@ -144,9 +144,9 @@ test('reset the leaderboard sign ins, then sign every desk out', async ({ page, 
   // Reset the leaderboard: the phone has to pick its name again.
   await page.getByLabel('Yes, sign every participant phone out').check();
   await page.getByRole('button', { name: 'Sign every participant out' }).click();
-  await expect(page.getByText(/phones? (was|were) signed out\. Each one picks/)).toBeVisible();
+  await expect(page.getByText(/phones? (was|were) signed out\. Each one types/)).toBeVisible();
   await phone.goto('/me');
-  await expect(phone.getByLabel('Type your name')).toBeVisible();
+  await expect(phone.getByLabel('Your staff number')).toBeVisible();
 
   // Sign every desk out: both desks need the PIN again.
   await page.getByLabel('Yes, sign every desk out').check();

@@ -76,9 +76,8 @@ test('a new phone says who it is, spins for a door gift, and the desk can change
     await expect(phone.getByRole('heading', { name: 'Welcome! Who are you?' })).toBeVisible();
     // There is no way to carry on without a name.
     await expect(phone.getByRole('button', { name: 'continue without a name' })).toHaveCount(0);
-    await phone.getByLabel('Type your name').fill(`doorprize${tag}`);
-    await phone.getByRole('button', { name: 'Find me' }).click();
-    await phone.getByRole('link', { name: `That is me: ${name}` }).click();
+    await phone.getByLabel('Your staff number').fill(`g${tag}`);
+    await phone.getByRole('button', { name: 'Continue' }).click();
     await expect(phone.getByText(`${name}?`)).toBeVisible();
     await phone.getByRole('button', { name: 'Yes, that is me' }).click();
     await expect(phone).toHaveURL(/\/agenda$/);

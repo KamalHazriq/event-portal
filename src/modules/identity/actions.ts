@@ -9,7 +9,7 @@ import { GUEST_COOKIE, safeNext } from './logic';
 
 /**
  * For the secretariat only: browse the attendee pages without a name, until
- * the browser is closed. Everyone else always picks their name.
+ * the browser is closed. Everyone else always types their staff number.
  */
 export async function skipNameForVisit(formData: FormData): Promise<void> {
   const jar = await cookies();

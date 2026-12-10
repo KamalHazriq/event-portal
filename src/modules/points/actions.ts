@@ -8,9 +8,8 @@ import { requireAdminApi } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { recordActivity } from '@/modules/admins/record';
 import { BONUS_KEY, EARLY_KEY, EARLY_VALUE, parseBonus, parseBonusPoints } from './logic';
-import { forgetScoreboard } from './server';
+import { cleanStaffNumber, findByStaffNumber, forgetScoreboard } from './server';
 import { plainText } from '@/lib/text';
-import { LIMITS, rateLimit } from '@/lib/rate-limit';
 import {
   currentDeviceId,
   deviceIdFor,
@@ -31,59 +30,41 @@ export async function joinLeaderboard(formData: FormData): Promise<void> {
   const config = getEventConfig();
   if (!config.features.leaderboard) redirect('/');
 
-  const deviceId = await deviceIdOrNew();
-  if (!rateLimit(`join:${deviceId}`, LIMITS.join).allowed) redirect('/me?state=too-many');
-
-  const staffNo = plainText(String(formData.get('staffNo') ?? ''), 40).replace(/\s+/g, '');
+  await deviceIdOrNew();
+  const staffNo = cleanStaffNumber(plainText(String(formData.get('staffNo') ?? ''), 40));
   if (!staffNo) redirect('/me?state=missing');
 
-  const data = getData();
-  const person = await data.attendees.findByStaffNo(staffNo);
+  const person = await findByStaffNumber(staffNo);
   if (!person) redirect('/me?state=no-match');
 
-  await data.players.link(await deviceIdFor(person.id), person.id);
+  await getData().players.link(await deviceIdFor(person.id), person.id);
   redirect('/me?state=joined');
 }
 
 /**
- * Signs this device in by picking a name from the list, so no staff number
- * needs typing: the person's record already has it. If someone has already
- * joined as that person on another phone (or this device's memory was
- * cleared), the staff number is asked for as proof, so nobody can take
- * over a colleague's name just by tapping it.
+ * Signs this device in from the Welcome page, after "Are you ...?". The
+ * staff number typed in step 1 comes with it and must be this person's, so
+ * nobody can sign in as a colleague by tapping their name. The same person
+ * can be signed in on more than one device (a phone and a laptop).
  */
 export async function joinAsPerson(formData: FormData): Promise<void> {
   const config = getEventConfig();
   if (!config.features.leaderboard) redirect('/');
 
-  // From the Welcome page the answers go back there, and on to the page
-  // the phone was opening (or the door gift spin) once it is done.
   const fromWelcome = formData.get('from') === 'welcome';
   const next = safeNext(formData.get('next'));
   const home = fromWelcome ? '/welcome' : '/me';
   const keep = fromWelcome ? `&next=${encodeURIComponent(next)}` : '';
 
-  const deviceId = await deviceIdOrNew();
-  if (!rateLimit(`join:${deviceId}`, LIMITS.join).allowed)
-    redirect(`${home}?state=too-many${keep}`);
-
+  await deviceIdOrNew();
   const attendeeId = plainText(String(formData.get('attendeeId') ?? ''), 64);
-  const typed = plainText(String(formData.get('staffNo') ?? ''), 40).replace(/\s+/g, '');
+  const typed = cleanStaffNumber(plainText(String(formData.get('staffNo') ?? ''), 40));
 
   const data = getData();
   const person = attendeeId ? await data.attendees.get(attendeeId) : null;
-  if (!person) redirect(`${home}?state=missing${keep}`);
-
-  const takenElsewhere = (await data.players.links()).some(
-    (link) => link.attendeeId === person.id && link.deviceId !== deviceId,
-  );
-  if (takenElsewhere) {
-    const who = `state=taken&who=${encodeURIComponent(person.id)}`;
-    if (!typed) redirect(`${home}?${who}${keep}`);
-    if (typed.toLowerCase() !== person.staffNo.replace(/\s+/g, '').toLowerCase()) {
-      redirect(`${home}?${who}&wrong=1${keep}`);
-    }
-  }
+  if (!person) redirect(`${home}?state=wrong${keep}`);
+  if (typed.toLowerCase() !== cleanStaffNumber(person.staffNo).toLowerCase())
+    redirect(`${home}?state=wrong${keep}`);
 
   await data.players.link(await deviceIdFor(person.id), person.id);
   if (!fromWelcome) redirect('/me?state=joined');

@@ -39,10 +39,10 @@ test('signing in shows the hexagon loader while it waits, and then lands', async
 
 test('a form that stops at the browser check shows no loader', async ({ page }) => {
   await page.goto('/me');
-  const find = page.getByRole('textbox', { name: /Type your name/ });
+  const find = page.getByRole('textbox', { name: /Your staff number/ });
   if (await find.count()) {
     await page
-      .getByRole('button', { name: /Find me|Search|Find/ })
+      .getByRole('button', { name: /Join|Continue|Search|Find/ })
       .first()
       .click();
     await expect(page.locator('.hex-overlay')).toHaveCount(0);

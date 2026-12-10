@@ -184,7 +184,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
             className="rounded-lg border border-success bg-success/10 p-3 font-semibold text-ink"
           >
             Done. {String(params.reset)} {params.reset === '1' ? 'phone was' : 'phones were'} signed
-            out. Each one picks their name again.
+            out. Each one types their staff number again.
           </p>
         ) : null}
         {params.error ? (
