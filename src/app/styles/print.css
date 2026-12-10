@@ -180,10 +180,10 @@
 }
 
 /*
- * Table tents: one per A4 page in four strips, folded into a triangle. The
- * same face is printed on both middle strips, the upper one upside down, so
- * the tent reads the same from both sides of the table. Sized to fit inside the default
- * 8 mm print margins (194 x 281 mm).
+ * Table tents: one per A4 page, the whole page in four equal strips, folded
+ * into a triangle on the three dashed lines. The same face is printed on
+ * both middle strips, the upper one upside down, so the tent reads the same
+ * from both sides of the table. Full page: print with margins set to None.
  */
 .tent-sheet {
   display: grid;
@@ -191,14 +191,13 @@
 }
 
 .tent {
-  width: 194mm;
-  height: 280mm;
+  width: 210mm;
+  height: 297mm;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   background: #ffffff;
   color: #0b1b33;
-  border: 0.2mm dashed #9aa7b8;
   break-inside: avoid;
   break-after: page;
 }
@@ -322,5 +321,9 @@
   .tent-sheet {
     max-width: 100%;
     overflow-x: auto;
+  }
+  /* The paper's edge, on screen only. */
+  .tent {
+    outline: 1px solid #d0d7e2;
   }
 }
