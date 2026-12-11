@@ -94,7 +94,9 @@ export async function POST(request: Request): Promise<Response> {
       data: bytes,
       byOperator: operator,
     });
-    if (!(await attachUpload(target, uploadUrl(id), 'Speaker photo'))) {
+    // Only a PNG or WebP can be see-through; the browser checked the corners.
+    const cutout = form.get('cutout') === '1' && kind.mime !== 'image/jpeg';
+    if (!(await attachUpload(target, uploadUrl(id), 'Speaker photo', { cutout }))) {
       await data.uploads.remove(id);
       return backToSpeaker(speakerId, 'failed');
     }

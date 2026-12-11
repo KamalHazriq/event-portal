@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { asAttendee } from './as-attendee';
 
-test('the Speakers page groups speakers under each session', async ({ page }) => {
+test('the Speakers page groups speakers under each session as portrait cards', async ({ page }) => {
   await asAttendee(page, 'D10022');
   await page.goto('/agenda');
   await page.getByRole('link', { name: 'Meet the speakers' }).click();
@@ -15,11 +15,17 @@ test('the Speakers page groups speakers under each session', async ({ page }) =>
   });
   await expect(panel.locator('#sp-cdio')).toContainText('Reza Aziz');
 
-  // A later session points back to that card instead of repeating it.
+  // They show again under a later session, and a bio opens in a pop-up.
   const strategy = page.locator('article', {
     has: page.getByRole('heading', { name: /^Strategy briefing/ }),
   });
-  await expect(strategy.getByRole('link', { name: 'See their card above' }).first()).toBeVisible();
+  await expect(strategy).toContainText('Reza Aziz');
+  await panel.getByRole('button', { name: 'View profile: Reza Aziz' }).click();
+  await expect(page.getByRole('dialog', { name: 'About Reza Aziz' })).toContainText(
+    'Placeholder bio',
+  );
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'About Reza Aziz' })).toBeHidden();
 
   await panel.getByRole('link', { name: 'Panel: leading through uncertainty' }).click();
   await expect(page).toHaveURL(/\/session\/d1-panel/);

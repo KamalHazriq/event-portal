@@ -151,6 +151,8 @@ export const SpeakerSchema = z.object({
   organisation: z.string().max(160).default(''),
   bio: z.string().max(1200).default(''),
   photoPath: z.string().optional(),
+  /** The photo has its background removed, so it can stand out of its frame. */
+  photoCutout: z.boolean().optional(),
   /** Kept secret: attendees see "Mystery speaker" until this is switched off. */
   mystery: z.boolean().optional(),
 });

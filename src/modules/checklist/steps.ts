@@ -24,7 +24,7 @@ export type Step = {
 };
 
 /** Bump this when a batch of changes lands, and mark the steps it touched with it. */
-export const LATEST_REVISION = 11;
+export const LATEST_REVISION = 12;
 
 export type StepGroup = { id: string; title: string; steps: Step[] };
 
@@ -186,10 +186,10 @@ export const TEST_PLAN: Part[] = [
           },
           {
             id: 'a-home-speakers',
-            rev: 11,
+            rev: 12,
             do: 'Open Speakers from the Home card or the "Meet the speakers" button on Agenda. Then open a session with a speaker and tap the speaker\'s name.',
             expect:
-              'Each speaker has a card with a photo or gold initials, title, a short bio (Read more for a long one) and their sessions with day and time. Tapping a session opens it; tapping a name on a session page jumps to that card. Nobody on no session is listed.',
+              'Speakers are grouped under each session, day by day, as tall portrait cards: photo (or gold initials) on a navy tile, the name on a plate, the title, and View profile for the bio. A photo with its background removed rises above its tile. A mystery speaker shows a dark outline with a question mark and no name. Tapping a session opens it; tapping a name on a session page jumps to that card. Sessions with no speaker are left out.',
             links: [
               { href: '/speakers', label: 'Speakers' },
               { href: '/agenda', label: 'Agenda' },
@@ -831,10 +831,10 @@ export const TEST_PLAN: Part[] = [
           },
           {
             id: 's-content-speakers',
-            rev: 11,
+            rev: 12,
             do: 'Fill in real speaker names, titles and bios under Speakers, and upload a photo for one (a large phone photo is fine). Then open a session, tap the Speakers dropdown and tick its speakers.',
             expect:
-              'The photo is made smaller before it goes up and shows round on the Speakers page. Replace and Remove work. The dropdown closed shows the chosen names. Session pages and the Speakers page show them.',
+              'The photo is made smaller before it goes up. With the background removed (Canva, remove.bg, or an iPhone\'s Copy subject) it says "Background removed" and stands out of its frame in 3D; an ordinary photo fills the tile. Ticking Mystery speaker hides the name, photo and bio from attendees. Replace and Remove work. The dropdown closed shows the chosen names. Session pages and the Speakers page show them.',
             links: [
               { href: '/admin/agenda', label: 'Agenda editor (Speakers at the end)' },
               { href: '/speakers', label: 'Speakers page' },
