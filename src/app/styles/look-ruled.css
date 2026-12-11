@@ -138,3 +138,17 @@
   bottom: 3vh;
   background: var(--c-border);
 }
+
+/*
+ * Light theme only: white cards lift off the page with a soft shadow and a
+ * lighter outline, as on bright conference sites, so the page feels airier.
+ * Form fields keep their full outline (they must stand out at 3:1), and the
+ * dark theme is untouched.
+ */
+:root[data-style='ruled'][data-theme='light']
+  .rounded-xl.border.bg-surface:not(input, textarea, select, button) {
+  border-color: color-mix(in srgb, var(--c-border) 60%, var(--c-surface));
+  box-shadow:
+    0 1px 2px rgb(11 31 69 / 0.05),
+    0 8px 20px -10px rgb(11 31 69 / 0.18);
+}
