@@ -36,6 +36,7 @@ export default async function PortalLayout({ children }: { children: React.React
           tagline={event.tagline}
           when={`${formatDateRange(event.startDate, event.endDate, event.timezone)} · ${event.venue}`}
           markSrc={splashMark}
+          credit={branding.creditLine}
         />
       ) : null}
       <OfflineSupport />

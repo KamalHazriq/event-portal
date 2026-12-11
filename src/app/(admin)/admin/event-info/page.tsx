@@ -220,6 +220,15 @@ export default async function EventInfoEditorPage({
                   className={input}
                 />
               </label>
+              <label className={label}>
+                Credit line (on the opening splash and at the foot of Home; empty hides it)
+                <input
+                  name="creditLine"
+                  maxLength={160}
+                  defaultValue={branding.creditLine}
+                  className={input}
+                />
+              </label>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className={label}>
                   Slido link

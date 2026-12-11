@@ -15,6 +15,8 @@ type SplashText = {
   tagline: string;
   when: string;
   markSrc: string;
+  /** Who built the portal, small at the foot. Empty leaves it out. */
+  credit: string;
 };
 
 /**
@@ -72,7 +74,8 @@ var i=add(s,'div','splash-inner');
 var m=add(i,'img','splash-mark');m.src=t.markSrc;m.alt='';m.width=400;m.height=344;
 add(i,'p','splash-name',t.name);add(i,'span','splash-line');
 if(t.tagline)add(i,'p','splash-tagline',t.tagline);
-add(i,'p','splash-when',t.when);add(s,'p','splash-skip','Tap to skip');
+add(i,'p','splash-when',t.when);
+var f=add(s,'div','splash-foot');if(t.credit)add(f,'p','splash-credit',t.credit);add(f,'p','splash-skip','Tap to skip');
 d.body.appendChild(s);
 if(!still){s.querySelectorAll('.splash-fibres path').forEach(function(p){p.style.setProperty('--len',Math.ceil(p.getTotalLength())+'px')});
 requestAnimationFrame(function(){s.classList.add('splash-go')});}
@@ -88,7 +91,7 @@ setTimeout(finish,still?${STILL_MS}:${SHOW_MS});
 /**
  * The opening splash on attendee phones: fibre lines of light run in from
  * the edges and meet in a flash, then the event mark, name,
- * tagline, dates and venue appear. Once per browser session. It sits over
+ * tagline, dates and venue appear, with the credit line at the foot. Once per browser session. It sits over
  * the page, which keeps loading underneath, so it never adds a wait. A tap
  * or any key skips it. Never on the welcome or check in pages. With reduce
  * motion on, only the still logo and words show, briefly.
