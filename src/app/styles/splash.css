@@ -24,10 +24,6 @@
   transition: opacity 450ms ease;
 }
 
-.splash[hidden] {
-  display: none;
-}
-
 .splash-leaving {
   opacity: 0;
   pointer-events: none;
