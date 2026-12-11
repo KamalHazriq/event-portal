@@ -17,6 +17,8 @@ type SplashText = {
   markSrc: string;
   /** Who built the portal, small at the foot. Empty leaves it out. */
   credit: string;
+  /** On the event code page: shown whatever the address, before the code is asked. */
+  gate?: boolean;
 };
 
 /**
@@ -65,7 +67,7 @@ function script(text: SplashText): string {
   return `(function(){try{
 if(sessionStorage.getItem('${SPLASH_SEEN}'))return;
 if(navigator.webdriver&&!window.__splash)return;
-if(/^\\/(welcome|c|pass)(\\/|$)/.test(location.pathname))return;
+if(!${text.gate ? 'true' : 'false'}&&!/[?&]from=pass(&|$)/.test(location.search)&&/^\\/(welcome|c|pass)(\\/|$)/.test(location.pathname))return;
 var t=${data},d=document,still=matchMedia('(prefers-reduced-motion: reduce)').matches,s=d.createElement('div');
 s.id='splash';s.className='splash';s.setAttribute('aria-hidden','true');
 function add(o,p,c,x){var e=d.createElement(p);e.className=c;if(x)e.textContent=x;o.appendChild(e);return e;}
@@ -102,8 +104,12 @@ export function Splash(props: SplashText) {
   // Sent on to the welcome step (or a check in link): out of the way at once,
   // with the flag left unset so it shows after they have signed in.
   useEffect(() => {
-    if (!splashAllowedOn(pathname)) document.getElementById('splash')?.remove();
-  }, [pathname]);
+    // Straight from the event code (a scanned QR), the splash opens the Welcome page too.
+    const fromPass = new URLSearchParams(window.location.search).get('from') === 'pass';
+    if (!props.gate && !fromPass && !splashAllowedOn(pathname)) {
+      document.getElementById('splash')?.remove();
+    }
+  }, [pathname, props.gate]);
 
   return <script dangerouslySetInnerHTML={{ __html: script(props) }} />;
 }

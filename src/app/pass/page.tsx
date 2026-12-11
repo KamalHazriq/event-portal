@@ -1,6 +1,4 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-
+import { EventSplash } from '@/components/EventSplash';
 import { getEventConfig } from '@/lib/config';
 import { PASS_PARAM } from '@/lib/event-pass';
 import { logoFor, resolveTheme } from '@/lib/theme';
@@ -8,14 +6,15 @@ import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Participants only' };
-
 /**
  * The event pass gate. The proxy shows this, at the address the person asked
  * for, to anyone without the pass. See src/lib/event-pass.ts.
  *
  * The form submits to the same address with ?pass=..., so the proxy checks
- * the code and, if it is right, carries on to the page they wanted.
+ * the code and, if it is right, carries on: to the Welcome page for the
+ * staff number first on a new phone, then to the page they wanted.
+ *
+ * A first visit opens with the splash, then this card under it.
  */
 export default async function PassPage({
   searchParams,
@@ -28,6 +27,7 @@ export default async function PassPage({
 
   return (
     <main id="main" className="flex min-h-dvh items-center justify-center px-4 py-10">
+      <EventSplash gate />
       <div className={cardClass('rise w-full max-w-md rounded-2xl p-6 shadow-xl sm:p-8')}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logo} alt={config.event.shortName} className="h-12 w-auto" />
@@ -64,13 +64,6 @@ export default async function PassPage({
             Come in
           </button>
         </form>
-
-        <p className="mt-6 text-sm text-ink-soft">
-          Already in?{' '}
-          <Link href="/" className="font-semibold text-primary">
-            Go to the agenda
-          </Link>
-        </p>
       </div>
     </main>
   );

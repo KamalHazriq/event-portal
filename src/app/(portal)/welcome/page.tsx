@@ -9,6 +9,7 @@ import { shortDepartment } from '@/lib/departments';
 import { ADMIN_COOKIE, readSessionValue } from '@/lib/admin-session';
 import { skipNameForVisit } from '@/modules/identity/actions';
 import { safeNext } from '@/modules/identity/logic';
+import { askingNames } from '@/modules/identity/server';
 import { joinAsPerson } from '@/modules/points/actions';
 import { currentPlayer, findByStaffNumber } from '@/modules/points/server';
 import { buttonClass, cardClass } from '@/components/ui/classes';
@@ -17,7 +18,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Welcome' };
 
-type Params = { staff?: string; state?: string; next?: string };
+type Params = { staff?: string; state?: string; next?: string; from?: string };
 
 const field =
   'mt-1 block min-h-12 w-full rounded-lg border border-line bg-background px-4 text-lg text-ink focus:border-primary';
@@ -46,6 +47,10 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
 
   const me = await currentPlayer();
   const keep = `next=${encodeURIComponent(next)}`;
+
+  // Straight from the event code: only stop here if this phone still has to
+  // say who it is.
+  if (params.from === 'pass' && (me || !(await askingNames()))) redirect(next);
 
   if (me) {
     return (

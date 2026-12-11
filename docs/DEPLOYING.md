@@ -54,7 +54,7 @@ firebase apphosting:secrets:set portal-event-pass             # the event code
 If it asks whether to grant a backend access, say no for now (step 4
 covers it). **PIN:** 6 or more digits, not 123456. **Event code:** 8 or
 more letters and numbers, easy to read out (no O/0 or I/1), for example
-`PSUMMIT27X`. Write both down for the secretariat.
+`EXAMPLE42X`. Write both down for the secretariat.
 
 ### 4. Create the App Hosting backend
 

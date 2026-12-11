@@ -14,7 +14,7 @@ export function eventPass(): string | null {
 /**
  * What the cookie holds: a hash, not the pass itself. A hash of the same
  * pass is the same on every server instance, so no shared state is needed.
- * Capitals do not matter: "Summit27" and "summit27" are the same code, since
+ * Capitals do not matter: "Hello42" and "hello42" are the same code, since
  * phones capitalise the first letter on their own.
  */
 export function passDigest(pass: string): string {

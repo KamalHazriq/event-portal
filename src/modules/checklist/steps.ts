@@ -92,9 +92,10 @@ export const TEST_PLAN: Part[] = [
           {
             id: 'a-in-code',
             must: true,
-            do: 'In a private window open the plain portal address, without the code.',
+            rev: 12,
+            do: 'In a private window open the plain portal address, without the code. Type a wrong code, then the right one. Then do it again by scanning the table QR in another private window.',
             expect:
-              'A "participants only" page. A wrong code is refused; the right event code lets you in, with a short hexagon loading screen while it checks.',
+              'The splash first, then the event code card (no link past it). A wrong code is refused. The right code goes straight to "Welcome! Who are you?" for the staff number, without Home loading first; after "Yes, that is me" Home opens, with no second splash. Scanning the QR skips the code card: the splash opens the staff number page.',
             links: [{ href: '/', label: 'The portal (open in a private window)' }],
           },
           {
