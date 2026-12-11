@@ -12,7 +12,8 @@ import { safeNext } from '@/modules/identity/logic';
 import { askingNames } from '@/modules/identity/server';
 import { joinAsPerson } from '@/modules/points/actions';
 import { currentPlayer, findByStaffNumber } from '@/modules/points/server';
-import { buttonClass, cardClass } from '@/components/ui/classes';
+import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { logoFor, resolveTheme } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,8 +21,6 @@ export const metadata: Metadata = { title: 'Welcome' };
 
 type Params = { staff?: string; state?: string; next?: string; from?: string };
 
-const field =
-  'mt-1 block min-h-12 w-full rounded-lg border border-line bg-background px-4 text-lg text-ink focus:border-primary';
 const primary = buttonClass('primary', 'lg', 'w-full');
 
 function initials(name: string): string {
@@ -45,6 +44,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   const next = safeNext(params.next);
   if (!config.features.leaderboard) redirect(next);
 
+  const logo = logoFor(config.branding, resolveTheme(config.branding, 'portal'));
   const me = await currentPlayer();
   const keep = `next=${encodeURIComponent(next)}`;
 
@@ -54,7 +54,9 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
 
   if (me) {
     return (
-      <section className={cardClass('rise rounded-2xl p-6 text-center')}>
+      <section className={cardClass('rise rounded-2xl p-6 text-center shadow-xl sm:p-8')}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logo} alt={config.event.shortName} className="mx-auto mb-6 h-12 w-auto" />
         <p className="eyebrow">Welcome back</p>
         <h1 className="mt-1 text-2xl font-bold text-ink">{me.name}</h1>
         <p className="mt-1 text-ink-soft">This device is yours. Everything counts for you.</p>
@@ -74,21 +76,22 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   const secretariat = Boolean(readSessionValue((await cookies()).get(ADMIN_COOKIE)?.value));
 
   return (
-    <div className="space-y-5">
-      <header className="text-center">
-        <p className="eyebrow">{config.event.shortName}</p>
-        <h1 className="mt-1 text-3xl font-bold text-ink">Welcome! Who are you?</h1>
-        <p className="mt-2 text-ink-soft">
-          Type your staff number once on this device. After that everything you do is yours.
-        </p>
-      </header>
+    // One card, like the event code page before it.
+    <div className={cardClass('rise w-full rounded-2xl p-6 shadow-xl sm:p-8')}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={logo} alt={config.event.shortName} className="h-12 w-auto" />
+
+      <h1 className="mt-6 text-2xl font-bold tracking-tight text-ink">Welcome! Who are you?</h1>
+      <p className="mt-2 text-ink-soft">
+        Type your staff number once on this device. After that everything you do is yours.
+      </p>
 
       {who ? (
         // Step 2: are you sure this is you?
-        <section className="rise rounded-2xl border-2 border-primary bg-surface p-6 text-center">
+        <section className="mt-6 rounded-xl border-2 border-primary p-5 text-center">
           <span
             aria-hidden="true"
-            className="mx-auto grid size-20 place-items-center rounded-full bg-primary text-2xl font-bold text-on-primary"
+            className="mx-auto grid size-16 place-items-center rounded-full bg-primary text-xl font-bold text-on-primary"
           >
             {initials(who.name)}
           </span>
@@ -119,45 +122,44 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
         </section>
       ) : (
         // Step 1: type your staff number.
-        <section className={cardClass('rise rounded-2xl p-5')}>
-          <form method="get" action="/welcome" data-loader="Finding you" className="space-y-3">
-            <input type="hidden" name="next" value={next} />
-            <label htmlFor="welcome-staff" className="block text-sm font-semibold text-ink">
-              Your staff number
-            </label>
-            <input
-              id="welcome-staff"
-              name="staff"
-              defaultValue={typed}
-              required
-              autoComplete="off"
-              autoCapitalize="characters"
-              autoFocus
-              inputMode="text"
-              placeholder="e.g. 10012345"
-              className={`${field} font-mono tracking-wide`}
-            />
-            <button type="submit" className={primary}>
-              Continue
-            </button>
-          </form>
+        <form method="get" action="/welcome" data-loader="Finding you" className="mt-6 space-y-3">
+          <input type="hidden" name="next" value={next} />
+          <label htmlFor="welcome-staff" className="block text-sm font-semibold text-ink">
+            Your staff number
+          </label>
+          <input
+            id="welcome-staff"
+            name="staff"
+            defaultValue={typed}
+            required
+            autoComplete="off"
+            autoCapitalize="characters"
+            autoFocus
+            inputMode="text"
+            placeholder="e.g. 10012345"
+            aria-invalid={typed.trim() || params.state === 'wrong' ? true : undefined}
+            aria-describedby={
+              typed.trim() || params.state === 'wrong' ? 'welcome-staff-error' : undefined
+            }
+            className={fieldClass('block min-h-12 w-full px-4 font-mono text-lg tracking-wide')}
+          />
           {typed.trim() || params.state === 'wrong' ? (
-            <p
-              role="alert"
-              className="mt-4 rounded-lg border border-warning bg-warning/10 p-3 font-semibold text-ink"
-            >
+            <p id="welcome-staff-error" role="alert" className="text-sm font-semibold text-warning">
               That staff number is not on the list. Check it and try again.
             </p>
           ) : null}
-        </section>
+          <button type="submit" className={primary}>
+            Continue
+          </button>
+        </form>
       )}
 
-      <p className="text-center text-sm text-ink-soft">
+      <p className="mt-6 text-sm text-ink-soft">
         Not on the list? Ask any committee member: they will add you, then you can try again.
       </p>
 
       {secretariat ? (
-        <form action={skipNameForVisit} className="text-center">
+        <form action={skipNameForVisit} className="mt-4">
           <input type="hidden" name="next" value={next} />
           <button type="submit" className={buttonClass('secondary', 'md')}>
             Secretariat: skip for this visit
