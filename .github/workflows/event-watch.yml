@@ -23,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     env:
+      # The Firebase address still answers /api/* directly (no redirect), so
+      # this keeps working whether or not the custom domain is reachable.
       PORTAL: https://portal--powersummit-7d255.asia-southeast1.hosted.app
       # Optional. The same text as the portal-cron-secret in Secret Manager,
       # saved as a repository secret named CRON_SECRET.
