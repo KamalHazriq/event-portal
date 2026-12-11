@@ -14,7 +14,22 @@ import {
   sendTestToTeam,
   setTeamAuto,
   setFeedbackNudges,
+  setTalkSoon,
+  skipTalkSoon,
 } from '@/modules/announce/actions';
+import {
+  TALK_SOON_KEYS,
+  TALK_SOON_MINUTES,
+  talkSoonOn,
+  talksOfDay,
+} from '@/modules/announce/talk-soon';
+import {
+  formatClock,
+  fromMinutes,
+  localDateTimeToInstant,
+  resolveEventNow,
+  toMinutes,
+} from '@/lib/time';
 import {
   ANNOUNCE_KEYS,
   ANNOUNCE_MAX_CHARS,
@@ -37,12 +52,10 @@ import {
 } from '@/modules/reminders/logic';
 import { localClock, localDateTime } from '@/modules/reports/logic';
 import { ALERT_LOG_KEY, parseAlertLog } from '@/modules/announce/alert-log';
-import { localDateTimeToInstant } from '@/lib/time';
 import { WhenPicker } from '@/modules/announce/components/WhenPicker';
 import { SuggestedMessages } from '@/modules/announce/components/SuggestedMessages';
 import { suggestedMessages, suggestionDay } from '@/modules/announce/suggestions';
 import { EARLY_KEY, parseEarlyCutoffs } from '@/modules/points/logic';
-import { resolveEventNow } from '@/lib/time';
 import { DEFAULT_DURATION, DURATION_CHOICES } from '@/modules/announce/logic';
 import { FormPending } from '@/components/FormPending';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
@@ -107,6 +120,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
     people,
     alertLogRaw,
     earlyRaw,
+    talkSoonRaw,
   ] = await Promise.all([
     data.settings.get(ANNOUNCE_KEYS.current),
     data.settings.get(ANNOUNCE_KEYS.history),
@@ -120,6 +134,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
     data.attendees.list(),
     data.settings.get(ALERT_LOG_KEY),
     data.settings.get(EARLY_KEY),
+    data.settings.get(TALK_SOON_KEYS.enabled),
   ]);
   const alertLog = parseAlertLog(alertLogRaw);
   // Whose phone is whose: the name a phone signed in as on My points, if any.
@@ -149,6 +164,18 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
     portalNow,
     parseEarlyCutoffs(earlyRaw)[suggestionDay(config, portalNow.date).id] ?? null,
     nudging,
+  );
+
+  // The 10 minute talk reminders for today (or the first day, before the event).
+  const talkSoon = talkSoonOn(talkSoonRaw);
+  const talkDay = suggestionDay(config, portalNow.date);
+  const talkList = await Promise.all(
+    talksOfDay(talkDay.sessions, toMinutes).map(async ({ session, afterBreak }) => ({
+      session,
+      afterBreak,
+      at: fromMinutes(toMinutes(session.start) - TALK_SOON_MINUTES),
+      sent: await data.settings.get(TALK_SOON_KEYS.sentFor(session.id)),
+    })),
   );
 
   const links = [
@@ -378,162 +405,182 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
           </p>
         </div>
 
-        <ol className="list-decimal space-y-1 pl-5 text-ink">
-          <li>
-            On this device, tap <strong>Turn on team alerts</strong> below and allow it. (iPhone:
-            add the app to the home screen first, then open it from the icon.)
-          </li>
-          <li>
-            Tap <strong>Send a test to the team</strong>. A notification should arrive within a few
-            seconds, and tapping it opens this console.
-          </li>
-          <li>
-            To test what attendees get, open the portal in a <strong>private tab</strong>, tap{' '}
-            <strong>Turn on alerts</strong> there, then post an announcement here.
-          </li>
-        </ol>
-
-        <details className="rounded-lg border border-line p-3">
-          <summary className="cursor-pointer font-semibold text-ink">
-            Alert log: what was sent, and to whom ({alertLog.length})
-          </summary>
-          {alertLog.length === 0 ? (
-            <p className="mt-2 text-sm text-ink-soft">Nothing sent yet.</p>
-          ) : (
-            <ul className="mt-2 divide-y divide-line">
-              {alertLog.map((e) => (
-                <li key={`${e.at}-${e.tag}`} className="py-2 text-sm">
-                  <p className="font-semibold text-ink">
-                    {localClock(e.at, tz)} · {e.title}
-                    <span className="ml-2 font-normal text-ink-soft">
-                      to {e.sent} {e.sent === 1 ? 'phone' : 'phones'}
-                      {e.failed > 0 ? `, ${e.failed} failed` : ''}
-                    </span>
-                  </p>
-                  <p className="text-ink-soft">{e.body}</p>
-                  <p className="text-ink">
-                    {e.names.length > 0 ? e.names.join(', ') : 'No names'}
-                    {e.unnamed > 0
-                      ? `${e.names.length > 0 ? ', plus ' : ' · '}${e.unnamed} not signed in on My points`
-                      : ''}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </details>
-
         <details
-          id="devices"
-          open={params.devices !== undefined}
-          className="scroll-mt-24 rounded-lg border border-line p-3"
+          open={Boolean(test) || params.devices !== undefined}
+          className="group rounded-lg border border-line p-3"
         >
           <summary className="cursor-pointer font-semibold text-ink">
-            Devices with alerts on ({allSubs.length}: {teamPhones} team,{' '}
-            {allSubs.length - teamPhones} attendee)
+            Test alerts, see who has them, set up this device
           </summary>
-          {allSubs.length === 0 ? (
-            <p className="mt-2 text-sm text-ink-soft">None yet.</p>
-          ) : (
-            <ul className="mt-2 divide-y divide-line text-sm">
-              {allSubs.map((sub) => (
-                <li
-                  key={sub.endpoint}
-                  className="flex flex-wrap items-center justify-between gap-x-4 py-1"
+          <div className="mt-3 space-y-4">
+            <ol className="list-decimal space-y-1 pl-5 text-ink">
+              <li>
+                On this device, tap <strong>Turn on team alerts</strong> below and allow it.
+                (iPhone: add the app to the home screen first, then open it from the icon.)
+              </li>
+              <li>
+                Tap <strong>Send a test to the team</strong>. A notification should arrive within a
+                few seconds, and tapping it opens this console.
+              </li>
+              <li>
+                To test what attendees get, open the portal in a <strong>private tab</strong>, tap{' '}
+                <strong>Turn on alerts</strong> there, then post an announcement here.
+              </li>
+            </ol>
+
+            <details className="rounded-lg border border-line p-3">
+              <summary className="cursor-pointer font-semibold text-ink">
+                Alert log: what was sent, and to whom ({alertLog.length})
+              </summary>
+              {alertLog.length === 0 ? (
+                <p className="mt-2 text-sm text-ink-soft">Nothing sent yet.</p>
+              ) : (
+                <ul className="mt-2 divide-y divide-line">
+                  {alertLog.map((e) => (
+                    <li key={`${e.at}-${e.tag}`} className="py-2 text-sm">
+                      <p className="font-semibold text-ink">
+                        {localClock(e.at, tz)} · {e.title}
+                        <span className="ml-2 font-normal text-ink-soft">
+                          to {e.sent} {e.sent === 1 ? 'phone' : 'phones'}
+                          {e.failed > 0 ? `, ${e.failed} failed` : ''}
+                        </span>
+                      </p>
+                      <p className="text-ink-soft">{e.body}</p>
+                      <p className="text-ink">
+                        {e.names.length > 0 ? e.names.join(', ') : 'No names'}
+                        {e.unnamed > 0
+                          ? `${e.names.length > 0 ? ', plus ' : ' · '}${e.unnamed} not signed in on My points`
+                          : ''}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </details>
+
+            <details
+              id="devices"
+              open={params.devices !== undefined}
+              className="scroll-mt-24 rounded-lg border border-line p-3"
+            >
+              <summary className="cursor-pointer font-semibold text-ink">
+                Devices with alerts on ({allSubs.length}: {teamPhones} team,{' '}
+                {allSubs.length - teamPhones} attendee)
+              </summary>
+              {allSubs.length === 0 ? (
+                <p className="mt-2 text-sm text-ink-soft">None yet.</p>
+              ) : (
+                <ul className="mt-2 divide-y divide-line text-sm">
+                  {allSubs.map((sub) => (
+                    <li
+                      key={sub.endpoint}
+                      className="flex flex-wrap items-center justify-between gap-x-4 py-1"
+                    >
+                      <span className="min-w-0 flex-1 basis-48 text-ink">
+                        {ownerOf.get(sub.deviceId) ||
+                          (sub.deviceId === deviceId
+                            ? 'This device'
+                            : 'Not signed in on My points')}
+                      </span>
+                      <span className="text-ink-soft">
+                        {sub.team ? 'Secretariat team' : 'Attendee'} · since{' '}
+                        {localDateTime(sub.createdAt, tz).replace('T', ' ')}
+                      </span>
+                      <form action={removeAlertDevices}>
+                        <input type="hidden" name="scope" value="one" />
+                        <input type="hidden" name="endpoint" value={sub.endpoint} />
+                        <button
+                          type="submit"
+                          className="min-h-11 px-2 text-sm font-semibold text-primary underline"
+                        >
+                          Remove
+                        </button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-2 text-xs text-ink-soft">
+                A device shows a name once it has picked a name on My points. Signing people out
+                does not turn their alerts off: alerts belong to the phone. Remove a device here and
+                it stops getting alerts, and shows Turn on alerts again.
+              </p>
+              {params.devices === 'done' ? (
+                <p role="status" className="mt-2 text-sm font-semibold text-success">
+                  ✓ Done. Those devices get no more alerts.
+                </p>
+              ) : params.devices === 'confirm' ? (
+                <p role="alert" className="mt-2 text-sm font-semibold text-ink">
+                  Tick the box first.
+                </p>
+              ) : null}
+              {allSubs.length > 0 ? (
+                <form
+                  action={removeAlertDevices}
+                  className="mt-3 space-y-2 border-t border-line pt-3"
                 >
-                  <span className="min-w-0 flex-1 basis-48 text-ink">
-                    {ownerOf.get(sub.deviceId) ||
-                      (sub.deviceId === deviceId ? 'This device' : 'Not signed in on My points')}
-                  </span>
-                  <span className="text-ink-soft">
-                    {sub.team ? 'Secretariat team' : 'Attendee'} · since{' '}
-                    {localDateTime(sub.createdAt, tz).replace('T', ' ')}
-                  </span>
-                  <form action={removeAlertDevices}>
-                    <input type="hidden" name="scope" value="one" />
-                    <input type="hidden" name="endpoint" value={sub.endpoint} />
+                  <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
+                    <input type="checkbox" name="confirm" value="yes" className="size-5" />
+                    Yes, after testing: turn alerts off on these devices
+                  </label>
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="submit"
-                      className="min-h-11 px-2 text-sm font-semibold text-primary underline"
+                      name="scope"
+                      value="attendees"
+                      className={buttonClass('secondary', 'sm')}
                     >
-                      Remove
+                      Every attendee phone ({allSubs.length - teamPhones})
                     </button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="mt-2 text-xs text-ink-soft">
-            A device shows a name once it has picked a name on My points. Signing people out does
-            not turn their alerts off: alerts belong to the phone. Remove a device here and it stops
-            getting alerts, and shows Turn on alerts again.
-          </p>
-          {params.devices === 'done' ? (
-            <p role="status" className="mt-2 text-sm font-semibold text-success">
-              ✓ Done. Those devices get no more alerts.
-            </p>
-          ) : params.devices === 'confirm' ? (
-            <p role="alert" className="mt-2 text-sm font-semibold text-ink">
-              Tick the box first.
-            </p>
-          ) : null}
-          {allSubs.length > 0 ? (
-            <form action={removeAlertDevices} className="mt-3 space-y-2 border-t border-line pt-3">
-              <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
-                <input type="checkbox" name="confirm" value="yes" className="size-5" />
-                Yes, after testing: turn alerts off on these devices
-              </label>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="submit"
-                  name="scope"
-                  value="attendees"
-                  className={buttonClass('secondary', 'sm')}
-                >
-                  Every attendee phone ({allSubs.length - teamPhones})
+                    <button
+                      type="submit"
+                      name="scope"
+                      value="all"
+                      className={buttonClass('secondary', 'sm')}
+                    >
+                      Every device, team too ({allSubs.length})
+                    </button>
+                  </div>
+                </form>
+              ) : null}
+            </details>
+
+            <InstallApp laptopSteps />
+            <AlertsOptIn team />
+
+            <div className="flex flex-wrap gap-3">
+              <form action={sendTestToTeam}>
+                <FormPending label="Sending" />
+                <button type="submit" className={buttonClass('primary', 'md')}>
+                  Send a test to the team ({teamPhones})
                 </button>
-                <button
-                  type="submit"
-                  name="scope"
-                  value="all"
-                  className={buttonClass('secondary', 'sm')}
-                >
-                  Every device, team too ({allSubs.length})
+              </form>
+              <form action={sendTestAlert}>
+                <FormPending label="Sending" />
+                <button type="submit" className={buttonClass('secondary', 'md')}>
+                  Send a test to this device only
                 </button>
-              </div>
-            </form>
-          ) : null}
+              </form>
+            </div>
+            {test ? (
+              <p
+                role="status"
+                className={`text-sm font-semibold ${test.good ? 'text-success' : 'text-warning'}`}
+              >
+                {test.text}
+              </p>
+            ) : null}
+          </div>
         </details>
+      </section>
 
-        <InstallApp laptopSteps />
-        <AlertsOptIn team />
-
-        <div className="flex flex-wrap gap-3">
-          <form action={sendTestToTeam}>
-            <FormPending label="Sending" />
-            <button type="submit" className={buttonClass('primary', 'md')}>
-              Send a test to the team ({teamPhones})
-            </button>
-          </form>
-          <form action={sendTestAlert}>
-            <FormPending label="Sending" />
-            <button type="submit" className={buttonClass('secondary', 'md')}>
-              Send a test to this device only
-            </button>
-          </form>
-        </div>
-        {test ? (
-          <p
-            role="status"
-            className={`text-sm font-semibold ${test.good ? 'text-success' : 'text-warning'}`}
-          >
-            {test.text}
-          </p>
-        ) : null}
-
+      <section aria-labelledby="auto-heading" className="space-y-3">
+        <h2 id="auto-heading" className="text-lg font-bold text-ink">
+          Sent automatically
+        </h2>
         <form
           action={setTeamAuto}
-          className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4"
+          className={cardClass('flex flex-wrap items-center justify-between gap-3')}
         >
           <input type="hidden" name="mode" value={teamAuto ? 'off' : 'on'} />
           <p className="min-w-0 flex-1 text-ink">
@@ -549,40 +596,90 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             {teamAuto ? 'Turn off' : 'Turn on'}
           </button>
         </form>
-      </section>
+        {config.features.feedback ? (
+          <form
+            id="nudges"
+            action={setFeedbackNudges}
+            className={cardClass('scroll-mt-24 flex flex-wrap items-center justify-between gap-3')}
+          >
+            <input type="hidden" name="mode" value={nudging ? 'off' : 'on'} />
+            <p className="min-w-0 flex-1 text-ink">
+              <span className="font-bold">
+                Automatic feedback reminders: {nudging ? 'on' : 'off'}.
+              </span>{' '}
+              <span className="text-ink-soft">
+                Within {NUDGE_WINDOW_MINUTES} minutes after each talk with a feedback form, phones
+                with alerts on get &quot;How was it? Rate it in under a minute&quot;. Sent while the
+                big screen is open.
+              </span>
+            </p>
+            <button type="submit" className={buttonClass('secondary', 'md')}>
+              {nudging ? 'Turn off' : 'Turn on'}
+            </button>
+          </form>
+        ) : null}
 
-      {config.features.feedback ? (
-        <form
-          id="nudges"
-          action={setFeedbackNudges}
-          className={cardClass('scroll-mt-24 flex flex-wrap items-center justify-between gap-3')}
+        <section
+          id="talk-soon"
+          aria-labelledby="talk-soon-heading"
+          className={cardClass('scroll-mt-24 space-y-3')}
         >
-          <input type="hidden" name="mode" value={nudging ? 'off' : 'on'} />
-          <p className="min-w-0 flex-1 text-ink">
-            <span className="font-bold">
-              Automatic feedback reminders: {nudging ? 'on' : 'off'}.
-            </span>{' '}
-            <span className="text-ink-soft">
-              Within {NUDGE_WINDOW_MINUTES} minutes after each talk with a feedback form, phones
-              with alerts on get &quot;How was it? Rate it in under a minute&quot;. Sent while the
-              big screen is open.
-            </span>
-          </p>
-          <button type="submit" className={buttonClass('secondary', 'md')}>
-            {nudging ? 'Turn off' : 'Turn on'}
-          </button>
-        </form>
-      ) : null}
-
-      <section aria-labelledby="examples">
-        <h2 id="examples" className="font-bold text-ink">
-          Ideas
-        </h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-soft">
-          {EXAMPLES.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
-        </ul>
+          <form action={setTalkSoon} className="flex flex-wrap items-center justify-between gap-3">
+            <input type="hidden" name="mode" value={talkSoon ? 'off' : 'on'} />
+            <p className="min-w-0 flex-1 text-ink">
+              <span id="talk-soon-heading" className="font-bold">
+                {TALK_SOON_MINUTES} minutes before each talk: {talkSoon ? 'on' : 'off'}.
+              </span>{' '}
+              <span className="text-ink-soft">
+                A banner says &quot;Starting in {TALK_SOON_MINUTES} minutes&quot; so people head
+                back in. After a break or a meal, phones with alerts on get it too; straight after
+                another talk, only the banner changes. Breaks, meals and activities get none.
+                Follows &quot;running late&quot; on Live control.
+              </span>
+            </p>
+            <button type="submit" className={buttonClass('secondary', 'md')}>
+              {talkSoon ? 'Turn off' : 'Turn on'}
+            </button>
+          </form>
+          {talkSoon && talkList.length > 0 ? (
+            <details>
+              <summary className="cursor-pointer text-sm font-semibold text-ink">
+                {talkDay.label}: {talkList.length} reminders, skip any you do not want
+              </summary>
+              <ul className="mt-1 divide-y divide-line rounded-lg border border-line">
+                {talkList.map((t) => (
+                  <li
+                    key={t.session.id}
+                    className="flex flex-wrap items-center justify-between gap-2 p-2 text-sm"
+                  >
+                    <span className="min-w-0 flex-1 text-ink">
+                      <span className="font-semibold tabular-nums">{formatClock(t.at)}</span>{' '}
+                      {t.session.title}
+                      <span className="text-ink-soft">
+                        {' '}
+                        · {t.afterBreak ? 'banner and alert' : 'banner only'}
+                        {t.sent === 'skipped' ? ' · skipped' : t.sent ? ' · sent' : ''}
+                      </span>
+                    </span>
+                    {t.sent && t.sent !== 'skipped' ? null : (
+                      <form action={skipTalkSoon}>
+                        <input type="hidden" name="sessionId" value={t.session.id} />
+                        <input type="hidden" name="mode" value={t.sent ? 'undo' : 'skip'} />
+                        <button
+                          type="submit"
+                          className={buttonClass('secondary', 'sm')}
+                          aria-label={`${t.sent ? 'Send' : 'Skip'} the reminder for ${t.session.title}`}
+                        >
+                          {t.sent ? 'Send it' : 'Skip'}
+                        </button>
+                      </form>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+        </section>
       </section>
 
       {history.length > 0 ? (

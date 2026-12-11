@@ -11,6 +11,7 @@ import { DEVICE_COOKIE, readDeviceId } from '@/lib/device';
 import { newId } from '@/lib/ids';
 import { recordActivity } from '@/modules/admins/record';
 
+import { TALK_SOON_KEYS } from './talk-soon';
 import { ANNOUNCE_KEYS, NUDGE_KEYS, cleanAnnouncementText, parseDuration, safeHref } from './logic';
 import { pushToDevice, pushToTeam } from './push';
 import { publishAnnouncement } from './publish';
@@ -116,6 +117,34 @@ export async function setFeedbackNudges(formData: FormData): Promise<void> {
     on ? 'Turned automatic feedback reminders on' : 'Turned automatic feedback reminders off',
     operator,
   );
+  done();
+}
+
+/** Turns the automatic "Starting in 10 minutes" before each talk on or off. */
+export async function setTalkSoon(formData: FormData): Promise<void> {
+  const operator = await assertAdmin();
+  const on = formData.get('mode') === 'on';
+  await getData().settings.set(TALK_SOON_KEYS.enabled, on ? 'on' : 'off');
+  await recordActivity(
+    on ? 'Turned the 10 minute talk reminders on' : 'Turned the 10 minute talk reminders off',
+    operator,
+  );
+  done();
+}
+
+/** Skips (or brings back) the 10 minute reminder for one talk. */
+export async function skipTalkSoon(formData: FormData): Promise<void> {
+  const operator = await assertAdmin();
+  const id = String(formData.get('sessionId') ?? '').slice(0, 64);
+  if (!id) return;
+  const key = TALK_SOON_KEYS.sentFor(id);
+  if (formData.get('mode') === 'undo') {
+    await getData().settings.remove(key);
+    await recordActivity(`Brought back the 10 minute reminder for ${id}`, operator);
+  } else {
+    await getData().settings.set(key, 'skipped');
+    await recordActivity(`Skipped the 10 minute reminder for ${id}`, operator);
+  }
   done();
 }
 

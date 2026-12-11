@@ -14,6 +14,15 @@ import { readFormSettings } from '@/modules/feedback/settings';
 import { dueFeedbackNudges, JUST_ENDED_KEY, justEndedId, NUDGE_KEYS } from './logic';
 import { pushToAll } from './push';
 import { eventFeedbackReminder, feedbackReminder } from './messages';
+import { publishAnnouncement } from './publish';
+import {
+  dueTalkSoon,
+  TALK_SOON_KEYS,
+  TALK_SOON_MINUTES,
+  talkSoonOn,
+  talkSoonText,
+  talksOfDay,
+} from './talk-soon';
 
 export async function runFeedbackNudges(now: EventNow): Promise<number> {
   if (now.isOverride) return 0; // Never from a test clock.
@@ -59,6 +68,52 @@ export async function runFeedbackNudges(now: EventNow): Promise<number> {
     (await data.settings.claim(NUDGE_KEYS.eventSent, new Date().toISOString()))
   ) {
     await pushToAll(eventFeedbackReminder(config.event.shortName)).catch(() => undefined);
+    count++;
+  }
+  return count;
+}
+
+/**
+ * "Starting in 10 minutes" before each talk (see talk-soon.ts). It follows
+ * the room: running late on Live control moves it too. People coming back
+ * from a break get a notification as well as the banner; straight after
+ * another talk they are already seated, so phones stay quiet and only the
+ * banner changes.
+ */
+export async function runTalkSoon(now: EventNow): Promise<number> {
+  if (now.isOverride) return 0; // Never from a test clock.
+  const config = getEventConfig();
+  const data = getData();
+  if (!talkSoonOn(await data.settings.get(TALK_SOON_KEYS.enabled))) return 0;
+  const sessions = config.days.find((d) => d.date === now.date)?.sessions ?? [];
+  if (sessions.length === 0) return 0;
+
+  const sent = new Set<string>();
+  for (const { session } of talksOfDay(sessions, toMinutes)) {
+    if ((await data.settings.get(TALK_SOON_KEYS.sentFor(session.id))) !== null)
+      sent.add(session.id);
+  }
+  let count = 0;
+  for (const { session, afterBreak } of dueTalkSoon(
+    sessions,
+    now.minutes,
+    (id) => sent.has(id),
+    toMinutes,
+  )) {
+    // Only the server copy whose claim succeeds sends it.
+    if (
+      !(await data.settings.claim(TALK_SOON_KEYS.sentFor(session.id), new Date().toISOString()))
+    ) {
+      continue;
+    }
+    await publishAnnouncement({
+      text: talkSoonText(session),
+      href: `/session/${session.id}`,
+      teamOnly: false,
+      push: afterBreak,
+      minutes: TALK_SOON_MINUTES,
+      operator: 'automatic',
+    }).catch(() => null);
     count++;
   }
   return count;

@@ -158,3 +158,24 @@ test('the comments page needs the PIN', async ({ page }) => {
   await page.goto('/admin/comments');
   await expect(page).toHaveURL(/\/admin\/sign-in/);
 });
+
+test('two taps on Post comment in the same instant post it once', async ({ page }) => {
+  const text = `Only once please ${Date.now()}`;
+  await asAttendee(page);
+  await page.goto('/session/d1-panel');
+  if (await page.getByRole('button', { name: 'Write a comment' }).isVisible()) {
+    await page.getByRole('button', { name: 'Write a comment' }).click();
+  }
+  await page.getByLabel('Your comment').fill(text);
+  // Two sends before the first page has come back, as a fast double tap does.
+  await page.evaluate(() => {
+    const button = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Post comment',
+    )!;
+    button.click();
+    button.click();
+  });
+  await expect(page.locator('li', { hasText: text }).first()).toBeVisible();
+  await page.reload();
+  await expect(page.locator('li', { hasText: text })).toHaveCount(1);
+});

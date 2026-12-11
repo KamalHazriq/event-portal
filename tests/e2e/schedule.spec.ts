@@ -75,11 +75,11 @@ test('a session page shows times, speakers and the Slido link', async ({ page })
     page.getByRole('heading', { name: 'Keynote: powering the nation through change', level: 1 }),
   ).toBeVisible();
 
-  await expect(page.getByText('Monday 14 December 2026, 2:50 pm to 3:50 pm')).toBeVisible();
+  await expect(page.getByText('Mon 14 Dec, 2:50 pm to 3:50 pm')).toBeVisible();
   await expect(page.getByText('Grand Ballroom', { exact: true })).toBeVisible();
 
-  // The speaker sits with the time and place, small; there is no long objectives list.
-  await expect(page.getByText('Speaker', { exact: true })).toBeVisible();
+  // The speaker has a card of their own; there is no long objectives list.
+  await expect(page.getByRole('heading', { name: 'Speaker', exact: true })).toBeVisible();
   await expect(page.getByText(/Group Chief Executive Officer/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'What you will walk away with' })).toHaveCount(0);
 
@@ -89,8 +89,9 @@ test('a session page shows times, speakers and the Slido link', async ({ page })
   await expect(slido).toHaveAttribute('href', /sli\.do/);
   await expect(page.getByRole('main').getByText('#POWER2026')).toBeVisible();
 
-  // It is live right now, so it says so.
+  // It is live right now, so it says so, with how long is left.
   await expect(page.getByText('Happening now')).toBeVisible();
+  await expect(page.getByText(/minutes left, ends at 3:50 pm/)).toBeVisible();
 });
 
 test('a session with no Q&A does not show a Slido button', async ({ page }) => {

@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { getEventConfig } from '@/lib/config';
-import { formatLongDate, formatTimeRange, resolveEventNow } from '@/lib/time';
+import { formatClock, formatShortDate, formatTimeRange, resolveEventNow } from '@/lib/time';
+import { initials } from '@/lib/text';
 import { AutoRefresh } from '@/components/AutoRefresh';
 import { NavChevron } from '@/components/NavChevron';
 import { getData } from '@/data';
@@ -23,7 +24,14 @@ import { DevTimeNotice } from '@/modules/schedule/components/DevTimeNotice';
 import { SlidoButton } from '@/modules/schedule/components/SlidoButton';
 import { StatusBadge } from '@/modules/schedule/components/StatusBadge';
 import { TypeBadge } from '@/modules/schedule/components/TypeBadge';
-import { buildAgenda, nowLinkSuffix, readNowParam, sessionStatus } from '@/modules/schedule/logic';
+import {
+  buildAgenda,
+  formatMinutesUntil,
+  nowLinkSuffix,
+  readNowParam,
+  sessionStatus,
+} from '@/modules/schedule/logic';
+import { speakerPhoto } from '@/modules/schedule/speakers';
 import { buttonClass, capsLabelClass, cardClass } from '@/components/ui/classes';
 import { PageHero } from '@/components/PageHero';
 import { Icon } from '@/components/icons';
@@ -57,6 +65,12 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
   });
 
   const status = sessionStatus(session, now);
+  // How far along it is, or how soon it starts, for the line under the title.
+  const sameDayNow = now.date === session.date;
+  const length = Math.max(1, session.endMinutes - session.startMinutes);
+  const done = status === 'live' ? (now.minutes - session.startMinutes) / length : 0;
+  const minutesLeft = session.endMinutes - now.minutes;
+  const startsIn = sameDayNow ? session.startMinutes - now.minutes : null;
   const linkSuffix = nowLinkSuffix(now);
   // Passed back with each reaction and comment, so a test clock agrees.
   const nowParam = now.isOverride ? await pageNowParam(readNowParam(query.now)) : null;
@@ -160,6 +174,32 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
       />
     ) : null;
 
+  // Once it is over, rating it is the main thing left to do, so it moves up.
+  const feedback =
+    config.features.feedback && session.feedbackEnabled && interactive ? (
+      <section className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E2A93B]/45 bg-[#E2A93B]/10 px-4 py-3">
+        <p className="text-sm text-ink-soft">
+          {status === 'past' ? (
+            <>
+              <strong className="font-semibold text-ink">How was it?</strong> A minute, stars and an
+              optional comment.
+            </>
+          ) : (
+            <>
+              <strong className="font-semibold text-ink">Feedback</strong>: a minute, stars and an
+              optional comment.
+            </>
+          )}
+        </p>
+        <Link
+          href={`/feedback/${session.id}${linkSuffix}`}
+          className={buttonClass('primary', 'sm')}
+        >
+          Rate this session
+        </Link>
+      </section>
+    ) : null;
+
   return (
     <article className="space-y-5">
       <AutoRefresh enabled={!now.isOverride} />
@@ -186,7 +226,7 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
             <dt className="sr-only">When</dt>
             <Icon name="calendar" className="size-4" />
             <dd>
-              {formatLongDate(session.date, config.event.timezone)},{' '}
+              {formatShortDate(session.date, config.event.timezone)},{' '}
               {formatTimeRange(session.start, session.end)}
             </dd>
           </div>
@@ -197,25 +237,30 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
               <dd>{session.room}</dd>
             </div>
           ) : null}
-          {session.speakers.length > 0 ? (
-            <div className="hero-chip">
-              <dt className="sr-only">{session.speakers.length === 1 ? 'Speaker' : 'Speakers'}</dt>
-              <Icon name="users" className="size-4" />
-              <dd className="min-w-0">
-                {session.speakers.map((sp, i) => (
-                  <span key={sp.id}>
-                    {i > 0 ? '; ' : ''}
-                    <Link href={`/speakers#${sp.id}`} className="text-inherit underline">
-                      {sp.name}
-                    </Link>
-                    {sp.title ? <span className="opacity-80">, {sp.title}</span> : null}
-                  </span>
-                ))}
-              </dd>
-            </div>
-          ) : null}
         </dl>
+        {status === 'live' ? (
+          <div className="mt-3 max-w-sm">
+            <p className="text-sm font-semibold text-white">
+              {minutesLeft <= 1 ? 'Ending now' : `${minutesLeft} minutes left`}, ends at{' '}
+              {formatClock(session.end)}
+            </p>
+            <span
+              aria-hidden="true"
+              className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/20"
+            >
+              <span
+                className="block h-full rounded-full bg-[#E2A93B]"
+                style={{ width: `${Math.round(Math.min(1, Math.max(0, done)) * 100)}%` }}
+              />
+            </span>
+          </div>
+        ) : startsIn !== null && startsIn > 0 && startsIn <= 180 ? (
+          <p className="mt-3 text-sm font-semibold text-white">
+            Starts {formatMinutesUntil(startsIn)}
+          </p>
+        ) : null}
       </PageHero>
+      {status === 'past' ? feedback : null}
       <DevTimeNotice now={now} timezone={config.event.timezone} />
 
       {session.image ? (
@@ -228,12 +273,6 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
             decoding="async"
             className="aspect-[16/7] w-full object-cover"
           />
-          {session.room ? (
-            <figcaption className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-ink">
-              <Icon name="pin" className="size-4 text-accent" />
-              {session.room}
-            </figcaption>
-          ) : null}
         </figure>
       ) : null}
 
@@ -256,6 +295,57 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
         </section>
       ) : null}
 
+      {session.speakers.length > 0 ? (
+        <section aria-labelledby="speakers-heading" className={cardClass()}>
+          <h2 id="speakers-heading" className="text-base font-bold text-ink">
+            {session.speakers.length === 1 ? 'Speaker' : 'Speakers'}
+          </h2>
+          <ul className="mt-3 space-y-3">
+            {session.speakers.map((sp) => {
+              const photo = sp.mystery ? null : speakerPhoto(sp.photoPath);
+              return (
+                <li key={sp.id}>
+                  <Link
+                    href={`/speakers#${sp.id}`}
+                    className="group flex items-center gap-3 no-underline"
+                  >
+                    {photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={photo}
+                        alt=""
+                        decoding="async"
+                        className="size-12 shrink-0 rounded-full border border-line object-cover object-top"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="grid size-12 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-bold text-primary"
+                      >
+                        {sp.mystery ? '?' : initials(sp.name)}
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold text-ink group-hover:underline">
+                        {sp.name}
+                      </span>
+                      {sp.title || sp.organisation ? (
+                        <span className="block text-sm text-ink-soft">
+                          {[sp.title, sp.organisation].filter(Boolean).join(', ')}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span aria-hidden="true" className="text-lg text-ink-soft">
+                      ›
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
       {reactions}
 
       {commentsWall}
@@ -263,20 +353,7 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
       {/* Polls, questions and feedback sit at the bottom, smaller: they come after the talk. */}
       {takePart}
 
-      {config.features.feedback && session.feedbackEnabled && interactive ? (
-        <section className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E2A93B]/45 bg-[#E2A93B]/10 px-4 py-3">
-          <p className="text-sm text-ink-soft">
-            <strong className="font-semibold text-ink">Feedback</strong>: a minute, stars and an
-            optional comment.
-          </p>
-          <Link
-            href={`/feedback/${session.id}${linkSuffix}`}
-            className={buttonClass('primary', 'sm')}
-          >
-            Rate this session
-          </Link>
-        </section>
-      ) : null}
+      {status === 'past' ? null : feedback}
 
       <nav
         aria-label="Other sessions this day"

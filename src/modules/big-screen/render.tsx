@@ -11,7 +11,7 @@ import { after } from 'next/server';
 import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { resolveEventNow } from '@/lib/time';
-import { runFeedbackNudges } from '@/modules/announce/nudges';
+import { runFeedbackNudges, runTalkSoon } from '@/modules/announce/nudges';
 import { dispatchDueReminders } from '@/modules/reminders/dispatch';
 import { readNowParam } from '@/modules/schedule/logic';
 
@@ -43,6 +43,7 @@ export async function renderScreen(options: {
   });
   // Automatic feedback reminders ride on the projector's regular refresh.
   after(() => runFeedbackNudges(now).catch(() => 0));
+  after(() => runTalkSoon(now).catch(() => 0));
   // And the scheduled reminders, in case the scheduler is not set up.
   after(() => dispatchDueReminders().catch(() => 0));
   after(() => dispatchDuePolls().catch(() => 0));
