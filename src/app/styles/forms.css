@@ -129,3 +129,29 @@ select:focus-visible {
     margin-left: auto;
   }
 }
+
+/* A button whose form is on its way (FormLoader): dimmed, with a small
+   turning ring, and further taps do nothing. */
+[data-sending] {
+  position: relative;
+  opacity: 0.7;
+  cursor: progress;
+  pointer-events: none;
+}
+[data-sending]::after {
+  content: '';
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-inline-start: 0.5em;
+  vertical-align: -0.12em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  animation: sending-spin 0.8s linear infinite;
+}
+@keyframes sending-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -84,7 +84,9 @@ test('post an announcement, see it on a phone, take it down', async ({ browser, 
   await phone.goto('/');
   await expect(phone.getByRole('status', { name: 'Announcement' })).toHaveCount(0);
 
-  // A test goes to this device only; this browser has no alerts on.
+  // A test goes to this device only; this browser has no alerts on. The test
+  // tools are folded away until opened.
+  await admin.getByText('Test alerts, see who has them, set up this device').click();
   await admin.getByRole('button', { name: 'Send a test to this device' }).click();
   await expect(admin.getByText(/has not turned on alerts yet/)).toBeVisible();
 
@@ -97,6 +99,23 @@ test('post an announcement, see it on a phone, take it down', async ({ browser, 
     .getByRole('button', { name: 'Turn off' })
     .click();
   await expect(admin.getByText('Automatic feedback reminders: off.')).toBeVisible();
+
+  // The 10 minute talk reminders: on until turned off, listed with a Skip each.
+  await expect(admin.getByText('10 minutes before each talk: on.')).toBeVisible();
+  await admin.getByText(/reminders, skip any you do not want/).click();
+  await expect(
+    admin.getByRole('button', { name: /^Skip the reminder for / }).first(),
+  ).toBeVisible();
+  await admin
+    .locator('form', { hasText: '10 minutes before each talk' })
+    .getByRole('button', { name: 'Turn off' })
+    .click();
+  await expect(admin.getByText('10 minutes before each talk: off.')).toBeVisible();
+  await admin
+    .locator('form', { hasText: '10 minutes before each talk' })
+    .getByRole('button', { name: 'Turn on' })
+    .click();
+  await expect(admin.getByText('10 minutes before each talk: on.')).toBeVisible();
 
   // Team alerts: no team phone yet, so a team test says so plainly.
   await admin.getByRole('button', { name: /Send a test to the team/ }).click();

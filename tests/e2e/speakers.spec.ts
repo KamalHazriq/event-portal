@@ -30,7 +30,7 @@ test('the Speakers page groups speakers under each session as portrait cards', a
   await panel.getByRole('link', { name: 'Panel: leading through uncertainty' }).click();
   await expect(page).toHaveURL(/\/session\/d1-panel/);
 
-  // The name on the session page leads back to the card.
-  await page.getByRole('link', { name: 'Reza Aziz', exact: true }).click();
+  // The speaker card on the session page leads back to the card.
+  await page.getByRole('link', { name: /^Reza Aziz/ }).click();
   await expect(page).toHaveURL(/\/speakers#sp-cdio$/);
 });

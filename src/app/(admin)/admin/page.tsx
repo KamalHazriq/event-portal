@@ -30,6 +30,15 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Secretariat' };
 
+/**
+ * How much the database may hold. Neon's free plan stops writes at 0.5 GB
+ * per project; on a paid plan set DB_LIMIT_MB to what you are happy to pay for.
+ */
+const DB_LIMIT_MB = Number(process.env.DB_LIMIT_MB) > 0 ? Number(process.env.DB_LIMIT_MB) : 512;
+const DB_LIMIT_BYTES = DB_LIMIT_MB * 1024 * 1024;
+const DB_LIMIT_LABEL =
+  DB_LIMIT_MB >= 1024 ? `${Math.round((DB_LIMIT_MB / 1024) * 10) / 10} GB` : `${DB_LIMIT_MB} MB`;
+
 function greeting(minutes: number): string {
   if (minutes < 12 * 60) return 'Good morning';
   if (minutes < 18 * 60) return 'Good afternoon';
@@ -186,16 +195,21 @@ export default async function AdminHomePage() {
   ];
 
   const style = await readStyle();
-  const [dbBytes, uploadCount] = await Promise.all([
+  const [dbBytes, uploadCount, waitingComments] = await Promise.all([
     data.databaseBytes().catch(() => null),
     data.uploads
       .list()
       .then((u) => u.length)
       .catch(() => 0),
+    config.features.comments
+      ? data.comments
+          .listAll()
+          .then((all) => all.filter((c) => c.status === 'pending').length)
+          .catch(() => 0)
+      : 0,
   ]);
-  // Neon's free plan keeps 1 GB per project; writes stop above it.
   const dbPercent =
-    dbBytes === null ? 0 : Math.min(100, Math.round((dbBytes / (1024 * 1024 * 1024)) * 100));
+    dbBytes === null ? 0 : Math.min(100, Math.round((dbBytes / DB_LIMIT_BYTES) * 100));
   const rate = headcount ? arrivalRate(headcount.arrived, headcount.expected) : null;
   const answers = summaries.reduce((sum, s) => sum + s.responses, 0);
   const rated = summaries.filter((s) => s.averageRating !== null);
@@ -239,6 +253,19 @@ export default async function AdminHomePage() {
           },
         ]
       : []),
+    // Comments waiting for approval, when there are any to look at.
+    ...(config.features.comments && waitingComments > 0
+      ? [
+          {
+            label: 'Comments waiting',
+            value: String(waitingComments),
+            note: 'Approve them on Comments',
+            href: '/admin/comments',
+            icon: 'message' as const,
+            alert: true,
+          },
+        ]
+      : []),
     // Only while the portal's own Q&A stands in for Slido.
     ...(backupOn
       ? [
@@ -268,7 +295,15 @@ export default async function AdminHomePage() {
           ? `${waitingPhotos.length} ${waitingPhotos.length === 1 ? 'photo' : 'photos'} to approve`
           : undefined,
     },
-    { href: '/admin/comments', label: 'Comments', icon: 'message' },
+    {
+      href: '/admin/comments',
+      label: 'Comments',
+      icon: 'message',
+      badge:
+        waitingComments > 0
+          ? `${waitingComments} ${waitingComments === 1 ? 'comment' : 'comments'} to approve`
+          : undefined,
+    },
     { href: '/admin/announce', label: 'Announce', icon: 'megaphone' },
     { href: '/admin/lucky-draw', label: 'Lucky draw', icon: 'gift' },
     { href: '/admin/name-picker', label: 'Name picker', icon: 'sparkle' },
@@ -344,12 +379,6 @@ export default async function AdminHomePage() {
             </Link>
           ))}
       </nav>
-
-      {/* This phone: install it, and get team alerts (set-up reminders, things waiting). */}
-      <div className="grid gap-3 md:grid-cols-2 empty:hidden">
-        <InstallApp laptopSteps />
-        <AlertsOptIn team />
-      </div>
 
       <section
         aria-label="At a glance"
@@ -452,7 +481,7 @@ export default async function AdminHomePage() {
             <>
               <p className="mt-1 text-ink">
                 <strong>{formatBytes(dbBytes)}</strong>
-                <span className="text-ink-soft"> used of 1 GB</span>
+                <span className="text-ink-soft"> used of {DB_LIMIT_LABEL}</span>
               </p>
               <span className="mt-2 block h-2 w-full overflow-hidden rounded-full bg-muted">
                 <span
@@ -475,6 +504,12 @@ export default async function AdminHomePage() {
           )}
         </div>
       </section>
+
+      {/* This device: install it, and get team alerts. Done once, so it sits at the bottom. */}
+      <div className="grid gap-3 md:grid-cols-2 empty:hidden">
+        <InstallApp laptopSteps />
+        <AlertsOptIn team />
+      </div>
     </div>
   );
 }
