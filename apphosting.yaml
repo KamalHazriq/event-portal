@@ -7,8 +7,9 @@
 
 runConfig:
   # 0 costs nothing when idle, but the first visitor after a quiet spell
-  # waits a few seconds. Set it to 1 for the three event days, then back.
-  minInstances: 0
+  # waits a few seconds. 1 keeps one copy awake (about RM2 a day).
+  # Set to 1 on 12 Dec for the event (14-16 Dec). Put back to 0 after 16 Dec.
+  minInstances: 1
   # Room for 100 phones scanning the welcome QR at once. Extra copies only
   # start (and cost) when the load needs them.
   maxInstances: 4
