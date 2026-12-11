@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { SPLASH_SEEN, splashAllowedOn } from '@/lib/look';
 
 /** How long the splash stays before it fades (shorter with reduce motion), and the fade. */
-const SHOW_MS = 2700;
+const SHOW_MS = 2500;
 const STILL_MS = 900;
 const FADE_MS = 450;
 
@@ -15,8 +15,6 @@ type SplashText = {
   tagline: string;
   when: string;
   markSrc: string;
-  /** Short lines typed out like a computer starting up, before the logo. */
-  boot: string[];
 };
 
 /**
@@ -66,11 +64,10 @@ function script(text: SplashText): string {
 if(sessionStorage.getItem('${SPLASH_SEEN}'))return;
 if(navigator.webdriver&&!window.__splash)return;
 if(/^\\/(welcome|c|pass)(\\/|$)/.test(location.pathname))return;
-var t=${data},d=document,still=matchMedia('(prefers-reduced-motion: reduce)').matches,s=d.createElement('div'),timers=[];
+var t=${data},d=document,still=matchMedia('(prefers-reduced-motion: reduce)').matches,s=d.createElement('div');
 s.id='splash';s.className='splash';s.setAttribute('aria-hidden','true');
 function add(o,p,c,x){var e=d.createElement(p);e.className=c;if(x)e.textContent=x;o.appendChild(e);return e;}
 if(!still){var fx=add(s,'div','splash-fx');fx.innerHTML=${fibres};}
-var term=still?null:add(s,'div','splash-term');
 var i=add(s,'div','splash-inner');
 var m=add(i,'img','splash-mark');m.src=t.markSrc;m.alt='';m.width=400;m.height=344;
 add(i,'p','splash-name',t.name);add(i,'span','splash-line');
@@ -78,12 +75,8 @@ if(t.tagline)add(i,'p','splash-tagline',t.tagline);
 add(i,'p','splash-when',t.when);add(s,'p','splash-skip','Tap to skip');
 d.body.appendChild(s);
 if(!still){s.querySelectorAll('.splash-fibres path').forEach(function(p){p.style.setProperty('--len',Math.ceil(p.getTotalLength())+'px')});
-var at=60;t.boot.forEach(function(line,n){var row=add(term,'div','splash-term-row'),txt='> '+line,last=n===t.boot.length-1;
-for(var c=1;c<=txt.length;c++)(function(k){timers.push(setTimeout(function(){row.textContent=txt.slice(0,k);add(row,'span','splash-cursor')},at));at+=6;})(c);
-timers.push(setTimeout(function(){row.textContent=txt;if(!last){row.appendChild(d.createTextNode('  '));add(row,'span','splash-ok','ok')}else add(row,'span','splash-cursor')},at));at+=45;});
-timers.push(setTimeout(function(){term.classList.add('splash-term-out')},1100));
 requestAnimationFrame(function(){s.classList.add('splash-go')});}
-var done=false;function finish(){if(done||!s.isConnected)return;done=true;timers.forEach(clearTimeout);
+var done=false;function finish(){if(done||!s.isConnected)return;done=true;
 try{sessionStorage.setItem('${SPLASH_SEEN}','1')}catch(e){}
 s.classList.add('splash-leaving');setTimeout(function(){s.remove()},${FADE_MS});
 removeEventListener('keydown',finish);}
@@ -94,7 +87,7 @@ setTimeout(finish,still?${STILL_MS}:${SHOW_MS});
 
 /**
  * The opening splash on attendee phones: fibre lines of light run in from
- * the edges while a few boot lines type out, then the event mark, name,
+ * the edges and meet in a flash, then the event mark, name,
  * tagline, dates and venue appear. Once per browser session. It sits over
  * the page, which keeps loading underneath, so it never adds a wait. A tap
  * or any key skips it. Never on the welcome or check in pages. With reduce

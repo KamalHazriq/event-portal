@@ -2,11 +2,10 @@
  * The opening splash (src/components/Splash.tsx)
  *
  * Fibre lines of light run in from the edges and meet where the logo
- * appears, while a few boot lines type out at the top. Then a flash, the
- * mark grows in, a gold line draws across and the words rise. About 2.7
- * seconds in all. Only transforms, opacity and stroke offsets move, so it
- * stays smooth on older phones. With reduce motion on, the script leaves
- * out the lines and the typing, and the base layer stops the movement.
+ * appears. Then a flash, the mark grows in, a gold line draws across and
+ * the words rise. About 2.5 seconds in all. Only transforms, opacity and
+ * stroke offsets move, so it stays smooth on older phones. With reduce
+ * motion on, the script leaves out the lines and nothing moves.
  * ======================================================================== */
 
 .splash {
@@ -193,75 +192,6 @@
   100% {
     opacity: 0;
     transform: scale(2.6);
-  }
-}
-
-/* -- Boot lines typing out at the top */
-.splash-term {
-  position: absolute;
-  top: max(14%, env(safe-area-inset-top));
-  left: 50%;
-  z-index: 3;
-  width: min(22rem, calc(100% - 2.5rem));
-  transform: translateX(-50%);
-  color: #9fdcef;
-  font:
-    12.5px/1.7 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    Consolas,
-    monospace;
-  text-align: left;
-  white-space: pre;
-  transition:
-    opacity 350ms,
-    transform 350ms;
-}
-
-.splash-term-out {
-  opacity: 0;
-  transform: translate(-50%, -0.6rem);
-}
-
-.splash-ok {
-  color: #f7d57a;
-}
-
-.splash-cursor {
-  display: inline-block;
-  width: 7px;
-  height: 13px;
-  margin-left: 2px;
-  background: #9fdcef;
-  vertical-align: -2px;
-  animation: splash-blink 500ms steps(1) infinite;
-}
-
-@keyframes splash-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@keyframes splash-rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.6rem);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes splash-draw {
-  from {
-    opacity: 0;
-    transform: scaleX(0);
-  }
-  to {
-    opacity: 1;
-    transform: scaleX(1);
   }
 }
 
