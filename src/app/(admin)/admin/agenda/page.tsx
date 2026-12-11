@@ -456,6 +456,7 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
                         ? 'on no session'
                         : `on ${uses} ${uses === 1 ? 'session' : 'sessions'}`}
                     </span>
+                    {p.mystery ? <Badge>Mystery</Badge> : null}
                     {addedSpeakers.has(p.id) ? (
                       <Badge>Added</Badge>
                     ) : overlay.speakers?.[p.id] ? (
@@ -502,6 +503,22 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
                         defaultValue={p.bio}
                         className={input}
                       />
+                    </label>
+                    <label className="flex items-start gap-3 text-ink">
+                      <input
+                        type="checkbox"
+                        name="mystery"
+                        defaultChecked={p.mystery === true}
+                        className="mt-1 size-5 shrink-0"
+                      />
+                      <span>
+                        <span className="font-semibold">Mystery speaker</span>
+                        <span className="block text-sm text-ink-soft">
+                          Attendees see &quot;Mystery speaker&quot; with a question mark: no name,
+                          photo or bio anywhere in the portal or on the big screen. The emcee
+                          introduces them on stage.
+                        </span>
+                      </span>
                     </label>
                     <button type="submit" className={primaryButton}>
                       Save this speaker
