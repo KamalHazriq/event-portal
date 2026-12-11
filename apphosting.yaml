@@ -76,7 +76,8 @@ env:
     secret: portal-event-pass
     availability: [RUNTIME]
 
-  # The address Firebase gave the portal. Every QR code points here.
+  # The portal's own domain. Every QR code points here. Pages asked for on the
+  # old Firebase address are sent on to it (src/lib/canonical-host.ts).
   - variable: PORTAL_URL
-    value: https://portal--powersummit-7d255.asia-southeast1.hosted.app
+    value: https://powersummit.my
     availability: [RUNTIME]

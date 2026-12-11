@@ -107,6 +107,13 @@ organisation, a photo (square, at least 600 px) and 1–2 lines of bio.
 
 ## 3. powersummit.my domain
 
+**Done (12 Dec).** Bought at Exabytes, DNS in the Exabytes DNS Manager
+(A 35.219.201.33, the Firebase TXT and the _acme-challenge CNAME), connected
+in App Hosting. `PORTAL_URL` and `event.portalUrl` are `https://powersummit.my`;
+the old Firebase address sends pages on with a 308 (`src/lib/canonical-host.ts`),
+but answers `/api/*` directly for the reminder job. The notes below are the
+original plan.
+
 Not hard. About 30 minutes of clicks plus waiting for DNS and the certificate.
 
 Organiser:
