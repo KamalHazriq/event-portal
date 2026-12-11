@@ -17,6 +17,9 @@ import {
 } from '@/modules/content/actions';
 import { sessionTypeLabel } from '@/modules/schedule/logic';
 import { SpeakerPicker } from '@/modules/content/components/SpeakerPicker';
+import { SpeakerPhotoInput } from '@/modules/content/components/SpeakerPhotoInput';
+import { speakerPhoto } from '@/modules/schedule/speakers';
+import { uploadIdFromUrl } from '@/modules/uploads/logic';
 import { FormPending } from '@/components/FormPending';
 import { buttonClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
@@ -34,6 +37,18 @@ const input =
 const label = 'block text-sm font-semibold text-ink';
 const primaryButton = buttonClass('primary', 'lg');
 const quietButton = buttonClass('secondary', 'md');
+
+/** What happened to a speaker photo, after the upload page sends you back. */
+const PHOTO_MESSAGES: Record<string, string> = {
+  ok: 'Photo saved. It shows on the Speakers page now.',
+  removed: 'Photo removed.',
+  'too-big': 'Not saved: that photo is over 8 MB.',
+  'wrong-type': 'Not saved: use a JPEG, PNG or WEBP photo.',
+  'no-file': 'Not saved: choose a photo first.',
+  'too-many': 'Not saved: too many uploads in a row. Wait a few minutes.',
+  full: 'Not saved: the file list is full. Remove an old file in Event info, Resources.',
+  failed: 'Not saved: that speaker could not be found. Reload the page.',
+};
 
 function Badge({
   children,
@@ -65,6 +80,7 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
   const addedSpeakers = new Set((overlay.addedSpeakers ?? []).map((s) => s.id));
   const open = first(params.open);
   const openSpeaker = first(params.openSpeaker);
+  const photoResult = first(params.photo);
   const speakerUse = new Map<string, number>();
   for (const day of config.days) {
     for (const s of day.sessions) {
@@ -491,6 +507,51 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
                       Save this speaker
                     </button>
                   </form>
+                  <div className="space-y-3 border-t border-line p-4">
+                    {openSpeaker === p.id && PHOTO_MESSAGES[photoResult] ? (
+                      <p role="status" className="font-semibold text-ink">
+                        {PHOTO_MESSAGES[photoResult]}
+                      </p>
+                    ) : null}
+                    <div className="flex items-start gap-3">
+                      {speakerPhoto(p.photoPath) ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={speakerPhoto(p.photoPath) ?? ''}
+                          alt={`Photo of ${p.name}`}
+                          width={64}
+                          height={64}
+                          className="size-16 shrink-0 rounded-full border border-line object-cover"
+                        />
+                      ) : (
+                        <span className="grid size-16 shrink-0 place-items-center rounded-full border border-dashed border-line text-xs text-ink-soft">
+                          No photo
+                        </span>
+                      )}
+                      <form
+                        action="/api/uploads"
+                        method="post"
+                        encType="multipart/form-data"
+                        className="min-w-0 grow space-y-2"
+                      >
+                        <FormPending label="Uploading" />
+                        <input type="hidden" name="for" value={`speaker:${p.id}`} />
+                        <SpeakerPhotoInput id={`photo-${p.id}`} />
+                        <button type="submit" className={buttonClass('secondary', 'md')}>
+                          {p.photoPath ? 'Replace the photo' : 'Upload the photo'}
+                        </button>
+                      </form>
+                    </div>
+                    {uploadIdFromUrl(p.photoPath ?? '') ? (
+                      <form action="/api/uploads" method="post" encType="multipart/form-data">
+                        <input type="hidden" name="for" value={`speaker:${p.id}`} />
+                        <input type="hidden" name="intent" value="remove" />
+                        <button type="submit" className={quietButton}>
+                          Remove the photo
+                        </button>
+                      </form>
+                    ) : null}
+                  </div>
                   {addedSpeakers.has(p.id) ? (
                     <form action={deleteSpeaker} className="border-t border-line p-4">
                       <FormPending label="Deleting" />

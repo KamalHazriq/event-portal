@@ -13,7 +13,7 @@ const PAGES = 'pages-v1';
 // Raise the number when a file under /branding/ is replaced under the same name.
 const ASSETS = 'assets-v2';
 const KEEP = [PAGES, ASSETS];
-const PAGE_PATHS = /^\/(|agenda|info|resources|guide|session\/[a-z0-9-]+)$/;
+const PAGE_PATHS = /^\/(|agenda|info|resources|guide|speakers|session\/[a-z0-9-]+)$/;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) =>

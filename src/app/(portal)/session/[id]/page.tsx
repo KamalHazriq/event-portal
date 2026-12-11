@@ -205,7 +205,9 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
                 {session.speakers.map((sp, i) => (
                   <span key={sp.id}>
                     {i > 0 ? '; ' : ''}
-                    {sp.name}
+                    <Link href={`/speakers#${sp.id}`} className="text-inherit underline">
+                      {sp.name}
+                    </Link>
                     {sp.title ? <span className="opacity-80">, {sp.title}</span> : null}
                   </span>
                 ))}

@@ -200,3 +200,42 @@ test('a poster PDF is uploaded onto a session, shows to attendees, and is remove
     await reset(page);
   }
 });
+
+test('a speaker edit and photo show on the Speakers page', async ({ page, request }) => {
+  await signIn(page);
+  await reset(page);
+  try {
+    await page.goto('/admin/agenda#speakers');
+    const card = page.locator('#p-sp-cdio');
+    await card.locator(':scope > summary').click();
+    await card.getByLabel('Name', { exact: true }).fill('Ir. Test Speaker');
+    await card.getByLabel('Short bio').fill('Leads digital and IT for the group.');
+    await card.getByRole('button', { name: 'Save this speaker' }).click();
+    await expect(page.getByText('Saved. It is live now.')).toBeVisible();
+
+    // A tiny PNG as the photo.
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    );
+    const again = page.locator('#p-sp-cdio');
+    await again.getByLabel(/^Photo/).setInputFiles({
+      name: 'speaker.png',
+      mimeType: 'image/png',
+      buffer: png,
+    });
+    await again.getByRole('button', { name: 'Upload the photo' }).click();
+    await expect(page.getByText('Photo saved. It shows on the Speakers page now.')).toBeVisible();
+
+    const speakers = await (await request.get('/speakers')).text();
+    expect(speakers).toContain('Ir. Test Speaker');
+    expect(speakers).toContain('Leads digital and IT for the group.');
+    expect(speakers).toMatch(/src="\/files\/[A-Za-z0-9_-]+"/);
+
+    await page.locator('#p-sp-cdio').getByRole('button', { name: 'Remove the photo' }).click();
+    await expect(page.getByText('Photo removed.')).toBeVisible();
+    expect(await (await request.get('/speakers')).text()).not.toMatch(/src="\/files\//);
+  } finally {
+    await reset(page);
+  }
+});

@@ -7,6 +7,8 @@ import { NextResponse } from 'next/server';
 
 import { getData } from '@/data';
 import { requireAdminApi } from '@/lib/admin-guard';
+import { getEventConfig } from '@/lib/config';
+import { refreshConfigOverlay } from '@/lib/config-sync';
 import { newId } from '@/lib/ids';
 import { LIMITS, rateLimit } from '@/lib/rate-limit';
 import { plainText } from '@/lib/text';
@@ -16,6 +18,7 @@ import {
   parseTarget,
   safeFileName,
   UPLOAD_LIMITS,
+  uploadIdFromUrl,
   uploadUrl,
 } from '@/modules/uploads/logic';
 import { attachUpload, detachUpload } from '@/modules/uploads/server';
@@ -25,6 +28,15 @@ function back(params: Record<string, string>): NextResponse {
   return new NextResponse(null, {
     status: 303,
     headers: { Location: `/admin/event-info?${query}#upload` },
+  });
+}
+
+/** Back to a speaker on the Agenda page, after their photo was changed. */
+function backToSpeaker(id: string, photo: string): NextResponse {
+  const query = new URLSearchParams({ openSpeaker: id, photo }).toString();
+  return new NextResponse(null, {
+    status: 303,
+    headers: { Location: `/admin/agenda?${query}#p-${id}` },
   });
 }
 
@@ -44,6 +56,52 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const data = getData();
+
+  // A speaker's own photo: uploaded and attached here, the old one let go.
+  const target = parseTarget(form.get('for'));
+  if (target.kind === 'speaker') {
+    const speakerId = target.id;
+    await refreshConfigOverlay(true);
+    const before = getEventConfig().speakers.find((s) => s.id === speakerId)?.photoPath ?? '';
+    const oldId = uploadIdFromUrl(before);
+    if (form.get('intent') === 'remove') {
+      if (oldId) {
+        await detachUpload(before);
+        await data.uploads.remove(oldId);
+        await recordActivity('Removed a speaker photo', operator);
+      }
+      return backToSpeaker(speakerId, 'removed');
+    }
+    if (!rateLimit(`upload:${operator}`, LIMITS.upload).allowed) {
+      return backToSpeaker(speakerId, 'too-many');
+    }
+    const file = form.get('file');
+    if (!(file instanceof File) || file.size === 0) return backToSpeaker(speakerId, 'no-file');
+    if (file.size > UPLOAD_LIMITS.maxFileBytes) return backToSpeaker(speakerId, 'too-big');
+    if ((await data.uploads.list()).length >= UPLOAD_LIMITS.maxFiles) {
+      return backToSpeaker(speakerId, 'full');
+    }
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const kind = detectUpload(bytes);
+    if (!kind || !kind.mime.startsWith('image/')) return backToSpeaker(speakerId, 'wrong-type');
+    const id = newId();
+    await data.uploads.add({
+      id,
+      name: safeFileName(file.name, kind.extension),
+      title: 'Speaker photo',
+      mime: kind.mime,
+      sizeBytes: bytes.byteLength,
+      data: bytes,
+      byOperator: operator,
+    });
+    if (!(await attachUpload(target, uploadUrl(id), 'Speaker photo'))) {
+      await data.uploads.remove(id);
+      return backToSpeaker(speakerId, 'failed');
+    }
+    if (oldId && oldId !== id) await data.uploads.remove(oldId);
+    await recordActivity('Uploaded a speaker photo', operator);
+    return backToSpeaker(speakerId, 'ok');
+  }
 
   if (form.get('intent') === 'remove') {
     const id = plainText(form.get('id'), 40);
@@ -79,7 +137,6 @@ export async function POST(request: Request): Promise<Response> {
     byOperator: operator,
   });
 
-  const target = parseTarget(form.get('for'));
   const attached = await attachUpload(target, uploadUrl(id), title);
   await recordActivity(`Uploaded the file "${title}"`, operator);
   return back({ up: attached ? 'ok' : 'stored', id });

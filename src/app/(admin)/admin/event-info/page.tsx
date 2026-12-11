@@ -19,6 +19,8 @@ import { buttonClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { getData } from '@/data';
 import { formatBytes, uploadUrl } from '@/modules/uploads/logic';
+import { setSplash } from '@/modules/look/actions';
+import { readSplashOn } from '@/modules/look/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -91,6 +93,7 @@ export default async function EventInfoEditorPage({
   const wanted = first(params.tab);
   const tab = TABS.some(([id]) => id === wanted) ? wanted : 'details';
   const uploads = tab === 'resources' ? await getData().uploads.list() : [];
+  const splashOn = tab === 'details' ? await readSplashOn() : true;
 
   return (
     <div className="space-y-10">
@@ -242,6 +245,23 @@ export default async function EventInfoEditorPage({
                 Save the event details
               </button>
             </form>
+          </Section>
+
+          <Section
+            id="splash"
+            title="Opening splash"
+            hint="The event logo, name, tagline and dates for two seconds when a phone first opens the portal. Once per visit; a tap skips it."
+          >
+            <div className={`${card} flex flex-wrap items-center justify-between gap-3`}>
+              <p className="font-semibold text-ink">{splashOn ? 'On' : 'Off'}</p>
+              <form action={setSplash}>
+                <FormPending label="Saving" />
+                <input type="hidden" name="mode" value={splashOn ? 'off' : 'on'} />
+                <button type="submit" className={buttonClass('secondary', 'md')}>
+                  {splashOn ? 'Turn it off' : 'Turn it on'}
+                </button>
+              </form>
+            </div>
           </Section>
         </>
       ) : null}

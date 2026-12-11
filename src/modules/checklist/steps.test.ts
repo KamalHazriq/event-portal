@@ -37,6 +37,7 @@ describe('the test plan', () => {
       '/',
       '/agenda',
       '/info',
+      '/speakers',
       '/resources',
       '/photos',
       '/me',

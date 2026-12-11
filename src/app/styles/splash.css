@@ -1,0 +1,127 @@
+/* ===========================================================================
+ * The opening splash (src/components/Splash.tsx)
+ *
+ * Event colours on the dark navy ground: the mark grows in, a gold line
+ * draws across, and the words rise one after another. About two seconds in
+ * all. Only transforms and opacity move, so it stays smooth on older
+ * phones. With reduce motion on, the base layer stops the movement and the
+ * still splash shows briefly instead.
+ * ======================================================================== */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1rem;
+  background:
+    radial-gradient(60% 45% at 50% 38%, rgb(226 169 59 / 0.16), transparent 70%),
+    linear-gradient(180deg, #0b1f45 0%, #06122b 100%);
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 450ms ease;
+}
+
+.splash[hidden] {
+  display: none;
+}
+
+.splash-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-inner {
+  display: flex;
+  max-width: 34rem;
+  flex-direction: column;
+  align-items: center;
+}
+
+.splash-mark {
+  width: clamp(5.5rem, 26vw, 8rem);
+  height: auto;
+  filter: drop-shadow(0 0 1.5rem rgb(82 183 214 / 0.35));
+  animation: splash-mark 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.splash-name {
+  margin-top: 1.4rem;
+  font-size: clamp(1.6rem, 7vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  animation: splash-rise 600ms 350ms ease-out both;
+}
+
+.splash-line {
+  display: block;
+  width: 7rem;
+  height: 2px;
+  margin-top: 1rem;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent, #f7d57a 20%, #e2a93b 80%, transparent);
+  transform-origin: center;
+  animation: splash-draw 700ms 550ms ease-out both;
+}
+
+.splash-tagline {
+  margin-top: 1rem;
+  color: #f7d57a;
+  font-size: clamp(0.95rem, 4vw, 1.15rem);
+  font-weight: 600;
+  line-height: 1.35;
+  animation: splash-rise 600ms 750ms ease-out both;
+}
+
+.splash-when {
+  margin-top: 0.6rem;
+  color: rgb(255 255 255 / 0.85);
+  font-size: 0.95rem;
+  animation: splash-rise 600ms 900ms ease-out both;
+}
+
+.splash-skip {
+  position: absolute;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 0.8rem;
+  animation: splash-rise 500ms 1100ms ease-out both;
+}
+
+@keyframes splash-mark {
+  from {
+    opacity: 0;
+    transform: scale(0.7) translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes splash-draw {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}

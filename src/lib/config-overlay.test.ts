@@ -102,6 +102,22 @@ describe('saved edits over the event file', () => {
     expect(config.speakers.map((s) => s.id)).toContain('x-new');
   });
 
+  it('gives a speaker a photo, and an empty photo takes it away', () => {
+    const speaker = base.speakers[0]!;
+    const withPhoto = merge({ speakers: { [speaker.id]: { photoPath: '/files/abc123' } } });
+    expect(withPhoto.problems).toEqual([]);
+    expect(withPhoto.config.speakers[0]?.photoPath).toBe('/files/abc123');
+
+    const removed = merge({
+      speakers: { [speaker.id]: { photoPath: '' } },
+      addedSpeakers: [
+        { id: 'x-new', name: 'New', title: '', organisation: '', bio: '', photoPath: '' },
+      ],
+    });
+    expect(removed.config.speakers[0]).not.toHaveProperty('photoPath');
+    expect(removed.config.speakers.find((s) => s.id === 'x-new')).not.toHaveProperty('photoPath');
+  });
+
   it('lets the file win over an info page saved against an older version', () => {
     const saved = {
       title: 'Old page',

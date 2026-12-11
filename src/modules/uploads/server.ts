@@ -33,6 +33,19 @@ export async function attachUpload(
 ): Promise<boolean> {
   if (target.kind === 'none') return true;
   return save((overlay) => {
+    if (target.kind === 'speaker') {
+      const added = overlay.addedSpeakers?.find((s) => s.id === target.id);
+      if (added) {
+        added.photoPath = url;
+        return true;
+      }
+      if (!getEventConfig().speakers.some((s) => s.id === target.id)) return false;
+      overlay.speakers = {
+        ...overlay.speakers,
+        [target.id]: { ...overlay.speakers?.[target.id], photoPath: url },
+      };
+      return true;
+    }
     if (target.kind === 'session') {
       const added = overlay.addedSessions?.find((a) => a.session.id === target.id);
       if (added) {
@@ -77,6 +90,16 @@ export async function detachUpload(url: string): Promise<void> {
             [session.id]: { ...overlay.sessions?.[session.id], posterUrl: '' },
           };
       }
+    }
+    for (const speaker of config.speakers) {
+      if (speaker.photoPath !== url) continue;
+      const added = overlay.addedSpeakers?.find((s) => s.id === speaker.id);
+      if (added) delete added.photoPath;
+      else
+        overlay.speakers = {
+          ...overlay.speakers,
+          [speaker.id]: { ...overlay.speakers?.[speaker.id], photoPath: '' },
+        };
     }
     if (config.resources.some((r) => r.url === url || r.files.some((f) => f.url === url))) {
       overlay.resources = structuredClone(overlay.resources ?? config.resources).map((r) => ({

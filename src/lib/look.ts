@@ -55,3 +55,14 @@ export function resolveStyle(
 ): PortalStyle {
   return isPortalStyle(stored) ? stored : fallback;
 }
+
+/** The opening splash on attendee phones: on unless the secretariat turns it off. */
+export const SPLASH_KEY = 'look.splash';
+
+/** The session flag that says this browser has seen the splash. */
+export const SPLASH_SEEN = 'ps-splash-seen';
+
+/** Pages that never show the splash: the welcome and sign in steps, and check in links. */
+export function splashAllowedOn(pathname: string): boolean {
+  return !/^\/(welcome|c|pass)(\/|$)/.test(pathname);
+}
