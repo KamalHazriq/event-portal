@@ -36,6 +36,12 @@ export default async function PortalLayout({ children }: { children: React.React
           tagline={event.tagline}
           when={`${formatDateRange(event.startDate, event.endDate, event.timezone)} · ${event.venue}`}
           markSrc={splashMark}
+          boot={[
+            'connecting to the grid',
+            `loading agenda: ${config.days.length} ${config.days.length === 1 ? 'day' : 'days'}`,
+            `venue: ${event.city || event.venue}`,
+            `${event.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.start()`,
+          ]}
         />
       ) : null}
       <OfflineSupport />
