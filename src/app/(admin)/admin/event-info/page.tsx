@@ -250,7 +250,7 @@ export default async function EventInfoEditorPage({
           <Section
             id="splash"
             title="Opening splash"
-            hint="The event logo, name, tagline and dates for two seconds when a phone first opens the portal. Once per visit; a tap skips it."
+            hint="Lines of light and a short typed start-up, then the event logo, name, tagline and dates, for about three seconds when a phone first opens the portal. Once per visit; a tap skips it."
           >
             <div className={`${card} flex flex-wrap items-center justify-between gap-3`}>
               <p className="font-semibold text-ink">{splashOn ? 'On' : 'Off'}</p>

@@ -17,7 +17,7 @@ test('the splash shows once per visit, then goes by itself', async ({ page, cont
   await expect(splash).toBeVisible();
   await expect(splash).toContainText('Power Summit');
   // It fades on its own after about two seconds.
-  await expect(splash).toBeHidden({ timeout: 6000 });
+  await expect(splash).toBeHidden({ timeout: 8000 });
 
   // Not again on the next page in the same visit.
   await page.goto('/agenda');
