@@ -34,6 +34,7 @@ test('every admin API refuses a request with no session', async ({ request }) =>
     '/api/attendees/search?q=an&dayId=day-1',
     '/api/attendees/search?all=1&dayId=day-1',
     '/api/photos/zip',
+    '/api/trivia/export',
     '/api/reports/excel',
   ];
   for (const path of gets) {
