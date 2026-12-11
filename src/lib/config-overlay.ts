@@ -46,7 +46,7 @@ export type SessionPatch = Partial<
 
 /** An empty photoPath means the photo was removed. */
 export type SpeakerPatch = Partial<
-  Pick<Speaker, 'name' | 'title' | 'organisation' | 'bio' | 'photoPath'>
+  Pick<Speaker, 'name' | 'title' | 'organisation' | 'bio' | 'photoPath' | 'mystery'>
 >;
 
 /** A saved info page; copies saved before versions existed have none (version 1). */

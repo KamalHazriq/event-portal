@@ -57,8 +57,30 @@ function realSlido(ref: SlidoRef | null): SlidoRef | null {
   return ref.eventUrl && isPlaceholderUrl(ref.eventUrl) ? null : ref;
 }
 
+/**
+ * What attendees may see of a speaker. A mystery speaker becomes "Mystery
+ * speaker" with no photo or bio, and a neutral id, so the name never reaches
+ * a page, the search or the big screen until the secretariat reveals it.
+ */
+export function publicSpeakers(speakers: Speaker[]): Speaker[] {
+  let n = 0;
+  return speakers.map((speaker) =>
+    speaker.mystery
+      ? {
+          id: `mystery-${++n}`,
+          name: 'Mystery speaker',
+          title: 'Revealed on stage',
+          organisation: '',
+          bio: '',
+          mystery: true,
+        }
+      : speaker,
+  );
+}
+
 export function buildAgenda(config: EventConfig): Agenda {
-  const speakersById = new Map(config.speakers.map((speaker) => [speaker.id, speaker]));
+  const shown = publicSpeakers(config.speakers);
+  const speakersById = new Map(config.speakers.map((speaker, i) => [speaker.id, shown[i]!]));
   const globalSlido = config.integrations.slido;
   const byId = new Map<string, ResolvedSession>();
 
@@ -72,6 +94,9 @@ export function buildAgenda(config: EventConfig): Agenda {
           date: day.date,
           startMinutes: toMinutes(session.start),
           endMinutes: toMinutes(session.end),
+          // The ids follow the masked speakers, so a mystery speaker's real
+          // id never reaches the page either.
+          speakerIds: session.speakerIds.map((id) => speakersById.get(id)?.id ?? id),
           speakers: session.speakerIds
             .map((speakerId) => speakersById.get(speakerId))
             .filter((speaker): speaker is Speaker => speaker !== undefined),

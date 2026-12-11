@@ -4,39 +4,58 @@ import { EventConfigSchema } from '@/lib/event-schema';
 import { loadFileConfig } from '@/lib/config';
 
 import { buildAgenda } from './logic';
-import { bioPreview, speakerPhoto, speakersWithSessions } from './speakers';
+import { bioPreview, speakerPhoto, speakersBySession } from './speakers';
 
-describe('speakersWithSessions', () => {
+describe('speakersBySession', () => {
   const base = loadFileConfig();
-
-  it('lists only speakers on a visible session, in agenda order', () => {
-    const config = EventConfigSchema.parse({
-      ...base,
-      speakers: [
-        { id: 'sp-a', name: 'Ana' },
-        { id: 'sp-b', name: 'Ben' },
-        { id: 'sp-quiet', name: 'Not announced' },
-      ],
-      days: base.days.map((day, d) => ({
-        ...day,
-        sessions: day.sessions.map((s, i) => ({
-          ...s,
-          speakerIds:
-            d === 0 && i === 0
-              ? ['sp-b']
-              : d === 0 && i === 1
-                ? ['sp-a', 'sp-b']
-                : d === 0 && i === 2
-                  ? ['sp-quiet']
+  const config = EventConfigSchema.parse({
+    ...base,
+    speakers: [
+      { id: 'sp-a', name: 'Ana' },
+      { id: 'sp-b', name: 'Ben' },
+      { id: 'sp-quiet', name: 'Not announced' },
+      { id: 'sp-secret', name: 'Secret Guest', bio: 'Hidden bio', mystery: true },
+    ],
+    days: base.days.map((day, d) => ({
+      ...day,
+      sessions: day.sessions.map((s, i) => ({
+        ...s,
+        speakerIds:
+          d === 0 && i === 0
+            ? ['sp-b']
+            : d === 0 && i === 1
+              ? ['sp-a', 'sp-b']
+              : d === 0 && i === 2
+                ? ['sp-quiet']
+                : d === 1 && i === 0
+                  ? ['sp-secret']
                   : [],
-          hidden: d === 0 && i === 2 ? true : s.hidden,
-        })),
+        hidden: d === 0 && i === 2 ? true : s.hidden,
       })),
-    });
-    const list = speakersWithSessions(buildAgenda(config));
-    expect(list.map((x) => x.speaker.id)).toEqual(['sp-b', 'sp-a']);
-    expect(list[0]?.sessions).toHaveLength(2);
-    expect(list[1]?.sessions).toHaveLength(1);
+    })),
+  });
+
+  it('groups speakers under visible sessions, full card only the first time', () => {
+    const days = speakersBySession(buildAgenda(config));
+    const groups = days.flatMap((day) => day.groups);
+    expect(groups).toHaveLength(3);
+    expect(groups[0]?.speakers).toEqual([
+      { speaker: expect.objectContaining({ id: 'sp-b' }), first: true },
+    ]);
+    expect(groups[1]?.speakers.map((x) => [x.speaker.id, x.first])).toEqual([
+      ['sp-a', true],
+      ['sp-b', false],
+    ]);
+    expect(JSON.stringify(days)).not.toContain('Not announced');
+  });
+
+  it('never shows a mystery speaker by name, bio or id', () => {
+    const days = speakersBySession(buildAgenda(config));
+    const text = JSON.stringify(days);
+    expect(text).toContain('Mystery speaker');
+    expect(text).not.toContain('Secret Guest');
+    expect(text).not.toContain('Hidden bio');
+    expect(text).not.toContain('sp-secret');
   });
 });
 

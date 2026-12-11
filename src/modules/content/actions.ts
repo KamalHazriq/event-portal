@@ -465,6 +465,7 @@ export async function saveSpeaker(formData: FormData): Promise<void> {
     title: plainText(formData.get('title'), 200),
     organisation: plainText(formData.get('organisation'), 160),
     bio: multilineText(formData.get('bio'), 1200),
+    mystery: formData.get('mystery') === 'on',
   };
   const added = overlay.addedSpeakers?.find((s) => s.id === id);
   if (added) Object.assign(added, patch);

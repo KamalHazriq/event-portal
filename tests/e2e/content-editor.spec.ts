@@ -235,6 +235,19 @@ test('a speaker edit and photo show on the Speakers page', async ({ page, reques
     await page.locator('#p-sp-cdio').getByRole('button', { name: 'Remove the photo' }).click();
     await expect(page.getByText('Photo removed.')).toBeVisible();
     expect(await (await request.get('/speakers')).text()).not.toMatch(/src="\/files\//);
+
+    // As a mystery speaker the name shows nowhere attendees can look.
+    const mystery = page.locator('#p-sp-cdio');
+    await mystery.getByLabel(/Mystery speaker/).check();
+    await mystery.getByRole('button', { name: 'Save this speaker' }).click();
+    await expect(page.getByText('Saved. It is live now.')).toBeVisible();
+    for (const path of ['/speakers', '/agenda', '/session/d1-panel']) {
+      const html = await (await request.get(path)).text();
+      expect(html, path).toContain('Mystery speaker');
+      expect(html, path).not.toContain('Ir. Test Speaker');
+      expect(html, path).not.toContain('Leads digital and IT');
+      expect(html, path).not.toContain('sp-cdio');
+    }
   } finally {
     await reset(page);
   }
