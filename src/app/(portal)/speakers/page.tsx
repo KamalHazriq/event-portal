@@ -7,28 +7,19 @@ import type { Speaker } from '@/lib/event-schema';
 import { getEventConfig } from '@/lib/config';
 import { initials } from '@/lib/text';
 import { formatShortDate, formatTimeRange } from '@/lib/time';
-import { buildAgenda } from '@/modules/schedule/logic';
-import {
-  bioPreview,
-  SHORT_BIO,
-  speakerPhoto,
-  speakersBySession,
-} from '@/modules/schedule/speakers';
+import { buildAgenda, sessionTypeLabel } from '@/modules/schedule/logic';
+import { SpeakerProfile } from '@/modules/schedule/components/SpeakerProfile';
+import { speakerPhoto, speakersBySession } from '@/modules/schedule/speakers';
 
 export const metadata: Metadata = { title: 'Speakers' };
 
 /** Edits made on the secretariat pages show at once, so never frozen into the build. */
 export const dynamic = 'force-dynamic';
 
-const GOLD_DISC =
-  'grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#F7D57A] to-[#E2A93B] font-bold text-[#0B1F45]';
-
 /**
- * Who is speaking, grouped under each session in agenda order. A speaker's
- * full card (photo or initials, title, bio) shows on the first session they
- * give, with an anchor (#<id>) so a session page can link to it; later
- * sessions show a short line pointing back. Sessions with no speaker are
- * left out.
+ * Who is speaking, grouped under each session in agenda order, as portrait
+ * cards with a "View profile" pop-up for the bio. Sessions with no speaker
+ * are left out.
  */
 export default function SpeakersPage() {
   const config = getEventConfig();
@@ -61,6 +52,9 @@ export default function SpeakersPage() {
             {day.groups.map(({ session, speakers }) => (
               <article key={session.id} className={cardClass('space-y-3 p-4')}>
                 <header>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                    {sessionTypeLabel(session.type)}
+                  </p>
                   <h3 className="text-lg font-bold leading-snug">
                     <Link
                       href={`/session/${session.id}`}
@@ -75,27 +69,10 @@ export default function SpeakersPage() {
                   </p>
                 </header>
 
-                <ul className="grid gap-3 sm:grid-cols-2">
-                  {speakers.map(({ speaker, first }) =>
-                    first ? (
-                      <SpeakerCard key={speaker.id} speaker={speaker} />
-                    ) : (
-                      <li
-                        key={speaker.id}
-                        className="flex items-center gap-3 rounded-xl border border-line p-3"
-                      >
-                        <span aria-hidden="true" className={`${GOLD_DISC} size-10 text-sm`}>
-                          {speaker.mystery ? '?' : initials(speaker.name)}
-                        </span>
-                        <p className="min-w-0 text-sm">
-                          <span className="font-semibold text-ink">{speaker.name}</span>{' '}
-                          <a href={`#${speaker.id}`} className="text-primary underline">
-                            See their card above
-                          </a>
-                        </p>
-                      </li>
-                    ),
-                  )}
+                <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-4">
+                  {speakers.map(({ speaker, first }) => (
+                    <SpeakerCard key={speaker.id} speaker={speaker} anchor={first} />
+                  ))}
                 </ul>
               </article>
             ))}
@@ -106,55 +83,86 @@ export default function SpeakersPage() {
   );
 }
 
-function SpeakerCard({ speaker }: { speaker: Speaker }) {
+/** A head-and-shoulders outline with a question mark, for a mystery speaker. */
+function MysterySilhouette() {
+  return (
+    <svg viewBox="0 17 100 108" aria-hidden="true" className="portrait-cutout">
+      <path
+        d="M50 18c13 0 22 10 22 24s-9 26-22 26-22-12-22-26 9-24 22-24Zm-38 107c0-24 15-40 38-40s38 16 38 40Z"
+        fill="#050c1c"
+        stroke="#E2A93B"
+        strokeOpacity="0.6"
+        strokeWidth="1.2"
+      />
+      <text
+        x="50"
+        y="52"
+        textAnchor="middle"
+        fontSize="28"
+        fontWeight="700"
+        fill="#F7D57A"
+        fontFamily="inherit"
+      >
+        ?
+      </text>
+    </svg>
+  );
+}
+
+/**
+ * One speaker as a portrait card: the photo on a navy and gold tile, with
+ * the name on a plate overlapping its foot. A photo with its background
+ * removed rises above the tile. Only the first card for a speaker carries
+ * the #<id> anchor that session pages link to.
+ */
+function SpeakerCard({ speaker, anchor }: { speaker: Speaker; anchor: boolean }) {
   const photo = speakerPhoto(speaker.photoPath);
-  const longBio = speaker.bio.length > SHORT_BIO;
   return (
     <li
-      id={speaker.id}
-      className="flex scroll-mt-24 flex-col gap-3 rounded-xl border border-line p-3 target:border-[#E2A93B]"
+      id={anchor ? speaker.id : undefined}
+      className="portrait-card group flex scroll-mt-24 flex-col items-center text-center"
     >
-      <div className="flex items-center gap-3">
-        {photo ? (
-          // eslint-disable-next-line @next/next/no-img-element -- uploads are already shrunk to about 600 px
-          <img
-            src={photo}
-            alt=""
-            width={64}
-            height={64}
-            loading="lazy"
-            decoding="async"
-            className="size-16 shrink-0 rounded-full border-2 border-[#E2A93B] object-cover"
-          />
-        ) : (
-          <span aria-hidden="true" className={`${GOLD_DISC} size-16 text-lg`}>
-            {speaker.mystery ? <span className="text-3xl">?</span> : initials(speaker.name)}
-          </span>
-        )}
-        <div className="min-w-0">
-          <p className="text-base font-bold leading-snug text-ink">{speaker.name}</p>
-          {speaker.title ? <p className="text-sm text-ink-soft">{speaker.title}</p> : null}
-          {speaker.organisation ? (
-            <p className="text-sm text-ink-soft">{speaker.organisation}</p>
-          ) : null}
+      <div className="portrait w-full">
+        <div className="portrait-tile group-target:shadow-[inset_0_0_0_3px_#E2A93B]" />
+        <div className="portrait-clip">
+          {speaker.mystery ? (
+            <MysterySilhouette />
+          ) : photo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- uploads are already shrunk on upload
+            <img
+              src={photo}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className={speaker.photoCutout ? 'portrait-cutout' : 'portrait-photo'}
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 grid place-items-center text-4xl font-bold text-[#F7D57A]"
+            >
+              {initials(speaker.name)}
+            </span>
+          )}
         </div>
       </div>
-
+      <p className="relative z-10 -mt-4 w-[92%] rounded-xl border border-[#E2A93B]/60 bg-surface px-2 py-1.5 text-sm font-bold leading-snug text-ink shadow-md">
+        {speaker.name}
+      </p>
+      {speaker.title ? (
+        <p className="mt-1.5 text-xs leading-snug text-ink-soft">{speaker.title}</p>
+      ) : null}
+      {speaker.organisation ? (
+        <p className="text-xs leading-snug text-ink-soft">{speaker.organisation}</p>
+      ) : null}
       {speaker.bio ? (
-        longBio ? (
-          <details className="group text-sm text-ink">
-            <summary className="cursor-pointer list-none">
-              <span className="group-open:hidden">{bioPreview(speaker.bio)} </span>
-              <span className="font-semibold text-primary underline">
-                <span className="group-open:hidden">Read more</span>
-                <span className="hidden group-open:inline">Show less</span>
-              </span>
-            </summary>
-            <p className="mt-2 whitespace-pre-line">{speaker.bio}</p>
-          </details>
-        ) : (
-          <p className="whitespace-pre-line text-sm text-ink">{speaker.bio}</p>
-        )
+        <SpeakerProfile
+          name={speaker.name}
+          title={speaker.title}
+          organisation={speaker.organisation}
+          bio={speaker.bio}
+          photo={speaker.photoCutout ? null : photo}
+        />
       ) : null}
     </li>
   );

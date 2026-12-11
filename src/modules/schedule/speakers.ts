@@ -10,17 +10,6 @@ import type { Speaker } from '@/lib/event-schema';
 
 import type { Agenda, ResolvedSession } from './logic';
 
-/** A bio long enough to fold behind "Read more" on a phone. */
-export const SHORT_BIO = 220;
-
-/** The part of a bio shown before "Read more": whole words, then an ellipsis. */
-export function bioPreview(bio: string, limit = SHORT_BIO): string {
-  if (bio.length <= limit) return bio;
-  const cut = bio.slice(0, limit);
-  const space = cut.lastIndexOf(' ');
-  return `${(space > limit * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:]+$/, '')}…`;
-}
-
 /** A speaker photo the portal can show: an upload or a file under /speakers or /branding. */
 export function speakerPhoto(path: string | undefined): string | null {
   if (!path) return null;

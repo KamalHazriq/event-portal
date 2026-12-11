@@ -4,7 +4,7 @@ import { EventConfigSchema } from '@/lib/event-schema';
 import { loadFileConfig } from '@/lib/config';
 
 import { buildAgenda } from './logic';
-import { bioPreview, speakerPhoto, speakersBySession } from './speakers';
+import { speakerPhoto, speakersBySession } from './speakers';
 
 describe('speakersBySession', () => {
   const base = loadFileConfig();
@@ -56,19 +56,6 @@ describe('speakersBySession', () => {
     expect(text).not.toContain('Secret Guest');
     expect(text).not.toContain('Hidden bio');
     expect(text).not.toContain('sp-secret');
-  });
-});
-
-describe('bioPreview', () => {
-  it('keeps a short bio whole', () => {
-    expect(bioPreview('Leads the grid team.')).toBe('Leads the grid team.');
-  });
-
-  it('cuts a long bio at a word, with an ellipsis', () => {
-    const bio = 'word '.repeat(80).trim();
-    const out = bioPreview(bio, 50);
-    expect(out.endsWith('word…')).toBe(true);
-    expect(out.length).toBeLessThanOrEqual(51);
   });
 });
 

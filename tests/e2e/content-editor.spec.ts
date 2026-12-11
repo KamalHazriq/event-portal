@@ -236,6 +236,22 @@ test('a speaker edit and photo show on the Speakers page', async ({ page, reques
     await expect(page.getByText('Photo removed.')).toBeVisible();
     expect(await (await request.get('/speakers')).text()).not.toMatch(/src="\/files\//);
 
+    // A photo with its background removed stands out of its frame.
+    const cutoutPng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAACgAAAAyCAYAAAAus5mQAAAAt0lEQVR4nO2WsRGDMAxFlcxAnTlSZCIKhqHIRBTMkTo7JB2F4S7oP85HfP+VPiQ9y/ahCGPMf3M5KtH8HD7l2r0fcX6cYEushIhe1cCIfXKZ77aQBbNFVUlJUC2mxKEjrkFakNwnJb69DtbGghQLUtKCdADIxrfXwQi9i0qc3MFsMXVT6Ij3FiX39vQTtTHmB6tX1t0eaGI+gvdrWrza/NXVxIIUC1IsSLEgxYIUC1IsSLEg5fSCX3SYMEtHOozUAAAAAElFTkSuQmCC',
+      'base64',
+    );
+    const cut = page.locator('#p-sp-cdio');
+    await cut.getByLabel(/^Photo/).setInputFiles({
+      name: 'cutout.png',
+      mimeType: 'image/png',
+      buffer: cutoutPng,
+    });
+    await expect(cut.getByText(/Background removed/)).toBeVisible();
+    await cut.getByRole('button', { name: 'Upload the photo' }).click();
+    await expect(page.getByText('Photo saved. It shows on the Speakers page now.')).toBeVisible();
+    expect(await (await request.get('/speakers')).text()).toMatch(/class="portrait-cutout"/);
+
     // As a mystery speaker the name shows nowhere attendees can look.
     const mystery = page.locator('#p-sp-cdio');
     await mystery.getByLabel(/Mystery speaker/).check();
@@ -248,6 +264,7 @@ test('a speaker edit and photo show on the Speakers page', async ({ page, reques
       expect(html, path).not.toContain('Leads digital and IT');
       expect(html, path).not.toContain('sp-cdio');
     }
+    expect(await (await request.get('/speakers')).text()).not.toMatch(/src="\/files\//);
   } finally {
     await reset(page);
   }
