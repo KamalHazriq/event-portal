@@ -9,7 +9,7 @@ import { resetRateLimits } from './rate-limit';
 import { clearSharedRateLimits } from './shared-rate-limit';
 import { ADMIN_COOKIE, createSessionValue } from './admin-session';
 
-const PASS = 'SUMMIT27';
+const PASS = 'TESTCODE1';
 const request = (path: string, cookie?: string) =>
   new NextRequest(`https://portal.example.com${path}`, {
     headers: cookie ? { cookie: `${PASS_COOKIE}=${cookie}` } : {},
@@ -51,18 +51,27 @@ describe('the event pass gate', () => {
 
   it('takes the right code, remembers it, and drops it from the address', async () => {
     vi.stubEnv('EVENT_PASS', PASS);
-    const response = await proxy(request('/poll?pass=SUMMIT27&x=1'));
+    const response = await proxy(request('/poll?pass=TESTCODE1&x=1'));
     expect(response.status).toBe(307);
-    expect(response.headers.get('location')).toBe('https://portal.example.com/poll?x=1');
+    // A new phone gives its staff number next, then goes on to the page.
+    expect(response.headers.get('location')).toBe(
+      'https://portal.example.com/welcome?next=%2Fpoll%3Fx%3D1&from=pass',
+    );
     const cookie = response.cookies.get(PASS_COOKIE);
     expect(cookie?.value).toBe(passDigest(PASS));
     expect(cookie?.httpOnly).toBe(true);
     expect(cookie?.secure).toBe(true);
   });
 
+  it('goes straight to a page that never asks for a name', async () => {
+    vi.stubEnv('EVENT_PASS', PASS);
+    const response = await proxy(request('/me?pass=TESTCODE1'));
+    expect(response.headers.get('location')).toBe('https://portal.example.com/me');
+  });
+
   it('ignores spaces around a typed code', async () => {
     vi.stubEnv('EVENT_PASS', PASS);
-    expect((await proxy(request('/?pass=%20SUMMIT27%20'))).status).toBe(307);
+    expect((await proxy(request('/?pass=%20TESTCODE1%20'))).status).toBe(307);
   });
 
   it('says so when the code is wrong', async () => {

@@ -15,6 +15,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { movedTo } from '@/lib/canonical-host';
+import { asksName } from '@/modules/identity/logic';
 import { isOpenPath, PASS_COOKIE, PASS_COOKIE_MAX_AGE, PASS_PARAM } from '@/lib/event-pass';
 import { digestMatches, eventPass, passDigest } from '@/lib/event-pass-server';
 import { ADMIN_COOKIE, readSessionValue } from '@/lib/admin-session';
@@ -126,6 +127,14 @@ async function passGate(request: NextRequest) {
       // so it is not shared by accident with a screenshot.
       const clean = request.nextUrl.clone();
       clean.searchParams.delete(PASS_PARAM);
+      // A new phone says who it is next (the staff number), before any other
+      // page loads. The Welcome page goes straight on if it is already known
+      // or the question is switched off.
+      if (asksName(clean.pathname)) {
+        const wanted = clean.pathname + clean.search;
+        clean.pathname = '/welcome';
+        clean.search = `?next=${encodeURIComponent(wanted)}&from=pass`;
+      }
       const response = NextResponse.redirect(clean);
       response.cookies.set(PASS_COOKIE, expected, {
         httpOnly: true,
