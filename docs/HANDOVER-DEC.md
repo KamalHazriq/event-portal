@@ -31,8 +31,9 @@ Last green run: 587 unit tests, 251 end-to-end tests (commit b393243).
 
 ## Already scheduled
 
-- **Sun 13 Dec 00:05 MYT**: set `minInstances: 1` in `apphosting.yaml` and
-  deploy, so the server never sleeps during testing and the event.
+- **Done early, Sat 12 Dec**: `minInstances: 1` is set in `apphosting.yaml` and
+  deployed, so the server never sleeps during testing and the event. If the
+  13 Dec reminder still fires, there is nothing to do.
 - **Thu 17 Dec 10:07 MYT**: ask before setting it back to `0`.
 
 These fire into the original cloud session. If that session is gone, do them
