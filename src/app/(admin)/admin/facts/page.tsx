@@ -55,9 +55,15 @@ export default async function FactsAdminPage({
         </p>
       ) : null}
 
-      <p className="text-sm text-ink-soft">
-        {facts.length} facts{saved ? ', edited by the secretariat' : ', the built-in list'}.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-ink-soft">
+          {facts.length} facts{saved ? ', edited by the secretariat' : ', the built-in list'}.
+        </p>
+        {/* A file download, so a plain link: next/link would try to navigate. */}
+        <a href="/api/trivia/export" download className={buttonClass('secondary', 'sm')}>
+          Download as Excel
+        </a>
+      </div>
 
       <form action={saveFacts} className="space-y-3">
         <ol className="space-y-3">

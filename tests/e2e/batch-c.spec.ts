@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { readXlsx } from '../../src/lib/xlsx/read';
+
 import { asAttendee } from './as-attendee';
 
 const PIN = process.env.E2E_ADMIN_PIN ?? '246810';
@@ -121,6 +123,14 @@ test('the secretariat edits the Did you know facts, then goes back to the built-
   await expect(page.getByLabel('Fact 1', { exact: true })).toHaveValue(
     'E2E fact: the summit runs on coffee.',
   );
+  // The Excel download carries the edited list, text only.
+  const response = await page.request.get('/api/trivia/export');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-disposition']).toMatch(/did-you-know-.*\.xlsx/);
+  const [sheet] = readXlsx(Buffer.from(await response.body()));
+  expect(sheet?.rows[0]).toEqual(['no', 'topic', 'fact']);
+  expect(sheet?.rows[1]?.[2]).toBe('E2E fact: the summit runs on coffee.');
+  await expect(page.getByRole('link', { name: 'Download as Excel' })).toBeVisible();
   await page.getByRole('button', { name: 'Use the built-in facts again' }).click();
   await expect(page.getByText('Back to the built-in facts.')).toBeVisible();
 });
