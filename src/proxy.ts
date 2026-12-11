@@ -6,11 +6,15 @@
  * With no EVENT_PASS, as in local work and the tests, it lets everything
  * through. The admin PIN still guards the secretariat pages either way.
  *
+ * It sends pages on the old Firebase address to the portal's own domain
+ * (src/lib/canonical-host.ts).
+ *
  * It also keeps a tablet locked to the self check in kiosk away from the
  * secretariat pages unless the PIN is entered (src/lib/kiosk.ts).
  */
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { movedTo } from '@/lib/canonical-host';
 import { isOpenPath, PASS_COOKIE, PASS_COOKIE_MAX_AGE, PASS_PARAM } from '@/lib/event-pass';
 import { digestMatches, eventPass, passDigest } from '@/lib/event-pass-server';
 import { ADMIN_COOKIE, readSessionValue } from '@/lib/admin-session';
@@ -20,6 +24,15 @@ import { countSharedFailure, isSharedRateLimited } from '@/lib/shared-rate-limit
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // The old Firebase address sends pages on to the portal's own domain.
+  const moved = movedTo(
+    request.headers.get('x-forwarded-host') ?? request.headers.get('host'),
+    pathname,
+    request.nextUrl.search,
+    process.env.PORTAL_URL,
+  );
+  if (moved) return NextResponse.redirect(moved, 308);
 
   // A tablet locked to the self check in kiosk has to enter the PIN to reach
   // the secretariat pages: the sign in page says why, and unlocks it.
