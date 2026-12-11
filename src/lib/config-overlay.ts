@@ -61,6 +61,7 @@ export type ConfigOverlay = {
     Pick<EventInfo, 'name' | 'shortName' | 'tagline' | 'venue' | 'city' | 'helpText'>
   >;
   footerText?: string;
+  creditLine?: string;
   slido?: { eventUrl?: string; eventCode?: string };
   sessions?: Record<string, SessionPatch>;
   addedSessions?: { dayId: string; session: Session }[];
@@ -74,6 +75,7 @@ export type ConfigOverlay = {
 const KNOWN_KEYS = [
   'event',
   'footerText',
+  'creditLine',
   'slido',
   'sessions',
   'addedSessions',
@@ -159,10 +161,11 @@ export function applyOverlay(base: EventConfig, overlay: ConfigOverlay): EventCo
   return {
     ...base,
     event: { ...base.event, ...overlay.event },
-    branding:
-      overlay.footerText === undefined
-        ? base.branding
-        : { ...base.branding, footerText: overlay.footerText },
+    branding: {
+      ...base.branding,
+      ...(overlay.footerText === undefined ? {} : { footerText: overlay.footerText }),
+      ...(overlay.creditLine === undefined ? {} : { creditLine: overlay.creditLine }),
+    },
     integrations,
     days: base.days.map((day) => ({
       ...day,

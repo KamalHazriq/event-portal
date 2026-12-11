@@ -31,6 +31,7 @@
     "organisationLogoPath": "/branding/digital-information.webp",
     "organisationLogoDarkPath": "/branding/digital-information-white.webp",
     "organisationName": "Digital & Information",
+    "creditLine": "Designed and developed by the test team",
     "iconPath": "/branding/d-icon-512.png",
     "appleIconPath": "/branding/d-icon-apple-180.png",
     "fontFamily": "Telegraf, 'Segoe UI', Arial, Helvetica, sans-serif",

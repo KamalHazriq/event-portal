@@ -109,6 +109,7 @@ export async function saveEventDetails(formData: FormData): Promise<void> {
     helpText: plainText(formData.get('helpText'), 300),
   };
   overlay.footerText = plainText(formData.get('footerText'), 200);
+  overlay.creditLine = plainText(formData.get('creditLine'), 160);
 
   const url = plainText(formData.get('slidoUrl'), 300);
   const code = plainText(formData.get('slidoCode'), 40);

@@ -118,6 +118,8 @@ export const BrandingSchema = z.object({
   organisationName: z.string().max(120).default(''),
   /** The credit line at the foot of every attendee page, such as "© 2026 Strategy, Partnership & Transformation". */
   footerText: z.string().max(200).default(''),
+  /** Who built the portal, shown on the splash and at the foot of Home. Empty hides it. */
+  creditLine: z.string().max(160).default(''),
   /** Square PNG for the browser tab and the phone home screen. */
   iconPath: z.string().optional(),
   appleIconPath: z.string().optional(),

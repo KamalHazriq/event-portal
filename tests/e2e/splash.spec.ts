@@ -16,8 +16,12 @@ test('the splash shows once per visit, then goes by itself', async ({ page, cont
   const splash = page.locator('#splash');
   await expect(splash).toBeVisible();
   await expect(splash).toContainText('Power Summit');
+  await expect(splash).toContainText('Designed and developed by the test team');
   // It fades on its own after about two seconds.
   await expect(splash).toBeHidden({ timeout: 8000 });
+
+  // The same credit sits at the foot of Home.
+  await expect(page.getByText('Designed and developed by the test team')).toBeVisible();
 
   // Not again on the next page in the same visit.
   await page.goto('/agenda');

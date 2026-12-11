@@ -81,11 +81,24 @@
   animation: splash-rise 500ms 1600ms ease-out both;
 }
 
-.splash-skip {
+.splash-foot {
   position: absolute;
   bottom: max(1.25rem, env(safe-area-inset-bottom));
-  left: 0;
-  right: 0;
+  left: 1rem;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.splash-credit {
+  color: rgb(255 255 255 / 0.85);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  animation: splash-rise 500ms 1600ms ease-out both;
+}
+
+.splash-skip {
   color: rgb(255 255 255 / 0.7);
   font-size: 0.8rem;
   animation: splash-rise 500ms 1800ms ease-out both;
