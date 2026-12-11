@@ -112,9 +112,9 @@ export default function SpeakersPage() {
                       <li key={session.id}>
                         <Link
                           href={`/session/${session.id}`}
-                          className="block rounded-md text-sm font-semibold text-ink hover:text-primary"
+                          className="block rounded-md text-sm font-semibold text-ink no-underline hover:text-primary"
                         >
-                          {session.title}
+                          <span className="underline">{session.title}</span>
                           <span className="block font-normal text-ink-soft">
                             {formatShortDate(session.date, timezone)},{' '}
                             {formatTimeRange(session.start, session.end)}
