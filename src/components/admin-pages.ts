@@ -147,14 +147,14 @@ export const ADMIN_GROUPS: AdminGroup[] = [
         href: '/admin/agenda',
         label: 'Agenda',
         title: 'Agenda',
-        description: 'Change sessions, times, rooms, speakers and posters.',
+        description: 'Change sessions, times, rooms, speakers, speaker photos and posters.',
         icon: 'calendar',
       },
       {
         href: '/admin/event-info',
         label: 'Event Info',
         title: 'Event info',
-        description: 'Event details, venue info, resources and uploads.',
+        description: 'Event details, opening splash, venue info, resources and uploads.',
         icon: 'book',
       },
       {

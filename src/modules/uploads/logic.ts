@@ -73,13 +73,15 @@ export type UploadTarget =
   | { kind: 'resource'; id: string }
   /** One file row of a resource, by its place in the list (one marked soon). */
   | { kind: 'file'; id: string; index: number }
+  /** A speaker's photo, for the Speakers page. */
+  | { kind: 'speaker'; id: string }
   | { kind: 'none' };
 
 export function parseTarget(value: unknown): UploadTarget {
   const text = String(value ?? '');
   const file = /^file:([A-Za-z0-9_-]{1,64}):(\d{1,2})$/.exec(text);
   if (file) return { kind: 'file', id: file[1] ?? '', index: Number(file[2]) };
-  const match = /^(session|resource):([A-Za-z0-9_-]{1,64})$/.exec(text);
+  const match = /^(session|resource|speaker):([A-Za-z0-9_-]{1,64})$/.exec(text);
   if (!match) return { kind: 'none' };
-  return { kind: match[1] as 'session' | 'resource', id: match[2] ?? '' };
+  return { kind: match[1] as 'session' | 'resource' | 'speaker', id: match[2] ?? '' };
 }

@@ -8,12 +8,18 @@ import { AnnouncementBanner } from '@/modules/announce/components/AnnouncementBa
 import { getEventConfig } from '@/lib/config';
 import { markFor } from '@/lib/theme';
 import { readPortalTheme } from '@/lib/theme-server';
+import { formatDateRange } from '@/lib/time';
+import { Splash } from '@/components/Splash';
+import { readSplashOn } from '@/modules/look/server';
 
 /** The shell every attendee page sits in, the same in every style (src/lib/look.ts). */
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const config = getEventConfig();
   const { branding } = config;
   const theme = await readPortalTheme(branding);
+  const { event } = config;
+  const splashMark = markFor(branding, 'dark');
+  const splash = splashMark && (await readSplashOn());
 
   return (
     // overflow-x: clip lets the home page's hero run edge to edge without
@@ -24,6 +30,14 @@ export default async function PortalLayout({ children }: { children: React.React
       <div aria-hidden="true" className="page-network">
         <NetworkArt />
       </div>
+      {splash ? (
+        <Splash
+          name={event.name}
+          tagline={event.tagline}
+          when={`${formatDateRange(event.startDate, event.endDate, event.timezone)} · ${event.venue}`}
+          markSrc={splashMark}
+        />
+      ) : null}
       <OfflineSupport />
       <ConnectionBanner />
       <NameGate />

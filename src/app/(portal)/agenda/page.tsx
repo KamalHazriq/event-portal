@@ -1,5 +1,6 @@
 import { pageNowParam } from '@/lib/test-clock-server';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 import { getEventConfig } from '@/lib/config';
 import { formatLongDate, resolveEventNow } from '@/lib/time';
@@ -109,7 +110,11 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
     <div className="space-y-4 lg:!max-w-6xl">
       <AutoRefresh enabled={!now.isOverride} />
 
-      <PageHero title="Agenda" icon="calendar" />
+      <PageHero title="Agenda" icon="calendar">
+        <Link href="/speakers" className="nav-pill no-underline">
+          Meet the speakers
+        </Link>
+      </PageHero>
       <DevTimeNotice now={now} timezone={config.event.timezone} />
 
       {agenda.days.length > 0 ? (

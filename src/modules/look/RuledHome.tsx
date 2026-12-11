@@ -514,7 +514,23 @@ export async function RuledHome({
         </Link>
       ))}
       {eventFeedbackOpen ? <FeedbackPrompt href={eventFeedbackHref} /> : null}
-      {config.info ? <VenueCard photo={config.info.photos[0]?.src} /> : null}
+      {config.info ? (
+        <ShortcutCard
+          href="/info"
+          title="Venue Info"
+          text="Dress code, dining, facilities and contacts"
+          icon="pin"
+          photo={config.info.photos[0]?.src}
+        />
+      ) : null}
+      {config.days.some((d) => d.sessions.some((s) => !s.hidden && s.speakerIds.length > 0)) ? (
+        <ShortcutCard
+          href="/speakers"
+          title="Speakers"
+          text="Who is on stage, and when"
+          icon="users"
+        />
+      ) : null}
       <Suspense fallback={null}>
         <WeatherCard config={config} now={now} />
       </Suspense>
@@ -615,14 +631,26 @@ export async function RuledHome({
 }
 
 /**
- * The way to Venue Info, in the bottom tabs too: the hotel photo and the gold
- * edge make it stand out.
+ * A big way into Venue Info (in the bottom tabs too) or the Speakers page:
+ * a photo or icon and the gold edge make it stand out.
  */
-function VenueCard({ photo }: { photo?: string }) {
+function ShortcutCard({
+  href,
+  title,
+  text,
+  icon,
+  photo,
+}: {
+  href: string;
+  title: string;
+  text: string;
+  icon: IconName;
+  photo?: string;
+}) {
   return (
     <div className="venue-card mt-6 overflow-hidden rounded-2xl border border-accent/50 bg-surface">
       <Link
-        href="/info"
+        href={href}
         className="group flex items-center gap-4 p-3 pr-4 no-underline transition active:scale-[.99]"
       >
         {photo ? (
@@ -639,14 +667,12 @@ function VenueCard({ photo }: { photo?: string }) {
             aria-hidden="true"
             className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent"
           >
-            <Icon name="pin" className="size-6" />
+            <Icon name={icon} className="size-6" />
           </span>
         )}
         <span className="min-w-0 grow">
-          <span className="block text-lg font-bold text-ink">Venue Info</span>
-          <span className="block text-sm text-ink-soft">
-            Dress code, dining, facilities and contacts
-          </span>
+          <span className="block text-lg font-bold text-ink">{title}</span>
+          <span className="block text-sm text-ink-soft">{text}</span>
         </span>
         <span
           aria-hidden="true"

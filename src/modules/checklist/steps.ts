@@ -24,7 +24,7 @@ export type Step = {
 };
 
 /** Bump this when a batch of changes lands, and mark the steps it touched with it. */
-export const LATEST_REVISION = 10;
+export const LATEST_REVISION = 11;
 
 export type StepGroup = { id: string; title: string; steps: Step[] };
 
@@ -171,6 +171,28 @@ export const TEST_PLAN: Part[] = [
             links: [
               { href: '/', label: 'Home' },
               { href: '/admin/polls', label: 'Polls' },
+            ],
+          },
+          {
+            id: 'a-home-splash',
+            rev: 11,
+            do: 'Close every tab of the portal, open a new one and go to Home. Then open Agenda. Do it again in a private window and tap the splash straight away.',
+            expect:
+              'A dark splash with the event logo, name, tagline, dates and venue shows for about two seconds, then fades. It does not come back on Agenda or for the rest of the visit. A tap skips it. It never shows on the Welcome page or a check in link.',
+            links: [
+              { href: '/', label: 'Home' },
+              { href: '/admin/event-info?tab=details#splash', label: 'Splash switch' },
+            ],
+          },
+          {
+            id: 'a-home-speakers',
+            rev: 11,
+            do: 'Open Speakers from the Home card or the "Meet the speakers" button on Agenda. Then open a session with a speaker and tap the speaker\'s name.',
+            expect:
+              'Each speaker has a card with a photo or gold initials, title, a short bio (Read more for a long one) and their sessions with day and time. Tapping a session opens it; tapping a name on a session page jumps to that card. Nobody on no session is listed.',
+            links: [
+              { href: '/speakers', label: 'Speakers' },
+              { href: '/agenda', label: 'Agenda' },
             ],
           },
           {
@@ -809,10 +831,14 @@ export const TEST_PLAN: Part[] = [
           },
           {
             id: 's-content-speakers',
-            rev: 2,
-            do: 'Fill in real speaker names and titles under Speakers. Then open a session, tap the Speakers dropdown and tick its speakers.',
-            expect: 'The dropdown closed shows the chosen names. Session pages show them.',
-            links: [{ href: '/admin/agenda', label: 'Agenda editor' }],
+            rev: 11,
+            do: 'Fill in real speaker names, titles and bios under Speakers, and upload a photo for one (a large phone photo is fine). Then open a session, tap the Speakers dropdown and tick its speakers.',
+            expect:
+              'The photo is made smaller before it goes up and shows round on the Speakers page. Replace and Remove work. The dropdown closed shows the chosen names. Session pages and the Speakers page show them.',
+            links: [
+              { href: '/admin/agenda', label: 'Agenda editor (Speakers at the end)' },
+              { href: '/speakers', label: 'Speakers page' },
+            ],
           },
           {
             id: 's-content-slides',

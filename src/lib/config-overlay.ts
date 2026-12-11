@@ -44,7 +44,10 @@ export type SessionPatch = Partial<
   >
 >;
 
-export type SpeakerPatch = Partial<Pick<Speaker, 'name' | 'title' | 'organisation' | 'bio'>>;
+/** An empty photoPath means the photo was removed. */
+export type SpeakerPatch = Partial<
+  Pick<Speaker, 'name' | 'title' | 'organisation' | 'bio' | 'photoPath'>
+>;
 
 /** A saved info page; copies saved before versions existed have none (version 1). */
 /** The venue photos are not saved here: they always come from the event file. */
@@ -90,6 +93,14 @@ function withoutEmptyLinks<
   if (out.slidesUrl === '') delete out.slidesUrl;
   if (out.slidesLabel === '') delete out.slidesLabel;
   if (out.posterUrl === '') delete out.posterUrl;
+  return out;
+}
+
+/** An empty photo in a speaker edit means "removed". */
+function withoutEmptyPhoto<T extends { photoPath?: string }>(speaker: T): T {
+  if (speaker.photoPath !== '') return speaker;
+  const out = { ...speaker };
+  delete out.photoPath;
   return out;
 }
 
@@ -161,8 +172,8 @@ export function applyOverlay(base: EventConfig, overlay: ConfigOverlay): EventCo
       ],
     })),
     speakers: [
-      ...base.speakers.map((s) => ({ ...s, ...speakerPatches[s.id] })),
-      ...(overlay.addedSpeakers ?? []),
+      ...base.speakers.map((s) => withoutEmptyPhoto({ ...s, ...speakerPatches[s.id] })),
+      ...(overlay.addedSpeakers ?? []).map(withoutEmptyPhoto),
     ],
     // A saved info page only while it was made against the file's current
     // version: once the file's page is rewritten (version raised), it wins.
