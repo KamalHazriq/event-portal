@@ -246,15 +246,58 @@ a.session-live.border {
   }
 }
 
-/* The page loader waits a beat before showing, so a quick page shows nothing. */
+/* The page placeholder waits a beat before showing, so a quick page shows
+   nothing, then fades in gently. The background stays as it is. */
 .page-loading {
-  animation: hex-overlay-in 240ms ease-out 250ms both;
+  animation: page-loading-in 300ms ease-out 200ms both;
 }
-/* While a page loads, the moving network behind the page steps back, so the
-   loader stands alone on a calm background. */
-.page-network {
-  transition: opacity 300ms ease;
+@keyframes page-loading-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
-body:has(.page-loading) .page-network {
-  opacity: 0;
+.skeleton {
+  border-radius: var(--radius-xl, 12px);
+  background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+/* A thin gold bar along the top edge, like a browser's own progress line. */
+.page-loading-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.page-loading-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: var(--color-gold);
+  border-radius: 0 3px 3px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: skeleton-pulse 1.6s ease-in-out infinite;
+  }
+  .page-loading-bar::before {
+    animation: page-loading-slide 1.4s ease-in-out infinite;
+  }
+}
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes page-loading-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
 }

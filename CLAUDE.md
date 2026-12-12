@@ -1,0 +1,139 @@
+# Notes for Claude: Power Summit portal
+
+Read this first, then `AGENTS.md`, `docs/HANDOVER-DEC.md` (status and the
+organiser's to-do list), `docs/ARCHITECTURE.md` and `docs/DEPLOYING.md`.
+
+## What this is
+
+- A Next.js 16 portal for the D&I Power Summit, 14–16 Dec 2026, Genting
+  Highlands. About 400 staff use it on their phones. The organisers run it
+  from the Secretariat pages (`/admin`). A projector shows `/screen`.
+- Live at **https://powersummit.my**. The old Firebase address
+  (`portal--powersummit-7d255.asia-southeast1.hosted.app`) sends pages on to
+  it with a 308, but answers `/api/*` itself for the reminder job.
+- Hosting: Firebase App Hosting, backend `portal`, Google Cloud project
+  `powersummit-7d255`. Database: Neon Postgres (project `power-summit`).
+- **Deploy = push to `main`.** Also push the working branch if the session
+  has one. Watch the "App Hosting - Rollout" check on the commit:
+  `gh api repos/KamalHazriq/event-portal/commits/<sha>/check-runs`.
+
+## Hard rules
+
+1. The repo is **public**. Never commit passwords, connection strings, API
+   keys, the cron secret, the admin PIN or the event code. Real attendee
+   names stay in the git-ignored `config/attendees.csv`.
+2. **Never** run tests, seeds or scripts against the Neon production
+   database. All local work uses sqlite (overrides below). Don't ask for the
+   production database password.
+3. Don't change live data yourself. Tell the organiser which Secretariat
+   page to use.
+4. `.env.local` (on the organiser's machine) points at Neon, so every local
+   command must override `DATABASE_URL` and friends.
+5. Next.js 16 is newer than your training. Read `node_modules/next/dist/docs/`
+   before writing Next code.
+6. Don't commit `AGENTS.md`: run `git checkout -- AGENTS.md` before each commit.
+7. Plain, clear English in code comments, UI text and commit messages.
+   Keep chat replies short.
+8. WCAG 2.2 AA. Every page must work at 320 px wide.
+9. The organiser likes to confirm new features before you build them. Small
+   fixes they ask for can go straight in.
+
+The event code and admin PIN are only given in chat for live checks. Don't
+write them into files.
+
+## Checks for every change
+
+```sh
+npx prettier --write src tests
+npx tsc --noEmit
+npx eslint src tests --quiet
+DATABASE_URL=file:./test.db DATABASE_URL_UNPOOLED=file:./test.db DATA_ADAPTER=sqlite npx vitest run
+```
+
+Full end-to-end run on a fresh sqlite file (port 3200, test config
+`config/event.test.json`, admin PIN for tests `246810`):
+
+```sh
+fuser -k 3200/tcp; rm -f e2e.db
+export DATABASE_URL=file:./e2e.db DATABASE_URL_UNPOOLED=file:./e2e.db DATA_ADAPTER=sqlite \
+  PHOTO_STORAGE=database AWS_ACCESS_KEY_ID= AWS_SECRET_ACCESS_KEY= AWS_S3_BUCKET=
+npx prisma db push && npm run db:seed && npm run build
+npx playwright test -c pw-sandbox.config.ts --trace off --reporter=line
+```
+
+In a cloud container, create the untracked `pw-sandbox.config.ts` first
+(add it to `.git/info/exclude`):
+
+```ts
+import { defineConfig } from '@playwright/test';
+import base from './playwright.config';
+
+export default defineConfig({
+  ...base,
+  workers: 3,
+  timeout: 60_000,
+  reporter: 'line',
+  use: {
+    ...base.use,
+    trace: 'off',
+    launchOptions: { executablePath: '/opt/pw-browsers/chromium' },
+  },
+});
+```
+
+Last green run (12 Dec 2026): 614 unit tests; 262 end-to-end passed,
+31 skipped.
+
+To look at pages locally with the real event file, start the built app with
+the same sqlite variables plus
+`EVENT_CONFIG_PATH=config/event.json ALLOW_TIME_OVERRIDE=true ADMIN_PIN=246810 npx next start -p 3200`.
+`?now=` and `DEV_FAKE_NOW` only work in a production build when
+`ALLOW_TIME_OVERRIDE=true`. For one-off data scripts use `tsx` with
+`getData()` from `src/lib/data`; plain node with Prisma fails.
+
+## How the code is laid out
+
+- `src/app` route groups: `(portal)` attendees, `(gate)` event code and
+  staff number, `(admin)` Secretariat, `(kiosk)` check-in desk, `(screen)`
+  projector and side screens. `src/modules/<feature>` holds logic
+  (`logic.ts`, unit tested), server code (`server.ts`, `actions.ts`) and
+  components.
+- Event content lives in `config/event.json`. Edits made in the Secretariat
+  are stored in the database and merged over it (`src/lib/config-overlay.ts`).
+  Settings are a key–value store: `getData().settings` (get, set, claim,
+  remove).
+- Sqlite locally, Postgres in production (`prisma/schema.prisma` and
+  `prisma/postgres/`). Photos and uploads are stored in Postgres
+  (`PHOTO_STORAGE=database`), about 0.7 MB per photo.
+- Every minute a Cloud Scheduler job (`portal-reminders`, `* * 13-16 12 *`,
+  Asia/Kuala_Lumpur) calls `/api/cron/reminders`. It sends talk reminders
+  10 minutes before each talk, feedback nudges, scheduled announcements and
+  timed polls. See `docs/CRON.md`. The projector and Live control pages
+  also run the same step, as a backup.
+- `src/components/FormLoader.tsx` stops double sends on every form.
+- `loading.tsx` in the portal routes shows a page-shaped placeholder
+  (`src/components/PageLoading.tsx`). Don't use `<Link prefetch>` on
+  personal pages: a prefetched copy is kept for 5 minutes and showed
+  outdated points.
+
+## Recent work (newest first)
+
+- Page changes show a calm placeholder and a thin gold bar instead of a
+  centred loader.
+- Slides: upload a PDF per session in Agenda (Secretariat). It shows as
+  "Open the slides" on the session page.
+- Big screen comments and questions use a small corner QR. The Questions
+  screen is only offered when backup Q&A is on.
+- Name picker screen clears each time it is opened. Photo wall moves faster
+  through bursts. Table tents have fold lines. Agenda type filter chips were
+  removed, the search stays.
+- Automatic talk reminders never cover a banner a person posted.
+- Send-once forms. Session page shows time left and speaker cards.
+- Splash screen, Speakers page, powersummit.my domain, minInstances 1.
+
+## Dates to remember
+
+- **Sun 13 Dec night**, after the rehearsal: the organiser clears practice
+  data, then turns test mode off (Secretariat).
+- **Thu 17 Dec**: ask the organiser before setting `runConfig.minInstances`
+  back to `0` in `apphosting.yaml` (commit, push to `main`).

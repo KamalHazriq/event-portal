@@ -1,7 +1,22 @@
 # Handover plan: last stretch before Power Summit (14–16 Dec 2026)
 
 Written 11 Dec 2026 so work can continue from another machine or session.
-Read this, then `AGENTS.md`, `docs/RUNNING.md` and `docs/DEPLOYING.md`.
+Read `CLAUDE.md` at the repo root first (rules, checks, layout, recent
+work), then this, then `AGENTS.md`, `docs/RUNNING.md` and `docs/DEPLOYING.md`.
+
+## Status on 12 Dec 2026
+
+- Sections 1–3 below (splash, speakers page, powersummit.my) are **done and
+  live**. They are kept as a record.
+- Slides can now be uploaded as a PDF per session in Agenda, so the
+  "Slide links" row in section 4 can be done by the organiser directly.
+- Still open: the new agenda, hotel info, speaker details, removing
+  absentees (all need input from the organiser), and the account items in
+  section 4 (Neon upgrade, Google Cloud budget, checking the Cloud Scheduler
+  job runs).
+- The live checklist artifact linked in section 4 belongs to the original
+  Claude account, so another account can't open it. Section 4 lists the
+  same items.
 
 ## Ground rules (keep)
 
@@ -27,7 +42,7 @@ fuser -k 3200/tcp; rm -f e2e.db && export DATABASE_URL=file:./e2e.db DATABASE_UR
 fuser -k 3200/tcp
 ```
 
-Last green run: 587 unit tests, 251 end-to-end tests (commit b393243).
+Last green run: 614 unit tests, 262 end-to-end tests (12 Dec 2026).
 
 ## Already scheduled
 
@@ -36,8 +51,8 @@ Last green run: 587 unit tests, 251 end-to-end tests (commit b393243).
   13 Dec reminder still fires, there is nothing to do.
 - **Thu 17 Dec 10:07 MYT**: ask before setting it back to `0`.
 
-These fire into the original cloud session. If that session is gone, do them
-by hand: edit `runConfig.minInstances` in `apphosting.yaml`, commit, push to `main`.
+Reminders for these were set in the original Claude account only. From any
+other account, do them by hand: edit `runConfig.minInstances` in `apphosting.yaml`, commit, push to `main`.
 
 ---
 
