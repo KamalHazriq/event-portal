@@ -6,6 +6,11 @@ import { hiddenAdminPages } from '@/components/admin-pages';
 import { AutoRefresh } from '@/components/AutoRefresh';
 import { Icon, type IconName } from '@/components/icons';
 import { formatBytes } from '@/modules/uploads/logic';
+import { errorsSince } from '@/modules/errors/logic';
+import { readErrorLog } from '@/modules/errors/server';
+import { clearServerErrors } from '@/modules/errors/actions';
+import { TestErrorButton } from '@/modules/errors/TestErrorButton';
+import { localClock } from '@/modules/reports/logic';
 import { getData } from '@/data';
 import { moderationOn, PHOTO_KEYS } from '@/modules/photos/logic';
 import { requireAdmin } from '@/lib/admin-guard';
@@ -191,7 +196,7 @@ export default async function AdminHomePage() {
     })(),
   ];
 
-  const [dbBytes, uploadCount, waitingComments] = await Promise.all([
+  const [dbBytes, uploadCount, waitingComments, serverErrors] = await Promise.all([
     data.databaseBytes().catch(() => null),
     data.uploads
       .list()
@@ -203,7 +208,11 @@ export default async function AdminHomePage() {
           .then((all) => all.filter((c) => c.status === 'pending').length)
           .catch(() => 0)
       : 0,
+    readErrorLog().catch(() => []),
   ]);
+  const realNow = new Date();
+  const errorsLastHour = errorsSince(serverErrors, new Date(realNow.getTime() - 60 * 60_000));
+  const errorsRecent = errorsSince(serverErrors, new Date(realNow.getTime() - 15 * 60_000)) > 0;
   const dbPercent =
     dbBytes === null ? 0 : Math.min(100, Math.round((dbBytes / DB_LIMIT_BYTES) * 100));
   const rate = headcount ? arrivalRate(headcount.arrived, headcount.expected) : null;
@@ -468,6 +477,48 @@ export default async function AdminHomePage() {
               {health.detail}
             </p>
           )}
+        </div>
+        <div
+          className={`rounded-xl border p-4 text-sm ${
+            errorsRecent ? 'border-live bg-live/10' : 'border-line bg-surface'
+          }`}
+        >
+          <p id="server-errors" className="flex items-center gap-2 font-bold text-ink">
+            <span
+              aria-hidden="true"
+              className={`size-2 rounded-full ${errorsRecent ? 'bg-live' : 'live-dot bg-success'}`}
+            />
+            Server errors
+          </p>
+          <p className={`mt-1 ${errorsRecent ? 'font-semibold text-live' : 'text-ink'}`}>
+            {errorsLastHour === 0
+              ? 'None in the last hour.'
+              : `${errorsLastHour} in the last hour.`}
+          </p>
+          {serverErrors.length > 0 ? (
+            <ul className="mt-2 space-y-1">
+              {serverErrors.slice(0, 3).map((e) => (
+                <li key={`${e.at}-${e.page}`} className="text-ink-soft">
+                  <span className="font-semibold text-ink tabular-nums">
+                    {localClock(e.last, config.event.timezone)}
+                  </span>{' '}
+                  <span className="break-all">{e.page}</span>
+                  {e.count > 1 ? ` (×${e.count})` : ''}:{' '}
+                  <span className="break-words">{e.message}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <TestErrorButton />
+            {serverErrors.length > 0 ? (
+              <form action={clearServerErrors}>
+                <button type="submit" className={buttonClass('secondary', 'sm')}>
+                  Clear the list
+                </button>
+              </form>
+            ) : null}
+          </div>
         </div>
       </section>
 

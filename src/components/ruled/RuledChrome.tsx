@@ -1,6 +1,8 @@
 import { readBackupMode } from '@/modules/backup/server';
 import Link from 'next/link';
 
+import { prefetchFor } from '@/lib/prefetch';
+
 import type { EventConfig } from '@/lib/event-schema';
 import { isPlaceholderUrl, resourceHasSomethingReady } from '@/lib/placeholder';
 import { formatDateRange } from '@/lib/time';
@@ -258,7 +260,7 @@ function FooterColumn({
       <ul className="mt-4 space-y-2.5">
         {links.map((item) => (
           <li key={item.href}>
-            <Link href={item.href} className="footer-link">
+            <Link href={item.href} prefetch={prefetchFor(item.href)} className="footer-link">
               {item.label}
               <span aria-hidden="true" className="footer-arrow">
                 →

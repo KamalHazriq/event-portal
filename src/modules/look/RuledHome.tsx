@@ -22,6 +22,8 @@ import { cookies } from 'next/headers';
 import { Suspense } from 'react';
 import Link from 'next/link';
 
+import { prefetchFor } from '@/lib/prefetch';
+
 import { Icon, type IconName } from '@/components/icons';
 import { StudioGem } from '@/components/studio/StudioGem';
 import { RULED_CONTAINER, slidoLink } from '@/components/ruled/RuledChrome';
@@ -657,6 +659,7 @@ function ShortcutCard({
     <div className="venue-card mt-6 overflow-hidden rounded-2xl border border-accent/50 bg-surface">
       <Link
         href={href}
+        prefetch={prefetchFor(href)}
         className="group flex items-center gap-4 p-3 pr-4 no-underline transition active:scale-[.99]"
       >
         {photo ? (

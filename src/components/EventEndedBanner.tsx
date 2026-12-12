@@ -26,7 +26,7 @@ export async function EventEndedBanner() {
         {config.event.shortName} has ended. Thank you for being part of it.
       </p>
       <p className="text-sm text-ink-soft">
-        <Link href="/resources" className="font-semibold text-primary">
+        <Link href="/resources" prefetch className="font-semibold text-primary">
           Take aways
         </Link>
         {config.features.feedback ? (

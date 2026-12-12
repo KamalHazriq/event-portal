@@ -48,6 +48,7 @@ test('every admin API refuses a request with no session', async ({ request }) =>
     '/api/attendees/import',
     '/api/committees',
     '/api/reports/slido',
+    '/api/errors/test',
   ];
   for (const path of posts) {
     const response = await request.post(path, { data: {} });
