@@ -140,6 +140,51 @@ the same sqlite variables plus
 - Send-once forms. Session page shows time left and speaker cards.
 - Splash screen, Speakers page, powersummit.my domain, minInstances 1.
 
+## What to improve next
+
+Ideas, in order of value. Ask the organiser before building any of them
+(rule 9). Before the event, prefer small, low-risk changes.
+
+### Before the event (13 Dec)
+
+1. **Check the reminder job runs.** Google Cloud console → Cloud Scheduler →
+   `portal-reminders` should show a successful run each minute from 13 Dec.
+   Without it, talk reminders, feedback nudges, scheduled announcements and
+   timed polls only go out while the projector or Live control is open.
+2. **Load the final agenda, then re-check the 10-minute talk reminders.**
+   Only types talk, panel and breakout get one
+   (`src/modules/announce/talk-soon.ts`). Check the ice-breaker and any new
+   session types behave as the organiser expects. This was put off until
+   the new agenda is in.
+3. **Storage.** Photos (about 0.7 MB each, 2048 px JPEG from
+   `src/modules/photos/compress.ts`) and slide PDFs (up to 8 MB) are stored
+   in Postgres. The Overview page shows "used of 512 MB". If Neon stays on
+   the free plan, lower photos to about 1600 px and quality 0.8 (roughly
+   half the size), or ask the organiser to upgrade Neon to Launch.
+4. **A short load test against a copy, never production.** `npm run
+load:test` and `npm run load:social` exist; run them against a local
+   build or a Neon branch made for it.
+
+### During the event
+
+5. **Error alerts.** Nothing reports server errors today. An
+   `onRequestError` hook in `src/instrumentation.ts` that logs to Cloud
+   Logging (and an alert on it in Google Cloud) would show problems before
+   attendees report them.
+6. **Faster first tap on public pages.** Pages that are the same for everyone
+   (Venue, Speakers, Resources) could use `prefetch` safely. Never on
+   personal pages (points, leaderboard, Home, Agenda with favourites).
+
+### After the event
+
+7. Set `runConfig.minInstances` back to `0` (ask first, from 17 Dec).
+8. Download the final report and all photos, then ask whether to clear
+   photos and slides from the database to free storage.
+9. Small clean-up: `typesInUse` in `src/modules/schedule/search.ts` is no
+   longer used by the app since the type filter chips were removed.
+10. For the next event, follow `docs/REUSING.md`: the event lives in
+    `config/event.json`, so most changes are content, not code.
+
 ## Dates to remember
 
 - **Sun 13 Dec night**, after the rehearsal: the organiser clears practice
