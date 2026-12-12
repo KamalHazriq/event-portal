@@ -24,7 +24,18 @@ export type Announcement = {
   screen?: boolean;
   /** How long the banner stays up, in minutes. 0: until it is taken down. Older ones: 12 hours. */
   minutes?: number;
+  /** Put up by the portal itself (the 10 minute talk reminder), not by a person. */
+  auto?: boolean;
 };
+
+/**
+ * Whether an automatic banner may go up now: never over one a person posted
+ * that is still showing, so "Buses leave at 5 pm" is not pushed off the
+ * screen by a talk reminder. An earlier automatic one can be replaced.
+ */
+export function bannerFree(current: Announcement | null, now: Date): boolean {
+  return !isLive(current, now) || current.auto === true;
+}
 
 /** The choices on the Announce page: how long a banner stays up. */
 export const DURATION_CHOICES = [

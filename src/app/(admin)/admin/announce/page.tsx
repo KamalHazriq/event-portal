@@ -633,8 +633,8 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
               <span className="text-ink-soft">
                 A banner says &quot;Starting in {TALK_SOON_MINUTES} minutes&quot; so people head
                 back in. After a break or a meal, phones with alerts on get it too; straight after
-                another talk, only the banner changes. Breaks, meals and activities get none.
-                Follows &quot;running late&quot; on Live control.
+                another talk, only the banner changes. Breaks, meals and activities get none. It
+                never covers a banner you posted. Follows &quot;running late&quot; on Live control.
               </span>
             </p>
             <button type="submit" className={buttonClass('secondary', 'md')}>

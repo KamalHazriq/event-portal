@@ -154,7 +154,8 @@ export const ADMIN_GROUPS: AdminGroup[] = [
         href: '/admin/event-info',
         label: 'Event Info',
         title: 'Event info',
-        description: 'Event details, opening splash, venue info, resources and uploads.',
+        description:
+          'Event details, opening splash, portal style, venue info, resources and uploads.',
         icon: 'book',
       },
       {
@@ -279,7 +280,7 @@ export function findGroup(slug: string): AdminGroup | undefined {
 
 /** Pages of modules switched off in the event file: kept out of every menu. */
 export function hiddenAdminPages(
-  features: { committees: boolean; doorGift: boolean },
+  features: { committees: boolean; doorGift: boolean; nameTags: boolean },
   testMode = true,
 ): string[] {
   return [
@@ -287,5 +288,7 @@ export function hiddenAdminPages(
     ...(testMode ? [] : ['/admin/test-plan', '/admin/tour']),
     ...(features.committees ? [] : ['/admin/committees']),
     ...(features.doorGift ? [] : ['/admin/door-gifts']),
+    // Still opens from its address, just not listed.
+    ...(features.nameTags ? [] : ['/admin/name-tags']),
   ];
 }
