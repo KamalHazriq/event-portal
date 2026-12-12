@@ -12,6 +12,11 @@ Live preview and admin demo: <https://kamalhazriq.github.io/event-portal/>
 That is the read-only half, published to GitHub Pages. Check in, feedback and
 the admin console need a server, so they are not on it.
 
+## For AI assistants
+
+Read [`CLAUDE.md`](CLAUDE.md) first: the hard rules, how to run the checks,
+how to deploy and what was done most recently.
+
 ## Start here
 
 ```powershell
