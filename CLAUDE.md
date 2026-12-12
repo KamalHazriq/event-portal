@@ -84,8 +84,8 @@ export default defineConfig({
 });
 ```
 
-Last green run (12 Dec 2026): 622 unit tests; 263 end-to-end passed,
-32 skipped.
+Last green run (12 Dec 2026): 623 unit tests; 264 end-to-end passed,
+33 skipped.
 
 To look at pages locally with the real event file, start the built app with
 the same sqlite variables plus
@@ -127,6 +127,11 @@ the same sqlite variables plus
 
 ## Recent work (newest first)
 
+- Office laptops whose web filter isolates powersummit.my open
+  `https://portal--powersummit-7d255.asia-southeast1.hosted.app/laptop` once;
+  a cookie (`ep-stay`) then keeps that browser on the Firebase address
+  (`src/lib/canonical-host.ts`). Phones are still sent on. The sign in page
+  now says a sign in lasts until the end of the last event day.
 - Server error alerts: every server error logs one ERROR line for Google
   Cloud (`docs/ERROR-ALERTS.md`) and shows on the Overview page, with a
   test button. Links to Venue, Speakers and Resources prefetch the whole
