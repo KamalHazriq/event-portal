@@ -1,4 +1,7 @@
-# Notes for Claude: Power Summit portal
+# Notes for AI assistants: Power Summit portal
+
+Written for Claude, but they apply to any AI assistant (Codex, Cursor,
+Copilot, Gemini and others) working on this repo.
 
 Read this first, then `AGENTS.md`, `docs/HANDOVER-DEC.md` (status and the
 organiser's to-do list), `docs/ARCHITECTURE.md` and `docs/DEPLOYING.md`.
@@ -112,14 +115,20 @@ the same sqlite variables plus
   also run the same step, as a backup.
 - `src/components/FormLoader.tsx` stops double sends on every form.
 - `loading.tsx` in the portal routes shows a page-shaped placeholder
-  (`src/components/PageLoading.tsx`). Don't use `<Link prefetch>` on
+  (`src/components/PageLoading.tsx`): soft grey blocks, a small gold
+  hexagon beside the title block and a thin gold bar along the top. It
+  fades in after 200 ms, so fast pages show nothing. Styles are
+  `.page-loading`, `.skeleton`, `.page-loading-hex` and `.page-loading-bar`
+  in `src/app/styles/attendee.css`; the hexagon stands still when the phone
+  asks for reduced motion. The bigger hex loader (`HexLoader`) is kept for
+  sending forms. Don't use `<Link prefetch>` on
   personal pages: a prefetched copy is kept for 5 minutes and showed
   outdated points.
 
 ## Recent work (newest first)
 
-- Page changes show a calm placeholder and a thin gold bar instead of a
-  centred loader.
+- Page changes show a calm placeholder with a small gold hexagon and a thin
+  gold bar instead of a centred loader.
 - Slides: upload a PDF per session in Agenda (Secretariat). It shows as
   "Open the slides" on the session page.
 - Big screen comments and questions use a small corner QR. The Questions
