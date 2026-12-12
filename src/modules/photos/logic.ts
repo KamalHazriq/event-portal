@@ -220,6 +220,19 @@ export function wallPage<T>(
 
 /** How long a newly arrived photo stays up large before it joins the wall. */
 export const NEW_PHOTO_MS = 6_000;
+/** At most this many wait their turn to pop up; the rest just join the wall. */
+export const NEW_PHOTO_QUEUE = 12;
+
+/**
+ * How long a new photo stays up large, shorter while others wait behind it:
+ * one on its own gets six seconds, a burst moves along at two and a half,
+ * so twenty sent at once do not hold the screen for two minutes.
+ */
+export function newPhotoMs(waiting: number): number {
+  if (waiting <= 0) return NEW_PHOTO_MS;
+  if (waiting <= 3) return 4_000;
+  return 2_500;
+}
 
 /**
  * Columns and rows for the projector grid, so a few photos fill the screen

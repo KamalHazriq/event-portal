@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  newPhotoMs,
   checkUpload,
   fitWithin,
   jpegSize,
@@ -179,5 +180,13 @@ describe('photo days', () => {
     expect(resolvePhotoDay('day-2', days)).toBe('day-2');
     expect(resolvePhotoDay('nonsense', days)).toBe('all');
     expect(resolvePhotoDay(null, days)).toBe('all');
+  });
+});
+
+describe('newPhotoMs', () => {
+  it('gives a lone photo six seconds and moves a burst along faster', () => {
+    expect(newPhotoMs(0)).toBe(6_000);
+    expect(newPhotoMs(2)).toBe(4_000);
+    expect(newPhotoMs(10)).toBe(2_500);
   });
 });

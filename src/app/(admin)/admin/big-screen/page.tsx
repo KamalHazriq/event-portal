@@ -66,6 +66,7 @@ import { localClock } from '@/modules/reports/logic';
 import { loadScoreboard } from '@/modules/points/server';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { readBackupMode } from '@/modules/backup/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -123,7 +124,10 @@ export default async function BigScreenControlPage({
   }
 
   const settings = await readScreenSettings();
-  const views = availableScreenViews(config.features);
+  const views = availableScreenViews(
+    config.features,
+    config.features.qa ? await readBackupMode().catch(() => false) : false,
+  );
   const photoLayout = resolvePhotoLayout(await getData().settings.get(PHOTO_KEYS.layout));
   const loopContent = parseLoop(await getData().settings.get(LOOP_KEY));
   const loopCommand = parseLoopCommand(await getData().settings.get(LOOP_COMMAND_KEY));

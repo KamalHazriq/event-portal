@@ -17,6 +17,7 @@ import { recordActivity } from '@/modules/admins/record';
 import { getEventConfig } from '@/lib/config';
 import { QA_KEYS } from '@/modules/qa/logic';
 import { COMMENT_KEYS } from '@/modules/talk/logic';
+import { clearPickerScreen } from '@/modules/name-picker/server';
 
 /**
  * The big screen switches, used from /admin/big-screen.
@@ -34,7 +35,10 @@ export async function setScreenView(formData: FormData): Promise<void> {
   await assertAdmin();
   const view = String(formData.get('view') ?? '');
   if (!isScreenView(view)) throw new Error('That is not a big screen view.');
+  const before = await getData().settings.get(SCREEN_KEYS.view);
   await getData().settings.set(SCREEN_KEYS.view, view);
+  // The name picker opens on a clean screen, not the last round's names.
+  if (view === 'name-picker' && before !== 'name-picker') await clearPickerScreen();
   // A podium always starts with nothing revealed.
   if (view === 'podium') await getData().settings.set(SCREEN_KEYS.podiumStep, '0');
   await recordActivity(`Put "${SCREEN_VIEW_INFO[view].title}" on the big screen`);

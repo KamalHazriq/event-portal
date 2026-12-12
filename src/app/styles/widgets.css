@@ -586,6 +586,13 @@ html.reveal-on [data-reveal]:not(.is-shown) {
 [data-theme='light'] .type-badge {
   color: color-mix(in srgb, var(--type) 70%, #000);
 }
+/* The page header stays deep blue in light mode too, so a badge on it keeps
+   the light-on-dark colours rather than the darker light mode text. */
+.page-hero .type-badge,
+[data-theme='light'] .page-hero .type-badge {
+  background: color-mix(in srgb, var(--type) 28%, rgb(255 255 255 / 0.08));
+  color: color-mix(in srgb, var(--type) 35%, #fff);
+}
 .agenda-timeline > li[data-type] > a {
   border-left: 4px solid var(--type);
 }

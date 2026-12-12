@@ -2,10 +2,9 @@
 
 import { useState, type ReactNode } from 'react';
 
-import type { SessionType } from '@/lib/event-schema';
 import { cardClass } from '@/components/ui/classes';
 
-import { sessionTypeLabel, type ResolvedDay, type SessionStatus } from '../logic';
+import { type ResolvedDay, type SessionStatus } from '../logic';
 import { filterSessions } from '../search';
 import { DayTabs } from './DayTabs';
 import { SessionCard } from './SessionCard';
@@ -15,9 +14,8 @@ import { SessionCard } from './SessionCard';
  * is instant. The address follows the tab, so a reload or a shared link
  * lands on the same day.
  *
- * Above the days: a search box and a chip for each kind of session (each in
- * its own colour, so the chips are the colour key too). Typing or picking a
- * kind shows the matches from every day; clearing goes back to the day.
+ * Above the days: a search box. Typing shows the matches from every day;
+ * clearing goes back to the day.
  */
 export function AgendaSwitcher({
   days,
@@ -25,7 +23,6 @@ export function AgendaSwitcher({
   panels,
   timezone,
   extraParams,
-  types,
   statuses,
   linkSuffix,
 }: {
@@ -35,20 +32,16 @@ export function AgendaSwitcher({
   panels: Record<string, ReactNode>;
   timezone: string;
   extraParams: string;
-  /** The kinds of session on the agenda, for the filter chips. */
-  types: SessionType[];
   statuses: Record<string, SessionStatus>;
   linkSuffix: string;
 }) {
   const [selected, setSelected] = useState(initial);
   const [query, setQuery] = useState('');
-  const [picked, setPicked] = useState<SessionType[]>([]);
-  const filtering = query.trim().length > 0 || picked.length > 0;
+  const filtering = query.trim().length > 0;
 
   const select = (dayId: string) => {
     setSelected(dayId);
     setQuery('');
-    setPicked([]);
     try {
       window.history.replaceState(null, '', `/agenda?day=${dayId}${extraParams}`);
     } catch {
@@ -56,12 +49,9 @@ export function AgendaSwitcher({
     }
   };
 
-  const toggle = (type: SessionType) =>
-    setPicked((now) => (now.includes(type) ? now.filter((t) => t !== type) : [...now, type]));
-
   const results = filtering
     ? days
-        .map((d) => ({ day: d, sessions: filterSessions(d.sessions, query, picked) }))
+        .map((d) => ({ day: d, sessions: filterSessions(d.sessions, query, []) }))
         .filter((r) => r.sessions.length > 0)
     : [];
   const count = results.reduce((n, r) => n + r.sessions.length, 0);
@@ -90,30 +80,6 @@ export function AgendaSwitcher({
           enterKeyHint="search"
           className="block min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink placeholder:text-ink-soft"
         />
-        {types.length > 1 ? (
-          <div role="group" aria-label="Show only" className="flex flex-wrap gap-2">
-            {types.map((type) => {
-              const on = picked.includes(type);
-              return (
-                <button
-                  key={type}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggle(type)}
-                  data-type={type}
-                  className={`pressable inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition-colors ${
-                    on
-                      ? 'border-[var(--type)] bg-[color-mix(in_srgb,var(--type)_22%,transparent)] text-ink'
-                      : 'border-line bg-surface text-ink-soft hover:border-[var(--type)]'
-                  }`}
-                >
-                  <span aria-hidden="true" className="size-2.5 rounded-full bg-[var(--type)]" />
-                  {sessionTypeLabel(type)}
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
       </div>
 
       {filtering ? (
@@ -126,10 +92,7 @@ export function AgendaSwitcher({
             </p>
             <button
               type="button"
-              onClick={() => {
-                setQuery('');
-                setPicked([]);
-              }}
+              onClick={() => setQuery('')}
               className="min-h-11 rounded-lg px-2 font-semibold text-primary underline"
             >
               Clear search

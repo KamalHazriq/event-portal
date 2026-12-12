@@ -19,8 +19,6 @@ import {
 } from '@/modules/schedule/logic';
 import { cardClass } from '@/components/ui/classes';
 import { PageHero } from '@/components/PageHero';
-import { sessionTypes } from '@/lib/event-schema';
-import { typesInUse } from '@/modules/schedule/search';
 
 export const dynamic = 'force-dynamic';
 
@@ -126,7 +124,6 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
           panels={panels}
           timezone={tz}
           extraParams={nowLinkSuffix(now, '&')}
-          types={typesInUse(agenda.sessions, sessionTypes)}
           statuses={Object.fromEntries(agenda.sessions.map((s) => [s.id, sessionStatus(s, now)]))}
           linkSuffix={linkSuffix}
         />

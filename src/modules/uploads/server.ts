@@ -50,17 +50,19 @@ export async function attachUpload(
       };
       return true;
     }
-    if (target.kind === 'session') {
+    if (target.kind === 'session' || target.kind === 'slides') {
+      // A poster, or the slides behind the session's "Open the slides" button.
+      const field = target.kind === 'slides' ? 'slidesUrl' : 'posterUrl';
       const added = overlay.addedSessions?.find((a) => a.session.id === target.id);
       if (added) {
-        added.session = { ...added.session, posterUrl: url };
+        added.session = { ...added.session, [field]: url };
         return true;
       }
       const inFile = getEventConfig().days.some((d) => d.sessions.some((s) => s.id === target.id));
       if (!inFile) return false;
       overlay.sessions = {
         ...overlay.sessions,
-        [target.id]: { ...overlay.sessions?.[target.id], posterUrl: url },
+        [target.id]: { ...overlay.sessions?.[target.id], [field]: url },
       };
       return true;
     }
@@ -85,14 +87,16 @@ export async function detachUpload(url: string): Promise<void> {
     const config = getEventConfig();
     for (const day of config.days) {
       for (const session of day.sessions) {
-        if (session.posterUrl !== url) continue;
-        const added = overlay.addedSessions?.find((a) => a.session.id === session.id);
-        if (added) delete added.session.posterUrl;
-        else
-          overlay.sessions = {
-            ...overlay.sessions,
-            [session.id]: { ...overlay.sessions?.[session.id], posterUrl: '' },
-          };
+        for (const field of ['posterUrl', 'slidesUrl'] as const) {
+          if (session[field] !== url) continue;
+          const added = overlay.addedSessions?.find((a) => a.session.id === session.id);
+          if (added) delete added.session[field];
+          else
+            overlay.sessions = {
+              ...overlay.sessions,
+              [session.id]: { ...overlay.sessions?.[session.id], [field]: '' },
+            };
+        }
       }
     }
     for (const speaker of config.speakers) {

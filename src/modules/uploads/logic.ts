@@ -75,13 +75,15 @@ export type UploadTarget =
   | { kind: 'file'; id: string; index: number }
   /** A speaker's photo, for the Speakers page. */
   | { kind: 'speaker'; id: string }
+  /** A session's slides, as a PDF, for its "Open the slides" button. */
+  | { kind: 'slides'; id: string }
   | { kind: 'none' };
 
 export function parseTarget(value: unknown): UploadTarget {
   const text = String(value ?? '');
   const file = /^file:([A-Za-z0-9_-]{1,64}):(\d{1,2})$/.exec(text);
   if (file) return { kind: 'file', id: file[1] ?? '', index: Number(file[2]) };
-  const match = /^(session|resource|speaker):([A-Za-z0-9_-]{1,64})$/.exec(text);
+  const match = /^(session|resource|speaker|slides):([A-Za-z0-9_-]{1,64})$/.exec(text);
   if (!match) return { kind: 'none' };
-  return { kind: match[1] as 'session' | 'resource' | 'speaker', id: match[2] ?? '' };
+  return { kind: match[1] as 'session' | 'resource' | 'speaker' | 'slides', id: match[2] ?? '' };
 }
