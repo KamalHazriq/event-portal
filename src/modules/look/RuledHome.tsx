@@ -628,12 +628,6 @@ export async function RuledHome({
           )}
         </section>
       ) : null}
-
-      {config.branding.creditLine ? (
-        <p className="px-4 pb-2 pt-6 text-center text-xs text-ink-soft">
-          {config.branding.creditLine}
-        </p>
-      ) : null}
     </div>
   );
 }

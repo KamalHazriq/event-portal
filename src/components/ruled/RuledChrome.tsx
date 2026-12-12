@@ -1,8 +1,6 @@
 import { readBackupMode } from '@/modules/backup/server';
 import Link from 'next/link';
 
-import { prefetchFor } from '@/lib/prefetch';
-
 import type { EventConfig } from '@/lib/event-schema';
 import { isPlaceholderUrl, resourceHasSomethingReady } from '@/lib/placeholder';
 import { formatDateRange } from '@/lib/time';
@@ -136,17 +134,12 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
   const year = event.endDate.slice(0, 4);
   // Short, with the year: "14–16 December 2026".
   const dates = formatDateRange(event.startDate, event.endDate, event.timezone);
-  const group = 'text-label font-semibold uppercase tracking-label-wide text-ink-soft';
-
-  const takingPart = [
-    ...(config.features.leaderboard ? [{ href: '/me', label: 'My Points' }] : []),
-    ...(config.features.photoWall ? [{ href: '/photos', label: 'Share a Photo' }] : []),
-  ];
-  const help = [{ href: '/info#info-contact', label: 'Contact Us' }];
+  const copyright =
+    branding.footerText || `© ${year} ${branding.organisationName || event.shortName}`;
 
   return (
-    // On a phone the footer is short: the bottom bar already has the main pages,
-    // so the link columns show from tablet width up.
+    // Simple on purpose: the event on the left, when and where on the right,
+    // and the credit. The pages themselves are in the header and bottom tabs.
     // Blue, like the hero, in either theme: the dark colours inside.
     <footer
       data-theme="dark"
@@ -157,118 +150,53 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
       }}
     >
       <div aria-hidden="true" className="ruled-footer-glow" />
-      <div className={`${RULED_CONTAINER} relative pb-4 pt-8 sm:pb-6 sm:pt-10`}>
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
-          <div>
-            {/* The event's own logo, then the organiser's, side by side. */}
-            <div className="mb-5 flex flex-wrap items-center gap-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={branding.logoDarkPath ?? branding.logoPath}
-                // At the foot of the page: lazy.
-                loading="lazy"
-                decoding="async"
-                alt={event.shortName}
-                className="h-9 w-auto sm:h-10"
-              />
-              {branding.organisationLogoPath ? (
-                // The organiser's logo, on phones too; the copyright line names the team.
-                <span className="inline-flex rounded-lg bg-white px-3 py-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={branding.organisationLogoPath}
-                    loading="lazy"
-                    decoding="async"
-                    alt={branding.organisationName || 'Organiser logo'}
-                    className="h-7 w-auto sm:h-8"
-                  />
-                </span>
-              ) : null}
-            </div>
-            <p className="font-display text-2xl font-bold leading-tight text-ink">{event.name}</p>
-            <p className="mt-2 text-ink-soft">{dates}</p>
-            {event.venue ? (
-              <p className="text-ink-soft">
-                {event.venue}
-                {event.city ? `, ${event.city}` : ''}
-              </p>
-            ) : null}
-            {slidoHref && slido?.eventCode ? (
-              <a
-                href={slidoHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="pressable footer-chip mt-5 inline-flex items-center gap-2 rounded-full border border-white/25 px-3.5 py-1.5 text-ink no-underline"
-              >
-                <span className="text-ink-soft">Slido</span>
-                <span className="font-semibold tabular-nums">{slido.eventCode}</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            ) : null}
-          </div>
-
-          <p className="-mt-6 text-ink-soft sm:hidden">
-            {event.helpText || 'The registration desk, any time.'}
+      <div
+        className={`${RULED_CONTAINER} relative grid gap-6 py-7 sm:grid-cols-2 sm:gap-10 sm:py-8`}
+      >
+        <div className="space-y-1">
+          <p className="font-display text-base font-bold text-ink">{event.name}</p>
+          {event.tagline ? <p className="text-ink-soft">{event.tagline}</p> : null}
+          {branding.organisationName ? (
+            <p className="text-ink-soft">{branding.organisationName}</p>
+          ) : null}
+          {slidoHref && slido?.eventCode ? (
+            <a
+              href={slidoHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pressable footer-chip mt-3 inline-flex items-center gap-2 rounded-full border border-white/25 px-3.5 py-1.5 text-ink no-underline"
+            >
+              <span className="text-ink-soft">Slido</span>
+              <span className="font-semibold tabular-nums">{slido.eventCode}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          ) : null}
+        </div>
+        <div className="space-y-1">
+          <p className="font-semibold text-ink">
+            {dates}
+            {event.venue ? ` · ${event.venue}` : ''}
           </p>
-          <FooterColumn title="Event" className={group} links={portalNavItems(config)} />
-          <FooterColumn title="Taking Part" className={group} links={takingPart} />
-          <div className="hidden sm:block">
-            <FooterColumn title="Help" className={group} links={help} />
-            <p className="mt-3 text-ink-soft">
-              {event.helpText || 'The registration desk, any time.'}
-            </p>
-          </div>
+          {event.city ? <p className="text-ink-soft">{event.city}</p> : null}
+          <p className="text-ink-soft">
+            {event.helpText || 'Need help? Ask at the registration desk.'}{' '}
+            <Link href="/info#info-contact" className="footer-link">
+              Contact us
+            </Link>
+          </p>
         </div>
       </div>
       <div className="relative border-t border-white/15">
         <div
-          className={`${RULED_CONTAINER} flex flex-col gap-2 py-5 text-xs text-ink-soft sm:flex-row sm:items-end sm:justify-between`}
+          className={`${RULED_CONTAINER} flex flex-col gap-1 py-4 text-xs text-ink-soft sm:flex-row sm:items-center sm:justify-between sm:gap-6`}
         >
-          {/* The note first, then the copyright under it. */}
-          <span className="flex flex-col gap-2">
-            <span>
-              For summit participants only.
-              <br />
-              Please keep the event code within the summit.
-            </span>
-            <span>
-              {branding.footerText || `© ${year} ${branding.organisationName || event.shortName}`}
-            </span>
+          <span>
+            {copyright}
+            {branding.creditLine ? ` · ${branding.creditLine}` : ''}
           </span>
-          <a href="#top" className="footer-link self-start sm:self-auto">
-            Back to top <span aria-hidden="true">↑</span>
-          </a>
+          <span>For summit participants only. Please keep the event code within the summit.</span>
         </div>
       </div>
     </footer>
-  );
-}
-
-function FooterColumn({
-  title,
-  className,
-  links,
-}: {
-  title: string;
-  className: string;
-  links: { href: string; label: string }[];
-}) {
-  if (links.length === 0) return null;
-  return (
-    <nav aria-label={title} className="hidden sm:block">
-      <p className={className}>{title}</p>
-      <ul className="mt-4 space-y-2.5">
-        {links.map((item) => (
-          <li key={item.href}>
-            <Link href={item.href} prefetch={prefetchFor(item.href)} className="footer-link">
-              {item.label}
-              <span aria-hidden="true" className="footer-arrow">
-                →
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }
