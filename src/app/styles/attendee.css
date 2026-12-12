@@ -280,7 +280,16 @@ a.session-live.border {
   background: var(--color-gold);
   border-radius: 0 3px 3px 0;
 }
+.page-loading-hex polygon {
+  fill: color-mix(in srgb, var(--color-gold) 22%, transparent);
+  stroke: var(--color-gold);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
 @media (prefers-reduced-motion: no-preference) {
+  .page-loading-hex {
+    animation: hex-core 1.6s ease-in-out infinite;
+  }
   .skeleton {
     animation: skeleton-pulse 1.6s ease-in-out infinite;
   }
