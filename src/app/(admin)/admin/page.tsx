@@ -10,9 +10,6 @@ import { getData } from '@/data';
 import { moderationOn, PHOTO_KEYS } from '@/modules/photos/logic';
 import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
-import { STYLE_INFO, STYLES } from '@/lib/look';
-import { setStyle } from '@/modules/look/actions';
-import { readStyle } from '@/modules/look/server';
 import { departmentsWithoutShortName } from '@/lib/departments';
 import { isPlaceholderUrl, looksUnconfirmed } from '@/lib/placeholder';
 import { formatClock, formatShortDate, resolveEventNow } from '@/lib/time';
@@ -194,7 +191,6 @@ export default async function AdminHomePage() {
     })(),
   ];
 
-  const style = await readStyle();
   const [dbBytes, uploadCount, waitingComments] = await Promise.all([
     data.databaseBytes().catch(() => null),
     data.uploads
@@ -439,36 +435,6 @@ export default async function AdminHomePage() {
       ) : null}
 
       <section className="grid gap-3 md:grid-cols-2">
-        <section aria-labelledby="look" className={cardClass('p-4')}>
-          <h2 id="look" className="font-bold text-ink">
-            Portal style
-          </h2>
-          <p className="mt-1 text-sm text-ink-soft">Changes every page and the big screen.</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {STYLES.map((option) => {
-              const current = option === style;
-              return (
-                <form key={option} action={setStyle}>
-                  <input type="hidden" name="style" value={option} />
-                  <button
-                    type="submit"
-                    disabled={current}
-                    aria-pressed={current}
-                    title={STYLE_INFO[option].description}
-                    className={`min-h-11 rounded-lg border px-4 text-sm font-semibold ${
-                      current
-                        ? 'border-[#E2A93B] bg-[#E2A93B]/15 text-ink'
-                        : 'border-line text-ink hover:border-primary'
-                    }`}
-                  >
-                    {STYLE_INFO[option].title}
-                    {current ? <span className="sr-only"> (in use)</span> : null}
-                  </button>
-                </form>
-              );
-            })}
-          </div>
-        </section>
         <div className={cardClass('p-4 text-sm')}>
           <p className="flex items-center gap-2 font-bold text-ink">
             <span

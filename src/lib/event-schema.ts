@@ -348,6 +348,8 @@ export const FeaturesSchema = z.object({
   askNameFirst: z.boolean().default(false),
   /** A spin for one door gift the first time each person signs in. */
   doorGift: z.boolean().default(false),
+  /** The Name tags page in the secretariat menu. Off when no tags are printed. */
+  nameTags: z.boolean().default(true),
 });
 
 export const EventInfoSchema = z.object({

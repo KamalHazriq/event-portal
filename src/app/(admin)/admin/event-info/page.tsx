@@ -19,8 +19,9 @@ import { buttonClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { getData } from '@/data';
 import { formatBytes, uploadUrl } from '@/modules/uploads/logic';
-import { setSplash } from '@/modules/look/actions';
-import { readSplashOn } from '@/modules/look/server';
+import { setSplash, setStyle } from '@/modules/look/actions';
+import { readSplashOn, readStyle } from '@/modules/look/server';
+import { STYLE_INFO, STYLES } from '@/lib/look';
 
 export const dynamic = 'force-dynamic';
 
@@ -94,6 +95,7 @@ export default async function EventInfoEditorPage({
   const tab = TABS.some(([id]) => id === wanted) ? wanted : 'details';
   const uploads = tab === 'resources' ? await getData().uploads.list() : [];
   const splashOn = tab === 'details' ? await readSplashOn() : true;
+  const style = tab === 'details' ? await readStyle() : null;
 
   return (
     <div className="space-y-10">
@@ -270,6 +272,37 @@ export default async function EventInfoEditorPage({
                   {splashOn ? 'Turn it off' : 'Turn it on'}
                 </button>
               </form>
+            </div>
+          </Section>
+
+          <Section
+            id="look"
+            title="Portal style"
+            hint="Changes every attendee page and the big screen at once. Pick it before the event and leave it."
+          >
+            <div className={`${card} flex flex-wrap gap-2`}>
+              {STYLES.map((option) => {
+                const current = option === style;
+                return (
+                  <form key={option} action={setStyle}>
+                    <input type="hidden" name="style" value={option} />
+                    <button
+                      type="submit"
+                      disabled={current}
+                      aria-pressed={current}
+                      title={STYLE_INFO[option].description}
+                      className={`min-h-11 rounded-lg border px-4 text-sm font-semibold ${
+                        current
+                          ? 'border-[#E2A93B] bg-[#E2A93B]/15 text-ink'
+                          : 'border-line text-ink hover:border-primary'
+                      }`}
+                    >
+                      {STYLE_INFO[option].title}
+                      {current ? <span className="sr-only"> (in use)</span> : null}
+                    </button>
+                  </form>
+                );
+              })}
             </div>
           </Section>
         </>

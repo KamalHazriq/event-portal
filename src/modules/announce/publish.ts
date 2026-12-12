@@ -30,6 +30,10 @@ export async function publishAnnouncement(input: {
   operator: string;
   /** How long the banner stays up, in minutes (0: until taken down). */
   minutes?: number;
+  /** Put up by the portal itself, so a person's own banner is never replaced by it. */
+  auto?: boolean;
+  /** False: the notification only, leaving the banner as it is. Defaults to yes. */
+  banner?: boolean;
 }): Promise<Announcement> {
   const { text, href, teamOnly, operator } = input;
   const send = teamOnly || input.push;
@@ -49,11 +53,13 @@ export async function publishAnnouncement(input: {
     pushed,
     minutes: input.minutes ?? DEFAULT_DURATION,
     ...(teamOnly ? { audience: 'team' as const } : {}),
+    ...(input.auto ? { auto: true } : {}),
   };
   const data = getData();
   const history = parseHistory(await data.settings.get(ANNOUNCE_KEYS.history));
   // Attendees only ever see the banner for a message meant for them.
-  if (!teamOnly) await data.settings.set(ANNOUNCE_KEYS.current, JSON.stringify(announcement));
+  if (!teamOnly && input.banner !== false)
+    await data.settings.set(ANNOUNCE_KEYS.current, JSON.stringify(announcement));
   await data.settings.set(
     ANNOUNCE_KEYS.history,
     JSON.stringify([announcement, ...history].slice(0, HISTORY_SIZE)),

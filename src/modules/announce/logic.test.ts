@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  bannerFree,
   alertSupport,
   cleanAnnouncementText,
   dueFeedbackNudges,
@@ -136,5 +137,20 @@ describe('justEndedId', () => {
     expect(justEndedId(raw, '2026-12-14', at + 16 * 60_000)).toBeNull();
     expect(justEndedId(raw, '2026-12-15', at + 60_000)).toBeNull();
     expect(justEndedId('nonsense', '2026-12-14', at)).toBeNull();
+  });
+});
+
+describe('bannerFree', () => {
+  const now = new Date('2026-12-14T06:00:00Z');
+  const base = { id: 'a', text: 'Buses leave at 5 pm', href: '', pushed: null, minutes: 60 };
+  it('keeps a banner a person posted while it is still up', () => {
+    expect(bannerFree({ ...base, at: '2026-12-14T05:30:00Z' }, now)).toBe(false);
+  });
+  it('is free once that banner has gone, or when there is none', () => {
+    expect(bannerFree({ ...base, at: '2026-12-14T04:00:00Z' }, now)).toBe(true);
+    expect(bannerFree(null, now)).toBe(true);
+  });
+  it('may replace an earlier automatic banner', () => {
+    expect(bannerFree({ ...base, at: '2026-12-14T05:55:00Z', auto: true }, now)).toBe(true);
   });
 });

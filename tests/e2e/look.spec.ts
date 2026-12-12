@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Switching the portal's style from the dashboard. It changes a setting
+ * Switching the portal's style from Event info. It changes a setting
  * every page reads, so it runs in the shared-switches project, after the
  * others, and always switches back to Classic.
  */
@@ -22,7 +22,7 @@ async function signIn(page: Page): Promise<void> {
 }
 
 async function useStyle(page: Page, name: 'Classic' | 'Ruled' | 'Studio'): Promise<void> {
-  await page.goto('/admin');
+  await page.goto('/admin/event-info');
   const option = page.getByRole('button', { name: new RegExp(`^${name}`) });
   if (await option.isEnabled()) await option.click();
   await expect(page.locator('html')).toHaveAttribute('data-look', name.toLowerCase());
@@ -40,6 +40,7 @@ test('the secretariat switches the whole portal between styles', async ({ page }
   test.skip(testInfo.project.name !== 'shared-switches', 'Changes a shared switch.');
 
   await signIn(page);
+  await page.goto('/admin/event-info');
   await expect(page.getByRole('heading', { name: 'Portal style' })).toBeVisible();
   await useStyle(page, 'Ruled');
 

@@ -11,7 +11,15 @@ import { toMinutes, type EventNow } from '@/lib/time';
 import { EVENT_FORM_ID } from '@/modules/feedback/logic';
 import { readFormSettings } from '@/modules/feedback/settings';
 
-import { dueFeedbackNudges, JUST_ENDED_KEY, justEndedId, NUDGE_KEYS } from './logic';
+import {
+  ANNOUNCE_KEYS,
+  bannerFree,
+  dueFeedbackNudges,
+  JUST_ENDED_KEY,
+  justEndedId,
+  NUDGE_KEYS,
+  parseAnnouncement,
+} from './logic';
 import { pushToAll } from './push';
 import { eventFeedbackReminder, feedbackReminder } from './messages';
 import { publishAnnouncement } from './publish';
@@ -93,6 +101,12 @@ export async function runTalkSoon(now: EventNow): Promise<number> {
     if ((await data.settings.get(TALK_SOON_KEYS.sentFor(session.id))) !== null)
       sent.add(session.id);
   }
+  // A banner someone posted by hand stays up: the reminder then goes as a
+  // notification only, or not at all straight after another talk.
+  const free = bannerFree(
+    parseAnnouncement(await data.settings.get(ANNOUNCE_KEYS.current)),
+    new Date(),
+  );
   let count = 0;
   for (const { session, afterBreak } of dueTalkSoon(
     sessions,
@@ -106,6 +120,7 @@ export async function runTalkSoon(now: EventNow): Promise<number> {
     ) {
       continue;
     }
+    if (!free && !afterBreak) continue;
     await publishAnnouncement({
       text: talkSoonText(session),
       href: `/session/${session.id}`,
@@ -113,6 +128,8 @@ export async function runTalkSoon(now: EventNow): Promise<number> {
       push: afterBreak,
       minutes: TALK_SOON_MINUTES,
       operator: 'automatic',
+      auto: true,
+      banner: free,
     }).catch(() => null);
     count++;
   }
