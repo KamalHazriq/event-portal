@@ -152,22 +152,27 @@ export const SCREEN_VIEW_INFO: Record<
 };
 
 /** Views that belong to a module the config can switch off. */
-export function availableScreenViews(features: {
-  luckyDraw: boolean;
-  photoWall: boolean;
-  qa: boolean;
-  polls: boolean;
-  leaderboard?: boolean;
-  comments?: boolean;
-  feedback?: boolean;
-}): ScreenView[] {
+export function availableScreenViews(
+  features: {
+    luckyDraw: boolean;
+    photoWall: boolean;
+    qa: boolean;
+    polls: boolean;
+    leaderboard?: boolean;
+    comments?: boolean;
+    feedback?: boolean;
+  },
+  qaScreen = true,
+): ScreenView[] {
   return SCREEN_VIEWS.filter(
     (view) =>
       // Slides is no longer offered: the projector laptop shows slides itself.
       view !== 'slides' &&
       (view !== 'lucky-draw' || features.luckyDraw) &&
       (view !== 'photos' || features.photoWall) &&
-      (view !== 'qa' || features.qa) &&
+      // Questions run on Slido; the portal's own questions screen is only
+      // offered while the backup Q&A is switched on.
+      (view !== 'qa' || (features.qa && qaScreen)) &&
       (view !== 'poll' || features.polls) &&
       (view !== 'leaderboard' || features.leaderboard === true) &&
       (view !== 'podium' || features.leaderboard === true) &&

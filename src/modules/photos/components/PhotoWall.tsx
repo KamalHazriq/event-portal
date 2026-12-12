@@ -7,7 +7,8 @@ import {
   gridShape,
   MOSAIC_MIN,
   MOSAIC_PAGE,
-  NEW_PHOTO_MS,
+  NEW_PHOTO_QUEUE,
+  newPhotoMs,
   WALL_PAGE_MS,
   wallPage,
   type PhotoLayout,
@@ -46,7 +47,8 @@ export function PhotoWall({
     const fresh = slides.filter((s) => !known.has(s.id)).reverse();
     if (fresh.length === 0) return;
     for (const s of fresh) known.add(s.id);
-    setQueue((q) => [...q, ...fresh]);
+    // A big burst: the newest dozen pop up, the rest simply join the wall.
+    setQueue((q) => [...q, ...fresh].slice(-NEW_PHOTO_QUEUE));
   }, [slides]);
 
   // A new photo is loaded and decoded in the background first, and only then pops up, so
@@ -72,10 +74,13 @@ export function PhotoWall({
   }, [next]);
 
   const showing = next && readyId === next.id ? next : undefined;
+  const waiting = queue.length - 1;
   useEffect(() => {
     if (!showing) return;
-    const timer = window.setTimeout(() => setQueue((q) => q.slice(1)), NEW_PHOTO_MS);
+    const timer = window.setTimeout(() => setQueue((q) => q.slice(1)), newPhotoMs(waiting));
     return () => window.clearTimeout(timer);
+    // The time is set when a photo pops up; more arriving does not restart it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showing]);
 
   return (

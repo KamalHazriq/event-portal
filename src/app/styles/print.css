@@ -275,9 +275,23 @@
   color: #5b6b80;
 }
 
-/* The fold lines. */
-.tent > * + * {
-  border-top: 0.2mm dashed #9aa7b8;
+/* The three fold lines. Set on the strips that are not turned over: a
+   border on the upside-down face would turn with it and land on the wrong
+   edge, which left the top fold line missing. */
+.tent-flap:first-child {
+  border-bottom: 0.35mm dashed #5b6b80;
+}
+.tent-face:not(.tent-face-flipped) {
+  border-top: 0.35mm dashed #5b6b80;
+}
+.tent-flap:last-child {
+  border-top: 0.35mm dashed #5b6b80;
+}
+/* A word at each end of the base strips, so nobody folds on the wrong line. */
+.tent-flap::after {
+  content: 'Fold on the dashed lines · this strip goes underneath';
+  font-size: 3mm;
+  letter-spacing: 0.02em;
 }
 
 .tent-face-flipped {

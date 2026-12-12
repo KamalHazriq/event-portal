@@ -324,9 +324,10 @@ export async function saveResources(formData: FormData): Promise<void> {
 /* ------------------------------------------------------------------- agenda */
 
 /** Only an https link is kept, so a typo never breaks the agenda. */
+/** Slides: an uploaded file in this portal, or a link. */
 function slidesLink(value: FormDataEntryValue | null): string | undefined {
   const url = plainText(value, 600);
-  return /^https:\/\/[^\s]+$/.test(url) ? url : undefined;
+  return /^(https:\/\/[^\s]+|\/files\/[A-Za-z0-9_-]+)$/.test(url) ? url : undefined;
 }
 
 /** A poster: an uploaded file in this portal, or a link. */

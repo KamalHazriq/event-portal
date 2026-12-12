@@ -1,7 +1,8 @@
 /**
  * The secretariat uploading a poster or PDF handout, or removing one. A plain
  * form POST that answers with a redirect, so it works with no JavaScript.
- * Only PDFs and images are kept: slides stay as company links.
+ * Only PDFs and images are kept. Slides go up as a PDF (Save as PDF in
+ * PowerPoint), or stay as a company link.
  */
 import { NextResponse } from 'next/server';
 
@@ -37,6 +38,15 @@ function backToSpeaker(id: string, photo: string): NextResponse {
   return new NextResponse(null, {
     status: 303,
     headers: { Location: `/admin/agenda?${query}#p-${id}` },
+  });
+}
+
+/** Back to a session on the Agenda page, after its slides were changed. */
+function backToSession(id: string, slides: string): NextResponse {
+  const query = new URLSearchParams({ open: id, slides }).toString();
+  return new NextResponse(null, {
+    status: 303,
+    headers: { Location: `/admin/agenda?${query}#s-${id}` },
   });
 }
 
@@ -103,6 +113,54 @@ export async function POST(request: Request): Promise<Response> {
     if (oldId && oldId !== id) await data.uploads.remove(oldId);
     await recordActivity('Uploaded a speaker photo', operator);
     return backToSpeaker(speakerId, 'ok');
+  }
+
+  // A session's slides, as a PDF: uploaded and attached here, the old file let go.
+  if (target.kind === 'slides') {
+    const sessionId = target.id;
+    await refreshConfigOverlay(true);
+    const before =
+      getEventConfig()
+        .days.flatMap((d) => d.sessions)
+        .find((s) => s.id === sessionId)?.slidesUrl ?? '';
+    const oldId = uploadIdFromUrl(before);
+    if (form.get('intent') === 'remove') {
+      if (oldId) {
+        await detachUpload(before);
+        await data.uploads.remove(oldId);
+        await recordActivity('Removed the slides of a session', operator);
+      }
+      return backToSession(sessionId, 'removed');
+    }
+    if (!rateLimit(`upload:${operator}`, LIMITS.upload).allowed) {
+      return backToSession(sessionId, 'too-many');
+    }
+    const file = form.get('file');
+    if (!(file instanceof File) || file.size === 0) return backToSession(sessionId, 'no-file');
+    if (file.size > UPLOAD_LIMITS.maxFileBytes) return backToSession(sessionId, 'too-big');
+    if ((await data.uploads.list()).length >= UPLOAD_LIMITS.maxFiles) {
+      return backToSession(sessionId, 'full');
+    }
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const kind = detectUpload(bytes);
+    if (!kind || kind.mime !== 'application/pdf') return backToSession(sessionId, 'wrong-type');
+    const id = newId();
+    await data.uploads.add({
+      id,
+      name: safeFileName(file.name, kind.extension),
+      title: 'Slides',
+      mime: kind.mime,
+      sizeBytes: bytes.byteLength,
+      data: bytes,
+      byOperator: operator,
+    });
+    if (!(await attachUpload(target, uploadUrl(id), 'Slides'))) {
+      await data.uploads.remove(id);
+      return backToSession(sessionId, 'failed');
+    }
+    if (oldId && oldId !== id) await data.uploads.remove(oldId);
+    await recordActivity('Uploaded the slides of a session', operator);
+    return backToSession(sessionId, 'ok');
   }
 
   if (form.get('intent') === 'remove') {

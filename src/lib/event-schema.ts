@@ -208,10 +208,10 @@ export const SessionSchema = z
     plain: z.boolean().default(false),
     /** Overrides integrations.slido for this session only. */
     slido: SlidoRefSchema.optional(),
-    /** Slides or a handout to open from the agenda (an organisation-only OneDrive link is best). */
+    /** Slides or a handout to open from the agenda: an uploaded PDF (/files/…) or a link. */
     slidesUrl: z
       .string()
-      .regex(/^https:\/\//, 'must start with https://')
+      .regex(/^(https:\/\/|\/files\/)/, 'must start with https:// or be an uploaded file')
       .max(600)
       .optional(),
     /** The words on that link's button, such as "Open the report". Empty: "Open the slides". */

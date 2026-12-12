@@ -100,14 +100,14 @@ export const ADMIN_GROUPS: AdminGroup[] = [
         label: 'Lucky Draw',
         title: 'Lucky draw',
         description: 'Draw winners from people checked in. Nobody wins twice.',
-        icon: 'gift',
+        icon: 'ticket',
       },
       {
         href: '/admin/name-picker',
         label: 'Name Picker',
         title: 'Name picker',
         description: 'Pick someone at random to speak or answer.',
-        icon: 'sparkle',
+        icon: 'dice',
       },
       {
         href: '/admin/facts',
@@ -121,7 +121,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
         label: 'Screensaver',
         title: 'Screensaver',
         description: 'What plays on the big screen during breaks.',
-        icon: 'sparkle',
+        icon: 'film',
       },
       {
         href: '/admin/door-gifts',

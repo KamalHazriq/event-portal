@@ -38,6 +38,18 @@ const label = 'block text-sm font-semibold text-ink';
 const primaryButton = buttonClass('primary', 'lg');
 const quietButton = buttonClass('secondary', 'md');
 
+/** What happened to a session's slides, after the upload page sends you back. */
+const SLIDES_MESSAGES: Record<string, string> = {
+  ok: 'Slides saved. "Open the slides" shows on the session page now.',
+  removed: 'Slides removed.',
+  'too-big': 'Not saved: that file is over 8 MB. In PowerPoint, Save as PDF with "Minimum size".',
+  'wrong-type': 'Not saved: upload a PDF. In PowerPoint, File, Save as, PDF.',
+  'no-file': 'Not saved: choose a PDF first.',
+  'too-many': 'Not saved: too many uploads in a row. Wait a few minutes.',
+  full: 'Not saved: the file list is full. Remove an old file in Event info, Resources.',
+  failed: 'Not saved: that session could not be found. Reload the page.',
+};
+
 /** What happened to a speaker photo, after the upload page sends you back. */
 const PHOTO_MESSAGES: Record<string, string> = {
   ok: 'Photo saved. It shows on the Speakers page now.',
@@ -81,6 +93,7 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
   const open = first(params.open);
   const openSpeaker = first(params.openSpeaker);
   const photoResult = first(params.photo);
+  const slidesResult = first(params.slides);
   const speakerUse = new Map<string, number>();
   for (const day of config.days) {
     for (const s of day.sessions) {
@@ -218,6 +231,7 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
                           {formatTimeRange(s.start, s.end)}
                         </span>
                         <span className="min-w-0 flex-1 font-semibold text-ink">{s.title}</span>
+                        {s.slidesUrl ? <Badge>Slides</Badge> : null}
                         {s.hidden ? <Badge tone="warn">Hidden</Badge> : null}
                         {isAdded ? <Badge>Added</Badge> : edited ? <Badge>Edited</Badge> : null}
                       </summary>
@@ -290,14 +304,14 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
                           Slides or handout link (optional)
                           <input
                             name="slidesUrl"
-                            type="url"
                             maxLength={600}
                             defaultValue={s.slidesUrl ?? ''}
-                            placeholder="https://… (a OneDrive link shared inside the company)"
+                            placeholder="https://… or upload a PDF below"
                             className={input}
                           />
                           <span className="mt-1 block text-xs font-normal text-ink-soft">
-                            Shows as a button on the session page. Leave empty to remove it.
+                            Shows as a button on the session page. Upload a PDF under this form, or
+                            paste a link here. Empty removes it.
                           </span>
                         </label>
                         <label className={label}>
@@ -379,6 +393,68 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
                           Save this session
                         </button>
                       </form>
+
+                      {/* Slides as a PDF, straight onto the session's "Open the slides" button. */}
+                      <div className="space-y-2 border-t border-line p-4">
+                        <p className="font-semibold text-ink">Slides (PDF)</p>
+                        {open === s.id && SLIDES_MESSAGES[slidesResult] ? (
+                          <p role="status" className="font-semibold text-ink">
+                            {SLIDES_MESSAGES[slidesResult]}
+                          </p>
+                        ) : null}
+                        {s.slidesUrl ? (
+                          <p className="text-sm text-ink">
+                            <a
+                              href={s.slidesUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-semibold text-primary"
+                            >
+                              {uploadIdFromUrl(s.slidesUrl)
+                                ? 'Open the uploaded slides'
+                                : 'Open the slides link'}
+                            </a>
+                          </p>
+                        ) : (
+                          <p className="text-sm text-ink-soft">No slides yet.</p>
+                        )}
+                        <form
+                          action="/api/uploads"
+                          method="post"
+                          encType="multipart/form-data"
+                          className="flex flex-wrap items-end gap-2"
+                        >
+                          <input type="hidden" name="for" value={`slides:${s.id}`} />
+                          <label className="min-w-0 grow text-sm text-ink">
+                            <span className="sr-only">Slides PDF for {s.title}</span>
+                            <input
+                              type="file"
+                              name="file"
+                              accept="application/pdf,.pdf"
+                              required
+                              className="block w-full text-sm text-ink"
+                            />
+                          </label>
+                          <button type="submit" className={buttonClass('secondary', 'md')}>
+                            {uploadIdFromUrl(s.slidesUrl ?? '')
+                              ? 'Replace the slides'
+                              : 'Upload the slides'}
+                          </button>
+                        </form>
+                        {uploadIdFromUrl(s.slidesUrl ?? '') ? (
+                          <form action="/api/uploads" method="post" encType="multipart/form-data">
+                            <input type="hidden" name="for" value={`slides:${s.id}`} />
+                            <input type="hidden" name="intent" value="remove" />
+                            <button type="submit" className={quietButton}>
+                              Remove the slides
+                            </button>
+                          </form>
+                        ) : null}
+                        <p className="text-xs text-ink-soft">
+                          PDF up to 8 MB. In PowerPoint: File, Save as, PDF. Anyone with the event
+                          code can open it, so leave out anything confidential.
+                        </p>
+                      </div>
 
                       {isAdded ? (
                         <form action={deleteSession} className="border-t border-line p-4">

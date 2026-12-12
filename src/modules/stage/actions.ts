@@ -14,6 +14,9 @@ import {
 } from '@/modules/big-screen/logic';
 import { recordActivity } from '@/modules/admins/record';
 
+import { readBackupMode } from '@/modules/backup/server';
+import { clearPickerScreen } from '@/modules/name-picker/server';
+
 import { cueNeighbours } from './cues';
 
 /**
@@ -24,7 +27,11 @@ export async function stepCue(formData: FormData): Promise<void> {
   const auth = await requireAdminApi();
   if (!auth.ok) throw new Error('Not signed in.');
   const data = getData();
-  const available = availableScreenViews(getEventConfig().features);
+  const features = getEventConfig().features;
+  const available = availableScreenViews(
+    features,
+    features.qa ? await readBackupMode().catch(() => false) : false,
+  );
   const stored = await data.settings.get(SCREEN_KEYS.view);
   const current = isScreenView(stored) ? stored : DEFAULT_SCREEN_VIEW;
   const { prev, next } = cueNeighbours(current, available);
@@ -33,6 +40,8 @@ export async function stepCue(formData: FormData): Promise<void> {
   await data.settings.set(SCREEN_KEYS.view, target);
   // A podium always starts with nothing revealed.
   if (target === 'podium') await data.settings.set(SCREEN_KEYS.podiumStep, '0');
+  // The name picker opens on a clean screen, not the last round's names.
+  if (target === 'name-picker') await clearPickerScreen();
   await recordActivity(
     `Put "${SCREEN_VIEW_INFO[target].title}" on the big screen`,
     auth.session.operator,

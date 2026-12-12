@@ -301,8 +301,8 @@ export default async function AdminHomePage() {
           : undefined,
     },
     { href: '/admin/announce', label: 'Announce', icon: 'megaphone' },
-    { href: '/admin/lucky-draw', label: 'Lucky draw', icon: 'gift' },
-    { href: '/admin/name-picker', label: 'Name picker', icon: 'sparkle' },
+    { href: '/admin/lucky-draw', label: 'Lucky draw', icon: 'ticket' },
+    { href: '/admin/name-picker', label: 'Name picker', icon: 'dice' },
   ];
   const onNow = live.live[0];
   const clock = `${String(Math.floor(now.minutes / 60)).padStart(2, '0')}:${String(now.minutes % 60).padStart(2, '0')}`;

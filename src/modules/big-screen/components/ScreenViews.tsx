@@ -488,6 +488,23 @@ function ScanTile({ url, label, caption }: { url: string; label: string; caption
   );
 }
 
+/**
+ * A small QR in the top right corner, so the comments themselves get the
+ * screen. The title keeps clear of it (see the padding on the headings).
+ */
+function CornerScan({ url, label, caption }: { url: string; label: string; caption: string }) {
+  return (
+    <div className="absolute top-0 right-0 z-10 flex flex-col items-center">
+      <div className="rounded-[0.8vw] bg-white p-[0.6vw]">
+        <QrCode value={url} label={label} className="block size-[clamp(4.5rem,8vw,11rem)]" />
+      </div>
+      <p className="mt-[0.8vh] max-w-[11vw] text-center text-[clamp(0.8rem,1.25vw,3rem)] leading-tight font-bold text-ink">
+        {caption}
+      </p>
+    </div>
+  );
+}
+
 export function QuestionsView({
   sessionTitle,
   askUrl,
@@ -498,8 +515,8 @@ export function QuestionsView({
   questions: { id: string; text: string; name: string; votes: number; pinned: boolean }[];
 }) {
   return (
-    <div className="grid h-full grid-cols-[1fr_auto] items-center gap-[4vw]">
-      <div className="min-w-0">
+    <div className="relative h-full">
+      <div className="min-w-0 pr-[12vw]">
         <p className={LABEL}>Your questions</p>
         <p className="mt-[0.5vh] truncate text-[clamp(1rem,1.8vw,2.4rem)] text-ink-soft">
           {sessionTitle}
@@ -535,7 +552,7 @@ export function QuestionsView({
           </ol>
         )}
       </div>
-      <ScanTile
+      <CornerScan
         url={askUrl}
         label="QR code that opens the questions page"
         caption="Scan to ask or vote"
@@ -640,8 +657,8 @@ export function LeaderboardView({
   joinUrl: string;
 }) {
   return (
-    <div className="screen-fade grid h-full gap-[3vw] lg:grid-cols-[1fr_auto]">
-      <section className="min-h-0">
+    <div className="screen-fade relative h-full">
+      <section className="h-full min-h-0">
         <h2 className="text-[clamp(1.4rem,2.6vw,3.6rem)] font-bold text-ink">Leaderboard</h2>
         {people.length === 0 ? (
           <p className="mt-[2vh] text-[clamp(1.1rem,2vw,2.8rem)] text-ink-soft">
@@ -736,12 +753,12 @@ export function CommentsView({
     // Bubbles, like a word cloud: the more a comment is liked, the bigger it floats.
     const most = Math.max(1, ...comments.map((c) => c.likes));
     return (
-      <div className="screen-fade grid h-full gap-[3vw] lg:grid-cols-[1fr_auto]">
-        <section className="min-h-0">
-          <p className="text-[clamp(0.9rem,1.4vw,2rem)] font-semibold text-ink-soft">
+      <div className="screen-fade relative h-full">
+        <section className="h-full min-h-0">
+          <p className="pr-[12vw] text-[clamp(0.9rem,1.4vw,2rem)] font-semibold text-ink-soft">
             {sessionTitle}
           </p>
-          <h2 className="text-[clamp(1.6rem,3vw,4.2rem)] font-bold text-ink">
+          <h2 className="pr-[12vw] text-[clamp(1.6rem,3vw,4.2rem)] font-bold text-ink">
             What people are saying
           </h2>
           {comments.length === 0 ? (
@@ -773,7 +790,7 @@ export function CommentsView({
             </ul>
           )}
         </section>
-        <ScanTile
+        <CornerScan
           url={commentUrl}
           label="QR code that opens the talk to comment"
           caption="Scan to comment"
@@ -784,10 +801,10 @@ export function CommentsView({
   return (
     <div className="screen-fade grid h-full gap-[3vw] lg:grid-cols-[1fr_auto]">
       <section className="min-h-0">
-        <p className="text-[clamp(0.9rem,1.4vw,2rem)] font-semibold text-ink-soft">
+        <p className="pr-[12vw] text-[clamp(0.9rem,1.4vw,2rem)] font-semibold text-ink-soft">
           {sessionTitle}
         </p>
-        <h2 className="text-[clamp(1.6rem,3vw,4.2rem)] font-bold text-ink">
+        <h2 className="pr-[12vw] text-[clamp(1.6rem,3vw,4.2rem)] font-bold text-ink">
           What people are saying
         </h2>
         {comments.length === 0 ? (
@@ -819,7 +836,7 @@ export function CommentsView({
           </ul>
         )}
       </section>
-      <ScanTile
+      <CornerScan
         url={commentUrl}
         label="QR code that opens the talk to comment"
         caption="Scan to comment"
