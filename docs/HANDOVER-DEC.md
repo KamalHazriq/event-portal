@@ -14,6 +14,7 @@ work), then this, then `AGENTS.md`, `docs/RUNNING.md` and `docs/DEPLOYING.md`.
   absentees (all need input from the organiser), and the account items in
   section 4 (Neon upgrade, Google Cloud budget, checking the Cloud Scheduler
   job runs).
+- Ideas for what to improve next are in `CLAUDE.md` → "What to improve next".
 - The live checklist artifact linked in section 4 belongs to the original
   Claude account, so another account can't open it. Section 4 lists the
   same items.
