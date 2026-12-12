@@ -111,7 +111,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
       <AutoRefresh enabled={!now.isOverride} />
 
       <PageHero title="Agenda" icon="calendar">
-        <Link href="/speakers" className="nav-pill no-underline">
+        <Link href="/speakers" prefetch className="nav-pill no-underline">
           Meet the speakers
         </Link>
       </PageHero>
