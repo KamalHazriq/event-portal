@@ -93,7 +93,7 @@ export function AgendaSwitcher({
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="min-h-11 rounded-lg px-2 font-semibold text-primary underline"
+              className="min-h-11 rounded-lg px-2 font-semibold text-primary"
             >
               Clear search
             </button>

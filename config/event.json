@@ -157,132 +157,223 @@
       "label": "Join Slido"
     }
   },
+  "agendaPlans": [
+    {
+      "id": "cdio-day-2",
+      "label": "Plan B: CDIO on Day 2",
+      "description": "For when the CDIO cannot speak on Day 1. His opening remarks move to Day 2 at 9:00 am, and the committee sharing moves to Day 1 afternoon, between the Future Perspective talks.",
+      "changes": [
+        {
+          "id": "d1-future-1",
+          "start": "14:00",
+          "end": "14:30"
+        },
+        {
+          "id": "d1-future-2",
+          "start": "14:30",
+          "end": "15:00"
+        },
+        {
+          "id": "d1-tea-1",
+          "start": "15:20",
+          "end": "15:30"
+        },
+        {
+          "id": "d1-future-3",
+          "start": "15:30",
+          "end": "16:00"
+        },
+        {
+          "id": "d1-future-4",
+          "start": "16:00",
+          "end": "16:30"
+        },
+        {
+          "id": "d1-adjourn",
+          "start": "16:50",
+          "end": "17:00"
+        },
+        {
+          "id": "d1-opening",
+          "dayId": "day-2",
+          "start": "09:00",
+          "end": "10:00"
+        },
+        {
+          "id": "d2-committees",
+          "hidden": true
+        },
+        {
+          "id": "d2-showcase",
+          "start": "10:00",
+          "end": "10:30"
+        }
+      ],
+      "adds": [
+        {
+          "dayId": "day-1",
+          "session": {
+            "id": "d1-committees-a",
+            "start": "15:00",
+            "end": "15:20",
+            "title": "Committee Sharing: SVC and DLC",
+            "type": "talk",
+            "room": "Majestic 2, Level 50",
+            "speakerIds": ["sp-alia", "sp-ifah"],
+            "qaEnabled": false,
+            "feedbackEnabled": true
+          }
+        },
+        {
+          "dayId": "day-1",
+          "session": {
+            "id": "d1-committees-b",
+            "start": "16:30",
+            "end": "16:50",
+            "title": "Committee Sharing: ATC and OTC",
+            "type": "talk",
+            "room": "Majestic 2, Level 50",
+            "speakerIds": ["sp-shuhada", "sp-faris"],
+            "qaEnabled": false,
+            "feedbackEnabled": true
+          }
+        }
+      ]
+    }
+  ],
   "speakers": [
     {
       "id": "sp-azlan",
       "name": "Azlan bin Ahmad",
-      "title": "Chief Digital & Information Officer (CDIO)",
-      "organisation": "",
+      "title": "Chief Digital & Information Officer",
+      "organisation": "CDIO Office",
       "bio": "",
       "photoPath": "/speakers/azlan-ahmad.jpg"
     },
     {
       "id": "sp-nik-sofizan",
       "name": "Hj Nik Sofizan bin Nik Yusuf",
-      "title": "Head, Center of Delivery & Operation Services (CDOS)",
-      "organisation": "",
+      "title": "Head",
+      "organisation": "CDOS",
       "bio": "",
       "photoPath": "/speakers/nik-sofizan.jpg"
     },
     {
       "id": "sp-nasrin",
       "name": "Nasrin bin Abg. Omar",
-      "title": "Chief Cybersecurity Operations Officer (CCOO)",
-      "organisation": "",
+      "title": "Chief Cybersecurity Operations Officer",
+      "organisation": "CCOO",
       "bio": "",
       "photoPath": "/speakers/nasrin-abg-omar.jpg"
     },
     {
       "id": "sp-fahzan",
-      "name": "Muhammad Fahzan bin Abdul Hamid (Ted)",
-      "title": "Head, Strategy, Partnership & Transformation",
-      "organisation": "",
+      "name": "Fahzan bin Abdul Hamid (Ted)",
+      "title": "Head",
+      "organisation": "SPTx",
       "bio": "",
       "photoPath": "/speakers/fahzan-ted-2.jpg"
     },
     {
       "id": "sp-farah",
       "name": "Farah Nadziah binti Md Yusoff",
-      "title": "Lead (Commercial & Value Management), SPTx",
-      "organisation": "",
+      "title": "Lead (Commercial & Value Management)",
+      "organisation": "SPTx",
       "bio": "",
       "photoPath": "/speakers/farah-nadziah.jpg"
     },
     {
       "id": "sp-see",
       "name": "See Soon Keong",
-      "title": "Head (Unified AI Foundation), Digital",
-      "organisation": "",
+      "title": "Head (Unified AI Foundation)",
+      "organisation": "DDAI",
       "bio": "",
       "photoPath": "/speakers/see-soon-keong.jpg"
     },
     {
+      "id": "sp-christine",
+      "name": "Christine Yong Wei Ling",
+      "title": "Head",
+      "organisation": "DDAI",
+      "bio": ""
+    },
+    {
       "id": "sp-azrol",
       "name": "Azrol Hezri bin Badarudin",
-      "title": "Specialist (Infrastructure Architect), Technology & Architecture",
-      "organisation": "",
+      "title": "Specialist (Infrastructure Architect)",
+      "organisation": "TA",
       "bio": "",
       "photoPath": "/speakers/azrol-hezri.jpg"
     },
     {
       "id": "sp-nasim",
       "name": "Mohd Nasim bin Zakaria",
-      "title": "Technical Expert (Teleprotection Design & Configuration), Technology & Architecture",
-      "organisation": "",
+      "title": "Technical Expert (Teleprotection Design & Configuration)",
+      "organisation": "TA",
       "bio": "",
       "photoPath": "/speakers/mohd-nasim.jpg"
     },
     {
       "id": "sp-khairil",
       "name": "Khairil bin Kamat",
-      "title": "Technical Expert (IT Systems & Infrastructure), Enterprise Cloud Services",
-      "organisation": "",
+      "title": "Technical Expert (IT Systems & Infrastructure)",
+      "organisation": "ECS",
       "bio": "",
       "photoPath": "/speakers/khairil-kamat.jpg"
     },
     {
       "id": "sp-shukeri",
       "name": "Mohd Khairul Shukeri bin Md Salleh",
-      "title": "Corporate & Engineering Services (CORES)",
-      "organisation": "",
+      "title": "",
+      "organisation": "CORES",
       "bio": "",
       "photoPath": "/speakers/shukeri-salleh.jpg"
     },
     {
       "id": "sp-kavitha",
       "name": "Kavitha a/p Ariaratnam",
-      "title": "Lead (Contract & Sourcing Management), CDOS HQ",
-      "organisation": "",
+      "title": "Lead (Contract & Sourcing Management)",
+      "organisation": "CDOS",
       "bio": "",
       "photoPath": "/speakers/kavitha-ariaratnam.jpg"
     },
     {
       "id": "sp-tareq",
       "name": "Tareq bin Rasul",
-      "title": "Lead (Technology Asset Lifecycle Management), Governance, Risk & Compliance",
-      "organisation": "",
+      "title": "Lead (Technology Asset Lifecycle Management)",
+      "organisation": "GRC",
       "bio": "",
       "photoPath": "/speakers/tareq-rasul.jpg"
     },
     {
       "id": "sp-alia",
       "name": "Nur Alia Aysha binti Mohd Roszeli",
-      "title": "Manager (Performance & Capability Management), SPTx",
-      "organisation": "",
+      "title": "Manager (Performance & Capability Management)",
+      "organisation": "SPTx",
       "bio": "",
       "photoPath": "/speakers/nur-alia-aysha.jpg"
     },
     {
       "id": "sp-ifah",
       "name": "Nurhidayah Athifah binti Ahmad",
-      "title": "Executive (Transformation & Value Management), SPTx",
-      "organisation": "",
+      "title": "Executive (Transformation & Value Management)",
+      "organisation": "SPTx",
       "bio": "",
       "photoPath": "/speakers/nurhidayah-athifah.jpg"
     },
     {
       "id": "sp-shuhada",
       "name": "Nur Shuhada binti Zainol",
-      "title": "Executive (TA Operations & Program Management), Technology & Architecture",
-      "organisation": "",
+      "title": "Executive (TA Operations & Program Management)",
+      "organisation": "TA",
       "bio": "",
       "photoPath": "/speakers/nur-shuhada.jpg"
     },
     {
       "id": "sp-faris",
       "name": "Faris bin Jamalul-lail",
-      "title": "Lead (Operations Center), Intelligent Operation",
-      "organisation": "",
+      "title": "Lead (Operations Center)",
+      "organisation": "IO",
       "bio": "",
       "photoPath": "/speakers/faris-jamalul-lail.jpg"
     },
@@ -300,7 +391,7 @@
       "id": "day-1",
       "date": "2026-12-14",
       "label": "Day 1",
-      "subtitle": "Dress code: Baju formal (tie optional)",
+      "subtitle": "Dress code: Baju Formal (Tie Optional)",
       "sessions": [
         {
           "id": "d1-arrival",
@@ -337,7 +428,7 @@
           "type": "panel",
           "room": "Majestic 2, Level 50",
           "speakerIds": ["sp-nik-sofizan", "sp-nasrin", "sp-fahzan"],
-          "qaEnabled": true,
+          "qaEnabled": false,
           "feedbackEnabled": true
         },
         {
@@ -358,7 +449,7 @@
           "type": "talk",
           "room": "Majestic 2, Level 50",
           "speakerIds": ["sp-azlan"],
-          "qaEnabled": true,
+          "qaEnabled": false,
           "feedbackEnabled": true
         },
         {
@@ -368,8 +459,8 @@
           "title": "Future Perspective 1: VMF and AI: What's Next?",
           "type": "talk",
           "room": "Majestic 2, Level 50",
-          "speakerIds": ["sp-farah", "sp-see"],
-          "qaEnabled": true,
+          "speakerIds": ["sp-farah", "sp-see", "sp-christine", "sp-fahzan"],
+          "qaEnabled": false,
           "feedbackEnabled": true
         },
         {
@@ -380,7 +471,7 @@
           "type": "talk",
           "room": "Majestic 2, Level 50",
           "speakerIds": ["sp-azrol", "sp-nasim"],
-          "qaEnabled": true,
+          "qaEnabled": false,
           "feedbackEnabled": true
         },
         {
@@ -399,7 +490,7 @@
           "type": "talk",
           "room": "Majestic 2, Level 50",
           "speakerIds": ["sp-khairil", "sp-shukeri"],
-          "qaEnabled": true,
+          "qaEnabled": false,
           "feedbackEnabled": true
         },
         {
@@ -410,7 +501,7 @@
           "type": "talk",
           "room": "Majestic 2, Level 50",
           "speakerIds": ["sp-kavitha", "sp-tareq"],
-          "qaEnabled": true,
+          "qaEnabled": false,
           "feedbackEnabled": true
         },
         {
@@ -452,7 +543,7 @@
       "id": "day-2",
       "date": "2026-12-15",
       "label": "Day 2",
-      "subtitle": "Dress code: Smart casual",
+      "subtitle": "Dress code: Smart Casual",
       "sessions": [
         {
           "id": "d2-committees",
@@ -462,7 +553,7 @@
           "type": "talk",
           "room": "Majestic 2, Level 50",
           "speakerIds": ["sp-alia", "sp-ifah", "sp-shuhada", "sp-faris"],
-          "qaEnabled": true,
+          "qaEnabled": false,
           "feedbackEnabled": true
         },
         {
@@ -473,7 +564,7 @@
           "type": "talk",
           "room": "Majestic 2, Level 50",
           "description": "From the Academy and the Cores, IO and ERP teams.",
-          "qaEnabled": true,
+          "qaEnabled": false,
           "feedbackEnabled": true
         },
         {
@@ -540,7 +631,7 @@
           "type": "panel",
           "room": "Majestic 2, Level 50",
           "description": "All groups.",
-          "qaEnabled": true,
+          "qaEnabled": false,
           "feedbackEnabled": true
         },
         {
@@ -593,7 +684,7 @@
           "type": "talk",
           "room": "Majestic 2, Level 50",
           "speakerIds": ["sp-datuk"],
-          "qaEnabled": true,
+          "qaEnabled": false,
           "description": "A sharing session with our guest speaker.",
           "feedbackEnabled": true
         },
@@ -622,7 +713,7 @@
           "type": "talk",
           "room": "Majestic 2, Level 50",
           "speakerIds": ["sp-azlan"],
-          "qaEnabled": true,
+          "qaEnabled": false,
           "feedbackEnabled": true
         },
         {
@@ -808,7 +899,7 @@
   },
   "info": {
     "_readme": "Venue info, at /info. Four sections: getting started (the dress code pictures show at its top, from each day's subtitle and /branding/dress/<day id>.webp), getting around, health and safety, contact us. Write 'to confirm' in a line not settled yet: it stays hidden until filled in. A line with a phone number gets Call and WhatsApp buttons; a place in getting around gets a Google Maps button; a link gets an Open button. The secretariat numbers here are meant for every participant to see. 'photos': pictures of the venue in /venue/, in a row at the top. An item's 'image' (also /venue/...) shows in its tile, tap to enlarge. 'dressWomen': true when /branding/dress/<day id>-women.webp is there for each day. 'version': raise it when this page is rewritten, so an older copy saved in Admin gives way to this one.",
-    "version": 8,
+    "version": 9,
     "title": "Venue Info",
     "sections": [
       {
@@ -829,7 +920,7 @@
           },
           {
             "label": "Wi-Fi",
-            "text": "Free Wi-Fi across the hotel."
+            "text": "GRAND ION MAJESTIC · No password"
           }
         ]
       },
@@ -1082,7 +1173,7 @@
     },
     {
       "name": "Chief Digital & Information Officer Office",
-      "short": "CDIOO",
+      "short": "CDIO Office",
       "aliases": ["CDIO Office", "CDIO"]
     },
     {
@@ -1092,7 +1183,13 @@
     },
     {
       "name": "Chief Information Security Office",
-      "short": "CISO"
+      "short": "CISO Office",
+      "aliases": [
+        "Chief Information Security Officer Office (CISO Office)",
+        "Chief Information Security Officer Office",
+        "CISO Office",
+        "CISO"
+      ]
     },
     {
       "name": "Digital, Data & AI",

@@ -16,6 +16,10 @@ import { runFeedbackNudges, runTalkSoon } from '@/modules/announce/nudges';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { dispatchDuePolls } from '@/modules/backup/poll-schedule-server';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { FormPending } from '@/components/FormPending';
+import { loadFileConfig } from '@/lib/config';
+import { overlayRaw, parseOverlay } from '@/lib/config-overlay';
+import { setAgendaPlan } from '@/modules/content/actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,7 +64,12 @@ function PutOn({
  * runs late, Hold keeps it on; once the next session is due, a prompt asks
  * whether to start it. Nothing moves on while a session is held.
  */
-export default async function LiveControlPage() {
+export default async function LiveControlPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
   await requireAdmin('/admin/live');
 
   const config = getEventConfig();
@@ -264,6 +273,11 @@ export default async function LiveControlPage() {
         </section>
       ) : null}
 
+      {/* ------------------------------------------------ agenda plan */}
+      <AgendaPlanCard
+        state={typeof params.plan === 'string' ? params.plan : params.saved ? 'saved' : null}
+      />
+
       {/* ------------------------------------------------ the room */}
       <div className="grid gap-4 sm:grid-cols-2">
         {rate && day ? (
@@ -288,5 +302,87 @@ export default async function LiveControlPage() {
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** Switch the whole agenda to a ready-made backup plan, or back. */
+function AgendaPlanCard({ state }: { state: string | null }) {
+  const plans = loadFileConfig().agendaPlans;
+  if (plans.length === 0) return null;
+  const currentId = parseOverlay(overlayRaw()).agendaPlan;
+  const current = plans.find((p) => p.id === currentId) ?? null;
+  return (
+    <section id="plan" aria-labelledby="plan-h" className={cardClass('scroll-mt-24 space-y-3')}>
+      <div>
+        <h2 id="plan-h" className="text-lg font-bold text-ink">
+          Agenda plan
+        </h2>
+        <p className="mt-1 text-ink">
+          Now: <strong>{current ? current.label : 'Normal (as printed)'}</strong>
+        </p>
+      </div>
+      {state === 'saved' ? (
+        <p
+          role="status"
+          className="rounded-lg border border-success bg-success/10 p-3 font-semibold text-ink"
+        >
+          Done. Phones, screens and reminders follow the new agenda within a few seconds.
+        </p>
+      ) : state === 'confirm' ? (
+        <p
+          role="alert"
+          className="rounded-lg border-2 border-warning bg-warning/10 p-3 font-semibold text-ink"
+        >
+          Tick the box to confirm, then press the button again.
+        </p>
+      ) : state === 'unknown' ? (
+        <p
+          role="alert"
+          className="rounded-lg border-2 border-warning bg-warning/10 p-3 font-semibold text-ink"
+        >
+          That plan is no longer in the event file. Nothing changed.
+        </p>
+      ) : null}
+      <form action={setAgendaPlan} className="space-y-3">
+        <FormPending label="Switching" />
+        <fieldset className="space-y-2">
+          <legend className="sr-only">Pick the agenda</legend>
+          {[
+            {
+              id: 'normal',
+              label: 'Normal (as printed)',
+              description: 'The agenda as written in the event file.',
+            },
+            ...plans,
+          ].map((option) => (
+            <label
+              key={option.id}
+              className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-line p-3 has-[:checked]:border-2 has-[:checked]:border-primary"
+            >
+              <input
+                type="radio"
+                name="plan"
+                value={option.id}
+                defaultChecked={option.id === (current?.id ?? 'normal')}
+                className="mt-1 size-5 shrink-0"
+              />
+              <span>
+                <span className="block font-bold text-ink">{option.label}</span>
+                {option.description ? (
+                  <span className="block text-sm text-ink-soft">{option.description}</span>
+                ) : null}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <label className="flex min-h-11 items-center gap-3 text-ink">
+          <input type="checkbox" name="confirm" value="yes" className="size-5" />
+          Yes, change the agenda on every phone and screen
+        </label>
+        <button type="submit" className={buttonClass('primary', 'md')}>
+          Switch the agenda
+        </button>
+      </form>
+    </section>
   );
 }

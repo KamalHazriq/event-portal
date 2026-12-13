@@ -8,18 +8,23 @@ import { getEventConfig } from '@/lib/config';
 import { markFor } from '@/lib/theme';
 import { readPortalTheme } from '@/lib/theme-server';
 import { EventSplash } from '@/components/EventSplash';
+import { TEXT_SIZES } from '@/lib/look';
+import { readTextSize } from '@/modules/look/server';
 
 /** The shell every attendee page sits in, the same in every style (src/lib/look.ts). */
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const config = getEventConfig();
   const { branding } = config;
-  const theme = await readPortalTheme(branding);
+  const [theme, textSize] = await Promise.all([readPortalTheme(branding), readTextSize()]);
+  const textPercent = TEXT_SIZES[textSize].percent;
 
   return (
     // overflow-x: clip lets the home page's hero run edge to edge without
     // ever making the page scroll sideways.
     // pb-16: room at the foot on a phone for the bottom tab bar.
     <div className="isolate flex min-h-svh w-full flex-col overflow-x-clip pb-16 lg:pb-0">
+      {/* The secretariat's text size: every rem on the page follows it. */}
+      {textPercent === 100 ? null : <style>{`html{font-size:${textPercent}%}`}</style>}
       <EventSplash />
       <OfflineSupport />
       <ConnectionBanner />

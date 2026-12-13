@@ -24,7 +24,7 @@ export function SpeakerProfile({ name, title, organisation, bio, photo }: Props)
         type="button"
         aria-label={`View profile: ${name}`}
         onClick={() => dialog.current?.showModal()}
-        className="min-h-11 rounded-md px-2 text-sm font-semibold text-primary underline"
+        className="min-h-11 rounded-md px-2 text-sm font-semibold text-primary"
       >
         View profile
       </button>

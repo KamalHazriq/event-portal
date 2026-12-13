@@ -52,7 +52,6 @@ import { FeedbackPrompt } from './FeedbackPrompt';
 import { HomePhotos } from './HomePhotos';
 import { SetupBar } from './SetupBar';
 import { ShowMore } from './ShowMore';
-import { TypeBadge } from '@/modules/schedule/components/TypeBadge';
 import { WeatherCard } from '@/modules/weather/WeatherCard';
 
 import { readWhoIsHere } from './who-server';
@@ -132,6 +131,12 @@ export async function RuledHome({
   // Today's dress code, from the day's subtitle ("Dress code: Formal full suit").
   const todayDress =
     /^dress code:\s*(.+)$/i.exec(nowAndNext.today?.subtitle?.trim() ?? '')?.[1] ?? '';
+  // The Wi-Fi line from Venue info ("Wi-Fi": network name), shown in the hero.
+  const wifi =
+    config.info?.sections
+      .flatMap((s) => s.items)
+      .find((i) => /^wi-?fi$/i.test(i.label.trim()))
+      ?.text.trim() ?? '';
   const dayNumber = nowAndNext.today
     ? config.days.findIndex((d) => d.id === nowAndNext.today?.id) + 1
     : 0;
@@ -243,7 +248,7 @@ export async function RuledHome({
                 By Department
                 <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
                   <Icon name="users" className="size-4" />
-                  Tap to see delegates
+                  Tap a bar to see names
                 </span>
               </h3>
               <ul className={`mt-2 ${DEPT_GRID}`}>
@@ -325,6 +330,13 @@ export async function RuledHome({
               <span className="hero-chip">
                 <Icon name="shirt" className="size-4" />
                 {todayDress}
+              </span>
+            ) : null}
+            {wifi ? (
+              <span className="hero-chip">
+                <Icon name="wifi" className="size-4" />
+                <span className="sr-only">Wi-Fi: </span>
+                {wifi}
               </span>
             ) : null}
           </p>
@@ -416,7 +428,9 @@ export async function RuledHome({
                         >
                           {s.title}
                         </Link>
-                        {s.room ? <span className="text-ink-soft"> · {s.room}</span> : null}
+                        {s.room && s.type === 'meal' ? (
+                          <span className="text-ink-soft"> · {s.room}</span>
+                        ) : null}
                       </li>
                     ))}
                   </ul>
@@ -719,7 +733,6 @@ function PanelCell({
       >
         {live ? <span aria-hidden="true" className="size-2 rounded-full bg-live" /> : null}
         <span>{tag}</span>
-        {session ? <TypeBadge type={session.type} /> : null}
       </p>
       {session ? (
         <>
@@ -732,8 +745,9 @@ function PanelCell({
             </Link>
           </h3>
           <p className="mt-1 text-sm text-ink-soft">
-            {formatClock(session.start)} to {formatClock(session.end)}
-            {session.room ? ` · ${session.room}` : ''}
+            {/* The start only; every talk is in the same hall, so the room only for meals. */}
+            {formatClock(session.start)}
+            {session.room && session.type === 'meal' ? ` · ${session.room}` : ''}
           </p>
         </>
       ) : null}

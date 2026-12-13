@@ -15,6 +15,7 @@ import {
   findByName,
   PHOTOS_PER_DAY,
   leaderboardView,
+  standingOf,
   type PersonRow,
 } from './logic';
 
@@ -187,20 +188,48 @@ describe('bonus points', () => {
   it('accepts whole numbers from 1 to 100 only', () => {
     expect(parseBonusPoints('10')).toBe(10);
     expect(parseBonusPoints('0')).toBeNull();
+    expect(parseBonusPoints('-5')).toBe(-5);
+    expect(parseBonusPoints('-51')).toBeNull();
     expect(parseBonusPoints('101')).toBeNull();
     expect(parseBonusPoints('2.5')).toBeNull();
   });
 });
 
 describe('rankPeople', () => {
-  it('ranks best first, shares a rank on a tie, and leaves out the secretariat', () => {
-    const rows = rankPeople(scoresOf({ a: 10, b: 30, c: 30, d: 5, s: 99 }), people);
+  it('ranks best first and shares a rank on a tie', () => {
+    const rows = rankPeople(scoresOf({ a: 10, b: 30, c: 30, d: 5 }), people);
     expect(rows.map((r) => [r.rank, r.name, r.points])).toEqual([
       [1, 'Ben', 30],
       [1, 'Cat', 30],
       [3, 'Ann', 10],
       [4, 'Dan', 5],
     ]);
+  });
+
+  it('counts the secretariat too, and keeps someone below zero at the foot', () => {
+    const rows = rankPeople(scoresOf({ a: 10, s: 20, d: -5 }), people);
+    expect(rows.map((r) => r.points)).toEqual([20, 10, -5]);
+    expect(rows[0]!.attendeeId).toBe('s');
+  });
+});
+
+describe('standingOf', () => {
+  const rows = rankPeople(scoresOf({ a: 10, b: 30, c: 30, d: 5 }), people);
+  it('gives your points, place and the person just above you', () => {
+    expect(standingOf(rows, 'd')).toEqual({
+      points: 5,
+      rank: 4,
+      of: 4,
+      ahead: { name: 'Ann', gap: 5 },
+      tied: false,
+    });
+  });
+  it('has nobody ahead at the top, and notes a shared place', () => {
+    expect(standingOf(rows, 'b')).toMatchObject({ rank: 1, ahead: null, tied: true });
+  });
+  it('is empty for someone not on the board', () => {
+    expect(standingOf(rows, 'zz')).toBeNull();
+    expect(standingOf(rows, null)).toBeNull();
   });
 });
 

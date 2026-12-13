@@ -16,6 +16,7 @@ export function PageHero({
   sub,
   icon,
   top,
+  aside,
   children,
 }: {
   title: string;
@@ -24,6 +25,8 @@ export function PageHero({
   eyebrow?: string;
   sub?: ReactNode;
   icon?: IconName;
+  /** A small action on the right of the title, such as "Meet the speakers". */
+  aside?: ReactNode;
   children?: ReactNode;
 }) {
   const { branding } = getEventConfig();
@@ -45,17 +48,20 @@ export function PageHero({
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="hero-rise mt-1 flex items-center gap-3 text-2xl font-extrabold leading-tight sm:text-3xl">
-          {icon ? (
-            <span
-              aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#F7D57A]/35 bg-white/[.07] text-[#F7D57A] sm:size-11"
-            >
-              <Icon name={icon} className="size-5 sm:size-6" />
-            </span>
-          ) : null}
-          <span className="gold-shine bg-clip-text text-transparent">{title}</span>
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="hero-rise mt-1 flex items-center gap-3 text-2xl font-extrabold leading-tight sm:text-3xl">
+            {icon ? (
+              <span
+                aria-hidden="true"
+                className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#F7D57A]/35 bg-white/[.07] text-[#F7D57A] sm:size-11"
+              >
+                <Icon name={icon} className="size-5 sm:size-6" />
+              </span>
+            ) : null}
+            <span className="gold-shine bg-clip-text text-transparent">{title}</span>
+          </h1>
+          {aside ? <div className="ml-auto mt-1 shrink-0">{aside}</div> : null}
+        </div>
         {sub ? <p className="mt-2 max-w-2xl text-sm text-white/80 sm:text-base">{sub}</p> : null}
         {children ? <div className="mt-4">{children}</div> : null}
       </div>

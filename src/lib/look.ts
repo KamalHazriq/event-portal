@@ -66,3 +66,30 @@ export const SPLASH_SEEN = 'ps-splash-seen';
 export function splashAllowedOn(pathname: string): boolean {
   return !/^\/(welcome|c|pass)(\/|$)/.test(pathname);
 }
+
+/* ------------------------------------------------------------- text size */
+
+/** The text size on attendee pages, set by the secretariat. */
+export const TEXT_SIZE_KEY = 'look.textSize';
+
+/**
+ * Each size as a share of the phone's own text size. Kept within a small
+ * range, so every page still fits at 320 px wide.
+ */
+export const TEXT_SIZES = {
+  smaller: { percent: 93.75, label: 'Smaller' },
+  standard: { percent: 100, label: 'Standard' },
+  larger: { percent: 106.25, label: 'Larger' },
+  largest: { percent: 112.5, label: 'Largest' },
+} as const;
+
+export type TextSize = keyof typeof TEXT_SIZES;
+
+export function isTextSize(value: unknown): value is TextSize {
+  return typeof value === 'string' && Object.hasOwn(TEXT_SIZES, value);
+}
+
+/** The stored size, or standard when nothing (or something unknown) is stored. */
+export function resolveTextSize(raw: string | null | undefined): TextSize {
+  return isTextSize(raw) ? raw : 'standard';
+}

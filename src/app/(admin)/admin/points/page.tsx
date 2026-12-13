@@ -50,7 +50,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
   const nameOf = new Map(attendees.map((a) => [a.id, a]));
   const who = typeof params.who === 'string' ? params.who : '';
   const text = (key: string) => (typeof params[key] === 'string' ? (params[key] as string) : '');
-  // Waiting for "Yes, give the points" (see addBonus).
+  // Waiting for "{Number(confirming.points) < 0 ? 'Yes, take the points' : 'Yes, give the points'}" (see addBonus).
   const confirming =
     params.bonus === 'confirm'
       ? {
@@ -61,7 +61,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
       : null;
   const notice =
     params.bonus === 'added'
-      ? { good: true, text: `Gave bonus points to ${who}.` }
+      ? { good: true, text: `Saved the points for ${who}.` }
       : params.bonus === 'removed'
         ? { good: true, text: 'Took that bonus back.' }
         : params.bonus === 'person'
@@ -82,7 +82,8 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
           Bonus points
         </h2>
         <p className="mt-1 text-sm text-ink-soft">
-          For taking part beyond the portal. Counts on the leaderboard and the podium at once.
+          For taking part beyond the portal, or a minus number to take points away (late back, say).
+          Counts on the leaderboard and the podium at once.
         </p>
         {notice ? (
           <p
@@ -97,7 +98,9 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
         {confirming ? (
           <div role="alert" className="mt-3 rounded-lg border-2 border-primary bg-primary/10 p-4">
             <p className="text-lg font-bold text-ink">
-              Give {confirming.points} points to {who}
+              {Number(confirming.points) < 0
+                ? `Take ${Math.abs(Number(confirming.points))} points from ${who}`
+                : `Give ${confirming.points} points to ${who}`}
               {confirming.reason ? ` for “${confirming.reason}”` : ''}?
             </p>
             <p className="mt-1 text-sm text-ink-soft">
@@ -110,7 +113,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
               <input type="hidden" name="reason" value={confirming.reason} />
               <input type="hidden" name="confirm" value="yes" />
               <button type="submit" className={buttonClass('primary', 'md')}>
-                Yes, give the points
+                {Number(confirming.points) < 0 ? 'Yes, take the points' : 'Yes, give the points'}
               </button>
               <Link href="/admin/points#bonus" className={buttonClass('secondary', 'md')}>
                 Cancel
@@ -152,7 +155,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
                     />
                     <span>
                       <span className="block font-bold tabular-nums text-ink">
-                        +{preset.points}
+                        {preset.points > 0 ? `+${preset.points}` : `−${Math.abs(preset.points)}`}
                       </span>
                       <span className="block text-sm text-ink-soft">{preset.use}</span>
                     </span>
@@ -162,11 +165,11 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
             </fieldset>
             <div className="grid gap-3 md:grid-cols-[12rem_2fr_auto] md:items-end">
               <label className="block text-sm font-semibold text-ink">
-                Or another amount (1 to {MAX_BONUS})
+                Or another amount (−{MAX_BONUS} to {MAX_BONUS}; a minus number takes points away)
                 <input
                   name="pointsOther"
                   type="number"
-                  min={1}
+                  min={-MAX_BONUS}
                   max={MAX_BONUS}
                   step={1}
                   className={fieldClass('mt-1 block w-full py-2')}
@@ -202,7 +205,9 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
                   <strong className="text-ink">
                     {nameOf.get(b.attendeeId)?.name ?? 'Someone no longer on the list'}
                   </strong>
-                  <span className="ml-2 font-bold tabular-nums text-primary">+{b.points}</span>
+                  <span className="ml-2 font-bold tabular-nums text-primary">
+                    {b.points > 0 ? `+${b.points}` : `−${-b.points}`}
+                  </span>
                   {b.reason ? <span className="ml-2 text-ink-soft">{b.reason}</span> : null}
                   <span className="ml-2 text-xs text-ink-soft">by {b.by}</span>
                 </span>

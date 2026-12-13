@@ -213,13 +213,13 @@ export type PersonRow = {
 
 /**
  * Everyone with points, best first. Equal points share a rank ("1, 2, 2,
- * 4"). The secretariat are left out: they run the event.
+ * 4"). The secretariat play too. Someone below zero (points taken away)
+ * still shows, at the foot of the list.
  */
 export function rankPeople(scores: Map<string, Score>, people: ScorePerson[]): PersonRow[] {
   const rows = people
-    .filter((p) => !p.isSecretariat)
     .map((p) => ({ person: p, points: scores.get(p.id)?.total ?? 0 }))
-    .filter((row) => row.points > 0)
+    .filter((row) => row.points !== 0)
     .sort((a, b) => b.points - a.points || a.person.name.localeCompare(b.person.name));
 
   let rank = 0;
@@ -235,6 +235,34 @@ export function rankPeople(scores: Map<string, Score>, people: ScorePerson[]): P
       points: row.points,
     };
   });
+}
+
+/** Your place, quiz-show style: your points, your rank and who is just above you. */
+export type Standing = {
+  points: number;
+  rank: number;
+  /** How many people are on the board. */
+  of: number;
+  /** The nearest person above you, and how many points behind them you are. */
+  ahead: { name: string; gap: number } | null;
+  /** True when someone else has the same points as you. */
+  tied: boolean;
+};
+
+export function standingOf(rows: PersonRow[], meId: string | null | undefined): Standing | null {
+  const index = meId ? rows.findIndex((row) => row.attendeeId === meId) : -1;
+  const me = rows[index];
+  if (!me) return null;
+  // Rows are best first, so the nearest higher score is the last one above with more points.
+  const above = rows.slice(0, index).filter((row) => row.points > me.points);
+  const next = above[above.length - 1];
+  return {
+    points: me.points,
+    rank: me.rank,
+    of: rows.length,
+    ahead: next ? { name: next.name, gap: next.points - me.points } : null,
+    tied: rows.some((row) => row.attendeeId !== me.attendeeId && row.points === me.points),
+  };
 }
 
 export type LeaderboardView = {
@@ -289,7 +317,7 @@ export function rankDepartments(
 ): DepartmentRow[] {
   const groups = new Map<string, { people: number; total: number }>();
   for (const person of people) {
-    if (person.isSecretariat || !person.department) continue;
+    if (!person.department) continue;
     const group = groups.get(person.department) ?? { people: 0, total: 0 };
     group.people += 1;
     group.total += scores.get(person.id)?.total ?? 0;
@@ -362,6 +390,7 @@ export const BONUS_PRESETS: { points: number; use: string }[] = [
   { points: 10, use: 'A good question or answer, a fun moment' },
   { points: 20, use: 'Won a mini game or a challenge' },
   { points: 50, use: 'Top prize: a group or game winner. Use rarely.' },
+  { points: -5, use: 'Takes points away: late back to the hall' },
 ];
 
 export type BonusEntry = {
@@ -391,10 +420,13 @@ export function parseBonus(raw: string | null): BonusEntry[] {
   }
 }
 
-/** A whole number from 1 to MAX_BONUS, or null. */
+/**
+ * A whole number from -MAX_BONUS to MAX_BONUS, but not 0, or null. A minus
+ * number takes points away (late back to the hall, say).
+ */
 export function parseBonusPoints(value: unknown): number | null {
   const n = Number(value);
-  return Number.isInteger(n) && n >= 1 && n <= MAX_BONUS ? n : null;
+  return Number.isInteger(n) && n !== 0 && Math.abs(n) <= MAX_BONUS ? n : null;
 }
 
 /* --------------------------------------------------------- early arrival */

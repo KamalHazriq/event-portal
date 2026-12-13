@@ -35,7 +35,7 @@ test('bonus points are given by hand, count on the board, and can be taken back'
   );
   await expect(page.getByText('Helped on the day', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Yes, give the points' }).click();
-  await expect(page.getByRole('status')).toContainText('Gave bonus points');
+  await expect(page.getByRole('status')).toContainText('Saved the points');
   const row = page.getByRole('listitem').filter({ hasText: 'Helped on the day' });
   await expect(row).toContainText('+12');
 

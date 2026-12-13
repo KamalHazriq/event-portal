@@ -19,8 +19,9 @@ import { buttonClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { getData } from '@/data';
 import { formatBytes, uploadUrl } from '@/modules/uploads/logic';
-import { setSplash, setStyle } from '@/modules/look/actions';
-import { readSplashOn, readStyle } from '@/modules/look/server';
+import { setSplash, setStyle, setTextSize } from '@/modules/look/actions';
+import { readSplashOn, readStyle, readTextSize } from '@/modules/look/server';
+import { TEXT_SIZES, type TextSize } from '@/lib/look';
 import { STYLE_INFO, STYLES } from '@/lib/look';
 
 export const dynamic = 'force-dynamic';
@@ -96,6 +97,7 @@ export default async function EventInfoEditorPage({
   const uploads = tab === 'resources' ? await getData().uploads.list() : [];
   const splashOn = tab === 'details' ? await readSplashOn() : true;
   const style = tab === 'details' ? await readStyle() : null;
+  const textSize = tab === 'details' ? await readTextSize() : 'standard';
 
   return (
     <div className="space-y-10">
@@ -272,6 +274,31 @@ export default async function EventInfoEditorPage({
                   {splashOn ? 'Turn it off' : 'Turn it on'}
                 </button>
               </form>
+            </div>
+          </Section>
+
+          <Section
+            id="text-size"
+            title="Text size"
+            hint="The size of the words on every attendee page. Larger helps older eyes; every page still fits a small phone."
+          >
+            <div className={`${card} flex flex-wrap gap-2`}>
+              {(Object.keys(TEXT_SIZES) as TextSize[]).map((size) => {
+                const current = size === textSize;
+                return (
+                  <form key={size} action={setTextSize}>
+                    <FormPending label="Saving" />
+                    <input type="hidden" name="size" value={size} />
+                    <button
+                      type="submit"
+                      aria-pressed={current}
+                      className={buttonClass(current ? 'primary' : 'secondary', 'md')}
+                    >
+                      {TEXT_SIZES[size].label}
+                    </button>
+                  </form>
+                );
+              })}
             </div>
           </Section>
 

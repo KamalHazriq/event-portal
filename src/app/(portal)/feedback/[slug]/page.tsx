@@ -258,19 +258,21 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
           </div>
         ) : null}
 
-        <div>
-          <label htmlFor="comment" className="block font-semibold text-ink">
-            {form.kind === 'event' ? 'Anything else?' : 'Any comments?'}{' '}
-            <span className="font-normal text-ink-soft">(optional)</span>
-          </label>
-          <textarea
-            id="comment"
-            name="comment"
-            rows={4}
-            maxLength={MAX_COMMENT}
-            className={fieldClass('mt-1 w-full py-2')}
-          />
-        </div>
+        {/* A session asks for stars only; the whole-summit form keeps a comment box. */}
+        {form.kind === 'event' ? (
+          <div>
+            <label htmlFor="comment" className="block font-semibold text-ink">
+              Anything else? <span className="font-normal text-ink-soft">(optional)</span>
+            </label>
+            <textarea
+              id="comment"
+              name="comment"
+              rows={4}
+              maxLength={MAX_COMMENT}
+              className={fieldClass('mt-1 w-full py-2')}
+            />
+          </div>
+        ) : null}
 
         <p className="rounded-lg border border-line bg-muted p-3 text-sm text-ink">
           Sent as <strong>{me?.name}</strong>.

@@ -187,7 +187,7 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
           type="button"
           onClick={() => void turnOff()}
           disabled={busy}
-          className="min-h-11 font-semibold text-ink underline underline-offset-2"
+          className="min-h-11 font-semibold text-primary"
         >
           Turn off
         </button>

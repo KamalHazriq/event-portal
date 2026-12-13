@@ -211,10 +211,6 @@ export function PhotoUploader({
             {problem}
           </p>
         ) : null}
-        <p className="text-sm text-ink-soft">
-          By sharing a photo, you agree it may be shown on the big screen and kept by the
-          organisers.
-        </p>
       </div>
 
       {history.length > 0 ? (

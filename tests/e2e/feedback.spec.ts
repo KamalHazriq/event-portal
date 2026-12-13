@@ -15,11 +15,6 @@ const PIN = process.env.E2E_ADMIN_PIN ?? '246810';
 /** A session that asks for feedback in the shipped config. */
 const SESSION_FORM = 'd1-keynote';
 
-/** Unique per run, so one project's answer is never mistaken for another's. */
-function marker(label: string): string {
-  return `${label} ${Math.random().toString(36).slice(2, 10)}`;
-}
-
 async function signIn(page: Page): Promise<void> {
   await page.goto('/admin/sign-in');
   await page.getByLabel('Which desk is this?').fill('desk-test');
@@ -31,18 +26,29 @@ async function signIn(page: Page): Promise<void> {
 }
 
 test.describe('a session feedback form', () => {
-  test('takes stars and a comment, then says thank you', async ({ page }) => {
+  test('takes stars only, then says thank you', async ({ page }) => {
     await asAttendee(page);
     await page.goto(`/feedback/${SESSION_FORM}`);
 
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Keynote');
     await expect(page.getByRole('group', { name: 'How was this session?' })).toBeVisible();
 
+    // A session asks for stars only: no comment box.
+    await expect(page.getByLabel(/Any comments/)).toHaveCount(0);
     await page.getByRole('radio', { name: '4 stars' }).check();
-    await page.getByLabel(/Any comments/).fill('Clear and useful, thank you.');
     await page.getByRole('button', { name: 'Send feedback' }).click();
 
     await expect(page.getByRole('heading', { name: 'Thank you' })).toBeVisible();
+  });
+
+  test('can be rated with the stars right on the session page', async ({ page }) => {
+    await asAttendee(page, 'D10013');
+    await page.goto(`/session/${SESSION_FORM}`);
+    const rate = page.getByRole('region', { name: 'Rate this session' });
+    await rate.getByRole('radio', { name: '5 stars' }).check();
+    await rate.getByRole('button', { name: 'Send' }).click();
+    await expect(page).toHaveURL(new RegExp(`/session/${SESSION_FORM}`));
+    await expect(page.getByText('Thank you. Your rating is in.')).toBeVisible();
   });
 
   test('refuses a second answer from the same phone', async ({ page }) => {
@@ -64,7 +70,6 @@ test.describe('a session feedback form', () => {
     await asAttendee(page);
     await page.goto(`/feedback/${SESSION_FORM}`);
 
-    await page.getByLabel(/Any comments/).fill('Forgot to pick stars.');
     await page.getByRole('button', { name: 'Send feedback' }).click();
 
     // Still on the form, because the radios are required.
@@ -115,15 +120,8 @@ test.describe('names', () => {
     await expect(page.getByText(/^Sent as /)).toBeVisible();
     await expect(page.getByLabel('Your name (optional)')).toHaveCount(0);
     await page.getByRole('radio', { name: '3 stars' }).check();
-    const said = marker('Named answer');
-    await page.getByLabel(/Any comments/).fill(said);
     await page.getByRole('button', { name: 'Send feedback' }).click();
     await expect(page.getByRole('heading', { name: 'Thank you' })).toBeVisible();
-
-    // The secretariat sees the answer.
-    await signIn(page);
-    await page.goto(`/admin/feedback/${SESSION_FORM}`);
-    await expect(page.getByText(said)).toBeVisible();
   });
 });
 
@@ -133,8 +131,6 @@ test.describe('the secretariat view', () => {
     // Leave an answer first so there is something to look at.
     await page.goto(`/feedback/${SESSION_FORM}`);
     await page.getByRole('radio', { name: '5 stars' }).check();
-    const comment = marker('A comment the secretariat should see');
-    await page.getByLabel(/Any comments/).fill(comment);
     await page.getByRole('button', { name: 'Send feedback' }).click();
     await expect(page.getByRole('heading', { name: 'Thank you' })).toBeVisible();
 
@@ -146,8 +142,7 @@ test.describe('the secretariat view', () => {
 
     await page.getByRole('link', { name: 'Keynote: powering the nation through change' }).click();
 
-    await expect(page.getByRole('heading', { name: 'What people wrote' })).toBeVisible();
-    await expect(page.getByText(comment)).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Keynote');
   });
 
   test('is shut to anyone not signed in', async ({ page }) => {

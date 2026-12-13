@@ -103,11 +103,15 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
     <div className="space-y-4 lg:!max-w-6xl">
       <AutoRefresh enabled={!now.isOverride} />
 
-      <PageHero title="Agenda" icon="calendar">
-        <Link href="/speakers" prefetch className="nav-pill no-underline">
-          Meet the speakers
-        </Link>
-      </PageHero>
+      <PageHero
+        title="Agenda"
+        icon="calendar"
+        aside={
+          <Link href="/speakers" prefetch className="nav-pill no-underline justify-center !px-4">
+            Meet the speakers
+          </Link>
+        }
+      />
       <DevTimeNotice now={now} timezone={config.event.timezone} />
 
       {agenda.days.length > 0 ? (
