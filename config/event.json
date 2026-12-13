@@ -188,7 +188,7 @@
       "title": "Head, Strategy, Partnership & Transformation",
       "organisation": "",
       "bio": "",
-      "photoPath": "/speakers/fahzan-ted.jpg"
+      "photoPath": "/speakers/fahzan-ted-2.jpg"
     },
     {
       "id": "sp-farah",
@@ -232,10 +232,11 @@
     },
     {
       "id": "sp-shukeri",
-      "name": "Shukeri",
-      "title": "",
+      "name": "Mohd Khairul Shukeri bin Md Salleh",
+      "title": "Corporate & Engineering Services (CORES)",
       "organisation": "",
-      "bio": ""
+      "bio": "",
+      "photoPath": "/speakers/shukeri-salleh.jpg"
     },
     {
       "id": "sp-kavitha",
@@ -255,10 +256,11 @@
     },
     {
       "id": "sp-alia",
-      "name": "Alia",
-      "title": "",
+      "name": "Nur Alia Aysha binti Mohd Roszeli",
+      "title": "Manager (Performance & Capability Management), SPTx",
       "organisation": "",
-      "bio": ""
+      "bio": "",
+      "photoPath": "/speakers/nur-alia-aysha.jpg"
     },
     {
       "id": "sp-ifah",
@@ -474,7 +476,7 @@
           "id": "d2-showcase",
           "start": "09:40",
           "end": "10:30",
-          "title": "Innovation Showcase",
+          "title": "Built Within D&I: From Capability to Operational Innovation",
           "type": "talk",
           "room": "Majestic 2, Level 50",
           "description": "From the Academy and the Cores, IO and ERP teams.",
