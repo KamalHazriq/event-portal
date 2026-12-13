@@ -1,7 +1,15 @@
 /** Reads the active style: the secretariat's choice, else the config default. */
 import { getData } from '@/data';
 import { tryLoadEventConfig } from '@/lib/config';
-import { resolveStyle, SPLASH_KEY, STYLE_KEY, type PortalStyle } from '@/lib/look';
+import {
+  resolveStyle,
+  resolveTextSize,
+  SPLASH_KEY,
+  STYLE_KEY,
+  TEXT_SIZE_KEY,
+  type PortalStyle,
+  type TextSize,
+} from '@/lib/look';
 
 export async function readStyle(): Promise<PortalStyle> {
   const result = tryLoadEventConfig();
@@ -21,5 +29,14 @@ export async function readSplashOn(): Promise<boolean> {
     return (await getData().settings.get(SPLASH_KEY)) !== 'off';
   } catch {
     return true;
+  }
+}
+
+/** The text size on attendee pages. Standard if the database cannot answer. */
+export async function readTextSize(): Promise<TextSize> {
+  try {
+    return resolveTextSize(await getData().settings.get(TEXT_SIZE_KEY));
+  } catch {
+    return 'standard';
   }
 }

@@ -3,7 +3,6 @@ import Link from 'next/link';
 
 import type { EventConfig } from '@/lib/event-schema';
 import { isPlaceholderUrl, resourceHasSomethingReady } from '@/lib/placeholder';
-import { formatDateRange } from '@/lib/time';
 
 import { BottomTabs, type TabItem } from '../BottomTabs';
 import { SiteNav, type NavItem } from '../SiteNav';
@@ -132,8 +131,6 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
   const onPortal = await readBackupMode().catch(() => false);
   const slidoHref = onPortal ? null : slidoLink(config);
   const year = event.endDate.slice(0, 4);
-  // Short, with the year: "14–16 December 2026".
-  const dates = formatDateRange(event.startDate, event.endDate, event.timezone);
   const copyright =
     branding.footerText || `© ${year} ${branding.organisationName || event.shortName}`;
   // Leave the credit out when it only names the team already in the copyright
@@ -147,68 +144,44 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
   const credit = creditTeam && copyright.includes(creditTeam) ? '' : branding.creditLine;
 
   return (
-    // Simple on purpose: the event on the left, when and where on the right,
-    // and the credit. The pages themselves are in the header and bottom tabs.
+    // The pages themselves are in the header and bottom tabs.
     // Blue, like the hero, in either theme: the dark colours inside.
     <footer
       data-theme="dark"
-      className="ruled-footer relative mt-6 overflow-hidden text-sm text-ink sm:mt-10"
+      className="ruled-footer relative mt-6 overflow-hidden text-xs text-ink sm:mt-10"
       style={{
         backgroundColor: branding.brand.navy,
         backgroundImage: `radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 55%, transparent) 0%, transparent 65%)`,
       }}
     >
       <div aria-hidden="true" className="ruled-footer-glow" />
+      {/* Short on purpose: help, the copyright and the event code reminder, in small type. */}
       <div
-        className={`${RULED_CONTAINER} relative grid gap-6 py-7 sm:grid-cols-2 sm:gap-10 sm:py-8`}
+        className={`${RULED_CONTAINER} relative flex flex-col gap-2 py-5 text-xs text-ink-soft sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6`}
       >
-        <div className="space-y-1">
-          <p className="font-display text-base font-bold text-ink">{event.name}</p>
-          {event.tagline ? <p className="text-ink-soft">{event.tagline}</p> : null}
-          {branding.organisationName ? (
-            <p className="text-ink-soft">{branding.organisationName}</p>
-          ) : null}
-          {slidoHref && slido?.eventCode ? (
-            <a
-              href={slidoHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pressable footer-chip mt-3 inline-flex items-center gap-2 rounded-full border border-white/25 px-3.5 py-1.5 text-ink no-underline"
-            >
-              <span className="text-ink-soft">Slido</span>
-              <span className="font-semibold tabular-nums">{slido.eventCode}</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          ) : null}
-        </div>
-        <div className="space-y-1">
-          <p className="font-semibold text-ink">
-            {dates}
-            {event.venue ? ` · ${event.venue}` : ''}
-          </p>
-          {event.city ? <p className="text-ink-soft">{event.city}</p> : null}
-          <p className="text-ink-soft">
-            {event.helpText || 'Need help? Ask at the registration desk.'}{' '}
-            <Link href="/info#info-contact" className="footer-link">
-              Contact us
-            </Link>
-          </p>
-        </div>
-      </div>
-      <div className="relative border-t border-white/15">
-        <div
-          className={`${RULED_CONTAINER} flex flex-col gap-1 py-4 text-xs text-ink-soft sm:flex-row sm:items-center sm:justify-between sm:gap-6`}
-        >
-          <span>
-            {copyright}
-            {credit ? ` · ${credit}` : ''}
-          </span>
-          <span>
-            For summit participants only.
-            <br />
-            Please keep the event code within the summit.
-          </span>
-        </div>
+        <p>
+          {event.helpText || 'Need help? Ask at the registration desk.'}{' '}
+          <Link href="/info#info-contact" className="footer-link">
+            Contact us
+          </Link>
+        </p>
+        {slidoHref && slido?.eventCode ? (
+          <a
+            href={slidoHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pressable footer-chip inline-flex w-fit items-center gap-2 rounded-full border border-white/25 px-3 py-1 text-ink no-underline"
+          >
+            <span className="text-ink-soft">Slido</span>
+            <span className="font-semibold tabular-nums">{slido.eventCode}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        ) : null}
+        <p>
+          {copyright}
+          {credit ? ` · ${credit}` : ''}
+        </p>
+        <p>Please keep the event code within the summit.</p>
       </div>
     </footer>
   );

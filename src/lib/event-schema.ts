@@ -448,6 +448,35 @@ export const EventConfigSchema = z
       .max(30)
       .default([]),
     /**
+     * Ready-made other versions of the agenda, such as a backup plan when a
+     * speaker has to move to another day. The secretariat switches one on
+     * with a button on Live control; until then the agenda is as written.
+     * changes: move a session to another day or time, or hide it.
+     * adds: sessions that only appear while this plan is on.
+     */
+    agendaPlans: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]{1,32}$/),
+          label: z.string().min(1).max(60),
+          description: z.string().max(400).default(''),
+          changes: z
+            .array(
+              z.object({
+                id,
+                dayId: id.optional(),
+                start: clockTime.optional(),
+                end: clockTime.optional(),
+                hidden: z.boolean().optional(),
+              }),
+            )
+            .default([]),
+          adds: z.array(z.object({ dayId: id, session: SessionSchema })).default([]),
+        }),
+      )
+      .max(4)
+      .default([]),
+    /**
      * Committees whose Excel an admin can upload for a read only summary,
      * such as SVC, ATC and OTC. The id is used in addresses and storage.
      */

@@ -23,20 +23,16 @@ test('a phone joins with its staff number, and sees its points', async ({ page }
   await expect(page.getByText('Lailatul Zainal', { exact: true })).toBeVisible();
   await expect(page.getByText(/^points, number \d+ of \d+$/)).toBeVisible();
 
-  // The leaderboard shows them, either in the top ten or as "you are number".
+  // The leaderboard shows only their own place, quiz-show style.
   await page.getByRole('link', { name: 'See the leaderboard' }).click();
-  // It jumps to their own row.
-  await expect(page).toHaveURL(/\/leaderboard#me$/);
-  await expect(page.locator('#me')).toContainText('Lailatul Zainal');
-  await expect(
-    page
-      .locator('li', { hasText: 'Lailatul Zainal' })
-      .or(page.getByText(/You are number \d+/))
-      .first(),
-  ).toBeVisible();
+  const mine = page.getByRole('region', { name: 'Your place' });
+  await expect(mine).toContainText('Lailatul Zainal, your points');
+  await expect(mine.getByText(/^You are (joint )?#\d+ out of \d+$/)).toBeVisible();
+  // The full list is for the secretariat.
+  await expect(page.getByRole('link', { name: /^Show everyone/ })).toHaveCount(0);
 
   // And signing out stops the phone counting for them.
-  await page.getByRole('link', { name: 'My points' }).first().click();
+  await page.getByRole('link', { name: 'How my points add up' }).click();
   await page.getByRole('button', { name: 'Not you? Sign out' }).click();
   await expect(page.getByText(/^Signed out./)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Join the leaderboard' })).toBeVisible();

@@ -1,3 +1,7 @@
+import { submitFeedback } from '@/modules/feedback/actions';
+import { StarRating } from '@/modules/feedback/components/StarRating';
+import { readFormSettings } from '@/modules/feedback/settings';
+import { FormPending } from '@/components/FormPending';
 import { pageNowParam } from '@/lib/test-clock-server';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -23,7 +27,6 @@ import { currentPlayer } from '@/modules/points/server';
 import { DevTimeNotice } from '@/modules/schedule/components/DevTimeNotice';
 import { SlidoButton } from '@/modules/schedule/components/SlidoButton';
 import { StatusBadge } from '@/modules/schedule/components/StatusBadge';
-import { TypeBadge } from '@/modules/schedule/components/TypeBadge';
 import {
   buildAgenda,
   formatMinutesUntil,
@@ -175,28 +178,58 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
     ) : null;
 
   // Once it is over, rating it is the main thing left to do, so it moves up.
+  // Just the stars, right here: one tap and Send.
+  const canRate = config.features.feedback && session.feedbackEnabled && interactive;
+  const [rateOpen, rated] = canRate
+    ? await Promise.all([
+        readFormSettings(session.id)
+          .then((s) => s.open)
+          .catch(() => false),
+        (async () => {
+          const device = deviceId ?? (await currentDeviceId());
+          return device ? data.feedback.hasSubmitted(session.id, device) : false;
+        })(),
+      ])
+    : [false, false];
+  const ratedState = typeof query.rated === 'string' ? query.rated : null;
   const feedback =
-    config.features.feedback && session.feedbackEnabled && interactive ? (
-      <section className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E2A93B]/45 bg-[#E2A93B]/10 px-4 py-3">
-        <p className="text-sm text-ink-soft">
-          {status === 'past' ? (
-            <>
-              <strong className="font-semibold text-ink">How was it?</strong> A minute, stars and an
-              optional comment.
-            </>
-          ) : (
-            <>
-              <strong className="font-semibold text-ink">Feedback</strong>: a minute, stars and an
-              optional comment.
-            </>
-          )}
-        </p>
-        <Link
-          href={`/feedback/${session.id}${linkSuffix}`}
-          className={buttonClass('primary', 'sm')}
-        >
-          Rate this session
-        </Link>
+    canRate && (rateOpen || rated) ? (
+      <section
+        id="rate"
+        aria-label="Rate this session"
+        className="scroll-mt-24 rounded-2xl border border-[#E2A93B]/45 bg-[#E2A93B]/10 px-4 py-3"
+      >
+        {rated || ratedState === 'thanks' || ratedState === 'duplicate' ? (
+          <p role="status" className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <Icon name="check" className="size-4 text-success" />
+            Thank you. Your rating is in.
+          </p>
+        ) : !me ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-ink">How was it?</p>
+            <Link
+              href={`/feedback/${session.id}${linkSuffix}`}
+              className={buttonClass('primary', 'sm')}
+            >
+              Rate this session
+            </Link>
+          </div>
+        ) : (
+          <form action={submitFeedback} className="flex flex-wrap items-end gap-3">
+            <FormPending label="Sending" />
+            <input type="hidden" name="formId" value={session.id} />
+            <input type="hidden" name="from" value="session" />
+            <StarRating legend="How was it? Tap the stars." compact />
+            <button type="submit" className={buttonClass('primary', 'md')}>
+              Send
+            </button>
+            {ratedState && ratedState !== 'thanks' ? (
+              <p role="alert" className="w-full text-sm font-semibold text-warning">
+                That did not go through. Please pick the stars and try again.
+              </p>
+            ) : null}
+          </form>
+        )}
       </section>
     ) : null;
 
@@ -215,7 +248,6 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
               <NavChevron dir="back" />
               {session.dayLabel} agenda
             </Link>
-            <TypeBadge type={session.type} />
             <StatusBadge status={status} />
           </div>
         }
@@ -230,7 +262,8 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
               {formatTimeRange(session.start, session.end)}
             </dd>
           </div>
-          {session.room ? (
+          {/* Every talk is in the same hall, so the room only shows for meals. */}
+          {session.room && session.type === 'meal' ? (
             <div className="hero-chip">
               <dt className="sr-only">Where</dt>
               <Icon name="pin" className="size-4" />

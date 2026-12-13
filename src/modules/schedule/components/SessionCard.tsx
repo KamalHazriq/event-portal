@@ -6,7 +6,6 @@ import type { ResolvedSession, SessionStatus } from '../logic';
 import { FavouriteStar } from './FavouriteStar';
 import { SpeakerNames } from './SpeakerList';
 import { StatusBadge } from './StatusBadge';
-import { TypeBadge } from './TypeBadge';
 import { cardClass } from '@/components/ui/classes';
 
 /**
@@ -30,6 +29,9 @@ export function SessionCard({
   const starrable = !quiet && session.type !== 'meal';
   // Meals and breaks stand out in gold, so the gaps in the day are easy to spot.
   const golden = session.type === 'meal' || session.type === 'break';
+  const startTime = formatTimeRange(session.start, session.end).split(' to ')[0];
+  // Every talk is in the same hall, so the room only shows for meals.
+  const room = session.type === 'meal' ? session.room : '';
 
   return (
     <li
@@ -39,12 +41,8 @@ export function SessionCard({
     >
       {/* On a laptop the time stands on the left, the session on the right. */}
       <div className="hidden pt-4 text-right lg:block">
-        <p className="font-mono text-base font-bold tabular-nums text-ink">
-          {formatTimeRange(session.start, session.end).split(' to ')[0]}
-        </p>
-        <p className="font-mono text-sm tabular-nums text-ink-soft">
-          {formatTimeRange(session.start, session.end).split(' to ')[1] ?? ''}
-        </p>
+        {/* The start time only: the next card shows when this one ends. */}
+        <p className="font-mono text-base font-bold tabular-nums text-ink">{startTime}</p>
       </div>
       <Link
         href={`/session/${session.id}${linkSuffix}`}
@@ -65,17 +63,8 @@ export function SessionCard({
       >
         <div className={`flex flex-wrap items-center gap-2 ${starrable ? 'pr-10' : ''}`}>
           <span className="text-sm font-semibold tabular-nums text-ink-soft lg:hidden">
-            {formatTimeRange(session.start, session.end).replace(' to ', ' – ')}
+            {startTime}
           </span>
-          {/* Studio's code label: day and start time, like D1·1450. Decoration, so not on a
-              phone, where it crowds the time and the title. */}
-          <span className="hidden sm:contents">
-            <span className="code-tag studio-only">
-              <b>{`D${session.dayId.replace(/\D+/g, '') || '1'}`}</b>
-              {session.start.replace(':', '')}
-            </span>
-          </span>
-          <TypeBadge type={session.type} />
           <StatusBadge status={status} />
         </div>
 
@@ -90,12 +79,12 @@ export function SessionCard({
 
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <SpeakerNames speakers={session.speakers} />
-          {session.speakers.length > 0 && session.room ? (
+          {session.speakers.length > 0 && room ? (
             <span aria-hidden="true" className="text-ink-soft">
               /
             </span>
           ) : null}
-          {session.room ? <span className="text-sm text-ink-soft">{session.room}</span> : null}
+          {room ? <span className="text-sm text-ink-soft">{room}</span> : null}
         </div>
       </Link>
       {starrable ? (

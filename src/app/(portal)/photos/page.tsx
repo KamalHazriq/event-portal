@@ -21,7 +21,7 @@ import { PageHero } from '@/components/PageHero';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Share a photo' };
+export const metadata: Metadata = { title: 'Photo wall' };
 
 /** Attendees share photos for the big screen slideshow. */
 export default async function PhotosPage({
@@ -63,12 +63,7 @@ export default async function PhotosPage({
 
   return (
     <div className="space-y-5 pb-2">
-      <PageHero
-        eyebrow="Photo wall"
-        title="Share a photo"
-        icon="image"
-        sub={`On the big screen at breaks and dinner${moderated ? ', once checked' : ''}. Up to three at a time.`}
-      />
+      <PageHero title="Photo wall" icon="image" />
 
       {notice ? (
         <p

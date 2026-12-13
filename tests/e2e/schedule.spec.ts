@@ -76,7 +76,8 @@ test('a session page shows times, speakers and the Slido link', async ({ page })
   ).toBeVisible();
 
   await expect(page.getByText('Mon 14 Dec, 2:50 pm to 3:50 pm')).toBeVisible();
-  await expect(page.getByText('Grand Ballroom', { exact: true })).toBeVisible();
+  // Every talk is in the same hall, so only meals show a room.
+  await expect(page.getByText('Grand Ballroom', { exact: true })).toHaveCount(0);
 
   // The speaker has a card of their own; there is no long objectives list.
   await expect(page.getByRole('heading', { name: 'Speaker', exact: true })).toBeVisible();

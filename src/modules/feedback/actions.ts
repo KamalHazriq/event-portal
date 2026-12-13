@@ -38,9 +38,13 @@ export async function submitFeedback(formData: FormData): Promise<void> {
   // An id that is not a real form is not an error worth explaining.
   if (!form) redirect('/');
 
+  // The stars on a session page send you back there; the feedback page keeps its own.
+  const fromSession =
+    form.kind !== 'event' && formData.get('from') === 'session' ? `/session/${form.id}` : null;
   const back = (state: string, problems: SubmissionProblem[] = []): never => {
     const query = new URLSearchParams({ state });
     if (problems.length > 0) query.set('problems', problems.join(','));
+    if (fromSession) redirect(`${fromSession}?rated=${state}#rate`);
     redirect(`/feedback/${slugForFormId(form.id)}?${query.toString()}`);
   };
 

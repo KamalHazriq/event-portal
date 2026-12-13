@@ -531,3 +531,31 @@ export async function resetContent(formData: FormData): Promise<void> {
   revalidatePath('/', 'layout');
   back(EVENT_PATH, { reset: '1' }, 'reset');
 }
+
+/* ------------------------------------------------------------- agenda plan */
+
+const LIVE_PATH = '/admin/live';
+
+/**
+ * Switches the agenda to one of the ready-made plans in the event file
+ * (agendaPlans), or back to the agenda as written ("normal"). Every phone,
+ * screen and reminder follows within seconds. Needs the tick box.
+ */
+export async function setAgendaPlan(formData: FormData): Promise<void> {
+  const { operator, overlay } = await begin();
+  const wanted = String(formData.get('plan') ?? '');
+  if (formData.get('confirm') !== 'yes') {
+    back(LIVE_PATH, { plan: 'confirm' }, 'plan');
+  }
+  const file = loadFileConfig();
+  const plan = file.agendaPlans.find((p) => p.id === wanted) ?? null;
+  if (wanted !== 'normal' && !plan) back(LIVE_PATH, { plan: 'unknown' }, 'plan');
+  const next: ConfigOverlay = { ...overlay, agendaPlan: plan ? plan.id : undefined };
+  await commit(
+    next,
+    LIVE_PATH,
+    plan ? `Switched the agenda to ${plan.label}` : 'Switched the agenda back to the normal plan',
+    operator,
+    'plan',
+  );
+}

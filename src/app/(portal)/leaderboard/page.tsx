@@ -7,7 +7,14 @@ import { notFound } from 'next/navigation';
 import { AutoRefresh } from '@/components/AutoRefresh';
 import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
-import { filterBoard, leaderboardView, pageOf, type PersonRow } from '@/modules/points/logic';
+import {
+  filterBoard,
+  leaderboardView,
+  pageOf,
+  standingOf,
+  type PersonRow,
+} from '@/modules/points/logic';
+import { getAdminSession } from '@/lib/admin-guard';
 import { currentPlayer, loadScoreboard } from '@/modules/points/server';
 import { PointsTips } from '@/modules/points/components/PointsTips';
 import { tipsFor } from '@/modules/points/tips-server';
@@ -33,10 +40,11 @@ export default async function LeaderboardPage({
 
   // The shared copy (a few seconds old at most): every phone here refreshes
   // every 20 seconds, and each fresh count is a dozen database reads.
-  const [board, me, params] = await Promise.all([
+  const [board, me, params, admin] = await Promise.all([
     loadScoreboard({ shared: true }),
     currentPlayer(),
     searchParams,
+    getAdminSession(),
   ]);
   // Everyone with points, in order. Ties share a rank. The short view is the top
   // ten plus your own part of the list; ?all=1 shows everyone.
@@ -80,6 +88,20 @@ export default async function LeaderboardPage({
     />
   );
 
+  // A participant sees only their own place, quiz-show style. The full list is
+  // for the secretariat, and for the big screen.
+  if (!admin) {
+    const standing = standingOf(board.people, me?.id);
+    return (
+      <div className="space-y-6">
+        <AutoRefresh intervalMs={20_000} />
+        <PageHero title="Leaderboard" icon="crown" />
+        <MyStanding name={me?.name ?? null} standing={standing} />
+        <PointsTips tips={tips.filter((t) => t.key !== 'rank')} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       {/* No refresh while someone is searching: it would reset what they typed. */}
@@ -88,7 +110,7 @@ export default async function LeaderboardPage({
       <PageHero
         title="Leaderboard"
         icon="crown"
-        sub="Points for arriving, feedback, polls and photos."
+        sub="The full list shows for the secretariat only. Participants see their own place."
       />
 
       {/* You, first. */}
@@ -380,5 +402,68 @@ function Podium({
         );
       })}
     </ol>
+  );
+}
+
+/** Your place on its own, like a quiz show: points, place, and who is just above you. */
+function MyStanding({
+  name,
+  standing,
+}: {
+  name: string | null;
+  standing: ReturnType<typeof standingOf>;
+}) {
+  if (!name) {
+    return (
+      <section
+        aria-label="Your place"
+        className="rounded-2xl border-2 border-primary bg-primary/10 p-5 text-center"
+      >
+        <p className="font-semibold text-ink">
+          Type your staff number to earn points for you and your department.
+        </p>
+        <Link href="/me" className={buttonClass('primary', 'lg', 'mt-4')}>
+          Join the leaderboard
+        </Link>
+      </section>
+    );
+  }
+  return (
+    <section
+      aria-label="Your place"
+      className="rounded-2xl border-2 border-primary bg-primary/10 p-5 text-center sm:p-8"
+    >
+      <p className="text-sm font-semibold text-ink-soft">{name}, your points</p>
+      <p className="mt-1 font-display text-6xl font-extrabold leading-none tabular-nums text-ink sm:text-7xl">
+        <CountUp value={standing?.points ?? 0} />
+      </p>
+      {standing ? (
+        <>
+          <p className="mt-5 text-xl font-bold text-ink sm:text-2xl">
+            You are {standing.tied ? 'joint ' : ''}
+            <span className="text-primary">#{standing.rank}</span> out of {standing.of}
+          </p>
+          <p className="mt-2 text-base text-ink">
+            {standing.ahead ? (
+              <>
+                You are <b className="tabular-nums">{standing.ahead.gap}</b>{' '}
+                {standing.ahead.gap === 1 ? 'point' : 'points'} behind <b>{standing.ahead.name}</b>
+              </>
+            ) : standing.tied ? (
+              'You share first place. One more point puts you ahead.'
+            ) : (
+              'You are in the lead. Keep going!'
+            )}
+          </p>
+        </>
+      ) : (
+        <p className="mt-4 text-base text-ink">
+          Not on the board yet: earn your first points below.
+        </p>
+      )}
+      <Link href="/me" className={buttonClass('secondary', 'md', 'mt-5')}>
+        How my points add up
+      </Link>
+    </section>
   );
 }

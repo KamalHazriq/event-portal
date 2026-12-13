@@ -13,6 +13,7 @@
  * is ignored and the file is used, so a bad edit can never take the portal
  * down. Pure functions plus a little shared state. See config-overlay.test.ts.
  */
+import { applyPlan, findPlan } from './agenda-plan';
 import {
   EventConfigSchema,
   type EventConfig,
@@ -70,6 +71,8 @@ export type ConfigOverlay = {
   info?: Info;
   resources?: Resource[];
   departments?: Departments;
+  /** The agenda plan switched on from Live control (see agenda-plan.ts). */
+  agendaPlan?: string;
 };
 
 const KNOWN_KEYS = [
@@ -84,6 +87,7 @@ const KNOWN_KEYS = [
   'info',
   'resources',
   'departments',
+  'agendaPlan',
 ] as const;
 
 /** Reads the stored text. Anything that is not an object of known keys is dropped. */
@@ -178,7 +182,7 @@ export function applyOverlay(base: EventConfig, overlay: ConfigOverlay): EventCo
       }
     : base.integrations;
 
-  return {
+  const merged = {
     ...base,
     event: { ...base.event, ...overlay.event },
     branding: {
@@ -212,6 +216,9 @@ export function applyOverlay(base: EventConfig, overlay: ConfigOverlay): EventCo
     resources: overlay.resources ?? base.resources,
     departments: overlay.departments ?? base.departments,
   };
+  // A plan switched on from Live control moves sessions last, over any edits.
+  const plan = findPlan(base, overlay.agendaPlan);
+  return plan ? applyPlan(merged, plan) : merged;
 }
 
 /** Plain English lines from a failed check, like the file's own errors. */

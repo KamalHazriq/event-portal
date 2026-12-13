@@ -129,7 +129,12 @@ export async function addBonus(formData: FormData): Promise<void> {
     at: new Date().toISOString(),
   });
   await data.settings.set(BONUS_KEY, JSON.stringify(entries));
-  await recordActivity(`Gave ${points} bonus points to ${person.name}`, operator);
+  await recordActivity(
+    points > 0
+      ? `Gave ${points} bonus points to ${person.name}`
+      : `Took ${-points} points from ${person.name}`,
+    operator,
+  );
   forgetScoreboard();
   revalidatePath('/', 'layout');
   redirect(`/admin/points?bonus=added&who=${encodeURIComponent(person.name)}#bonus`);

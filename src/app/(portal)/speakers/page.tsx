@@ -7,7 +7,7 @@ import type { Speaker } from '@/lib/event-schema';
 import { getEventConfig } from '@/lib/config';
 import { initials } from '@/lib/text';
 import { formatShortDate, formatTimeRange } from '@/lib/time';
-import { buildAgenda, sessionTypeLabel } from '@/modules/schedule/logic';
+import { buildAgenda } from '@/modules/schedule/logic';
 import { SpeakerProfile } from '@/modules/schedule/components/SpeakerProfile';
 import { speakerPhoto, speakersBySession } from '@/modules/schedule/speakers';
 
@@ -52,15 +52,12 @@ export default function SpeakersPage() {
             {day.groups.map(({ session, speakers }) => (
               <article key={session.id} className={cardClass('space-y-3 p-4')}>
                 <header>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
-                    {sessionTypeLabel(session.type)}
-                  </p>
                   <h3 className="text-lg font-bold leading-snug">
                     <Link
                       href={`/session/${session.id}`}
                       className="rounded-md text-ink no-underline hover:text-primary"
                     >
-                      <span className="underline">{session.title}</span>
+                      {session.title}
                     </Link>
                   </h3>
                   <p className="text-sm text-ink-soft">
@@ -136,15 +133,19 @@ function SpeakerCard({ speaker, anchor }: { speaker: Speaker; anchor: boolean })
           )}
         </div>
       </div>
-      {/* Every plate is three lines tall, so a row of cards lines up. */}
-      <p className="relative z-10 -mt-4 flex min-h-[4.5rem] w-[92%] items-center justify-center rounded-xl border border-[#E2A93B]/60 bg-surface px-2 py-1.5 text-sm font-bold leading-snug text-ink shadow-md">
+      {/* Every plate is the same height, so a row of cards lines up. */}
+      <p className="relative z-10 -mt-4 flex min-h-[3.75rem] w-[92%] items-center justify-center rounded-xl border border-[#E2A93B]/60 bg-surface px-2 py-1.5 text-[0.8rem] font-bold leading-snug text-ink shadow-md">
         {speaker.name}
       </p>
       {speaker.title ? (
-        <p className="mt-1.5 text-xs leading-snug text-ink-soft">{speaker.title}</p>
+        <p className="mt-1.5 text-[0.7rem] leading-snug text-ink-soft">{speaker.title}</p>
       ) : null}
       {speaker.organisation ? (
-        <p className="text-xs leading-snug text-ink-soft">{speaker.organisation}</p>
+        <p
+          className={`${speaker.title ? '' : 'mt-1.5 '}text-[0.7rem] font-semibold leading-snug text-ink-soft`}
+        >
+          {speaker.organisation}
+        </p>
       ) : null}
       {speaker.bio ? (
         <SpeakerProfile
