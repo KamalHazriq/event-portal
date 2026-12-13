@@ -142,47 +142,55 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
       .pop()
       ?.trim() ?? '';
   const credit = creditTeam && copyright.includes(creditTeam) ? '' : branding.creditLine;
+  // "D&I Power Summit 2027": the division's short name before the event name.
+  const division = config.departments.find((d) => d.division)?.short;
+  const footerTitle = division ? `${division} ${event.name}` : event.name;
 
   return (
     // The pages themselves are in the header and bottom tabs.
     // Blue, like the hero, in either theme: the dark colours inside.
     <footer
       data-theme="dark"
-      className="ruled-footer relative mt-6 overflow-hidden text-xs text-ink sm:mt-10"
+      className="ruled-footer relative mt-6 overflow-hidden text-sm text-ink sm:mt-10"
       style={{
         backgroundColor: branding.brand.navy,
         backgroundImage: `radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 55%, transparent) 0%, transparent 65%)`,
       }}
     >
       <div aria-hidden="true" className="ruled-footer-glow" />
-      {/* Short on purpose: help, the copyright and the event code reminder, in small type. */}
+      {/* Two columns, like a conference site footer: the event and help on
+          the left, the copyright and the event code reminder on the right.
+          Stacked on a phone. */}
       <div
-        className={`${RULED_CONTAINER} relative flex flex-col gap-3 py-5 text-xs text-ink-soft sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6`}
+        className={`${RULED_CONTAINER} relative grid gap-5 py-6 text-sm text-ink-soft sm:grid-cols-2 sm:gap-8`}
       >
-        <p>
-          {event.helpText || 'Need help? Ask at the registration desk.'}{' '}
+        <div className="space-y-1.5">
+          <p className="font-bold text-ink">{footerTitle}</p>
+          <p>{event.helpText || 'Need help? Ask at the registration desk.'}</p>
           {/* A plain link, so the hash always reaches Venue info and opens its Contact tab. */}
-          <a href="/info#info-contact" className="footer-link inline-block py-1.5">
-            Contact us
+          <a href="/info#info-contact" className="footer-link inline-block py-1">
+            Contact Us
           </a>
-        </p>
-        {slidoHref && slido?.eventCode ? (
-          <a
-            href={slidoHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="pressable footer-chip inline-flex w-fit items-center gap-2 rounded-full border border-white/25 px-3 py-1 text-ink no-underline"
-          >
-            <span className="text-ink-soft">Slido</span>
-            <span className="font-semibold tabular-nums">{slido.eventCode}</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        ) : null}
-        <p className="pt-1">
-          {copyright}
-          {credit ? ` · ${credit}` : ''}
-        </p>
-        <p>Please keep the event code within the summit.</p>
+          {slidoHref && slido?.eventCode ? (
+            <a
+              href={slidoHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pressable footer-chip mt-1 inline-flex w-fit items-center gap-2 rounded-full border border-white/25 px-3 py-1 text-xs text-ink no-underline"
+            >
+              <span className="text-ink-soft">Slido</span>
+              <span className="font-semibold tabular-nums">{slido.eventCode}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          ) : null}
+        </div>
+        <div className="space-y-1.5 sm:text-right">
+          <p className="text-ink">
+            {copyright}
+            {credit ? ` · ${credit}` : ''}
+          </p>
+          <p>Please keep the event code within the summit.</p>
+        </div>
       </div>
     </footer>
   );

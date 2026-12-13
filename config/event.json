@@ -21,7 +21,7 @@
     "timezone": "Asia/Kuala_Lumpur",
     "portalUrl": "https://powersummit.my",
     "shortUrl": "powersummit.my",
-    "helpText": "Need help? Ask any committee member."
+    "helpText": "Need help? Ask anyone at the registration desk."
   },
   "branding": {
     "_readme": "The dark teal theme from the event slide template (Telegraf style), with buttons and links in the blue from the event logo. Change the colours here and the whole portal follows, including the big screen. The brand block keeps the TNB colours. Telegraf is a licensed font and is not bundled: where it is installed it is used, otherwise the next font in the list is.",
@@ -244,7 +244,7 @@
   "speakers": [
     {
       "id": "sp-azlan",
-      "name": "Tn Hj Azlan bin Ahmad",
+      "name": "Tuan Haji Azlan bin Ahmad",
       "title": "Chief Digital & Information Officer",
       "organisation": "CDIO",
       "bio": "",
@@ -252,7 +252,7 @@
     },
     {
       "id": "sp-nik-sofizan",
-      "name": "Tn Hj Nik Sofizan bin Nik Yusuf",
+      "name": "Tuan Haji Nik Sofizan bin Nik Yusuf",
       "title": "Head",
       "organisation": "CDOS",
       "bio": "",
@@ -268,7 +268,7 @@
     },
     {
       "id": "sp-fahzan",
-      "name": "Fahzan bin Abdul Hamid (Ted)",
+      "name": "Fahzan bin Abdul Hamid",
       "title": "Head",
       "organisation": "SPTx",
       "bio": "",
@@ -295,7 +295,8 @@
       "name": "Christine Yong Wei Ling",
       "title": "Head",
       "organisation": "DDAI",
-      "bio": ""
+      "bio": "",
+      "photoPath": "/speakers/christine-yong.jpg"
     },
     {
       "id": "sp-azrol",
@@ -367,7 +368,7 @@
       "title": "Executive (TA Operations & Program Management)",
       "organisation": "TA",
       "bio": "",
-      "photoPath": "/speakers/nur-shuhada.jpg"
+      "photoPath": "/speakers/nur-shuhada-2.jpg"
     },
     {
       "id": "sp-faris",
@@ -899,7 +900,7 @@
   },
   "info": {
     "_readme": "Venue info, at /info. Four sections: getting started (the dress code pictures show at its top, from each day's subtitle and /branding/dress/<day id>.webp), getting around, health and safety, contact us. Write 'to confirm' in a line not settled yet: it stays hidden until filled in. A line with a phone number gets Call and WhatsApp buttons; a place in getting around gets a Google Maps button; a link gets an Open button. The secretariat numbers here are meant for every participant to see. 'photos': pictures of the venue in /venue/, in a row at the top. An item's 'image' (also /venue/...) shows in its tile, tap to enlarge. 'dressWomen': true when /branding/dress/<day id>-women.webp is there for each day. 'version': raise it when this page is rewritten, so an older copy saved in Admin gives way to this one.",
-    "version": 14,
+    "version": 15,
     "title": "Venue Info",
     "sections": [
       {
@@ -926,11 +927,11 @@
         "items": [
           {
             "label": "Lifts",
-            "text": "M2 Lifts: main lobby and Level 50\nM3 Lifts: all room floors and Level 50"
+            "text": "M2 Lifts: main lobby and Level 50 | M3 Lifts: all room floors and Level 50"
           },
           {
             "label": "Parking",
-            "text": "Park at M3, car park Levels 1 to 9\nThe M3 lift goes to your room and Level 50\nValidate your plate and room number at the counter"
+            "text": "Park at M3, car park Levels 1 to 9 | Validate your plate number at the reception counter"
           },
           {
             "label": "Toilet",
@@ -1059,7 +1060,8 @@
           },
           {
             "label": "Kids playroom",
-            "text": "Level 13"
+            "text": "Level 13",
+            "image": "/venue/kids-playroom.webp"
           }
         ]
       },
@@ -1165,9 +1167,9 @@
       "division": true
     },
     {
-      "name": "Chief Digital & Information Officer Office",
-      "short": "CDIO Office",
-      "aliases": ["CDIO Office", "CDIO"]
+      "name": "Chief Digital & Information Officer",
+      "short": "CDIO",
+      "aliases": ["Chief Digital & Information Officer Office", "CDIO Office", "CDIO"]
     },
     {
       "name": "Cyber Security",
