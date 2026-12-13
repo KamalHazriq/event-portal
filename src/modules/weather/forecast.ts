@@ -18,10 +18,21 @@ export type DayForecast = {
   when: string;
   min: number;
   max: number;
+  /** Morning, afternoon and night, each as a short word ("Storms"). Null when missing. */
+  parts: {
+    morning: PartForecast | null;
+    afternoon: PartForecast | null;
+    night: PartForecast | null;
+  };
 };
+
+export type PartForecast = { kind: ForecastKind; short: string };
 
 type RawDay = {
   date?: unknown;
+  morning_forecast?: unknown;
+  afternoon_forecast?: unknown;
+  night_forecast?: unknown;
   summary_forecast?: unknown;
   summary_when?: unknown;
   min_temp?: unknown;
@@ -61,6 +72,23 @@ export function translateWhen(text: string): string {
   return joined.charAt(0).toUpperCase() + joined.slice(1);
 }
 
+const SHORT: Record<ForecastKind, string> = {
+  clear: 'No rain',
+  cloud: 'Cloudy',
+  rain: 'Rain',
+  storm: 'Storms',
+  haze: 'Hazy',
+};
+
+/** One part of the day as an icon kind and one short word, or null when missing. */
+export function partForecast(text: unknown): PartForecast | null {
+  if (typeof text !== 'string' || !text.trim()) return null;
+  const { kind, summary } = translateForecast(text);
+  // "Windy" and other one-off phrases keep their own word.
+  const short = kind === 'cloud' && summary !== 'Cloudy' ? summary : SHORT[kind];
+  return { kind, short };
+}
+
 /** The API answer to one forecast per date, ignoring anything malformed. */
 export function parseForecast(body: unknown): Map<string, DayForecast> {
   const out = new Map<string, DayForecast>();
@@ -77,6 +105,11 @@ export function parseForecast(body: unknown): Map<string, DayForecast> {
       when,
       min: raw.min_temp,
       max: raw.max_temp,
+      parts: {
+        morning: partForecast(raw.morning_forecast),
+        afternoon: partForecast(raw.afternoon_forecast),
+        night: partForecast(raw.night_forecast),
+      },
     });
   }
   return out;
