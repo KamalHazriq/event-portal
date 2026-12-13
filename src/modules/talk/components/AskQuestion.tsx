@@ -36,7 +36,7 @@ export function AskQuestion({
         rows={3}
         className={fieldClass('block w-full p-3')}
       />
-      <button type="submit" className={buttonClass('primary', 'lg')}>
+      <button type="submit" className={buttonClass('primary', 'md')}>
         Send question
       </button>
     </form>
