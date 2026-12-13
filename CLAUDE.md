@@ -142,6 +142,10 @@ the same sqlite variables plus
 
 ## What to improve next
 
+Start with `docs/FRONTEND-TEST-REPORT.md` (13 Dec): 8 small colour-contrast
+fixes and 2 Secretariat pages that scroll sideways at 320 px, each with the
+file to change. Safe to fix before the event.
+
 Ideas, in order of value. Ask the organiser before building any of them
 (rule 9). Before the event, prefer small, low-risk changes.
 
