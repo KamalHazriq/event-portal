@@ -19,6 +19,7 @@ export function generateMetadata(): Metadata {
 
 /** An icon for each kind of line, from its label. */
 const ICONS: [RegExp, IconName][] = [
+  [/toilet|restroom/i, 'toilet'],
   [/mosque|surau|prayer|masjid/i, 'moon'],
   [/floor plan|map/i, 'map'],
   [/fire|alarm|safety|emergency/i, 'shield'],
@@ -156,71 +157,78 @@ export default function InfoPage() {
                   {section.heading}
                 </h2>
                 {section.id === 'getting-started' ? dressBlock : null}
-                <ul
-                  className={`mb-6 grid last:mb-0 ${section.id === 'contact' ? 'gap-2 sm:grid-cols-2' : 'gap-3 sm:grid-cols-2 lg:grid-cols-3'}`}
-                >
-                  {/* Short tiles first, then any with a photo, so one tall
-                      photo tile does not stretch a row of short ones. */}
-                  {[
-                    ...section.items.filter((i) => !i.image),
-                    ...section.items.filter((i) => i.image),
-                  ].map((item) => {
-                    const actions = infoActions(item.label, item.text);
-                    // Contacts: one slim row each, with round Call and WhatsApp buttons.
-                    if (section.id === 'contact')
-                      return (
-                        <ContactRow
-                          key={item.label}
-                          label={item.label}
-                          text={item.text}
-                          icon={iconFor(item.label, actions, look.icon)}
-                          tone={look.tone}
-                          actions={actions}
-                        />
-                      );
-                    return (
-                      <li
-                        key={item.label}
-                        className={`info-tile tone-${look.tone} flex gap-3 rounded-2xl border border-line bg-surface p-3 sm:p-4`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`badge-${look.tone} grid size-9 shrink-0 place-items-center rounded-full sm:size-10`}
-                        >
-                          <Icon name={iconFor(item.label, actions, look.icon)} className="size-5" />
-                        </span>
-                        <span className="flex min-w-0 grow flex-col">
-                          <span className="block font-bold leading-snug text-ink">
-                            {item.label}
-                          </span>
-                          <InfoLines text={infoText(item.text)} />
-                          {item.image ? <TilePhoto src={item.image} title={item.label} /> : null}
-                          {actions.length > 0 ? (
-                            <span className="mt-auto flex flex-wrap gap-2 pt-2 sm:pt-3">
-                              {actions.map((a) => (
-                                <a
-                                  key={a.kind}
-                                  href={a.href}
-                                  {...(a.kind === 'call'
-                                    ? {}
-                                    : { target: '_blank', rel: 'noopener noreferrer' })}
-                                  className={`pressable inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold no-underline sm:min-h-10 sm:px-4 ${
-                                    a.kind === 'whatsapp'
-                                      ? 'bg-[#25D366] text-[#073b1f]'
-                                      : 'bg-primary text-on-primary'
-                                  }`}
-                                >
-                                  <Icon name={ACTION_LOOK[a.kind].icon} className="size-4" />
-                                  {a.label ?? ACTION_LOOK[a.kind].label}
-                                </a>
-                              ))}
+                {/* Short tiles in one grid, tiles with a photo in their own, so a
+                    tall photo tile never stretches a short one beside it. */}
+                {[section.items.filter((i) => !i.image), section.items.filter((i) => i.image)]
+                  .filter((group) => group.length > 0)
+                  .map((group, g) => (
+                    <ul
+                      key={g}
+                      className={`mb-6 grid last:mb-0 ${section.id === 'contact' ? 'gap-2 sm:grid-cols-2' : 'gap-3 sm:grid-cols-2 lg:grid-cols-3'}`}
+                    >
+                      {group.map((item) => {
+                        const actions = infoActions(item.label, item.text);
+                        // Contacts: one slim row each, with round Call and WhatsApp buttons.
+                        if (section.id === 'contact')
+                          return (
+                            <ContactRow
+                              key={item.label}
+                              label={item.label}
+                              text={item.text}
+                              icon={iconFor(item.label, actions, look.icon)}
+                              tone={look.tone}
+                              actions={actions}
+                            />
+                          );
+                        return (
+                          <li
+                            key={item.label}
+                            className={`info-tile tone-${look.tone} flex gap-3 rounded-2xl border border-line bg-surface p-3 sm:p-4`}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`badge-${look.tone} grid size-9 shrink-0 place-items-center rounded-full sm:size-10`}
+                            >
+                              <Icon
+                                name={iconFor(item.label, actions, look.icon)}
+                                className="size-5"
+                              />
                             </span>
-                          ) : null}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
+                            <span className="flex min-w-0 grow flex-col">
+                              <span className="block font-bold leading-snug text-ink">
+                                {item.label}
+                              </span>
+                              <InfoLines text={infoText(item.text)} />
+                              {item.image ? (
+                                <TilePhoto src={item.image} title={item.label} />
+                              ) : null}
+                              {actions.length > 0 ? (
+                                <span className="mt-auto flex flex-wrap gap-2 pt-2 sm:pt-3">
+                                  {actions.map((a) => (
+                                    <a
+                                      key={a.kind}
+                                      href={a.href}
+                                      {...(a.kind === 'call'
+                                        ? {}
+                                        : { target: '_blank', rel: 'noopener noreferrer' })}
+                                      className={`pressable inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold no-underline sm:min-h-10 sm:px-4 ${
+                                        a.kind === 'whatsapp'
+                                          ? 'bg-[#25D366] text-[#073b1f]'
+                                          : 'bg-primary text-on-primary'
+                                      }`}
+                                    >
+                                      <Icon name={ACTION_LOOK[a.kind].icon} className="size-4" />
+                                      {a.label ?? ACTION_LOOK[a.kind].label}
+                                    </a>
+                                  ))}
+                                </span>
+                              ) : null}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ))}
                 {rowsOf(section.id).map((row) => {
                   const rowLook = SECTION_LOOK[row.id] ?? look;
                   return (
@@ -251,12 +259,12 @@ export default function InfoPage() {
 }
 
 /**
- * A line's words, smaller than its title. Several lines (one per line in
- * the text) show as points.
+ * A line's words, smaller than its title. Several parts, split by " | " in
+ * the text, show as points.
  */
 function InfoLines({ text }: { text: string }) {
   const lines = text
-    .split('\n')
+    .split(/\s*\|\s*|\n/)
     .map((l) => l.trim())
     .filter(Boolean);
   if (lines.length > 1)

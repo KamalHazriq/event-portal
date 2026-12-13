@@ -69,7 +69,7 @@ export function publicSpeakers(speakers: Speaker[]): Speaker[] {
       ? {
           id: `mystery-${++n}`,
           name: 'Mystery speaker',
-          title: 'Revealed on stage',
+          title: '',
           organisation: '',
           bio: '',
           mystery: true,

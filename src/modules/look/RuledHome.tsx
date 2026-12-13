@@ -165,9 +165,8 @@ export async function RuledHome({
         : []),
     ];
 
-  // Before the event, Who's here leads (under the hero); once the sessions
-  // start, what is on now comes first.
-  const whoFirst = beforeEvent;
+  // Who's here always leads, under the hero; the agenda comes after it.
+  const whoFirst = true;
   // Colours alternate down the page: right under the blue hero, Who's here
   // sits on the page colour; further down, it is the blue band.
   const whoBlue = !whoFirst;
