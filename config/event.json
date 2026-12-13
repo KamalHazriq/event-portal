@@ -159,51 +159,156 @@
   },
   "speakers": [
     {
-      "id": "sp-cdio",
-      "name": "CDIO",
-      "title": "Chief Digital & Information Officer",
+      "id": "sp-azlan",
+      "name": "Azlan bin Ahmad",
+      "title": "Chief Digital & Information Officer (CDIO)",
+      "organisation": "",
+      "bio": "",
+      "photoPath": "/speakers/azlan-ahmad.jpg"
+    },
+    {
+      "id": "sp-nik-sofizan",
+      "name": "Hj Nik Sofizan bin Nik Yusuf",
+      "title": "Head, Center of Delivery & Operation Services (CDOS)",
+      "organisation": "",
+      "bio": "",
+      "photoPath": "/speakers/nik-sofizan.jpg"
+    },
+    {
+      "id": "sp-nasrin",
+      "name": "Nasrin bin Abg. Omar",
+      "title": "Chief Cybersecurity Operations Officer (CCOO)",
+      "organisation": "",
+      "bio": "",
+      "photoPath": "/speakers/nasrin-abg-omar.jpg"
+    },
+    {
+      "id": "sp-fahzan",
+      "name": "Muhammad Fahzan bin Abdul Hamid (Ted)",
+      "title": "Head, Strategy, Partnership & Transformation",
+      "organisation": "",
+      "bio": "",
+      "photoPath": "/speakers/fahzan-ted.jpg"
+    },
+    {
+      "id": "sp-farah",
+      "name": "Farah Nadziah binti Md Yusoff",
+      "title": "Lead (Commercial & Value Management), SPTx",
+      "organisation": "",
+      "bio": "",
+      "photoPath": "/speakers/farah-nadziah.jpg"
+    },
+    {
+      "id": "sp-see",
+      "name": "See Soon Keong",
+      "title": "Head (Unified AI Foundation), Digital",
+      "organisation": "",
+      "bio": "",
+      "photoPath": "/speakers/see-soon-keong.jpg"
+    },
+    {
+      "id": "sp-azrol",
+      "name": "Azrol Hezri bin Badarudin",
+      "title": "Specialist (Infrastructure Architect), Technology & Architecture",
+      "organisation": "",
+      "bio": "",
+      "photoPath": "/speakers/azrol-hezri.jpg"
+    },
+    {
+      "id": "sp-nasim",
+      "name": "Mohd Nasim bin Zakaria",
+      "title": "Technical Expert (Teleprotection Design & Configuration), Technology & Architecture",
+      "organisation": "",
+      "bio": "",
+      "photoPath": "/speakers/mohd-nasim.jpg"
+    },
+    {
+      "id": "sp-khairil",
+      "name": "Khairil bin Kamat",
+      "title": "Technical Expert (IT Systems & Infrastructure), Enterprise Cloud Services",
+      "organisation": "",
+      "bio": "",
+      "photoPath": "/speakers/khairil-kamat.jpg"
+    },
+    {
+      "id": "sp-shukeri",
+      "name": "Shukeri",
+      "title": "",
       "organisation": "",
       "bio": ""
     },
     {
-      "id": "sp-head-sptx",
-      "name": "Head of SPTx",
-      "title": "Strategy, Partnership & Transformation",
+      "id": "sp-kavitha",
+      "name": "Kavitha a/p Ariaratnam",
+      "title": "Lead (Contract & Sourcing Management), CDOS HQ",
+      "organisation": "",
+      "bio": "",
+      "photoPath": "/speakers/kavitha-ariaratnam.jpg"
+    },
+    {
+      "id": "sp-tareq",
+      "name": "Tareq bin Rasul",
+      "title": "Lead (Technology Asset Lifecycle Management), Governance, Risk & Compliance",
+      "organisation": "",
+      "bio": "",
+      "photoPath": "/speakers/tareq-rasul.jpg"
+    },
+    {
+      "id": "sp-alia",
+      "name": "Alia",
+      "title": "",
       "organisation": "",
       "bio": ""
     },
     {
-      "id": "sp-sgm",
-      "name": "Senior General Managers",
-      "title": "Senior leadership",
+      "id": "sp-ifah",
+      "name": "Nurhidayah Athifah binti Ahmad (Ifah)",
+      "title": "Executive (Transformation & Value Management), SPTx",
+      "organisation": "",
+      "bio": "",
+      "photoPath": "/speakers/nurhidayah-athifah.jpg"
+    },
+    {
+      "id": "sp-shuhada",
+      "name": "Nur Shuhada binti Zainol",
+      "title": "Executive (TA Operations & Program Management), Technology & Architecture",
+      "organisation": "",
+      "bio": "",
+      "photoPath": "/speakers/nur-shuhada.jpg"
+    },
+    {
+      "id": "sp-hasliza",
+      "name": "Nurul Hasliza",
+      "title": "",
       "organisation": "",
       "bio": ""
     },
     {
-      "id": "sp-sbi",
-      "name": "SBI team",
-      "title": "Business plan, MBOs and 2027 priorities",
+      "id": "sp-faris",
+      "name": "Faris bin Jamalul-lail",
+      "title": "Lead (Operations Center), Intelligent Operation",
+      "organisation": "",
+      "bio": "",
+      "photoPath": "/speakers/faris-jamalul-lail.jpg"
+    },
+    {
+      "id": "sp-anis",
+      "name": "Anis",
+      "title": "",
       "organisation": "",
       "bio": ""
     },
     {
-      "id": "sp-domain",
-      "name": "Domain speakers",
-      "title": "From the department leading each sharing",
+      "id": "sp-amilin",
+      "name": "Amilin",
+      "title": "",
       "organisation": "",
       "bio": ""
     },
     {
-      "id": "sp-secretariat",
-      "name": "Committee secretariat",
-      "title": "SVC, DLC, ATC and OTC secretariats",
-      "organisation": "",
-      "bio": ""
-    },
-    {
-      "id": "sp-facilitators",
-      "name": "Day 2 facilitators",
-      "title": "Strategy, Partnership & Transformation",
+      "id": "sp-kamal",
+      "name": "Kamal",
+      "title": "",
       "organisation": "",
       "bio": ""
     },
@@ -221,185 +326,150 @@
       "id": "day-1",
       "date": "2026-12-14",
       "label": "Day 1",
-      "subtitle": "Dress code: Formal full suit",
+      "subtitle": "Dress code: Baju formal (tie optional)",
       "sessions": [
         {
-          "id": "d1-registration",
+          "id": "d1-arrival",
           "start": "10:00",
           "end": "11:00",
-          "title": "Arrival and registration",
+          "title": "Arrival and Registration",
           "type": "logistics",
           "room": "Majestic 2, Level 50",
           "description": "Scan the QR on your name tag at the registration desk."
         },
         {
-          "id": "d1-welcome",
+          "id": "d1-doa",
           "start": "11:00",
-          "end": "11:10",
-          "title": "Welcome and Doa",
+          "end": "11:20",
+          "title": "Welcoming and Doa",
           "type": "talk",
           "room": "Majestic 2, Level 50",
-          "description": "Opening of Power Summit 2027.",
-          "speakerIds": [],
           "plain": true
         },
         {
-          "id": "d1-ice-breaker",
-          "start": "11:10",
+          "id": "d1-icebreaker",
+          "start": "11:20",
           "end": "11:30",
-          "title": "Bingo ice breaker",
+          "title": "Ice Breaker",
           "type": "activity",
           "room": "Majestic 2, Level 50",
-          "speakerIds": [],
           "plain": true
         },
         {
-          "id": "d1-reflection",
+          "id": "d1-leadership",
           "start": "11:30",
           "end": "12:30",
-          "title": "2026 reflection: setting the context",
+          "title": "Leadership Perspectives: 2026 Reflection",
           "type": "panel",
           "room": "Majestic 2, Level 50",
-          "description": "A podcast style conversation looking back at 2026 and setting the context for the next three days.",
-          "objectives": [
-            "Understand where we stand at the end of 2026",
-            "See what the next three days are for"
-          ],
-          "speakerIds": ["sp-head-sptx", "sp-sgm"],
+          "speakerIds": ["sp-nik-sofizan", "sp-nasrin", "sp-fahzan"],
           "qaEnabled": true,
           "feedbackEnabled": true
         },
         {
-          "id": "d1-lunch",
+          "id": "d1-lunch-1",
           "start": "12:30",
           "end": "14:00",
           "title": "Lunch",
           "type": "meal",
           "room": "Ambrosia Restaurant, Level 12",
-          "image": "/venue/ambrosia.webp"
+          "image": "/venue/ambrosia.webp",
+          "description": "Group photo first, before lunch."
         },
         {
-          "id": "d1-svc",
-          "slidesLabel": "Open the report",
+          "id": "d1-opening",
           "start": "14:00",
-          "end": "14:10",
-          "title": "Secretariat sharing: SVC",
+          "end": "15:00",
+          "title": "Opening Remarks",
           "type": "talk",
           "room": "Majestic 2, Level 50",
-          "description": "The biggest decisions and guidance from the SVC committee this year.",
-          "speakerIds": ["sp-secretariat"]
-        },
-        {
-          "id": "d1-sharing-value",
-          "start": "14:10",
-          "end": "14:40",
-          "title": "Sharing 1: Value",
-          "type": "talk",
-          "room": "Majestic 2, Level 50",
-          "description": "How our work creates value for the business.",
-          "speakerIds": ["sp-domain"],
+          "speakerIds": ["sp-azlan"],
           "qaEnabled": true,
           "feedbackEnabled": true
         },
         {
-          "id": "d1-dlc",
-          "start": "14:40",
-          "end": "14:50",
-          "title": "Secretariat sharing: DLC",
+          "id": "d1-future-1",
+          "start": "15:00",
+          "end": "15:30",
+          "title": "Future Perspective 1: VMF and AI: What's Next?",
           "type": "talk",
           "room": "Majestic 2, Level 50",
-          "description": "The biggest decisions and guidance from the DLC committee this year.",
-          "speakerIds": ["sp-secretariat"]
-        },
-        {
-          "id": "d1-sharing-comms",
-          "start": "14:50",
-          "end": "15:20",
-          "title": "Sharing 2: Comms Network",
-          "type": "talk",
-          "room": "Majestic 2, Level 50",
-          "description": "Where the communications network stands and where it is heading.",
-          "speakerIds": ["sp-domain"],
+          "speakerIds": ["sp-farah", "sp-see"],
           "qaEnabled": true,
           "feedbackEnabled": true
         },
         {
-          "id": "d1-tea",
-          "start": "15:20",
-          "end": "15:40",
-          "title": "Tea break",
+          "id": "d1-future-2",
+          "start": "15:30",
+          "end": "16:00",
+          "title": "Future Perspective 2: Future-Ready ICT Technology Architecture for TNB",
+          "type": "talk",
+          "room": "Majestic 2, Level 50",
+          "speakerIds": ["sp-azrol", "sp-nasim"],
+          "qaEnabled": true,
+          "feedbackEnabled": true
+        },
+        {
+          "id": "d1-tea-1",
+          "start": "16:00",
+          "end": "16:10",
+          "title": "Tea Break",
           "type": "break",
           "room": "Majestic 2, Level 50"
         },
         {
-          "id": "d1-atc",
-          "start": "15:40",
-          "end": "15:50",
-          "title": "Secretariat sharing: ATC",
+          "id": "d1-future-3",
+          "start": "16:10",
+          "end": "16:40",
+          "title": "Future Perspective 3: Empowering Productivity Through Secure and Sustainable Platform",
           "type": "talk",
           "room": "Majestic 2, Level 50",
-          "description": "The biggest decisions and guidance from the ATC committee this year.",
-          "speakerIds": ["sp-secretariat"]
-        },
-        {
-          "id": "d1-sharing-dc",
-          "start": "15:50",
-          "end": "16:20",
-          "title": "Sharing 3: Data Centre and Cloud",
-          "type": "talk",
-          "room": "Majestic 2, Level 50",
-          "description": "Our data centre and cloud direction.",
-          "speakerIds": ["sp-domain"],
+          "speakerIds": ["sp-khairil", "sp-shukeri"],
           "qaEnabled": true,
           "feedbackEnabled": true
         },
         {
-          "id": "d1-otc",
-          "start": "16:20",
-          "end": "16:30",
-          "title": "Secretariat sharing: OTC",
+          "id": "d1-future-4",
+          "start": "16:40",
+          "end": "17:10",
+          "title": "Future Perspective 4: The Future of Strategic Procurement",
           "type": "talk",
           "room": "Majestic 2, Level 50",
-          "description": "The biggest decisions and guidance from the OTC committee this year.",
-          "speakerIds": ["sp-secretariat"]
-        },
-        {
-          "id": "d1-sharing-procurement",
-          "start": "16:30",
-          "end": "17:00",
-          "title": "Sharing 4: Procurement",
-          "type": "talk",
-          "room": "Majestic 2, Level 50",
-          "description": "What is changing in procurement, and what it means for your projects.",
-          "speakerIds": ["sp-domain"],
+          "speakerIds": ["sp-kavitha", "sp-tareq"],
           "qaEnabled": true,
           "feedbackEnabled": true
         },
         {
-          "id": "d1-free",
-          "start": "17:00",
-          "end": "19:00",
-          "title": "Free and easy",
+          "id": "d1-adjourn",
+          "start": "17:10",
+          "end": "17:20",
+          "title": "Adjourn",
+          "type": "logistics",
+          "room": "Majestic 2, Level 50"
+        },
+        {
+          "id": "d1-free-easy",
+          "start": "17:20",
+          "end": "18:30",
+          "title": "Free and Easy",
           "type": "break"
         },
         {
-          "id": "d1-dinner",
-          "start": "19:00",
+          "id": "d1-dinner-1",
+          "start": "18:30",
           "end": "20:00",
-          "title": "Group dinner",
+          "title": "Group Dinner",
           "type": "meal",
           "room": "Ambrosia Restaurant, Level 12",
           "image": "/venue/ambrosia.webp"
         },
         {
-          "id": "d1-synergy-night",
+          "id": "d1-talent-night",
           "start": "20:00",
           "end": "22:00",
-          "title": "Synergy Night",
+          "title": "D&I Talent Night: Colour of Sounds",
           "type": "activity",
           "room": "Majestic 2, Level 50",
-          "description": "A team activity for everyone, participants and secretariat together.",
-          "speakerIds": [],
           "feedbackEnabled": true
         }
       ]
@@ -411,62 +481,57 @@
       "subtitle": "Dress code: Smart casual",
       "sessions": [
         {
-          "id": "d2-setting-stage",
+          "id": "d2-committees",
           "start": "09:00",
-          "end": "09:30",
-          "title": "Setting the stage: our next S-curve",
+          "end": "09:40",
+          "title": "Committee Sharing: SVC, DLC, ATC, OTC",
           "type": "talk",
           "room": "Majestic 2, Level 50",
-          "description": "An overview of the business plan, MBOs and priorities for 2027, and how the breakouts will work.",
-          "objectives": ["Know the 2027 priorities", "Know how the breakout workshop runs"],
-          "speakerIds": ["sp-sbi"],
+          "speakerIds": ["sp-alia", "sp-ifah", "sp-shuhada", "sp-hasliza", "sp-faris"],
           "qaEnabled": true,
           "feedbackEnabled": true
         },
         {
-          "id": "d2-breakout-1",
-          "start": "09:30",
+          "id": "d2-showcase",
+          "start": "09:40",
           "end": "10:30",
-          "title": "Breakout 1: Sustain, Strengthen and Step Up",
-          "type": "breakout",
+          "title": "Innovation Showcase",
+          "type": "talk",
           "room": "Majestic 2, Level 50",
-          "description": "Explore focus areas such as modernisation, workforce and operational hygiene.",
-          "speakerIds": ["sp-facilitators"],
+          "description": "From the Academy and the Cores, IO and ERP teams.",
+          "qaEnabled": true,
           "feedbackEnabled": true
         },
         {
-          "id": "d2-m-level",
-          "start": "09:30",
-          "end": "12:30",
-          "title": "M-level session (HODs)",
-          "type": "breakout",
-          "room": "Separate room",
-          "description": "A separate morning session for heads of department, running alongside the breakouts. Everyone joins the plenary from lunch.",
-          "speakerIds": ["sp-facilitators"],
-          "plain": true,
-          "hidden": true
-        },
-        {
-          "id": "d2-tea",
+          "id": "d2-tea-1",
           "start": "10:30",
           "end": "10:45",
-          "title": "Tea break",
+          "title": "Tea Break",
           "type": "break",
           "room": "Majestic 2, Level 50"
         },
         {
-          "id": "d2-breakout-2",
+          "id": "d2-briefing",
           "start": "10:45",
+          "end": "10:55",
+          "title": "Workshop Briefing",
+          "type": "talk",
+          "room": "Majestic 2, Level 50",
+          "speakerIds": ["sp-anis", "sp-amilin", "sp-kamal"],
+          "plain": true
+        },
+        {
+          "id": "d2-breakout",
+          "start": "10:55",
           "end": "12:30",
-          "title": "Breakout 2: From Issues to Interventions",
+          "title": "Group Breakout: Need, Ideas, Top 3 Solutions and Pitch",
           "type": "breakout",
           "room": "Majestic 2, Level 50",
-          "description": "Identify root causes, priority interventions and 2027 initiatives.",
-          "speakerIds": ["sp-facilitators"],
+          "description": "All groups.",
           "feedbackEnabled": true
         },
         {
-          "id": "d2-lunch",
+          "id": "d2-lunch-1",
           "start": "12:30",
           "end": "14:00",
           "title": "Lunch",
@@ -475,23 +540,41 @@
           "image": "/venue/ambrosia.webp"
         },
         {
-          "id": "d2-presentations",
+          "id": "d2-partner",
           "start": "14:00",
+          "end": "14:30",
+          "title": "Present to Partner Group",
+          "type": "breakout",
+          "room": "Majestic 2, Level 50",
+          "description": "All groups.",
+          "feedbackEnabled": true
+        },
+        {
+          "id": "d2-refine",
+          "start": "14:30",
+          "end": "15:00",
+          "title": "Refine the Pitch",
+          "type": "breakout",
+          "room": "Majestic 2, Level 50",
+          "description": "All groups.",
+          "feedbackEnabled": true
+        },
+        {
+          "id": "d2-hod-pitch",
+          "start": "15:00",
           "end": "17:00",
-          "title": "Shaping our next S-curve: group presentations",
+          "title": "Group Presentation to HODs",
           "type": "panel",
           "room": "Majestic 2, Level 50",
-          "description": "Each group presents its priorities and proposed actions. Cut off at 5 pm.",
-          "objectives": ["Agree the priorities for 2027", "Agree the proposed actions"],
-          "speakerIds": ["sp-facilitators"],
+          "description": "All groups.",
           "qaEnabled": true,
           "feedbackEnabled": true
         },
         {
-          "id": "d2-dinner",
+          "id": "d2-dinner-1",
           "start": "18:30",
           "end": "20:30",
-          "title": "Group dinner",
+          "title": "Group Dinner",
           "type": "meal",
           "room": "Ambrosia Restaurant, Level 12",
           "image": "/venue/ambrosia.webp"
@@ -502,63 +585,96 @@
       "id": "day-3",
       "date": "2026-12-16",
       "label": "Day 3",
-      "subtitle": "Dress code: Black F1 shirt",
+      "subtitle": "Dress code: Baju F1",
       "sessions": [
         {
-          "id": "d3-wellness",
+          "id": "d3-zumba",
           "start": "07:00",
           "end": "08:00",
-          "title": "Morning wellness: Zumba",
+          "title": "Morning Wellness: Zumba",
           "type": "activity",
           "description": "Zumba to start the last day. Indoors if it rains."
         },
         {
-          "id": "d3-speaker",
+          "id": "d3-breakfast",
+          "start": "08:00",
+          "end": "09:00",
+          "title": "Breakfast",
+          "type": "meal",
+          "room": "Ambrosia Restaurant, Level 12",
+          "image": "/venue/ambrosia.webp"
+        },
+        {
+          "id": "d3-gathering",
           "start": "09:00",
-          "end": "11:00",
-          "title": "External speaker",
-          "type": "talk",
-          "room": "Majestic 2, Level 50",
-          "description": "A sharing session with our guest speaker.",
-          "qaEnabled": true,
-          "feedbackEnabled": true
-        },
-        {
-          "id": "d3-recap",
-          "start": "11:00",
-          "end": "11:30",
-          "title": "Recap video",
-          "type": "activity",
-          "room": "Majestic 2, Level 50",
-          "description": "Three days in a few minutes.",
-          "plain": true
-        },
-        {
-          "id": "d3-closing",
-          "start": "11:30",
-          "end": "12:15",
-          "title": "CDIO closing remarks",
-          "type": "talk",
-          "room": "Majestic 2, Level 50",
-          "description": "Closing remarks and the way forward for 2027.",
-          "speakerIds": ["sp-cdio"],
-          "feedbackEnabled": true
-        },
-        {
-          "id": "d3-adjourn",
-          "start": "12:15",
-          "end": "12:30",
-          "title": "Adjourn",
+          "end": "09:15",
+          "title": "Gathering",
           "type": "logistics",
           "room": "Majestic 2, Level 50"
         },
         {
-          "id": "d3-lunch",
-          "start": "12:30",
-          "end": "14:00",
+          "id": "d3-external",
+          "start": "09:30",
+          "end": "11:30",
+          "title": "External Speaker",
+          "type": "talk",
+          "room": "Majestic 2, Level 50",
+          "speakerIds": ["sp-datuk"],
+          "qaEnabled": true,
+          "description": "A sharing session with our guest speaker.",
+          "feedbackEnabled": true
+        },
+        {
+          "id": "d3-photo-speaker",
+          "start": "11:30",
+          "end": "11:35",
+          "title": "Group Photo with Speaker",
+          "type": "activity",
+          "room": "Majestic 2, Level 50",
+          "plain": true
+        },
+        {
+          "id": "d3-tea-1",
+          "start": "11:35",
+          "end": "11:45",
+          "title": "Tea Break",
+          "type": "break",
+          "room": "Majestic 2, Level 50"
+        },
+        {
+          "id": "d3-closing-cdio",
+          "start": "11:45",
+          "end": "12:45",
+          "title": "Closing Remarks",
+          "type": "talk",
+          "room": "Majestic 2, Level 50",
+          "speakerIds": ["sp-azlan"],
+          "qaEnabled": true,
+          "feedbackEnabled": true
+        },
+        {
+          "id": "d3-recap-award",
+          "start": "12:45",
+          "end": "13:00",
+          "title": "Recap Video and Leaderboard Award",
+          "type": "activity",
+          "room": "Majestic 2, Level 50",
+          "plain": true
+        },
+        {
+          "id": "d3-photo-adjourn",
+          "start": "13:15",
+          "end": "13:30",
+          "title": "Group Photo and Adjourn",
+          "type": "logistics",
+          "room": "Majestic 2, Level 50"
+        },
+        {
+          "id": "d3-lunch-1",
+          "start": "13:30",
+          "end": "14:30",
           "title": "Lunch",
           "type": "meal",
-          "description": "End time to confirm.",
           "room": "Ambrosia Restaurant, Level 12",
           "image": "/venue/ambrosia.webp"
         }
@@ -712,9 +828,9 @@
     }
   ],
   "surprise": {
-    "_readme": "Counts down to Synergy Night on Day 1. Move or switch it off from live control.",
+    "_readme": "Counts down to D&I Talent Night on Day 1. Move or switch it off from live control.",
     "enabled": true,
-    "label": "Synergy Night starts in",
+    "label": "Talent Night starts in",
     "targetAt": "2026-12-14T20:00"
   },
   "info": {
