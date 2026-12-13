@@ -537,8 +537,12 @@ export async function RuledHome({
         <WeatherCard config={config} now={now} />
       </Suspense>
 
-      {/* 4. Get the app and alerts: open before the event, when people set up; folded after. */}
+      {/* 4. Get the app and alerts. The alerts card always shows while alerts are off,
+          so nobody misses the talk reminders; installing folds away once the event starts. */}
       <SetupBar>
+        <div className="mt-6 lg:hidden">
+          <AlertsOptIn />
+        </div>
         <details
           open={beforeEvent}
           className="group mt-6 rounded-2xl border border-line bg-surface lg:hidden"
@@ -551,9 +555,9 @@ export async function RuledHome({
               <Icon name="bell" className="size-5" />
             </span>
             <span className="grow">
-              <span className="block">Install the app and turn on alerts</span>
+              <span className="block">Install the app</span>
               <span className="block text-sm font-normal text-ink-soft">
-                Get a ping when a poll opens.
+                Open the portal from your home screen, like an app.
               </span>
             </span>
             <Icon
@@ -561,9 +565,8 @@ export async function RuledHome({
               className="size-5 shrink-0 rotate-90 text-ink-soft transition group-open:-rotate-90"
             />
           </summary>
-          <div className="grid items-stretch gap-3 px-3 pb-3 md:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
+          <div className="px-3 pb-3">
             <InstallApp className="h-full" />
-            <AlertsOptIn />
           </div>
         </details>
       </SetupBar>

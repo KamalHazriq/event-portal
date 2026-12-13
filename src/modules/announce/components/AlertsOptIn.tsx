@@ -61,6 +61,11 @@ async function currentSubscription(): Promise<PushSubscription | null> {
  * the home screen first, on iPhone).
  */
 export function AlertsOptIn({ team = false }: { team?: boolean }) {
+  // Attendees who have not turned alerts on get a card that stands out, so
+  // they do not miss the talk reminders. The team card stays plain.
+  const box = team
+    ? cardClass()
+    : 'alerts-ask rounded-2xl border-2 border-primary bg-primary/10 p-4 shadow-lg shadow-primary/20 sm:p-5';
   const support = useSyncExternalStore(noop, detect, () => 'unknown' as AlertSupport);
   const [on, setOn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
@@ -136,10 +141,14 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
 
   if (support === 'install-first') {
     return (
-      <section aria-label="Event alerts" className={cardClass()}>
-        <p className="font-bold text-ink">Want event alerts on your iPhone?</p>
-        <p className="mt-1 text-sm text-ink-soft">
-          Put it on your home screen first, then turn alerts on from the new icon.
+      <section aria-label="Event alerts" className={box}>
+        <p className="flex items-center gap-2 text-lg font-bold text-ink">
+          <Icon name="bell" className="size-6 text-primary" />
+          Get a reminder before each talk
+        </p>
+        <p className="mt-1 text-sm text-ink">
+          On iPhone, add the portal to your Home Screen first (Share, then Add to Home Screen), then
+          open it from the new icon and turn alerts on.
         </p>
       </section>
     );
@@ -147,7 +156,7 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
 
   if (support === 'blocked') {
     return (
-      <section aria-label="Event alerts" className={cardClass()}>
+      <section aria-label="Event alerts" className={box}>
         <p className="font-bold text-ink">
           <Icon name="bell" className="mr-1 inline size-4 align-text-bottom" />
           Alerts are switched off for this site
@@ -187,21 +196,25 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
   }
 
   return (
-    <section aria-label="Event alerts" className={cardClass()}>
-      <p className="font-bold text-ink">
-        <Icon name="bell" className="mr-1 inline size-4 align-text-bottom" />
-        {team ? 'Get team alerts on this device' : 'Get event alerts on this device'}
+    <section aria-label="Event alerts" className={box}>
+      <p className={`flex items-center gap-2 font-bold text-ink ${team ? '' : 'text-lg'}`}>
+        <Icon name="bell" className={team ? 'size-4' : 'size-6 text-primary'} />
+        {team ? 'Get team alerts on this device' : 'Alerts are off on this phone'}
       </p>
-      <p className="mt-1 text-sm text-ink-soft">
+      <p className={`mt-1 text-sm ${team ? 'text-ink-soft' : 'text-ink'}`}>
         {team
           ? 'For the secretariat: set-up reminders, photos and comments waiting, and messages sent to the team only. Attendees never get these.'
-          : 'Bus times, room changes and the lucky draw. Turn off any time.'}
+          : 'Turn them on so you never miss a talk: a reminder 10 minutes before, polls and announcements. Turn off any time.'}
       </p>
       <button
         type="button"
         onClick={() => void turnOn()}
         disabled={busy || on === null}
-        className={buttonClass('primary', 'md', 'mt-3')}
+        className={buttonClass(
+          'primary',
+          team ? 'md' : 'lg',
+          team ? 'mt-3' : 'mt-3 w-full sm:w-auto',
+        )}
       >
         {busy ? 'Turning on…' : team ? 'Turn on team alerts' : 'Turn on alerts'}
       </button>
