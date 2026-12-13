@@ -244,7 +244,7 @@
   "speakers": [
     {
       "id": "sp-azlan",
-      "name": "Azlan bin Ahmad",
+      "name": "Tn Hj Azlan bin Ahmad",
       "title": "Chief Digital & Information Officer",
       "organisation": "CDIO",
       "bio": "",
@@ -252,7 +252,7 @@
     },
     {
       "id": "sp-nik-sofizan",
-      "name": "Hj Nik Sofizan bin Nik Yusuf",
+      "name": "Tn Hj Nik Sofizan bin Nik Yusuf",
       "title": "Head",
       "organisation": "CDOS",
       "bio": "",
@@ -899,7 +899,7 @@
   },
   "info": {
     "_readme": "Venue info, at /info. Four sections: getting started (the dress code pictures show at its top, from each day's subtitle and /branding/dress/<day id>.webp), getting around, health and safety, contact us. Write 'to confirm' in a line not settled yet: it stays hidden until filled in. A line with a phone number gets Call and WhatsApp buttons; a place in getting around gets a Google Maps button; a link gets an Open button. The secretariat numbers here are meant for every participant to see. 'photos': pictures of the venue in /venue/, in a row at the top. An item's 'image' (also /venue/...) shows in its tile, tap to enlarge. 'dressWomen': true when /branding/dress/<day id>-women.webp is there for each day. 'version': raise it when this page is rewritten, so an older copy saved in Admin gives way to this one.",
-    "version": 13,
+    "version": 14,
     "title": "Venue Info",
     "sections": [
       {
@@ -908,19 +908,15 @@
         "items": [
           {
             "label": "Venue",
-            "text": "M2 ballroom, Level 50. Take the M2 or M3 lift up, then follow the signs."
-          },
-          {
-            "label": "Registration and check in",
-            "text": "At the M2 ballroom door each morning. Day 1 opens at 10:00 am."
+            "text": "Majestic 2, Level 50"
           },
           {
             "label": "Hotel check in",
-            "text": "Get your room key from the secretariat at the Day 1 tea break."
+            "text": "Tea Break Day 1"
           },
           {
             "label": "Wi-Fi",
-            "text": "GRAND ION MAJESTIC · No password"
+            "text": "Event"
           }
         ]
       },
@@ -930,23 +926,19 @@
         "items": [
           {
             "label": "Lifts",
-            "text": "M3 lift (Tower 3): all room floors and Level 50. M2 lift (Tower 2): main lobby and Level 50."
+            "text": "M2 Lifts: main lobby and Level 50\nM3 Lifts: all room floors and Level 50"
           },
           {
             "label": "Parking",
-            "text": "Park at M3 (Levels 1 to 9). The M3 lift goes to your room and Level 50. 2 free per room: show your room number at the counter."
+            "text": "Park at M3, car park Levels 1 to 9\nThe M3 lift goes to your room and Level 50\nValidate your plate and room number at the counter"
           },
           {
-            "label": "Nearest mosque",
-            "text": "Masjid Yayasan Mohamed Noah, Genting Highlands"
+            "label": "Toilet",
+            "text": "In front of the ballroom"
           },
           {
-            "label": "Toilets and surau",
-            "text": "Toilets: in front of the ballroom. Surau: by the escalator outside the ballroom."
-          },
-          {
-            "label": "Hotel levels",
-            "text": "Rooftop: Sky Garden, Sky Glass Pyramid · Level 50: M2 ballroom, Sky Pool, Hard Rock Cafe · Level 13: pools, gym, spa, kids playroom, executive lounge, surau · Level 12: Ambrosia, Sky Lounge, billiards and karaoke · Level 11: shops, meeting rooms · Levels 1 to 9: car park · Level G: lobby, business centre, shops"
+            "label": "Surau",
+            "text": "By the escalator outside the ballroom"
           },
           {
             "label": "EV charging",
@@ -1115,7 +1107,7 @@
         "items": [
           {
             "label": "First aid",
-            "text": "Tell any committee member or the hotel front desk (24 hours)."
+            "text": "Inform any committee member or the hotel front desk (24 hours)."
           }
         ]
       },

@@ -4,7 +4,7 @@
  *
  *  1. Hero: the event name in gold over the brand field, a power-grid network
  *     with a pulse, the mark as a watermark. Chips: dates (before) or the
- *     day, the venue and the Wi-Fi.
+ *     day, the venue and the Wi-Fi, under the title.
  *  2. Now: the live talk with its actions, what is next and later.
  *  3. Actions: the open poll or the summit feedback, as a big card, only
  *     while open. Then one slim row to Venue info. The pages themselves are
@@ -173,6 +173,13 @@ export async function RuledHome({
   const whoBlue = !whoFirst;
   const bandCard = whoBlue ? 'border-white/15 bg-white/[.06]' : 'border-line bg-surface';
   // Who's here: the numbers, then the departments, in a blue band edge to edge.
+  // Under the bars, beside "Show all": each bar opens that department's names.
+  const tapHint = (
+    <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink-soft">
+      <Icon name="users" className="size-3.5" />
+      Tap a bar to see names
+    </span>
+  );
   const whoHere =
     who && who.total > 0 ? (
       <section
@@ -241,13 +248,7 @@ export async function RuledHome({
               style={{ transitionDelay: '90ms' }}
               className={`band-card rounded-xl border ${bandCard} p-3 sm:p-4`}
             >
-              <h3 className="flex items-baseline justify-between gap-2 text-sm font-semibold text-ink">
-                By Department
-                <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
-                  <Icon name="users" className="size-4" />
-                  Tap a bar to see names
-                </span>
-              </h3>
+              <h3 className="text-sm font-semibold text-ink">By Department</h3>
               <ul className={`mt-2 ${DEPT_GRID}`}>
                 {who.departments.slice(0, TOP_DEPARTMENTS).map((d) => (
                   <DepartmentRow key={d.name} department={d} biggest={who.departments[0]!.count} />
@@ -255,7 +256,7 @@ export async function RuledHome({
               </ul>
               {who.departments.length > TOP_DEPARTMENTS ? (
                 // The rest open above the button, so "Show fewer" sits under the list.
-                <ShowMore label={`Show all ${who.departments.length} departments`}>
+                <ShowMore label={`Show all ${who.departments.length} departments`} aside={tapHint}>
                   <ul className={`mt-1.5 ${DEPT_GRID}`}>
                     {who.departments.slice(TOP_DEPARTMENTS).map((d) => (
                       <DepartmentRow
@@ -266,7 +267,9 @@ export async function RuledHome({
                     ))}
                   </ul>
                 </ShowMore>
-              ) : null}
+              ) : (
+                <div className="mt-2">{tapHint}</div>
+              )}
             </div>
           </div>
         </div>
@@ -305,7 +308,26 @@ export async function RuledHome({
         <div
           className={`${RULED_CONTAINER} relative ${beforeEvent ? 'pb-12 pt-12 sm:pb-16 sm:pt-20 lg:pb-24 lg:pt-28' : 'pb-9 pt-8 sm:pb-12 sm:pt-14'}`}
         >
-          <p className="flex flex-wrap gap-2">
+          {/* Gold, with a soft shine sweeping across now and then. */}
+          <h1
+            id="hero-title"
+            className={`${beforeEvent ? 'text-display-xl sm:text-display-2xl lg:text-[5.5rem]' : 'text-display-lg sm:text-display-xl'} text-gold gold-shine hero-rise max-w-[12ch] pb-1 font-display font-bold leading-[1] tracking-tight [text-wrap:wrap]`}
+          >
+            {titleMain}
+            {titleYear ? (
+              <>
+                <br />
+                {titleYear}
+              </>
+            ) : null}
+          </h1>
+          {event.tagline ? (
+            <p className="mt-3 max-w-[34ch] text-sm leading-normal text-on-brand/90 sm:text-base">
+              {event.tagline}
+            </p>
+          ) : null}
+          {/* The dates, venue and Wi-Fi, under the title. */}
+          <p className="mt-5 flex flex-wrap gap-2">
             {beforeEvent ? (
               <span className="hero-chip">
                 <Icon name="calendar" className="size-3.5" />
@@ -331,24 +353,6 @@ export async function RuledHome({
               </span>
             ) : null}
           </p>
-          {/* Gold, with a soft shine sweeping across now and then. */}
-          <h1
-            id="hero-title"
-            className={`${beforeEvent ? 'text-display-xl sm:text-display-2xl lg:text-[5.5rem]' : 'text-display-lg sm:text-display-xl'} text-gold gold-shine hero-rise mt-5 max-w-[12ch] pb-1 font-display font-bold leading-[1] tracking-tight [text-wrap:wrap]`}
-          >
-            {titleMain}
-            {titleYear ? (
-              <>
-                <br />
-                {titleYear}
-              </>
-            ) : null}
-          </h1>
-          {event.tagline ? (
-            <p className="mt-3 max-w-[34ch] text-sm leading-normal text-on-brand/90 sm:text-base">
-              {event.tagline}
-            </p>
-          ) : null}
         </div>
       </section>
 

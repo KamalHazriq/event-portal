@@ -17,7 +17,12 @@ export function InfoTabs({ tabs }: { tabs: InfoTab[] }) {
   useEffect(() => {
     const fromHash = () => {
       const id = window.location.hash.replace(/^#info-/, '');
-      if (tabs.some((t) => t.id === id)) setActive(id);
+      if (!tabs.some((t) => t.id === id)) return;
+      setActive(id);
+      // Bring the tabs into view, as the footer's Contact us link expects.
+      requestAnimationFrame(() =>
+        document.getElementById(`info-${id}`)?.scrollIntoView({ block: 'start' }),
+      );
     };
     fromHash();
     window.addEventListener('hashchange', fromHash);

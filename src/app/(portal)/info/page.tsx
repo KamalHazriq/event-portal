@@ -190,12 +190,10 @@ export default function InfoPage() {
                           <Icon name={iconFor(item.label, actions, look.icon)} className="size-5" />
                         </span>
                         <span className="flex min-w-0 grow flex-col">
-                          <span className="block text-sm font-semibold text-ink-soft">
+                          <span className="block font-bold leading-snug text-ink">
                             {item.label}
                           </span>
-                          <span className="mt-0.5 block font-semibold leading-snug text-ink">
-                            {infoText(item.text)}
-                          </span>
+                          <InfoLines text={infoText(item.text)} />
                           {item.image ? <TilePhoto src={item.image} title={item.label} /> : null}
                           {actions.length > 0 ? (
                             <span className="mt-auto flex flex-wrap gap-2 pt-2 sm:pt-3">
@@ -250,6 +248,26 @@ export default function InfoPage() {
       />
     </div>
   );
+}
+
+/**
+ * A line's words, smaller than its title. Several lines (one per line in
+ * the text) show as points.
+ */
+function InfoLines({ text }: { text: string }) {
+  const lines = text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length > 1)
+    return (
+      <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm leading-snug text-ink-soft marker:text-accent">
+        {lines.map((l) => (
+          <li key={l}>{l}</li>
+        ))}
+      </ul>
+    );
+  return <span className="mt-0.5 block text-sm leading-snug text-ink-soft">{text}</span>;
 }
 
 /** One contact on one slim line: who, their number, and round buttons. */
