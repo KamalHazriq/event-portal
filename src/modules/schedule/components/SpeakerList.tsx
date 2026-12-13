@@ -5,7 +5,7 @@ import { cardClass } from '@/components/ui/classes';
 /** Names only, for a card in a list. */
 export function SpeakerNames({ speakers }: { speakers: Speaker[] }) {
   if (speakers.length === 0) return null;
-  return <span className="text-sm text-ink-soft">{speakers.map((s) => s.name).join(', ')}</span>;
+  return <span className="text-xs text-ink-soft">{speakers.map((s) => s.name).join(', ')}</span>;
 }
 
 /** Full cards with titles and bios, for a session page. */

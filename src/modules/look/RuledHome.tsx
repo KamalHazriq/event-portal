@@ -4,7 +4,7 @@
  *
  *  1. Hero: the event name in gold over the brand field, a power-grid network
  *     with a pulse, the mark as a watermark. Chips: dates (before) or the
- *     day, the venue and today's dress code.
+ *     day, the venue and the Wi-Fi.
  *  2. Now: the live talk with its actions, what is next and later.
  *  3. Actions: the open poll or the summit feedback, as a big card, only
  *     while open. Then one slim row to Venue info. The pages themselves are
@@ -128,9 +128,6 @@ export async function RuledHome({
   const titleParts = /^(.*?)\s+(\d{4})$/.exec(event.name.trim());
   const titleMain = titleParts?.[1] ?? event.name;
   const titleYear = titleParts?.[2] ?? '';
-  // Today's dress code, from the day's subtitle ("Dress code: Formal full suit").
-  const todayDress =
-    /^dress code:\s*(.+)$/i.exec(nowAndNext.today?.subtitle?.trim() ?? '')?.[1] ?? '';
   // The Wi-Fi line from Venue info ("Wi-Fi": network name), shown in the hero.
   const wifi =
     config.info?.sections
@@ -311,7 +308,7 @@ export async function RuledHome({
           <p className="flex flex-wrap gap-2">
             {beforeEvent ? (
               <span className="hero-chip">
-                <Icon name="calendar" className="size-4" />
+                <Icon name="calendar" className="size-3.5" />
                 {dates}
               </span>
             ) : dayNumber > 0 ? (
@@ -322,19 +319,13 @@ export async function RuledHome({
             ) : null}
             {event.venue ? (
               <span className="hero-chip">
-                <Icon name="pin" className="size-4" />
+                <Icon name="pin" className="size-3.5" />
                 {event.venue}
-              </span>
-            ) : null}
-            {todayDress ? (
-              <span className="hero-chip">
-                <Icon name="shirt" className="size-4" />
-                {todayDress}
               </span>
             ) : null}
             {wifi ? (
               <span className="hero-chip">
-                <Icon name="wifi" className="size-4" />
+                <Icon name="wifi" className="size-3.5" />
                 <span className="sr-only">Wi-Fi: </span>
                 {wifi}
               </span>

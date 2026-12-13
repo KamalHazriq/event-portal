@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
-import { PanelButtons } from './PanelButtons';
-import { ShowMoreList } from '@/components/ShowMoreList';
+import { PagedList } from '@/components/PagedList';
 import { CommentStarters } from './CommentStarters';
+import { FocusOnHash } from './FocusOnHash';
 import { LikeButton } from './LikeButton';
 
 import type { Comment } from '@/data/types';
@@ -12,9 +12,9 @@ import { localClock } from '@/modules/reports/logic';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 
 /**
- * The comments on a talk: the buttons to take part on top, the comment box
- * under them once opened, then the comments, the first few and the rest
- * folded. Each post comes back to #comments with a short state code.
+ * The comments on a talk: the comment box, open and ready, then every
+ * comment, ten to a page. Each post comes back to #comments with a short
+ * state code.
  */
 export function CommentsWall({
   sessionId,
@@ -78,6 +78,7 @@ export function CommentsWall({
 
   const form = signedInAs ? (
     <form action="/api/comments" method="post" className="space-y-2">
+      <FocusOnHash hash="comment-write" target="comment-text" />
       <input type="hidden" name="sessionId" value={sessionId} />
       {nowParam ? <input type="hidden" name="now" value={nowParam} /> : null}
       <label htmlFor="comment-text" className="block text-sm font-semibold text-ink">
@@ -96,7 +97,7 @@ export function CommentsWall({
       <p id="comment-hint" className="text-xs text-ink-soft">
         Tap a start and finish the sentence, or write your own. Up to {MAX_COMMENT} characters.
       </p>
-      <button type="submit" className={buttonClass('primary', 'lg')}>
+      <button type="submit" className={buttonClass('primary', 'md')}>
         Post comment
       </button>
     </form>
@@ -115,9 +116,9 @@ export function CommentsWall({
 
   const list =
     shown.length > 0 ? (
-      <ShowMoreList className="space-y-2" noun="more comments">
+      <PagedList className="space-y-2" label="Comment pages">
         {shown.map(item)}
-      </ShowMoreList>
+      </PagedList>
     ) : (
       <p className="text-sm text-ink-soft">No comments yet. Be the first.</p>
     );
@@ -142,24 +143,14 @@ export function CommentsWall({
         </p>
       ) : null}
 
-      <PanelButtons
-        panels={[
-          {
-            id: 'comment-write',
-            label: 'Write a comment',
-            content: form,
-            // Open again after a problem, so the text can be fixed.
-            defaultOpen: Boolean(message && !message.good),
-          },
-          {
-            id: 'comment-list',
-            label: `See all comments (${shown.length})`,
-            content: list,
-            // Open after posting or liking, so the new one is in view.
-            defaultOpen: Boolean(message?.good),
-          },
-        ]}
-      />
+      <div id="comment-write" className="mt-3 scroll-mt-20">
+        {form}
+      </div>
+
+      <h3 className="mt-5 text-sm font-bold text-ink">All comments ({shown.length})</h3>
+      <div id="comment-list" className="mt-2">
+        {list}
+      </div>
     </section>
   );
 }

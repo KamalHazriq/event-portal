@@ -209,7 +209,7 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
             <p className="text-sm font-semibold text-ink">How was it?</p>
             <Link
               href={`/feedback/${session.id}${linkSuffix}`}
-              className={buttonClass('primary', 'sm')}
+              className={buttonClass('primary', 'md')}
             >
               Rate this session
             </Link>
