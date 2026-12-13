@@ -37,6 +37,21 @@ describe('saved edits over the event file', () => {
     expect(config.integrations.slido?.eventCode).toBe('#123');
   });
 
+  it('leaves out an added session that the event file now has too', () => {
+    const day = base.days[0]!;
+    const fileSession = day.sessions[0]!;
+    const copy = { ...fileSession, id: 'x-copy', title: fileSession.title.toUpperCase() + '!' };
+    const other = { ...fileSession, id: 'x-other', title: 'Something else entirely' };
+    const later = { ...copy, id: 'x-later', start: '23:00', end: '23:30' };
+    const { config } = merge({
+      addedSessions: [copy, other, later].map((session) => ({ dayId: day.id, session })),
+    });
+    const ids = config.days[0]!.sessions.map((s) => s.id);
+    expect(ids).not.toContain('x-copy');
+    expect(ids).toContain('x-other');
+    expect(ids).toContain('x-later');
+  });
+
   it('changes a session by id, and can hide it', () => {
     const { config, problems } = merge({
       sessions: {
