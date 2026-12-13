@@ -13,6 +13,8 @@ import {
   photoDayOf,
   photoDayOptions,
   resolvePhotoDay,
+  zipParts,
+  resolveZipPart,
 } from './logic';
 
 /** The smallest valid looking JPEG header: SOI, an APP0, then a baseline SOF0. */
@@ -188,5 +190,22 @@ describe('newPhotoMs', () => {
     expect(newPhotoMs(0)).toBe(6_000);
     expect(newPhotoMs(2)).toBe(4_000);
     expect(newPhotoMs(10)).toBe(2_500);
+  });
+});
+
+describe('zipParts', () => {
+  it('splits into parts of 35 only when one zip is too big', () => {
+    expect(zipParts(35)).toEqual([]);
+    expect(zipParts(80)).toEqual([
+      { part: 1, from: 1, to: 35 },
+      { part: 2, from: 36, to: 70 },
+      { part: 3, from: 71, to: 80 },
+    ]);
+  });
+  it('reads ?part= as a whole number from 1, else every photo', () => {
+    expect(resolveZipPart('2')).toBe(2);
+    expect(resolveZipPart('0')).toBeNull();
+    expect(resolveZipPart('x')).toBeNull();
+    expect(resolveZipPart(null)).toBeNull();
   });
 });

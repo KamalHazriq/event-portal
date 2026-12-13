@@ -7,7 +7,13 @@ import { getData } from '@/data';
 import { requireAdminApi } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { zipStream, type ZipEntry } from '@/lib/xlsx/zip';
-import { photoDayOf, resolvePhotoDay, zipName } from '@/modules/photos/logic';
+import {
+  photoDayOf,
+  PHOTOS_PER_ZIP,
+  resolvePhotoDay,
+  resolveZipPart,
+  zipName,
+} from '@/modules/photos/logic';
 import { wallClockInZone } from '@/lib/time';
 import { localDateTime } from '@/modules/reports/logic';
 import { recordActivity } from '@/modules/admins/record';
@@ -19,7 +25,10 @@ export async function GET(request: Request): Promise<Response> {
   if (!auth.ok) return auth.response;
 
   const config = getEventConfig();
-  const day = resolvePhotoDay(new URL(request.url).searchParams.get('day'), config.days);
+  const params = new URL(request.url).searchParams;
+  const day = resolvePhotoDay(params.get('day'), config.days);
+  // `?part=2` gives photos 36 to 70, and so on: each part stays small.
+  const part = resolveZipPart(params.get('part'));
   await recordActivity(
     `Downloaded the approved photos (${day === 'all' ? 'all days' : day})`,
     auth.session.operator,
@@ -37,10 +46,14 @@ export async function GET(request: Request): Promise<Response> {
         ) === day,
     );
 
+  const first = part === null ? 0 : (part - 1) * PHOTOS_PER_ZIP;
+  const chosen = part === null ? approved : approved.slice(first, first + PHOTOS_PER_ZIP);
+
   // One photo at a time, read from the database only as the zip is sent.
   async function* entries(): AsyncGenerator<ZipEntry> {
     const captions = ['file,caption,sent'];
-    for (const [i, photo] of approved.entries()) {
+    for (const [n, photo] of chosen.entries()) {
+      const i = first + n;
       const found = await data.photos.image(photo.id, 'full');
       if (!found) continue;
       // A leading = + - or @ would run as a formula when the CSV opens in Excel.
@@ -55,7 +68,7 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const slug = config.event.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'event';
-  const suffix = day === 'all' ? '' : `-${day}`;
+  const suffix = `${day === 'all' ? '' : `-${day}`}${part === null ? '' : `-part-${part}`}`;
   return new Response(zipStream(entries()), {
     headers: {
       'Content-Type': 'application/zip',
