@@ -364,7 +364,7 @@ export async function RuledHome({
         data-theme={agendaBlue ? 'dark' : undefined}
         className={
           agendaBlue
-            ? 'agenda-band blue-band relative mt-8 ml-[calc(50%-50vw)] w-screen overflow-hidden py-6 text-ink sm:py-8 lg:mt-12'
+            ? 'blue-band relative mt-8 ml-[calc(50%-50vw)] w-screen overflow-hidden py-6 text-ink sm:py-8 lg:mt-12'
             : 'mt-8 lg:mt-12'
         }
         style={agendaBlue ? bandStyle : undefined}
@@ -407,7 +407,7 @@ export async function RuledHome({
             </div>
           ) : (
             <div
-              className={`overflow-hidden rounded-2xl border ${agendaBlue ? 'border-white/15 bg-white/[.06]' : 'border-line bg-surface'}`}
+              className={`overflow-hidden rounded-2xl border border-line bg-surface ${agendaBlue ? 'shadow-xl shadow-black/30' : ''}`}
             >
               <div className="flex items-center justify-between border-b border-line px-4 py-2.5 text-meta text-ink-soft">
                 <span>
