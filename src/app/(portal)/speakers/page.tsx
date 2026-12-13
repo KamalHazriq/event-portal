@@ -64,8 +64,8 @@ export default function SpeakersPage() {
                     </Link>
                   </h3>
                   <p className="text-sm text-ink-soft">
+                    {/* Every talk is in the same hall, so no room here. */}
                     {formatTimeRange(session.start, session.end)}
-                    {session.room ? ` · ${session.room}` : ''}
                   </p>
                 </header>
 
@@ -83,23 +83,40 @@ export default function SpeakersPage() {
   );
 }
 
-/** A head-and-shoulders outline with a question mark, for a mystery speaker. */
+/**
+ * A dark figure in a suit, arms folded, lit from behind, with a question
+ * mark over the face: a mystery speaker. A thin gold rim traces the
+ * outline, and faint lines hint at the lapels, tie and folded arms.
+ */
 function MysterySilhouette() {
   return (
-    <svg viewBox="0 17 100 108" aria-hidden="true" className="portrait-cutout">
-      <path
-        d="M50 18c13 0 22 10 22 24s-9 26-22 26-22-12-22-26 9-24 22-24Zm-38 107c0-24 15-40 38-40s38 16 38 40Z"
-        fill="#050c1c"
-        stroke="#E2A93B"
-        strokeOpacity="0.6"
-        strokeWidth="1.2"
-      />
+    <svg viewBox="0 0 100 125" aria-hidden="true" className="portrait-cutout">
+      <defs>
+        <radialGradient id="mystery-halo">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="46" r="32" fill="url(#mystery-halo)" />
+      <g fill="#050c1c" style={{ filter: 'drop-shadow(0 0 1.2px #E2A93B)' }}>
+        <path d="M34.5 31c0-13 8-20 16-20 10 0 16 7 15.5 19.5V37c0 11-7.5 19-16 19s-15.5-8-15.5-19Z" />
+        <ellipse cx="34.5" cy="37" rx="2.6" ry="4.2" />
+        <ellipse cx="66" cy="37" rx="2.6" ry="4.2" />
+        <rect x="43" y="50" width="14" height="14" />
+        <path d="M8 125V88c0-14 8-20 22-24l12-4h16l12 4c14 4 22 10 22 24v37Z" />
+        <rect x="3" y="91" width="94" height="23" rx="11.5" />
+      </g>
+      <g fill="none" stroke="#E2A93B" strokeOpacity="0.35" strokeWidth="0.8">
+        <path d="M37 63l9.5 23M63 63l-9.5 23" />
+        <path d="M9 99c22-5 48-4 75 3M16 108c24-4 50-5 75-2" />
+      </g>
+      <path d="M47.5 62h5l1 16-3.5 5-3.5-5Z" fill="#E2A93B" fillOpacity="0.28" />
       <text
-        x="50"
-        y="52"
+        x="50.5"
+        y="45"
         textAnchor="middle"
-        fontSize="28"
-        fontWeight="700"
+        fontSize="30"
+        fontWeight="800"
         fill="#F7D57A"
         fontFamily="inherit"
       >
@@ -108,7 +125,6 @@ function MysterySilhouette() {
     </svg>
   );
 }
-
 /**
  * One speaker as a portrait card: the photo on a navy and gold tile, with
  * the name on a plate overlapping its foot. A photo with its background
