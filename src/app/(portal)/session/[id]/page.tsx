@@ -309,25 +309,6 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
         </figure>
       ) : null}
 
-      {session.description || session.objectives.length > 0 ? (
-        <section className="fact-card rounded-2xl border p-4 sm:p-5">
-          <h2 className="fact-kicker text-sm font-bold">About this session</h2>
-          {session.description ? (
-            <p className="mt-1 leading-relaxed text-ink">{session.description}</p>
-          ) : null}
-          {session.objectives.length > 0 ? (
-            <ul className="mt-3 space-y-1.5">
-              {session.objectives.map((o) => (
-                <li key={o} className="flex gap-2 text-ink">
-                  <Icon name="check" className="mt-1 size-4 shrink-0 text-accent" />
-                  {o}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </section>
-      ) : null}
-
       {session.speakers.length > 0 ? (
         <section aria-labelledby="speakers-heading" className={cardClass()}>
           <h2 id="speakers-heading" className="text-base font-bold text-ink">
