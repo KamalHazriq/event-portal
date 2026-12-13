@@ -14,7 +14,13 @@
  */
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { movedTo } from '@/lib/canonical-host';
+import {
+  movedTo,
+  onFirebaseHost,
+  STAY_COOKIE,
+  STAY_MAX_AGE,
+  STAY_PATH,
+} from '@/lib/canonical-host';
 import { asksName } from '@/modules/identity/logic';
 import { isOpenPath, PASS_COOKIE, PASS_COOKIE_MAX_AGE, PASS_PARAM } from '@/lib/event-pass';
 import { digestMatches, eventPass, passDigest } from '@/lib/event-pass-server';
@@ -26,12 +32,34 @@ import { countSharedFailure, isSharedRateLimited } from '@/lib/shared-rate-limit
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
+
+  // An office laptop whose web filter isolates the new domain opens /laptop
+  // on the old address once, and stays there (src/lib/canonical-host.ts).
+  if (pathname === STAY_PATH) {
+    const home = request.nextUrl.clone();
+    home.pathname = '/';
+    home.search = '';
+    const response = NextResponse.redirect(home);
+    if (onFirebaseHost(host)) {
+      response.cookies.set(STAY_COOKIE, '1', {
+        httpOnly: true,
+        secure: request.nextUrl.protocol === 'https:',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: STAY_MAX_AGE,
+      });
+    }
+    return response;
+  }
+
   // The old Firebase address sends pages on to the portal's own domain.
   const moved = movedTo(
-    request.headers.get('x-forwarded-host') ?? request.headers.get('host'),
+    host,
     pathname,
     request.nextUrl.search,
     process.env.PORTAL_URL,
+    request.cookies.has(STAY_COOKIE),
   );
   if (moved) return NextResponse.redirect(moved, 308);
 

@@ -16,7 +16,7 @@ test('the home page shows the event and what is coming up', async ({ page }) => 
   await page.goto(`/?now=${BEFORE_THE_EVENT}`);
 
   await expect(page.getByRole('heading', { level: 1 })).toContainText('D&I Power Summit');
-  await expect(page.getByText('Leading the energy transition together')).toBeVisible();
+  await expect(page.getByText('Leading the energy transition together').first()).toBeVisible();
 
   // Before the event starts, the first session is the one to show.
   await expect(page.getByText('First up', { exact: true })).toBeVisible();

@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+
+import { prefetchFor } from '@/lib/prefetch';
 import { usePathname } from 'next/navigation';
 
 export type NavItem = { href: string; label: string };
@@ -27,6 +29,7 @@ export function SiteNav({ items }: { items: NavItem[] }) {
             <li key={item.href}>
               <Link
                 href={item.href}
+                prefetch={prefetchFor(item.href)}
                 aria-current={active ? 'page' : undefined}
                 className={[
                   // 44 px tall, so it is an easy tap target on a phone. An

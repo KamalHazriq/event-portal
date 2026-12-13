@@ -77,7 +77,7 @@ var m=add(i,'img','splash-mark');m.src=t.markSrc;m.alt='';m.width=400;m.height=3
 add(i,'p','splash-name',t.name);add(i,'span','splash-line');
 if(t.tagline)add(i,'p','splash-tagline',t.tagline);
 add(i,'p','splash-when',t.when);
-var f=add(s,'div','splash-foot');if(t.credit)add(f,'p','splash-credit',t.credit);add(f,'p','splash-skip','Tap to skip');
+var f=add(s,'div','splash-foot');if(t.credit)add(f,'p','splash-credit',t.credit);
 d.body.appendChild(s);
 if(!still){s.querySelectorAll('.splash-fibres path').forEach(function(p){p.style.setProperty('--len',Math.ceil(p.getTotalLength())+'px')});
 requestAnimationFrame(function(){s.classList.add('splash-go')});}

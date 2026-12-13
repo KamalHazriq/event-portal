@@ -20,6 +20,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { requireAdmin } from '@/lib/admin-guard';
+import { FIREBASE_HOST } from '@/lib/canonical-host';
 import { getEventConfig } from '@/lib/config';
 import { setPhotoDay, setPhotoLayout } from '@/modules/photos/actions';
 import {
@@ -536,6 +537,13 @@ export default async function BigScreenControlPage({
         <p className="mt-3 text-ink">
           <span className="font-bold">Shortcut:</span> on /screen, install it as an app from the
           Chrome or Edge menu to get a desktop icon that opens full screen.
+        </p>
+        <p className="mt-3 text-ink">
+          <span className="font-bold">Office laptop shows the site in browser isolation?</span> The
+          company web filter does not know powersummit.my yet. On that laptop open{' '}
+          <span className="font-mono font-semibold break-all">https://{FIREBASE_HOST}/laptop</span>{' '}
+          once. That browser then stays on the Firebase address, which opens normally. Phones are
+          not affected.
         </p>
         <p className="mt-3 text-ink">
           <span className="font-bold">One laptop for both?</span> Set the display to Extend (Windows

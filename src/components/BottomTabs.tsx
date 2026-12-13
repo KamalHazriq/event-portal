@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+
+import { prefetchFor } from '@/lib/prefetch';
 import { usePathname } from 'next/navigation';
 
 import { Icon, type IconName } from './icons';
@@ -30,6 +32,7 @@ export function BottomTabs({ items }: { items: TabItem[] }) {
             <li key={item.href}>
               <Link
                 href={item.href}
+                prefetch={prefetchFor(item.href)}
                 aria-current={active ? 'page' : undefined}
                 className={`relative flex h-full min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-label font-semibold no-underline ${
                   active ? 'text-primary' : 'text-ink-soft hover:text-ink'
