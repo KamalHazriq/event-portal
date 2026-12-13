@@ -157,13 +157,14 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
       <div aria-hidden="true" className="ruled-footer-glow" />
       {/* Short on purpose: help, the copyright and the event code reminder, in small type. */}
       <div
-        className={`${RULED_CONTAINER} relative flex flex-col gap-2 py-5 text-xs text-ink-soft sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6`}
+        className={`${RULED_CONTAINER} relative flex flex-col gap-3 py-5 text-xs text-ink-soft sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6`}
       >
         <p>
           {event.helpText || 'Need help? Ask at the registration desk.'}{' '}
-          <Link href="/info#info-contact" className="footer-link">
+          {/* A plain link, so the hash always reaches Venue info and opens its Contact tab. */}
+          <a href="/info#info-contact" className="footer-link inline-block py-1.5">
             Contact us
-          </Link>
+          </a>
         </p>
         {slidoHref && slido?.eventCode ? (
           <a
@@ -177,7 +178,7 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
             <span aria-hidden="true">↗</span>
           </a>
         ) : null}
-        <p>
+        <p className="pt-1">
           {copyright}
           {credit ? ` · ${credit}` : ''}
         </p>
