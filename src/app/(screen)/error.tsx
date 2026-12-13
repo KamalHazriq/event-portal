@@ -5,7 +5,7 @@ import { ErrorPanel } from '@/components/ErrorPanel';
 /** The projector: nobody is at the keyboard, so it tries again by itself. */
 export default function ScreenError({ reset }: { error: Error; reset: () => void }) {
   return (
-    <main id="main" className="grid min-h-dvh place-items-center p-8">
+    <main id="main" className="grid min-h-svh place-items-center p-8">
       <ErrorPanel
         reset={reset}
         title="One moment"

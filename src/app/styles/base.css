@@ -5,6 +5,13 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Nothing on any page may scroll sideways. clip (not hidden) keeps
+   * sticky headers working. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     background-color: var(--c-background);
     /* Two soft glows from the theme colours, fixed so they do not scroll. */
@@ -28,20 +35,6 @@
     letter-spacing: -0.02em;
   }
 
-  /*
-   * The accent bar from the slide template, under every page title. Sized
-   * in em so it is right on a phone heading and on the projector alike.
-   */
-  main h1::after {
-    content: '';
-    display: block;
-    width: 2.4em;
-    height: 0.14em;
-    margin-top: 0.38em;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--c-primary), var(--c-accent));
-  }
-
   /* Keep a focused control clear of the sticky header and, on a phone, the
    * bottom tab bar, when the browser scrolls it into view (WCAG 2.4.11). */
   html {
@@ -51,6 +44,29 @@
     html {
       scroll-padding-bottom: 5.5rem;
     }
+  }
+
+  /* Codes, staff numbers and times in a code face: a slashed zero, so 0 and
+   * O are never mixed up. */
+  :is(code, kbd, samp, pre, .font-mono) {
+    font-variant-numeric: slashed-zero;
+    font-feature-settings: 'zero' 1;
+  }
+
+  /* A highlight reaches a little past its words, and wraps line by line. */
+  mark {
+    background: color-mix(in srgb, var(--c-accent) 32%, transparent);
+    color: inherit;
+    padding: 0.05em 0.22em;
+    margin: 0 -0.22em;
+    border-radius: 0.25em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Opening quote marks hang outside the text, so the words line up. */
+  :is(blockquote, q, .hang-quote) {
+    hanging-punctuation: first last;
   }
 
   /* A visible focus ring for keyboard and switch users. */

@@ -238,7 +238,7 @@ export function KioskConsole({
         : 'border-live bg-live/15';
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-6 p-6 text-center">
+    <div className="flex min-h-svh flex-col items-center justify-center gap-6 p-6 text-center">
       {gift ? (
         <GiftSpinner
           key={gift.id}

@@ -619,3 +619,27 @@ html.reveal-on [data-reveal]:not(.is-shown) {
 .info-tile.tone-violet {
   border-left-color: #a78bfa;
 }
+
+/* -- A dark fade under words on a photo, eased (not a straight line), so it
+ *    has no hard edge where it starts. --scrim sets how dark the foot is. */
+.scrim-b {
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 1)) 0%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0.987)) 8.1%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0.951)) 15.5%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0.896)) 22.5%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0.825)) 29%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0.741)) 35.3%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0.648)) 41.2%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0.55)) 47.1%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0.45)) 52.9%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0.352)) 58.8%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0.259)) 64.7%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0.175)) 71%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0.104)) 77.5%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0.049)) 84.5%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0.013)) 91.9%,
+    rgb(0 0 0 / calc(var(--scrim, 0.8) * 0)) 100%
+  );
+}

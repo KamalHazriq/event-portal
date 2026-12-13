@@ -96,7 +96,7 @@ export function AdminSidebar({
   testMode = true,
 }: Props & { operator: string }) {
   return (
-    <aside className="admin-sidebar sticky top-0 hidden h-dvh flex-col border-r border-line lg:flex print:hidden">
+    <aside className="admin-sidebar sticky top-0 hidden h-svh flex-col border-r border-line lg:flex print:hidden">
       <div className="px-6 pb-5 pt-6">
         <Brand shortName={shortName} mark={mark} />
         <div className="mt-4">
