@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseForecast, translateForecast, translateWhen } from './forecast';
+import { parseForecast, partForecast, translateForecast, translateWhen } from './forecast';
 
 describe('weather forecast', () => {
   it('turns MET phrases into short English', () => {
@@ -27,6 +27,9 @@ describe('weather forecast', () => {
         date: '2026-12-14',
         summary_forecast: 'Ribut petir',
         summary_when: 'Petang dan Malam',
+        morning_forecast: 'Tiada Hujan',
+        afternoon_forecast: 'Ribut petir',
+        night_forecast: 'Hujan di beberapa tempat',
         min_temp: 18,
         max_temp: 24,
       },
@@ -35,6 +38,18 @@ describe('weather forecast', () => {
     ]);
     expect([...days.keys()]).toEqual(['2026-12-14']);
     expect(days.get('2026-12-14')).toMatchObject({ when: 'Afternoon and night', min: 18, max: 24 });
+    expect(days.get('2026-12-14')?.parts).toEqual({
+      morning: { kind: 'clear', short: 'No rain' },
+      afternoon: { kind: 'storm', short: 'Storms' },
+      night: { kind: 'rain', short: 'Rain' },
+    });
     expect(parseForecast({ error: 'x' }).size).toBe(0);
+  });
+
+  it('gives each part of the day one short word', () => {
+    expect(partForecast('Berangin')).toEqual({ kind: 'cloud', short: 'Windy' });
+    expect(partForecast('Berawan')).toEqual({ kind: 'cloud', short: 'Cloudy' });
+    expect(partForecast('')).toBeNull();
+    expect(partForecast(undefined)).toBeNull();
   });
 });

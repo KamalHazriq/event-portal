@@ -11,10 +11,11 @@ const ICON: Record<ForecastKind, IconName> = {
   haze: 'haze',
 };
 
-/** "Thunderstorms" breaks as "Thunder-storms" when a column is narrow. */
-function softBreak(text: string): string {
-  return text.replace(/(thunder)(storms)/i, '$1\u00AD$2');
-}
+const PARTS = [
+  ['morning', 'Morning'],
+  ['afternoon', 'Afternoon'],
+  ['night', 'Night'],
+] as const;
 
 /** Shown from a week before the event to its last day. */
 const LEAD_DAYS = 7;
@@ -49,33 +50,53 @@ export async function WeatherCard({ config, now }: { config: EventConfig; now: E
         <Icon name="sun" className="size-5 text-accent" />
         Weather, {weather.place}
       </h2>
-      <ul className="mt-3 grid grid-cols-3 gap-2">
+      {/* One row per day: the date and temperature, then morning, afternoon and night. */}
+      <ul className="mt-3 space-y-2">
         {days.map((day) => {
           const f = forecast.get(day.date);
           return (
-            <li
-              key={day.id}
-              className="flex flex-col items-center rounded-xl bg-primary/5 px-2 py-3 text-center"
-            >
-              <span className="text-sm font-bold text-ink">{day.label}</span>
-              <span className="text-xs text-ink-soft">{formatShortDate(day.date, timezone)}</span>
-              {f ? (
-                <>
-                  <Icon name={ICON[f.kind]} className="mt-2 size-8 text-accent" />
-                  <span className="mt-1 max-w-full hyphens-manual text-[0.8125rem] font-semibold leading-tight text-ink sm:text-sm">
-                    {softBreak(f.summary)}
+            <li key={day.id} className="rounded-xl bg-primary/5 px-3 py-2.5">
+              <p className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <span className="text-sm font-bold text-ink">
+                  {day.label}
+                  <span className="font-normal text-ink-soft">
+                    {' '}
+                    · {formatShortDate(day.date, timezone)}
                   </span>
-                  {f.when ? (
-                    <span className="text-xs leading-tight text-ink-soft">{f.when}</span>
-                  ) : null}
-                  <span className="mt-1 text-sm tabular-nums text-ink">
+                </span>
+                {f ? (
+                  <span className="text-sm font-semibold tabular-nums text-ink">
                     {f.min}–{f.max}°C
                   </span>
-                </>
+                ) : null}
+              </p>
+              {f ? (
+                <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
+                  {PARTS.map(([key, label]) => {
+                    const part = f.parts[key];
+                    return (
+                      <div key={key} className="min-w-0">
+                        <dt className="text-xs text-ink-soft">{label}</dt>
+                        <dd className="mt-0.5 flex flex-col items-center">
+                          {part ? (
+                            <>
+                              <Icon name={ICON[part.kind]} className="size-6 text-accent" />
+                              <span className="mt-0.5 text-[0.8125rem] font-semibold leading-tight text-ink">
+                                {part.short}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-xs text-ink-soft">Not given</span>
+                          )}
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
               ) : (
-                <span className="mt-3 text-xs leading-tight text-ink-soft">
+                <p className="mt-1 text-xs text-ink-soft">
                   Forecast from {formatShortDate(addDays(day.date, -6), timezone)}
-                </span>
+                </p>
               )}
             </li>
           );
