@@ -1,5 +1,4 @@
 import { AdminClockBar } from '@/components/AdminClockBar';
-import { NetworkArt } from '@/components/NetworkArt';
 import { testModeOn } from '@/modules/test-mode/server';
 import { hiddenAdminPages } from '@/components/admin-pages';
 import type { Metadata } from 'next';
@@ -45,13 +44,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div
       className={[
-        'isolate min-h-dvh w-full',
+        'isolate min-h-svh w-full',
         operator ? 'lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] print:block' : '',
       ].join(' ')}
     >
-      <div aria-hidden="true" className="page-network print:hidden">
-        <NetworkArt />
-      </div>
       {/* The organiser's mark in the loader too, in place of the event's. */}
       <style>{markStyle}</style>
       {operator ? (
@@ -64,7 +60,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         />
       ) : null}
 
-      <div className="flex min-h-dvh min-w-0 flex-col">
+      <div className="flex min-h-svh min-w-0 flex-col">
         <AdminHeader
           shortName={config.event.shortName}
           operator={operator}

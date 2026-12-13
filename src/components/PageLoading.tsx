@@ -8,7 +8,7 @@
  */
 export function PageLoading() {
   return (
-    <div className="page-loading min-h-[75vh] space-y-4" role="status" aria-label="Loading">
+    <div className="page-loading min-h-[75svh] space-y-4" role="status" aria-label="Loading">
       <div aria-hidden="true" className="page-loading-bar" />
       <div aria-hidden="true" className="space-y-4">
         <div className="flex items-center gap-3">

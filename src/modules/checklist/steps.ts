@@ -165,10 +165,10 @@ export const TEST_PLAN: Part[] = [
           },
           {
             id: 'a-home-poll',
-            rev: 4,
+            rev: 5,
             do: 'On Polls (secretariat), open a poll. Then look at Home on a phone, and on a phone with alerts on.',
             expect:
-              'Home shows an "A poll is open" card with Vote now, the top bar says Vote in the poll, and the phone gets a notification. Votes carry the name. Close the poll afterwards.',
+              'Home shows a "Poll open now: vote before it closes" card with Vote now, the top bar says Vote in the poll, and the phone gets a notification. Votes carry the name. Close the poll afterwards.',
             links: [
               { href: '/', label: 'Home' },
               { href: '/admin/polls', label: 'Polls' },

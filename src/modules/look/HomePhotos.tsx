@@ -35,7 +35,7 @@ export function HomePhotos({
               />
               {p.caption ? (
                 // The caption over the photo, on a dark fade so it reads on any picture.
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2.5 pb-2 pt-6 text-xs font-semibold leading-snug text-white">
+                <span className="absolute inset-x-0 bottom-0 scrim-b px-2.5 pb-2 pt-6 text-xs font-semibold leading-snug text-white">
                   {p.caption}
                 </span>
               ) : null}

@@ -54,7 +54,7 @@ export function ScreenFrame({
   // Handed over to slides: nothing at all, so the deck on top has a clean black screen.
   if (payload.view === 'slides') {
     return (
-      <main id="main" className="relative h-dvh w-full bg-black">
+      <main id="main" className="relative h-svh w-full bg-black">
         <AutoRefresh intervalMs={30_000} />
         <span className="sr-only">Handed over to slides. The portal is waiting behind.</span>
       </main>
@@ -64,7 +64,7 @@ export function ScreenFrame({
   return (
     <main
       id="main"
-      className={`screen-glow ${calm ? 'screen-calm' : ''} relative flex h-dvh w-full flex-col overflow-hidden px-[5vw] pt-[9vh] ${banner ? 'pb-[16vh]' : 'pb-[5vh]'}`}
+      className={`screen-glow ${calm ? 'screen-calm' : ''} relative flex h-svh w-full flex-col overflow-hidden px-[5vw] pt-[9vh] ${banner ? 'pb-[16vh]' : 'pb-[5vh]'}`}
     >
       <AutoRefresh intervalMs={payload.view === 'podium' ? 1_500 : SCREEN_POLL_MS} />
       <SoundUnlock />

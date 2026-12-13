@@ -71,7 +71,7 @@ export function PhotoLightbox({
         key={photo.src}
         src={photo.src}
         alt={label}
-        className="max-h-[75dvh] w-auto max-w-full rounded-xl object-contain"
+        className="max-h-[75svh] w-auto max-w-full rounded-xl object-contain"
       />
       <p className="mt-3 text-center text-white" aria-live="polite">
         <span className={photo.sub ? 'block text-sm opacity-80' : 'block text-lg font-bold'}>

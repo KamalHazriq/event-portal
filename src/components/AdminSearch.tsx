@@ -136,7 +136,7 @@ export function AdminSearch({ hidden = [] }: { hidden?: string[] }) {
           id={listId}
           role="listbox"
           aria-label="Pages that match"
-          className="absolute inset-x-0 top-full z-50 mt-1 max-h-[60vh] overflow-y-auto rounded-lg border border-line bg-surface shadow-xl"
+          className="absolute inset-x-0 top-full z-50 mt-1 max-h-[60svh] overflow-y-auto rounded-lg border border-line bg-surface shadow-xl"
         >
           {found.length === 0 ? (
             <li className="px-3 py-2 text-sm text-ink-soft">No page matches.</li>

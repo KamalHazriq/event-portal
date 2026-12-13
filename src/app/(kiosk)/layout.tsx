@@ -10,7 +10,7 @@ export const metadata: Metadata = { manifest: '/kiosk/app.webmanifest' };
 export default function KioskLayout({ children }: { children: React.ReactNode }) {
   const theme = resolveTheme(getEventConfig().branding, 'bigScreen');
   return (
-    <div data-theme={theme} className="min-h-dvh bg-canvas font-sans text-ink">
+    <div data-theme={theme} className="min-h-svh bg-canvas font-sans text-ink">
       {children}
     </div>
   );
