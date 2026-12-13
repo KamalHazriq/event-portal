@@ -398,7 +398,7 @@ export const TEST_PLAN: Part[] = [
             rev: 4,
             do: 'Open My points.',
             expect:
-              '"Come every day" lists each day with the early time: before it, 15 points; later that day, 10; no scan, 0. Below it, how every other kind of point is earned, and any bonus from the secretariat. The leaderboard has no department table.',
+              '"Ways to earn points" lists how each kind of point is earned, and any bonus from the secretariat. The leaderboard has no department table.',
             links: [
               { href: '/me', label: 'My points' },
               { href: '/leaderboard', label: 'Leaderboard' },
