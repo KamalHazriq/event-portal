@@ -171,6 +171,13 @@ export async function RuledHome({
   // sits on the page colour; further down, it is the blue band.
   const whoBlue = !whoFirst;
   const bandCard = whoBlue ? 'border-white/15 bg-white/[.06]' : 'border-line bg-surface';
+  // The blue band behind a section, edge to edge like the hero.
+  const bandStyle = {
+    backgroundColor: branding.brand.navy,
+    backgroundImage: `radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 60%, transparent) 0%, transparent 65%)`,
+  };
+  // Who's here sits on the page colour, so the agenda below it takes the blue band.
+  const agendaBlue = whoFirst;
   // Who's here: the numbers, then the departments, in a blue band edge to edge.
   // Under the bars, beside "Show all": each bar opens that department's names.
   const tapHint = (
@@ -189,14 +196,7 @@ export async function RuledHome({
         data-theme={whoBlue ? 'dark' : undefined}
         // Edge to edge, like the hero, with a slow drifting glow behind.
         className={`${whoFirst ? 'mt-5 lg:mt-8' : SECTION} blue-band relative ml-[calc(50%-50vw)] w-screen overflow-hidden text-ink ${whoBlue ? 'py-6 sm:py-8' : ''}`}
-        style={
-          whoBlue
-            ? {
-                backgroundColor: branding.brand.navy,
-                backgroundImage: `radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 60%, transparent) 0%, transparent 65%)`,
-              }
-            : undefined
-        }
+        style={whoBlue ? bandStyle : undefined}
       >
         {whoBlue ? (
           <>
@@ -358,144 +358,166 @@ export async function RuledHome({
       {whoFirst ? whoHere : null}
 
       {/* 2. Now: what is on now, next and later. */}
-      <section aria-labelledby="now-next-h" data-reveal className="mt-8 lg:mt-12">
-        <h2 id="now-next-h" className="sr-only">
-          On now and next
-        </h2>
-        {nowAndNext.afterEventEnds ? (
-          // After the last session: a proper close, not an empty schedule.
-          <div className={cardClass('p-6')}>
-            <p className="text-sm font-bold text-accent">That is a wrap</p>
-            <p className="mt-2 font-display text-2xl font-medium leading-tight text-ink">
-              Thank you for coming to {event.shortName}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              {eventFeedbackOpen ? (
-                <Link
-                  href={eventFeedbackHref}
-                  className={buttonClass('primary', 'lg', 'whitespace-nowrap')}
-                >
-                  Tell us how it went
-                </Link>
-              ) : null}
-              {features.photoWall ? (
-                <Link
-                  href="/photos"
-                  className={buttonClass('secondary', 'lg', 'whitespace-nowrap')}
-                >
-                  See the photos
-                </Link>
-              ) : null}
-            </div>
-          </div>
-        ) : (
-          <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-            <div className="flex items-center justify-between border-b border-line px-4 py-2.5 text-meta text-ink-soft">
-              <span>
-                <span className="font-semibold text-ink">
-                  {nowAndNext.today ? 'Today' : 'Coming Up'}
-                </span>
-              </span>
-              <Link
-                href={`/agenda${linkSuffix}`}
-                className="shrink-0 whitespace-nowrap pl-3 font-semibold text-accent"
-              >
-                Full Agenda
-              </Link>
-            </div>
-            <div className="grid md:grid-cols-[1.15fr_1fr_1fr] md:divide-x md:divide-line">
-              <PanelCell
-                tag={live ? 'Happening now' : next ? 'First up' : 'Nothing scheduled'}
-                live={Boolean(live)}
-                session={live ?? next}
-                linkSuffix={linkSuffix}
-              >
-                {nowAndNext.live.length > 1 ? (
-                  // Parallel sessions: the others on at the same time.
-                  <ul className="mt-3 space-y-1 text-body-sm">
-                    {nowAndNext.live.slice(1).map((s) => (
-                      <li key={s.id}>
-                        <span className="text-ink-soft">Also on: </span>
-                        <Link
-                          href={`/session/${s.id}${linkSuffix}`}
-                          className="font-semibold text-ink no-underline hover:text-primary"
-                        >
-                          {s.title}
-                        </Link>
-                        {s.room && s.type === 'meal' ? (
-                          <span className="text-ink-soft"> · {s.room}</span>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
+      <section
+        aria-labelledby="now-next-h"
+        data-reveal
+        data-theme={agendaBlue ? 'dark' : undefined}
+        className={
+          agendaBlue
+            ? 'agenda-band blue-band relative mt-8 ml-[calc(50%-50vw)] w-screen overflow-hidden py-6 text-ink sm:py-8 lg:mt-12'
+            : 'mt-8 lg:mt-12'
+        }
+        style={agendaBlue ? bandStyle : undefined}
+      >
+        {agendaBlue ? (
+          <>
+            <span aria-hidden="true" className="blue-band-glow" />
+            <BandArt />
+          </>
+        ) : null}
+        <div className={agendaBlue ? `${RULED_CONTAINER} relative` : undefined}>
+          <h2 id="now-next-h" className="sr-only">
+            On now and next
+          </h2>
+          {nowAndNext.afterEventEnds ? (
+            // After the last session: a proper close, not an empty schedule.
+            <div className={cardClass('p-6')}>
+              <p className="text-sm font-bold text-accent">That is a wrap</p>
+              <p className="mt-2 font-display text-2xl font-medium leading-tight text-ink">
+                Thank you for coming to {event.shortName}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                {eventFeedbackOpen ? (
+                  <Link
+                    href={eventFeedbackHref}
+                    className={buttonClass('primary', 'lg', 'whitespace-nowrap')}
+                  >
+                    Tell us how it went
+                  </Link>
                 ) : null}
-                {live ? (
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    {live.slidoLink && slido ? (
-                      <a
-                        href={slido}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={buttonClass('primary', 'sm')}
-                      >
-                        Ask on Slido{slidoCode ? ` · ${slidoCode}` : ''}
-                      </a>
-                    ) : null}
-                    {/* Straight to the box on the talk's page, opened and ready to type. */}
-                    {features.comments && isInteractiveSession(live) ? (
-                      <Link
-                        href={`/session/${live.id}#comment-write`}
-                        className={buttonClass('primary', 'sm')}
-                      >
-                        <Icon name="message" className="size-4" />
-                        Write a comment
-                      </Link>
-                    ) : null}
-                    {onPortal && live.qaEnabled && features.qa ? (
-                      <Link
-                        href={`/session/${live.id}#question-write`}
-                        className={buttonClass('secondary', 'sm')}
-                      >
-                        Ask a question
-                      </Link>
-                    ) : null}
-                  </div>
+                {features.photoWall ? (
+                  <Link
+                    href="/photos"
+                    className={buttonClass('secondary', 'lg', 'whitespace-nowrap')}
+                  >
+                    See the photos
+                  </Link>
                 ) : null}
-              </PanelCell>
-              <PanelCell
-                tag={
-                  live && next
-                    ? nowAndNext.minutesUntilNext !== null
-                      ? `Next, in ${nowAndNext.minutesUntilNext} min`
-                      : 'Next'
-                    : 'Then'
-                }
-                session={live ? next : (later[0] ?? null)}
-                linkSuffix={linkSuffix}
-              />
-              <div className="hidden border-t border-line p-3.5 sm:p-4 md:block md:border-t-0">
-                <p className="text-sm font-semibold text-ink-soft">Later</p>
-                {later.length === 0 ? (
-                  <p className="mt-3 text-sm text-ink-soft">That is all for the day.</p>
-                ) : (
-                  <ul className="mt-2">
-                    {(live ? later : later.slice(1)).map((s) => (
-                      <li key={s.id} className="border-t border-line first:border-t-0">
-                        <Link
-                          href={`/session/${s.id}${linkSuffix}`}
-                          className="grid grid-cols-[4.25rem_1fr] gap-2 py-1.5 text-sm text-ink no-underline hover:text-primary"
-                        >
-                          <span className="tabular-nums text-ink-soft">{formatClock(s.start)}</span>
-                          <span>{s.title}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </div>
             </div>
-          </div>
-        )}
+          ) : (
+            <div
+              className={`overflow-hidden rounded-2xl border ${agendaBlue ? 'border-white/15 bg-white/[.06]' : 'border-line bg-surface'}`}
+            >
+              <div className="flex items-center justify-between border-b border-line px-4 py-2.5 text-meta text-ink-soft">
+                <span>
+                  <span className="font-semibold text-ink">
+                    {nowAndNext.today ? 'Today' : 'Coming Up'}
+                  </span>
+                </span>
+                <Link
+                  href={`/agenda${linkSuffix}`}
+                  className="shrink-0 whitespace-nowrap pl-3 font-semibold text-accent"
+                >
+                  Full Agenda
+                </Link>
+              </div>
+              <div className="grid md:grid-cols-[1.15fr_1fr_1fr] md:divide-x md:divide-line">
+                <PanelCell
+                  tag={live ? 'Happening now' : next ? 'First up' : 'Nothing scheduled'}
+                  live={Boolean(live)}
+                  session={live ?? next}
+                  linkSuffix={linkSuffix}
+                >
+                  {nowAndNext.live.length > 1 ? (
+                    // Parallel sessions: the others on at the same time.
+                    <ul className="mt-3 space-y-1 text-body-sm">
+                      {nowAndNext.live.slice(1).map((s) => (
+                        <li key={s.id}>
+                          <span className="text-ink-soft">Also on: </span>
+                          <Link
+                            href={`/session/${s.id}${linkSuffix}`}
+                            className="font-semibold text-ink no-underline hover:text-primary"
+                          >
+                            {s.title}
+                          </Link>
+                          {s.room && s.type === 'meal' ? (
+                            <span className="text-ink-soft"> · {s.room}</span>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {live ? (
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      {live.slidoLink && slido ? (
+                        <a
+                          href={slido}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={buttonClass('primary', 'sm')}
+                        >
+                          Ask on Slido{slidoCode ? ` · ${slidoCode}` : ''}
+                        </a>
+                      ) : null}
+                      {/* Straight to the box on the talk's page, opened and ready to type. */}
+                      {features.comments && isInteractiveSession(live) ? (
+                        <Link
+                          href={`/session/${live.id}#comment-write`}
+                          className={buttonClass('primary', 'sm')}
+                        >
+                          <Icon name="message" className="size-4" />
+                          Write a comment
+                        </Link>
+                      ) : null}
+                      {onPortal && live.qaEnabled && features.qa ? (
+                        <Link
+                          href={`/session/${live.id}#question-write`}
+                          className={buttonClass('secondary', 'sm')}
+                        >
+                          Ask a question
+                        </Link>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </PanelCell>
+                <PanelCell
+                  tag={
+                    live && next
+                      ? nowAndNext.minutesUntilNext !== null
+                        ? `Next, in ${nowAndNext.minutesUntilNext} min`
+                        : 'Next'
+                      : 'Then'
+                  }
+                  session={live ? next : (later[0] ?? null)}
+                  linkSuffix={linkSuffix}
+                />
+                <div className="hidden border-t border-line p-3.5 sm:p-4 md:block md:border-t-0">
+                  <p className="text-sm font-semibold text-ink-soft">Later</p>
+                  {later.length === 0 ? (
+                    <p className="mt-3 text-sm text-ink-soft">That is all for the day.</p>
+                  ) : (
+                    <ul className="mt-2">
+                      {(live ? later : later.slice(1)).map((s) => (
+                        <li key={s.id} className="border-t border-line first:border-t-0">
+                          <Link
+                            href={`/session/${s.id}${linkSuffix}`}
+                            className="grid grid-cols-[4.25rem_1fr] gap-2 py-1.5 text-sm text-ink no-underline hover:text-primary"
+                          >
+                            <span className="tabular-nums text-ink-soft">
+                              {formatClock(s.start)}
+                            </span>
+                            <span>{s.title}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* 3. Actions while open, then the way to Venue info. */}
@@ -536,8 +558,9 @@ export async function RuledHome({
         <ShortcutCard
           href="/speakers"
           title="Speakers"
-          text="Who is on stage, and when"
+          text="Who is on stage"
           icon="users"
+          blue={bandStyle}
         />
       ) : null}
       <Suspense fallback={null}>
@@ -652,15 +675,22 @@ function ShortcutCard({
   text,
   icon,
   photo,
+  blue,
 }: {
   href: string;
   title: string;
   text: string;
   icon: IconName;
   photo?: string;
+  /** The blue band's colours: a blue card, so Home takes turns with the page colour. */
+  blue?: React.CSSProperties;
 }) {
   return (
-    <div className="venue-card mt-6 overflow-hidden rounded-2xl border border-accent/50 bg-surface">
+    <div
+      data-theme={blue ? 'dark' : undefined}
+      className={`venue-card mt-6 overflow-hidden rounded-2xl border ${blue ? 'border-white/15 text-ink' : 'border-accent/50 bg-surface'}`}
+      style={blue}
+    >
       <Link
         href={href}
         prefetch={prefetchFor(href)}
