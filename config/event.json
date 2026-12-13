@@ -899,7 +899,7 @@
   },
   "info": {
     "_readme": "Venue info, at /info. Four sections: getting started (the dress code pictures show at its top, from each day's subtitle and /branding/dress/<day id>.webp), getting around, health and safety, contact us. Write 'to confirm' in a line not settled yet: it stays hidden until filled in. A line with a phone number gets Call and WhatsApp buttons; a place in getting around gets a Google Maps button; a link gets an Open button. The secretariat numbers here are meant for every participant to see. 'photos': pictures of the venue in /venue/, in a row at the top. An item's 'image' (also /venue/...) shows in its tile, tap to enlarge. 'dressWomen': true when /branding/dress/<day id>-women.webp is there for each day. 'version': raise it when this page is rewritten, so an older copy saved in Admin gives way to this one.",
-    "version": 10,
+    "version": 11,
     "title": "Venue Info",
     "sections": [
       {
@@ -916,7 +916,7 @@
           },
           {
             "label": "Hotel check in",
-            "text": "To be announced by the secretariat."
+            "text": "The secretariat gives out room keys during the tea break on Day 1."
           },
           {
             "label": "Wi-Fi",
@@ -1113,16 +1113,8 @@
         "heading": "Health & Safety",
         "items": [
           {
-            "label": "Fire emergency",
-            "text": "Will be updated soon."
-          },
-          {
             "label": "First aid",
             "text": "Tell any committee member or the hotel front desk, open 24 hours."
-          },
-          {
-            "label": "Nearest clinic",
-            "text": "To confirm"
           }
         ]
       },
