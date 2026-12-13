@@ -204,11 +204,10 @@ export async function RuledHome({
           {/* Compact: the numbers in a narrow column (laptop) or a row (phone), then the departments. */}
           <div className="mt-3 grid gap-2.5 sm:mt-5 lg:grid-cols-[16rem_1fr] lg:items-start lg:gap-4">
             <ul
-              className={`grid gap-2 sm:gap-3 lg:grid-cols-1 ${who.arrived !== null ? 'grid-cols-3' : 'grid-cols-2'}`}
+              className={`grid gap-2 sm:gap-3 lg:grid-cols-1 ${who.arrived !== null ? 'grid-cols-2' : 'grid-cols-1'}`}
             >
               {[
                 { icon: 'users' as const, value: who.total, label: 'Participants' },
-                { icon: 'building' as const, value: who.departments.length, label: 'Departments' },
                 // Arrivals only on the day; no filler number before.
                 ...(who.arrived !== null
                   ? [{ icon: 'check' as const, value: who.arrived, label: 'Arrived today' }]
@@ -218,7 +217,7 @@ export async function RuledHome({
                   key={s.label}
                   data-reveal
                   style={{ transitionDelay: `${i * 90}ms` }}
-                  className={`band-card flex items-center justify-center gap-2 rounded-xl border ${bandCard} px-2 py-1.5 lg:justify-start lg:gap-3 lg:px-4 lg:py-3`}
+                  className={`band-card flex min-w-0 flex-wrap items-baseline justify-center gap-x-2 rounded-xl border ${bandCard} px-2 py-1.5 text-center lg:flex-nowrap lg:items-center lg:justify-start lg:gap-3 lg:px-4 lg:py-3 lg:text-left`}
                 >
                   <span
                     aria-hidden="true"
