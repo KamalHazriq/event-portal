@@ -111,11 +111,11 @@ export default async function EditAttendeePage({ params, searchParams }: Props) 
             defaultChecked={person.isSecretariat}
             className="size-5"
           />
-          Secretariat (kept off the leaderboard only)
+          Secretariat (left out of the Who&apos;s Here count)
         </label>
         <p className="-mt-2 text-sm text-ink-soft">
-          Secretariat and a participant too? Untick it: they are ranked on the leaderboard, even if
-          their role says Secretariat. It stays that way when the list is uploaded again.
+          The secretariat still earn points and show on the leaderboard. Untick it to count them as
+          a participant on Home. It stays that way when the list is uploaded again.
         </p>
         <button type="submit" className={buttonClass('primary', 'lg')}>
           Save

@@ -69,8 +69,8 @@ export function resolveExclusions(
       // Fall through to the default.
     }
   }
-  // Nobody is left out until the secretariat say so: the secretariat are only
-  // kept off the leaderboard, and may win like anyone else.
+  // Nobody is left out until the secretariat say so: the secretariat may
+  // win like anyone else.
   void people;
   return new Set<string>();
 }
