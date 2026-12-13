@@ -81,12 +81,13 @@
   text-decoration: none;
 }
 .nav-pill {
-  min-height: 2.5rem;
-  padding: 0.3rem 1rem 0.3rem 0.35rem;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.8rem 0.2rem 0.25rem;
   border: 1px solid var(--c-primary);
   background: var(--c-primary);
   color: var(--c-primary-text);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 /* A grid cell on a phone: never wider than the screen, the title truncates. */
@@ -130,8 +131,9 @@
   transition: transform var(--motion-base) cubic-bezier(0.2, 0.9, 0.3, 1.3);
 }
 .nav-pill .nav-arrow {
-  width: 1.9rem;
-  height: 1.9rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.5rem;
   background: color-mix(in srgb, var(--c-primary-text) 20%, transparent);
   color: inherit;
 }
