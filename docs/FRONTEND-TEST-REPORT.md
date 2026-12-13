@@ -1,15 +1,15 @@
 # Front-end test report, 13 Dec 2026
 
 Tested on a local copy (sqlite, demo data, the real `config/event.json`,
-the clock set to Tue 15 Dec 10:20 am). First run at `63790f6`, then run
-again after merging the other assistant's 6 commits (final agenda, error
-alerts, prefetch, EV charging, footer, laptop link) at merge `0091589`.
-The numbers below are from the second run. The live site and
+the clock set to Tue 15 Dec 10:20 am). Run three times as the other assistant pushed work: at `63790f6`, after
+its 6 commits (final agenda, error alerts, prefetch, EV charging, footer,
+laptop link), and finally at merge `1428814`, which includes its "Design
+polish" commit `8e1c60b`. The numbers below are from the final run. The live site and
 the production database were not touched.
 
 **Result: no broken pages, no script errors, no failed requests, and every
-use-case test passes.** What remains are 9 small colour-contrast problems and
-2 Secretariat pages that scroll sideways at 320 px. None blocks the event.
+use-case test passes.** What remains are 10 small colour-contrast problems. The 2 pages that
+scrolled sideways at 320 px were fixed by commit `8e1c60b`. None blocks the event.
 
 ## What was tested
 
@@ -36,7 +36,7 @@ Confirm dialogs were dismissed, so nothing destructive ran.
 ### 2. Every use case (the browser test suite)
 
 `npx playwright test`: **264 passed, 0 failed, 33 skipped** (297 tests).
-Unit tests: **623 passed**. Format, type check and lint are clean. The 33 are
+Unit tests: **624 passed**. Format, type check and lint are clean. The 33 are
 skipped on purpose: tests that change shared state run once, in the desktop
 browser only. The suite runs on a phone-sized and a desktop browser.
 
@@ -77,8 +77,12 @@ text colour or lightening the background in the theme named.
 | A7  | Agenda, speaker names on sessions that are over                      | dark and light | "Alia, Nurhidayah…"        | dark `#576c6f` on `#04090b` (3.6); light `#8ca0a3` on `#f3f8f8` (2.55) | Past cards get `opacity-60`, `src/modules/schedule/components/SessionCard.tsx` line 60. Dim only the border and title, or add a "Done" label, instead of fading the whole card.                                           |
 | A8  | Status chips: Feedback "Open", Polls "Live" / "Ready", Q&A "Waiting" | light          | Open, Live, Ready, Waiting | `#1b784b` on `#ddebe4` (4.45); `#975c07` on `#efe7da` (4.44)           | `bg-success/15` and `bg-warning/15` chips. Only just under; darken the text one step.                                                                                                                                     |
 | A9  | Secretariat Agenda, session times (first run only)                   | light          | "9:30 am to 12:30 pm"      | `#6b8488` on `#fdfefe` (3.93)                                          | `text-ink-soft` on white in the light Secretariat theme. Not flagged in the second run, but the colour is unchanged: darken `--c-text-muted` for light mode.                                                              |
+| A10 | Session page, "About this session" heading                           | light          | About this session         | `#9a620a` on `#f2f1e9` (4.49)                                          | `[data-theme=\'light\'] .fact-kicker` in `src/app/styles/widgets.css` around line 238 (new in `8e1c60b`). Darken one step.                                                                                                |
 
-### B. Sideways scrolling at 320 px
+### B. Sideways scrolling at 320 px: fixed
+
+Both were found in the first two runs and no longer happen after `8e1c60b`
+(both pages now 305 px wide at 320 px). Kept here for the record.
 
 | #   | Page                                                       | Overflow | Cause                                                                                                                                                                     |
 | --- | ---------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
