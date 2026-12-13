@@ -4,16 +4,10 @@ import { notFound } from 'next/navigation';
 
 import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
-import { getData } from '@/data';
 import { joinLeaderboard, leaveLeaderboard } from '@/modules/points/actions';
 import { POINT_LABELS, POINT_RULES, POINTS, type PointKind } from '@/modules/points/logic';
-import { formatClock, formatShortDate, resolveEventNow } from '@/lib/time';
-import {
-  attendanceRules,
-  currentPlayer,
-  earlyInstantFor,
-  loadScoreboard,
-} from '@/modules/points/server';
+import { resolveEventNow } from '@/lib/time';
+import { currentPlayer, loadScoreboard } from '@/modules/points/server';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { InstallApp } from '@/components/InstallApp';
 import { FormPending } from '@/components/FormPending';
@@ -69,24 +63,6 @@ export default async function MyPointsPage({
   // Fresh right after joining or acting (the page says what happened), so the
   // new points show; otherwise the shared copy, a few seconds old at most.
   const board = me ? await loadScoreboard({ shared: !state }) : null;
-  const rules = await attendanceRules();
-  // This person's own scan each day, early or not, for the arrival card.
-  const myArrivals = me
-    ? await Promise.all(
-        rules.map(async (rule) => {
-          const scan = (
-            await getData()
-              .checkIns.listByDay(rule.dayId)
-              .catch(() => [])
-          ).find((c) => c.attendeeId === me.id);
-          if (!scan) return 'none' as const;
-          const before = await earlyInstantFor(rule.dayId);
-          return before && Date.parse(scan.at) < before.getTime()
-            ? ('early' as const)
-            : ('late' as const);
-        }),
-      )
-    : null;
   // The suggestions, without the rank: this page already leads with it.
   const tips = me
     ? (
@@ -217,51 +193,9 @@ export default async function MyPointsPage({
 
       <PointsTips tips={tips} />
 
-      <section aria-labelledby="attend" className={cardClass('rounded-2xl p-5')}>
-        <h2 id="attend" className="text-lg font-bold text-ink">
-          Come every day: points for arriving
-        </h2>
-        <p className="mt-1 text-sm text-ink-soft">
-          Scan in at the registration desk or the kiosk each day. Each day counts on its own.
-        </p>
-        <ul className="mt-3 space-y-2">
-          {rules.map((rule, i) => (
-            <li key={rule.dayId} className="rounded-xl border border-line bg-canvas p-3">
-              <p className="flex flex-wrap items-center justify-between gap-2 font-bold text-ink">
-                <span>
-                  {rule.label}, {formatShortDate(rule.date, config.event.timezone)}
-                </span>
-                {myArrivals ? (
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                      myArrivals[i] === 'early'
-                        ? 'bg-success/15 text-success'
-                        : myArrivals[i] === 'late'
-                          ? 'bg-primary/10 text-primary'
-                          : 'bg-muted text-ink-soft'
-                    }`}
-                  >
-                    {myArrivals[i] === 'early'
-                      ? `Arrived early: +${POINTS.checkIn + POINTS.onTime}`
-                      : myArrivals[i] === 'late'
-                        ? `Arrived: +${POINTS.checkIn}`
-                        : 'Not scanned yet'}
-                  </span>
-                ) : null}
-              </p>
-              <p className="mt-1 text-sm text-ink-soft">
-                Before <strong className="text-ink">{formatClock(rule.earlyBy.slice(-5))}</strong>:{' '}
-                <strong className="text-ink">{POINTS.checkIn + POINTS.onTime} points</strong>. Later
-                that day: <strong className="text-ink">{POINTS.checkIn} points</strong>. No scan: 0.
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <section aria-labelledby="earn">
         <h2 id="earn" className="text-lg font-bold text-ink">
-          More ways to earn points
+          Ways to earn points
         </h2>
         <p className="mt-1 text-sm text-ink-soft">
           Points add up by themselves. People on the same points share a place, and the secretariat
