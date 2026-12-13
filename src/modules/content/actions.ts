@@ -157,11 +157,12 @@ export async function saveInfo(formData: FormData): Promise<void> {
   const current = getEventConfig().info;
   const taken = new Set(current?.sections.map((s) => s.id) ?? []);
   // Pictures are not edited here: a line keeps the picture it had, by its label.
-  const images = new Map(
-    (current?.sections ?? []).flatMap((s) =>
+  // A line added here whose label matches one in the event file takes that line's picture.
+  const imagesOf = (info: typeof current) =>
+    (info?.sections ?? []).flatMap((s) =>
       s.items.flatMap((i) => (i.image ? [[i.label, i.image] as const] : [])),
-    ),
-  );
+    );
+  const images = new Map([...imagesOf(loadFileConfig().info), ...imagesOf(current)]);
 
   const readItems = (prefix: string) => {
     const items: { label: string; text: string; image?: string }[] = [];
