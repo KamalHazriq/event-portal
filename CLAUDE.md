@@ -151,9 +151,10 @@ the same sqlite variables plus
 
 ## What to improve next
 
-Start with `docs/FRONTEND-TEST-REPORT.md` (13 Dec): 10 small colour-contrast
-fixes, each with the file to change. Safe to fix before the event. Re-run
-`scripts/frontend-audit.cjs` after design changes.
+`docs/FRONTEND-TEST-REPORT.md` (13 Dec): every page, button and submit button
+tested; nothing open. Re-run `scripts/frontend-audit.cjs` after design
+changes and `scripts/frontend-submit-audit.cjs` after form changes (local
+throwaway database only).
 
 Ideas, in order of value. Ask the organiser before building any of them
 (rule 9). Before the event, prefer small, low-risk changes.
