@@ -187,3 +187,102 @@ test('a gift gets an uploaded photo and a short description', async ({ page }) =
   expect(image.status()).toBe(200);
   expect(image.headers()['content-type']).toBe('image/jpeg');
 });
+
+test('three kiosks check three people in and spin at the same moment', async ({
+  page,
+  browser,
+}) => {
+  const tag = Math.random().toString(36).slice(2, 7).toUpperCase();
+  const names = ['Alpha', 'Bravo', 'Charlie'].map((n) => `Trio ${n}${tag}`);
+  await signIn(page);
+
+  // Three people of our own, marked secretariat so the guest counts never move.
+  await page.goto('/admin/attendees');
+  await page.getByLabel('Participant list file').setInputFiles({
+    name: 'participants.xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: writeXlsx([
+      {
+        name: 'List',
+        rows: [
+          ['No', 'Staff No', 'Name', 'Role', 'Dept'],
+          ...names.map((n, i) => [960 + i, `T${tag}${i}`, n, 'Secretariat', 'SPTx']),
+        ],
+      },
+    ]),
+  });
+  await page.getByRole('button', { name: 'Upload' }).click();
+  await expect(page.getByText(/^Uploaded: 3 added/)).toBeVisible();
+  await giftSettings(page, { mode: 'on', secretariat: true, stock: ['30', '30', '30'] });
+
+  // Three kiosks, each signed in on its own.
+  const kiosks = await Promise.all(
+    [1, 2, 3].map(async (n) => {
+      const context = await browser.newContext();
+      const kiosk = await context.newPage();
+      await kiosk.goto('/kiosk');
+      await kiosk.getByLabel('Which desk is this?').fill(`kiosk-trio-${n}`);
+      await kiosk.getByLabel('Admin PIN').fill(PIN);
+      await kiosk.getByRole('button', { name: 'Sign in' }).click();
+      await expect(kiosk.getByRole('heading', { name: 'Check yourself in' })).toBeVisible();
+      return kiosk;
+    }),
+  );
+
+  try {
+    // Each kiosk finds its own person, as the name search there does.
+    const ids = await Promise.all(
+      kiosks.map(async (kiosk, i) => {
+        const found = await kiosk.request.get(
+          `/api/attendees/search?kiosk=1&q=${encodeURIComponent(names[i]!)}`,
+        );
+        const body = (await found.json()) as { results: { id: string }[] };
+        expect(body.results).toHaveLength(1);
+        return body.results[0]!.id;
+      }),
+    );
+
+    // All three scans at once: every one goes through.
+    const scans = await Promise.all(
+      kiosks.map((kiosk, i) =>
+        kiosk.request.post('/api/check-in', {
+          data: { attendeeId: ids[i], dayId: 'day-1', method: 'manual' },
+        }),
+      ),
+    );
+    for (const scan of scans) {
+      expect(scan.status()).toBe(200);
+      expect(((await scan.json()) as { outcome: string }).outcome).toBe('checked-in');
+    }
+
+    // All three spins at once: each person gets one gift.
+    const spin = () =>
+      Promise.all(
+        kiosks.map((kiosk, i) =>
+          kiosk.request.post('/api/door-gift', { data: { attendeeId: ids[i] } }),
+        ),
+      );
+    const first = await spin();
+    const gifts: string[] = [];
+    for (const r of first) {
+      expect(r.status()).toBe(200);
+      gifts.push(((await r.json()) as { item: { id: string } }).item.id);
+    }
+    // Spinning again at once never gives anyone a second gift.
+    const again = await spin();
+    for (const [i, r] of again.entries()) {
+      expect(r.status()).toBe(200);
+      expect(((await r.json()) as { item: { id: string } }).item.id).toBe(gifts[i]);
+    }
+
+    // The secretariat sees each person once, with their own gift.
+    await page.goto('/admin/door-gifts');
+    for (const [i, n] of names.entries()) {
+      await page.getByLabel('Search people').fill(n);
+      await expect(page.getByLabel(`Gift for ${n}`)).toHaveValue(gifts[i]!);
+    }
+  } finally {
+    await Promise.all(kiosks.map((k) => k.context().close()));
+    await giftSettings(page, { mode: 'first-day', secretariat: true, stock: ['30', '30', '30'] });
+  }
+});
