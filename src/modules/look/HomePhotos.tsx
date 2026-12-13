@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { LoadedImg } from '@/components/LoadedImg';
 import { PhotoLike } from '@/modules/photos/components/PhotoLike';
 
 const STEP = 4;
@@ -25,8 +26,7 @@ export function HomePhotos({
         {visible.map((p) => (
           <li key={p.id} className="relative overflow-hidden rounded-2xl border border-line">
             <Link href="/photos" className="relative block">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <LoadedImg
                 src={`/api/photos/${p.id}?size=thumb`}
                 loading="lazy"
                 decoding="async"

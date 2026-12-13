@@ -13,6 +13,7 @@ import {
   wallPage,
   type PhotoLayout,
 } from '../logic';
+import { LoadedImg } from '@/components/LoadedImg';
 import { LikeBadge } from './LikeBadge';
 import { PhotoSlideshow } from './PhotoSlideshow';
 
@@ -108,8 +109,7 @@ export function PhotoWall({
 function Tile({ slide, large = false }: { slide: Slide; large?: boolean }) {
   return (
     <figure className="screen-fade relative min-h-0 overflow-hidden rounded-[0.8vw] bg-surface">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <LoadedImg
         src={`/api/photos/${slide.id}${large ? '' : '?size=thumb'}`}
         alt={slide.caption || 'A photo from the event'}
         decoding="async"
@@ -216,8 +216,7 @@ function WallPhoto({ slide }: { slide: Slide }) {
       className="relative mb-[0.8vw] overflow-hidden rounded-[0.8vw] bg-surface"
       style={{ aspectRatio: ratio }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <LoadedImg
         src={`/api/photos/${slide.id}?size=thumb`}
         alt={slide.caption || 'A photo from the event'}
         decoding="async"
