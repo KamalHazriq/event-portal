@@ -35,7 +35,7 @@ export function SpeakerProfile({ name, title, organisation, bio, photo }: Props)
           // A tap on the dimmed backdrop closes it.
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
-        className="speaker-dialog m-auto text-left w-[min(92vw,34rem)] max-h-[85vh] rounded-2xl border border-line bg-surface p-0 text-ink shadow-xl"
+        className="speaker-dialog m-auto text-left w-[min(92vw,34rem)] max-h-[85svh] rounded-2xl border border-line bg-surface p-0 text-ink shadow-xl"
       >
         <div className="flex items-start gap-3 border-b border-line p-4">
           {photo ? (

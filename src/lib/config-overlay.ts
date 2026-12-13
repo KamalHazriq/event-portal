@@ -134,10 +134,30 @@ export function serialiseOverlay(overlay: ConfigOverlay): string | null {
   );
 }
 
+/** Lower case letters and digits only, so "Group dinner" and "Group Dinner." match. */
+function plainTitle(title: string): string {
+  return title.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+/**
+ * A session added on the Secretariat pages that the event file now has too:
+ * same day, overlapping times, and one title holds the other ("Zumba" and
+ * "Morning Wellness: Zumba"). It is left out, so a newer event file never
+ * shows a session twice.
+ */
+export function repeats(fileSession: Session, added: Session): boolean {
+  const a = plainTitle(fileSession.title);
+  const b = plainTitle(added.title);
+  if (!a || !b || !(a.includes(b) || b.includes(a))) return false;
+  return added.start < fileSession.end && fileSession.start < added.end;
+}
+
 /** Lays the overlay over the file's config. Not yet checked: see mergeConfig. */
 export function applyOverlay(base: EventConfig, overlay: ConfigOverlay): EventConfig {
   const addedByDay = new Map<string, Session[]>();
   for (const added of overlay.addedSessions ?? []) {
+    const fileDay = base.days.find((d) => d.id === added.dayId);
+    if (fileDay?.sessions.some((s) => repeats(s, added.session))) continue;
     addedByDay.set(added.dayId, [...(addedByDay.get(added.dayId) ?? []), added.session]);
   }
   const speakerPatches = overlay.speakers ?? {};

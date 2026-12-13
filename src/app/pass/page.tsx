@@ -26,7 +26,7 @@ export default async function PassPage({
   const logo = logoFor(config.branding, resolveTheme(config.branding, 'portal'));
 
   return (
-    <main id="main" className="flex min-h-dvh items-center justify-center px-4 py-10">
+    <main id="main" className="flex min-h-svh items-center justify-center px-4 py-10">
       <EventSplash gate />
       <div className={cardClass('rise w-full max-w-md rounded-2xl p-6 shadow-xl sm:p-8')}>
         {/* eslint-disable-next-line @next/next/no-img-element */}

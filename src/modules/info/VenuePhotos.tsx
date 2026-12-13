@@ -56,7 +56,7 @@ export function VenuePhotos({ photos }: { photos: { src: string; caption: string
                 height={640}
                 className="aspect-[3/2] w-full object-cover sm:aspect-[16/8]"
               />
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pb-3 pt-10 text-left font-semibold text-white">
+              <span className="absolute inset-x-0 bottom-0 scrim-b px-4 pb-3 pt-10 text-left font-semibold text-white">
                 {p.caption}
               </span>
             </button>

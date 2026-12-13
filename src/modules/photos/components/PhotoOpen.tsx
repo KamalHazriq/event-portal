@@ -67,7 +67,7 @@ export function PhotoOpen({
           // A tap on the dark area around the photo closes it.
           if (event.target === event.currentTarget) setOpen(false);
         }}
-        className="m-0 h-dvh max-h-none w-screen max-w-none bg-black/90 p-0 text-white backdrop:bg-black/80"
+        className="m-0 h-svh max-h-none w-screen max-w-none bg-black/90 p-0 text-white backdrop:bg-black/80"
       >
         {open ? (
           <div
@@ -89,7 +89,7 @@ export function PhotoOpen({
             <img
               src={`/api/photos/${photoId}`}
               alt={caption || 'A photo from the event'}
-              className="max-h-[80dvh] max-w-full rounded-lg object-contain"
+              className="max-h-[80svh] max-w-full rounded-lg object-contain"
             />
             {caption ? <p className="max-w-prose text-center text-base">{caption}</p> : null}
           </div>

@@ -59,7 +59,6 @@ select:not([multiple]):hover {
   border-color: var(--c-primary);
 }
 select:focus-visible {
-  outline: none;
   border-color: var(--c-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 30%, transparent);
 }
@@ -117,7 +116,6 @@ select:focus-visible {
   select option:hover,
   select option:focus-visible {
     background: color-mix(in srgb, var(--c-primary) 22%, var(--c-surface));
-    outline: none;
   }
   select option:checked {
     background: var(--c-primary);
