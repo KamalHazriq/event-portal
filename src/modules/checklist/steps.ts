@@ -176,10 +176,10 @@ export const TEST_PLAN: Part[] = [
           },
           {
             id: 'a-home-splash',
-            rev: 13,
+            rev: 14,
             do: 'Close every tab of the portal, open a new one and go to Home. Then open Agenda. Do it again in a private window and tap the splash straight away.',
             expect:
-              'A dark splash: lines of light run in from the edges and meet in a flash, then the event logo, name, tagline, dates and venue, with the credit line (Designed and developed by...) at the foot. The same credit sits in the footer, after the copyright. About two and a half seconds, then it fades. It does not come back on Agenda or for the rest of the visit. It plays through (a tap or key still ends it early, unlabelled). It never shows on the Welcome page or a check in link.',
+              'A dark splash: lines of light run in from the edges and meet in a flash, then the event logo, name, tagline, dates and venue, with the credit line (Designed and developed by...) at the foot. The footer shows the credit after the copyright, unless it names the same team. About two and a half seconds, then it fades. It does not come back on Agenda or for the rest of the visit. It plays through (a tap or key still ends it early, unlabelled). It never shows on the Welcome page or a check in link.',
             links: [
               { href: '/', label: 'Home' },
               { href: '/admin/event-info?tab=details#splash', label: 'Splash switch' },
