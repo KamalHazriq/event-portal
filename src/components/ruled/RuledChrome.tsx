@@ -203,7 +203,11 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
             {copyright}
             {credit ? ` · ${credit}` : ''}
           </span>
-          <span>For summit participants only. Please keep the event code within the summit.</span>
+          <span>
+            For summit participants only.
+            <br />
+            Please keep the event code within the summit.
+          </span>
         </div>
       </div>
     </footer>

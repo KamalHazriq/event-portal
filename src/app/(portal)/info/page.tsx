@@ -159,7 +159,12 @@ export default function InfoPage() {
                 <ul
                   className={`mb-6 grid last:mb-0 ${section.id === 'contact' ? 'gap-2 sm:grid-cols-2' : 'gap-3 sm:grid-cols-2 lg:grid-cols-3'}`}
                 >
-                  {section.items.map((item) => {
+                  {/* Short tiles first, then any with a photo, so one tall
+                      photo tile does not stretch a row of short ones. */}
+                  {[
+                    ...section.items.filter((i) => !i.image),
+                    ...section.items.filter((i) => i.image),
+                  ].map((item) => {
                     const actions = infoActions(item.label, item.text);
                     // Contacts: one slim row each, with round Call and WhatsApp buttons.
                     if (section.id === 'contact')

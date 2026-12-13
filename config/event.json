@@ -873,17 +873,17 @@
             "text": "Any level, basement or upper. 2 free per room: validate at the counter with your room number."
           },
           {
-            "label": "EV charging",
-            "text": "QuickCharge chargers in the hotel car park. Use the QuickCharge EV app: top up, plug in, then scan the charger. After a 20 minute grace period, RM12 an hour if you stay parked (no fee 12 am to 8 am). Details: https://www.plugshare.com/location/1853410",
-            "image": "/venue/ev-charging.webp"
-          },
-          {
             "label": "Nearest mosque",
             "text": "Masjid Yayasan Mohamed Noah, Genting Highlands"
           },
           {
             "label": "Floor plan",
             "text": "To confirm"
+          },
+          {
+            "label": "EV charging",
+            "text": "QuickCharge chargers in the hotel car park. Use the QuickCharge EV app: top up, plug in, then scan the charger. After a 20 minute grace period, RM12 an hour if you stay parked (no fee 12 am to 8 am). Details: https://www.plugshare.com/location/1853410",
+            "image": "/venue/ev-charging.webp"
           }
         ]
       },
