@@ -1,11 +1,14 @@
 # Front-end test report, 13 Dec 2026
 
 Tested on a local copy (sqlite, demo data, the real `config/event.json`,
-the clock set to Tue 15 Dec 10:20 am) at commit `63790f6`. The live site and
+the clock set to Tue 15 Dec 10:20 am). First run at `63790f6`, then run
+again after merging the other assistant's 6 commits (final agenda, error
+alerts, prefetch, EV charging, footer, laptop link) at merge `0091589`.
+The numbers below are from the second run. The live site and
 the production database were not touched.
 
 **Result: no broken pages, no script errors, no failed requests, and every
-use-case test passes.** What remains are 8 small colour-contrast problems and
+use-case test passes.** What remains are 9 small colour-contrast problems and
 2 Secretariat pages that scroll sideways at 320 px. None blocks the event.
 
 ## What was tested
@@ -18,21 +21,22 @@ links, as three roles:
 | Role                    | Pages | Widths and themes                         |
 | ----------------------- | ----- | ----------------------------------------- |
 | Guest (not signed in)   | 9     | 375 px dark                               |
-| Attendee (staff D10012) | 70    | 375 px dark, 320 px dark, 375 px light    |
-| Secretariat (admin PIN) | 110   | 1280 px dark, 1280 px light, 320 px light |
+| Attendee (staff D10012) | 71    | 375 px dark, 320 px dark, 375 px light    |
+| Secretariat (admin PIN) | 114   | 1280 px dark, 1280 px light, 320 px light |
 
-549 page visits in all. On each it checked the HTTP status, console errors,
+564 page visits in all. On each it checked the HTTP status, console errors,
 page script errors, failed requests, sideways scrolling, and axe-core
 accessibility rules for WCAG 2.0, 2.1 and 2.2 A and AA.
 
 Then it clicked **every button that is not a submit button** (tabs, toggles,
-stars, folds, menus, show-more, copy, etc.) on all 180 attendee and
-Secretariat pages, 257 clicks in all, watching for script errors after each.
+stars, folds, menus, show-more, copy, etc.) on all 185 attendee and
+Secretariat pages, 264 clicks in all, watching for script errors after each.
 Confirm dialogs were dismissed, so nothing destructive ran.
 
 ### 2. Every use case (the browser test suite)
 
-`npx playwright test`: **262 passed, 0 failed, 31 skipped**. The 31 are
+`npx playwright test`: **264 passed, 0 failed, 33 skipped** (297 tests).
+Unit tests: **623 passed**. Format, type check and lint are clean. The 33 are
 skipped on purpose: tests that change shared state run once, in the desktop
 browser only. The suite runs on a phone-sized and a desktop browser.
 
@@ -62,16 +66,17 @@ browser only. The suite runs on a phone-sized and a desktop browser.
 Found by axe. Text is readable but fails the AA ratio. Fix by darkening the
 text colour or lightening the background in the theme named.
 
-| #   | Where                                                                | Theme          | Text                       | Colours (ratio)                                                     | Likely source                                                                                                                                                     |
-| --- | -------------------------------------------------------------------- | -------------- | -------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A1  | Home, "A poll is open" card                                          | dark           | "A poll is open"           | `#e7f0fe` on `#0f6bf5` (4.11)                                       | `opacity-90` on the kicker, `src/modules/look/RuledHome.tsx` line 507. Remove the opacity.                                                                        |
-| A2  | Home, session type label "Breakout"                                  | light          | Breakout                   | `#188189` on `#dcf4f6` (4.03)                                       | `.type-breakout` colour mix in `src/app/styles/widgets.css` (around line 568). Light mode needs a darker `--type` text.                                           |
-| A3  | Home, session type label "Break"                                     | light          | Break                      | `#9e7629` on `#f8eacf` (3.47)                                       | `.type-break` in `src/app/styles/widgets.css` (around line 577), same fix. Check all `.type-*` chips in light mode.                                               |
-| A4  | My points, "Arrived: +10" chip                                       | light          | Arrived: +10               | `#0b5fe0` on `#d0e1f4` (4.22)                                       | Point chips in `src/app/(portal)/me/page.tsx` (primary on primary/15).                                                                                            |
-| A5  | My points, "Arrived early: +15" chip                                 | light          | Arrived early: +15         | `#1b784b` on `#d3e5de` (4.18)                                       | Same file, `bg-success/15` chip.                                                                                                                                  |
-| A6  | Live control, finished sessions                                      | dark and light | "9:00 am"                  | dark `#5a7175` on `#0a161a` (3.54); light `#91a3a6` on white (2.62) | `opacity-60` on done rows, `src/app/(admin)/admin/live/page.tsx` line 242. Use `text-ink-soft` without opacity, or a strike-through, instead.                     |
-| A7  | Secretariat Agenda, session times                                    | light          | "9:30 am to 12:30 pm"      | `#6b8488` on `#fdfefe` (3.93)                                       | `text-ink-soft` in the light Secretariat theme is too light on white. Darken `--c-text-muted` for the admin light theme; this likely affects other grey text too. |
-| A8  | Status chips: Feedback "Open", Polls "Live" / "Ready", Q&A "Waiting" | light          | Open, Live, Ready, Waiting | `#1b784b` on `#ddebe4` (4.45); `#975c07` on `#efe7da` (4.44)        | `bg-success/15` and `bg-warning/15` chips. Only just under; darken the text one step.                                                                             |
+| #   | Where                                                                | Theme          | Text                       | Colours (ratio)                                                        | Likely source                                                                                                                                                                                                             |
+| --- | -------------------------------------------------------------------- | -------------- | -------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A1  | Home, "A poll is open" card                                          | dark           | "A poll is open"           | `#e7f0fe` on `#0f6bf5` (4.11)                                          | `opacity-90` on the kicker, `src/modules/look/RuledHome.tsx` line 507. Remove the opacity.                                                                                                                                |
+| A2  | Home, session type label "Talk"                                      | dark           | Talk                       | `#3b8bff` on `#12293f` (4.46)                                          | `.type-talk` in `src/app/styles/widgets.css` (around line 562). Lighten the text a little. The first run also flagged "Breakout" in light mode (`#188189` on `#dcf4f6`, 4.03): check every `.type-*` chip in both themes. |
+| A3  | Home, session type label "Break"                                     | light          | Break                      | `#9e7629` on `#f8eacf` (3.47)                                          | `.type-break` in `src/app/styles/widgets.css` (around line 577), same fix. Check all `.type-*` chips in light mode.                                                                                                       |
+| A4  | My points, "Arrived: +10" chip                                       | light          | Arrived: +10               | `#0b5fe0` on `#d0e1f4` (4.22)                                          | Point chips in `src/app/(portal)/me/page.tsx` (primary on primary/15).                                                                                                                                                    |
+| A5  | My points, "Arrived early: +15" chip                                 | light          | Arrived early: +15         | `#1b784b` on `#d3e5de` (4.18)                                          | Same file, `bg-success/15` chip.                                                                                                                                                                                          |
+| A6  | Live control, finished sessions                                      | dark and light | "9:00 am"                  | dark `#5a7175` on `#0a161a` (3.54); light `#91a3a6` on white (2.62)    | `opacity-60` on done rows, `src/app/(admin)/admin/live/page.tsx` line 242. Use `text-ink-soft` without opacity, or a strike-through, instead.                                                                             |
+| A7  | Agenda, speaker names on sessions that are over                      | dark and light | "Alia, Nurhidayah…"        | dark `#576c6f` on `#04090b` (3.6); light `#8ca0a3` on `#f3f8f8` (2.55) | Past cards get `opacity-60`, `src/modules/schedule/components/SessionCard.tsx` line 60. Dim only the border and title, or add a "Done" label, instead of fading the whole card.                                           |
+| A8  | Status chips: Feedback "Open", Polls "Live" / "Ready", Q&A "Waiting" | light          | Open, Live, Ready, Waiting | `#1b784b` on `#ddebe4` (4.45); `#975c07` on `#efe7da` (4.44)           | `bg-success/15` and `bg-warning/15` chips. Only just under; darken the text one step.                                                                                                                                     |
+| A9  | Secretariat Agenda, session times (first run only)                   | light          | "9:30 am to 12:30 pm"      | `#6b8488` on `#fdfefe` (3.93)                                          | `text-ink-soft` on white in the light Secretariat theme. Not flagged in the second run, but the colour is unchanged: darken `--c-text-muted` for light mode.                                                              |
 
 ### B. Sideways scrolling at 320 px
 
@@ -82,6 +87,8 @@ text colour or lightening the background in the theme named.
 
 ### C. Not a problem
 
+- Overview → "Send a test error" returns a 500 on purpose: it tests the new
+  server error alerts.
 - `/committees` returns 404. That is intended: `features.committees` is
   `false` in `config/event.json`, and nothing links to it.
 
