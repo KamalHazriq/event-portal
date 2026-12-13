@@ -635,3 +635,14 @@ html.reveal-on [data-reveal]:not(.is-shown) {
     rgb(0 0 0 / calc(var(--scrim, 0.8) * 0)) 100%
   );
 }
+
+/* Home's agenda on the blue band: lighter orange and teal, so small text keeps 4.5:1. */
+.agenda-band .text-live {
+  color: #ffb98f;
+}
+.agenda-band .bg-live {
+  background-color: #ffb98f;
+}
+.agenda-band .text-accent {
+  color: #8be8f5;
+}
