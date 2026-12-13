@@ -136,6 +136,15 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
   const dates = formatDateRange(event.startDate, event.endDate, event.timezone);
   const copyright =
     branding.footerText || `© ${year} ${branding.organisationName || event.shortName}`;
+  // Leave the credit out when it only names the team already in the copyright
+  // ("Designed and developed by X" after "© 2026 X"), so the line stays short.
+  // The splash still shows the full credit.
+  const creditTeam =
+    branding.creditLine
+      .split(/\sby\s/i)
+      .pop()
+      ?.trim() ?? '';
+  const credit = creditTeam && copyright.includes(creditTeam) ? '' : branding.creditLine;
 
   return (
     // Simple on purpose: the event on the left, when and where on the right,
@@ -192,7 +201,7 @@ export async function RuledFooter({ config }: { config: EventConfig }) {
         >
           <span>
             {copyright}
-            {branding.creditLine ? ` · ${branding.creditLine}` : ''}
+            {credit ? ` · ${credit}` : ''}
           </span>
           <span>For summit participants only. Please keep the event code within the summit.</span>
         </div>
