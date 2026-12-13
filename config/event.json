@@ -62,8 +62,8 @@
         "accent": "#0B6C7A",
         "accentText": "#FFFFFF",
         "live": "#BC3F0C",
-        "success": "#1B784B",
-        "warning": "#975C07"
+        "success": "#166B42",
+        "warning": "#855105"
       },
       "dark": {
         "background": "#040A0B",
@@ -292,27 +292,6 @@
       "photoPath": "/speakers/faris-jamalul-lail.jpg"
     },
     {
-      "id": "sp-anis",
-      "name": "Anis",
-      "title": "",
-      "organisation": "",
-      "bio": ""
-    },
-    {
-      "id": "sp-amilin",
-      "name": "Amilin",
-      "title": "",
-      "organisation": "",
-      "bio": ""
-    },
-    {
-      "id": "sp-kamal",
-      "name": "Kamal",
-      "title": "",
-      "organisation": "",
-      "bio": ""
-    },
-    {
       "id": "sp-datuk",
       "name": "Mystery speaker",
       "title": "External speaker",
@@ -517,7 +496,6 @@
           "title": "Workshop Briefing",
           "type": "talk",
           "room": "Majestic 2, Level 50",
-          "speakerIds": ["sp-anis", "sp-amilin", "sp-kamal"],
           "plain": true
         },
         {

@@ -57,8 +57,8 @@
         "accent": "#0B6C7A",
         "accentText": "#FFFFFF",
         "live": "#BC3F0C",
-        "success": "#1B784B",
-        "warning": "#975C07"
+        "success": "#166B42",
+        "warning": "#855105"
       },
       "dark": {
         "background": "#04090B",

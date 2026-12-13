@@ -236,7 +236,7 @@ html.reveal-on [data-reveal]:not(.is-shown) {
   color: #f2c14e;
 }
 [data-theme='light'] .fact-kicker {
-  color: #9a620a;
+  color: #7a4d06;
 }
 
 /* Hero chips and the pulse along the grid line. */
@@ -546,7 +546,8 @@ html.reveal-on [data-reveal]:not(.is-shown) {
 .type-badge {
   --type: var(--c-primary);
   background: color-mix(in srgb, var(--type) 16%, transparent);
-  color: var(--type);
+  /* A little lighter than the chip colour, so the text passes AA contrast. */
+  color: color-mix(in srgb, var(--type) 70%, #fff);
 }
 .type-talk,
 [data-type='talk'] {
@@ -575,7 +576,7 @@ html.reveal-on [data-reveal]:not(.is-shown) {
   --type: #8a97a8;
 }
 [data-theme='light'] .type-badge {
-  color: color-mix(in srgb, var(--type) 70%, #000);
+  color: color-mix(in srgb, var(--type) 55%, #000);
 }
 /* The page header stays deep blue in light mode too, so a badge on it keeps
    the light-on-dark colours rather than the darker light mode text. */
