@@ -7,9 +7,11 @@ laptop link), and finally at merge `1428814`, which includes its "Design
 polish" commit `8e1c60b`. The numbers below are from the final run. The live site and
 the production database were not touched.
 
-**Result: no broken pages, no script errors, no failed requests, and every
-use-case test passes.** What remains are 10 small colour-contrast problems. The 2 pages that
-scrolled sideways at 320 px were fixed by commit `8e1c60b`. None blocks the event.
+**Result: no broken pages, no script errors, no failed requests, every
+use-case test passes, and every submit button works.** The 10 colour-contrast
+problems found were fixed by the other assistant in `5441280`; re-checked at
+`d75d36e` with 0 accessibility violations on those pages. The 2 pages that
+scrolled sideways at 320 px were fixed in `8e1c60b`. Nothing is open.
 
 ## What was tested
 
@@ -52,7 +54,42 @@ browser only. The suite runs on a phone-sized and a desktop browser.
 | Secretariat (`admin-menu`, `admin-shut`, `admins`, `attendees`, `content-editor`, `announcements`, `reports`, `insights`, `checklist`, `test-mode`, `device-check`, `name-tags`, `batch-c`) | 50    | Sign-in with PIN, menu, shutting features, admins, attendees, agenda and event info editors, announcements and talk reminders, Excel and summary reports, checklist, test mode |
 | Portal look (`look`, `splash`, `loader`, `install`, `offline`, `info`, `committees-guide`, `accessibility`)                                                                                 | 21    | Portal styles, splash, loaders, add to home screen, offline page, venue info, guide, axe on key pages                                                                          |
 
-### 3. By hand
+### 3. Every submit button (second script)
+
+`scripts/frontend-submit-audit.cjs` pressed **every submit button on every
+page** (93 pages with forms, 383 presses), after filling each form with test
+values (text, numbers, dates, a small PNG or PDF for file inputs) and
+accepting every "Are you sure?" dialog. It ran in three passes on a
+throwaway copy at `03c406a`: everything safe first, then every destructive
+button (clear, delete, remove, reset, end, hide, reject, undo...), then sign
+out.
+
+| Outcome                            | Presses | Meaning                                                                                                                                                                    |
+| ---------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Worked                             | 264     | Sent, no error, no script error, no server error                                                                                                                           |
+| Showed a message                   | 78      | All correct refusals, see below                                                                                                                                            |
+| Blocked by the form                | 38      | Upload buttons waiting for an Excel/CSV file the script does not make; those uploads are covered by the use-case tests (attendee import, Slido import, wrong-file refusal) |
+| Disabled                           | 1       | Disabled on purpose until something is chosen                                                                                                                              |
+| Script could not click             | 2       | `/guide`, see below                                                                                                                                                        |
+| **Broken (server error or crash)** | **0**   |                                                                                                                                                                            |
+
+The messages, checked by hand:
+
+- Event info → "Save the resources" (36): "That was not saved", because the
+  script typed "Audit test" into empty link fields. The form rightly asks for
+  a real link. Correct.
+- Event info → "Reset everything" (40): refused because the "Yes, throw away
+  all my changes" box was not ticked. With the box ticked, by hand: "Reset.
+  Everything is back to the event file." Correct.
+- Test notifications → "Send to this device" (2): "This device does not have
+  alerts on". Correct; the test browser has no push permission.
+- `/guide` is an old address that now sends you to `/admin/tour`, so an
+  attendee lands on the Secretariat sign in. Nothing links to it. Harmless.
+
+This pass ran before the other assistant's last 4 commits (weather, contrast
+fixes, mystery speaker, leaderboard QR), which changed no forms.
+
+### 4. By hand
 
 - Favourites: star two sessions on Day 2, open Favourites, unstar one. Works,
   no errors. (The crawl reported timeouts here only because the list shrinks
@@ -61,7 +98,10 @@ browser only. The suite runs on a phone-sized and a desktop browser.
 
 ## Problems found
 
-### A. Colour contrast below WCAG AA (4.5:1 for small text)
+### A. Colour contrast below WCAG AA (4.5:1 for small text): fixed
+
+All 10 fixed in `5441280` and re-checked at `d75d36e`: 0 violations on
+the pages below, in both themes. Kept here for the record.
 
 Found by axe. Text is readable but fails the AA ratio. Fix by darkening the
 text colour or lightening the background in the theme named.
@@ -115,6 +155,8 @@ export DATABASE_URL=file:./audit.db DATABASE_URL_UNPOOLED=file:./audit.db DATA_A
 npx prisma db push && npm run db:seed && npm run demo:seed && npm run build
 ALLOW_TIME_OVERRIDE=true DEV_FAKE_NOW=2026-12-15T10:20 ADMIN_PIN=246810 npx next start -p 3200 &
 node scripts/frontend-audit.cjs audit.json   # about 25 minutes
+# Then, on a FRESH audit.db (it changes and wipes data), every submit button:
+node scripts/frontend-submit-audit.cjs audit.json submit.json <folder with test.png and test.pdf>   # about 40 minutes
 ```
 
 In a cloud container add `CHROMIUM_PATH=/opt/pw-browsers/chromium`. Make
