@@ -406,18 +406,9 @@
         {
           "id": "d1-doa",
           "start": "11:00",
-          "end": "11:10",
+          "end": "11:20",
           "title": "Welcoming and Doa",
           "type": "talk",
-          "room": "Majestic 2, Level 50",
-          "plain": true
-        },
-        {
-          "id": "d1-app-demo",
-          "start": "11:10",
-          "end": "11:20",
-          "title": "Event App Demo",
-          "type": "activity",
           "room": "Majestic 2, Level 50",
           "plain": true
         },
