@@ -279,13 +279,6 @@
       "photoPath": "/speakers/nur-shuhada.jpg"
     },
     {
-      "id": "sp-hasliza",
-      "name": "Nurul Hasliza",
-      "title": "",
-      "organisation": "",
-      "bio": ""
-    },
-    {
       "id": "sp-faris",
       "name": "Faris bin Jamalul-lail",
       "title": "Lead (Operations Center), Intelligent Operation",
@@ -468,7 +461,7 @@
           "title": "Committee Sharing: SVC, DLC, ATC, OTC",
           "type": "talk",
           "room": "Majestic 2, Level 50",
-          "speakerIds": ["sp-alia", "sp-ifah", "sp-shuhada", "sp-hasliza", "sp-faris"],
+          "speakerIds": ["sp-alia", "sp-ifah", "sp-shuhada", "sp-faris"],
           "qaEnabled": true,
           "feedbackEnabled": true
         },
