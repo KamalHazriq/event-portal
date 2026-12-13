@@ -154,6 +154,11 @@ export function PhotoUploader({
             />
           </label>
         ) : null}
+        {picked.length === 0 ? (
+          <p className="text-center text-sm text-ink-soft">
+            To pick several at once, press and hold the first photo, then tap the others.
+          </p>
+        ) : null}
 
         {picked.map((item, i) => (
           <div key={item.id} className="space-y-2 rounded-lg border border-line bg-canvas p-2">
