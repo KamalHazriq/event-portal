@@ -361,7 +361,6 @@ export async function RuledHome({
       <section
         aria-labelledby="now-next-h"
         data-reveal
-        data-theme={agendaBlue ? 'dark' : undefined}
         className={
           agendaBlue
             ? 'blue-band relative mt-8 ml-[calc(50%-50vw)] w-screen overflow-hidden py-6 text-ink sm:py-8 lg:mt-12'
