@@ -136,7 +136,8 @@ function SpeakerCard({ speaker, anchor }: { speaker: Speaker; anchor: boolean })
           )}
         </div>
       </div>
-      <p className="relative z-10 -mt-4 w-[92%] rounded-xl border border-[#E2A93B]/60 bg-surface px-2 py-1.5 text-sm font-bold leading-snug text-ink shadow-md">
+      {/* Every plate is three lines tall, so a row of cards lines up. */}
+      <p className="relative z-10 -mt-4 flex min-h-[4.5rem] w-[92%] items-center justify-center rounded-xl border border-[#E2A93B]/60 bg-surface px-2 py-1.5 text-sm font-bold leading-snug text-ink shadow-md">
         {speaker.name}
       </p>
       {speaker.title ? (
