@@ -658,7 +658,8 @@ export function LeaderboardView({
 }) {
   return (
     <div className="screen-fade relative h-full">
-      <section className="h-full min-h-0">
+      {/* The list keeps clear of the small QR in the top right corner. */}
+      <section className="h-full min-h-0 pr-[13vw]">
         <h2 className="text-[clamp(1.4rem,2.6vw,3.6rem)] font-bold text-ink">Leaderboard</h2>
         {people.length === 0 ? (
           <p className="mt-[2vh] text-[clamp(1.1rem,2vw,2.8rem)] text-ink-soft">
@@ -669,7 +670,7 @@ export function LeaderboardView({
         )}
       </section>
 
-      <ScanTile
+      <CornerScan
         url={joinUrl}
         label="QR code that opens the leaderboard sign in"
         caption="Scan to join"
