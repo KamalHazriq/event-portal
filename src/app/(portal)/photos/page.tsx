@@ -18,6 +18,7 @@ import { PhotoUploader } from '@/modules/photos/components/PhotoUploader';
 import { moderationOn, PHOTO_KEYS } from '@/modules/photos/logic';
 import { buttonClass, fieldClass } from '@/components/ui/classes';
 import { PageHero } from '@/components/PageHero';
+import { LoadedImg } from '@/components/LoadedImg';
 
 export const dynamic = 'force-dynamic';
 
@@ -108,8 +109,7 @@ export default async function PhotosPage({
                   className="photo-card scroll-mt-20 overflow-hidden rounded-lg border border-line bg-surface"
                 >
                   <PhotoOpen photoId={photo.id} caption={photo.caption}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <LoadedImg
                       src={`/api/photos/${photo.id}?size=thumb`}
                       alt={photo.caption || 'A photo from the event'}
                       loading="lazy"

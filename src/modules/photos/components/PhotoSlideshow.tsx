@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { SLIDE_MS } from '../logic';
 import { LikeBadge } from './LikeBadge';
@@ -14,11 +14,35 @@ type Slide = { id: string; caption: string; likes?: number };
  */
 export function PhotoSlideshow({ slides }: { slides: Slide[] }) {
   const [index, setIndex] = useState(0);
+  // The latest photos and place, read by the timer without restarting it on every refresh.
+  const latest = useRef({ slides, index });
+  useEffect(() => {
+    latest.current = { slides, index };
+  }, [slides, index]);
 
   useEffect(() => {
     if (slides.length < 2) return;
-    const timer = window.setInterval(() => setIndex((i) => (i + 1) % slides.length), SLIDE_MS);
-    return () => window.clearInterval(timer);
+    // The next photo is loaded in the background first, and only then shown, so
+    // the room never watches a photo load. If it cannot load, it is shown anyway.
+    let cancelled = false;
+    const timer = window.setInterval(() => {
+      const { slides: all, index: at } = latest.current;
+      const nextIndex = (at + 1) % all.length;
+      const next = all[nextIndex];
+      if (!next) return;
+      const image = new Image();
+      image.src = `/api/photos/${next.id}`;
+      void image
+        .decode()
+        .catch(() => undefined)
+        .then(() => {
+          if (!cancelled) setIndex(nextIndex);
+        });
+    }, SLIDE_MS);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
   }, [slides.length]);
 
   const current = slides[index % Math.max(1, slides.length)];
