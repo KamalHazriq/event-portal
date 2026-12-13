@@ -158,13 +158,14 @@ export default function InfoPage() {
                 </h2>
                 {section.id === 'getting-started' ? dressBlock : null}
                 {/* Short tiles in one grid, tiles with a photo in their own, so a
-                    tall photo tile never stretches a short one beside it. */}
+                    tall photo tile never stretches a short one beside it. One, two or four
+                    tiles stay in two columns, so none is left alone on a row. */}
                 {[section.items.filter((i) => !i.image), section.items.filter((i) => i.image)]
                   .filter((group) => group.length > 0)
                   .map((group, g) => (
                     <ul
                       key={g}
-                      className={`mb-6 grid last:mb-0 ${section.id === 'contact' ? 'gap-2 sm:grid-cols-2' : 'gap-3 sm:grid-cols-2 lg:grid-cols-3'}`}
+                      className={`mb-6 grid last:mb-0 ${section.id === 'contact' ? 'gap-2 sm:grid-cols-2' : `gap-3 sm:grid-cols-2 ${group.length <= 2 || group.length === 4 ? '' : 'lg:grid-cols-3'}`}`}
                     >
                       {group.map((item) => {
                         const actions = infoActions(item.label, item.text);
