@@ -26,6 +26,7 @@ import {
   photoDayOptions,
   resolvePhotoDay,
   resolvePhotoLayout,
+  zipParts,
 } from '@/modules/photos/logic';
 import { wallClockInZone } from '@/lib/time';
 import { localClock } from '@/modules/reports/logic';
@@ -145,6 +146,29 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
             {day === 'all' ? counts.approved : (dayCounts.get(day) ?? 0)})
           </a>
         </div>
+        {zipParts(day === 'all' ? (counts.approved ?? 0) : (dayCounts.get(day) ?? 0)).length > 0 ? (
+          // Big downloads can be cut off on the way; parts of 35 photos always come through.
+          <div className="mt-3">
+            <p className="text-sm text-ink-soft">
+              If the zip will not open, download it in parts instead:
+            </p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {zipParts(day === 'all' ? (counts.approved ?? 0) : (dayCounts.get(day) ?? 0)).map(
+                (p) => (
+                  <li key={p.part}>
+                    <a
+                      href={`/api/photos/zip?part=${p.part}${day === 'all' ? '' : `&day=${day}`}`}
+                      download
+                      className={buttonClass('secondary', 'sm')}
+                    >
+                      Part {p.part} (photos {p.from} to {p.to})
+                    </a>
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
+        ) : null}
         <nav className="mt-3 flex flex-wrap gap-2" aria-label="Photos by day">
           {dayOptions.map((option) => (
             <Link

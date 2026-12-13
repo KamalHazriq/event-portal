@@ -145,6 +145,32 @@ export function fitWithin(
 }
 
 /** File names inside the zip of approved photos: photo-001.jpg and so on. */
+/**
+ * Photos per zip when the download is split into parts. About 25 MB each, so a
+ * part stays well under the 32 MB the hosting allows in one reply.
+ */
+export const PHOTOS_PER_ZIP = 35;
+
+/** Parts 1..n for `count` photos (none when one zip is enough). */
+export function zipParts(count: number): { part: number; from: number; to: number }[] {
+  if (count <= PHOTOS_PER_ZIP) return [];
+  const parts = [];
+  for (let start = 0; start < count; start += PHOTOS_PER_ZIP) {
+    parts.push({
+      part: parts.length + 1,
+      from: start + 1,
+      to: Math.min(start + PHOTOS_PER_ZIP, count),
+    });
+  }
+  return parts;
+}
+
+/** The part asked for in `?part=`, or null for every photo. */
+export function resolveZipPart(value: string | null): number | null {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 1 ? n : null;
+}
+
 export function zipName(index: number): string {
   return `photo-${String(index + 1).padStart(3, '0')}.jpg`;
 }
