@@ -28,7 +28,7 @@ test('a phone joins with its staff number, and sees its points', async ({ page }
   const mine = page.getByRole('region', { name: 'Your place' });
   await expect(mine).toContainText('Lailatul Zainal, your points');
   await expect(mine.getByText(/^You are (joint )?#\d+ out of \d+$/)).toBeVisible();
-  // The full list is for the secretariat.
+  // The full list is only on the Secretariat's Points page and the big screen.
   await expect(page.getByRole('link', { name: /^Show everyone/ })).toHaveCount(0);
 
   // And signing out stops the phone counting for them.
