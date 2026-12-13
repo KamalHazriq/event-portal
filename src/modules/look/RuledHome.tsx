@@ -143,7 +143,7 @@ export async function RuledHome({
         ? [
             {
               href: '/poll',
-              kicker: 'A poll is open',
+              kicker: 'Poll open now: vote before it closes',
               title: poll?.question ?? 'Have your say',
               label: 'Vote now',
               icon: 'vote' as const,
@@ -496,7 +496,7 @@ export async function RuledHome({
         <Link
           key={a.href}
           href={a.href}
-          className="announce-card mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-primary p-4 text-on-primary no-underline shadow-lg transition active:scale-[.98]"
+          className="announce-card mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-primary p-4 text-on-primary no-underline shadow-lg shadow-primary/40 transition active:scale-[.98]"
         >
           <span
             aria-hidden="true"

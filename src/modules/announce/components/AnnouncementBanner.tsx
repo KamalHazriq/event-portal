@@ -40,7 +40,7 @@ export async function AnnouncementBanner() {
     </>
   );
   const frame =
-    'announce-card flex w-full items-center gap-4 rounded-2xl border border-primary/50 bg-gradient-to-r from-primary/20 via-primary/10 to-transparent p-4 text-ink no-underline shadow-lg sm:p-5';
+    'announce-card flex w-full items-center gap-4 rounded-2xl border border-primary/50 bg-gradient-to-r from-primary/20 via-primary/10 to-transparent p-4 text-ink no-underline shadow-lg shadow-primary/20 sm:p-5';
   return (
     <aside role="status" aria-label="Announcement" className="mb-6 w-full !max-w-none last:mb-0">
       {a.href ? (

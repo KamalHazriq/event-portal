@@ -40,7 +40,17 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   const { event, branding } = result.config;
+  const description = event.tagline || `${event.name}, ${event.venue}`;
+  // The preview card when the link is shared in WhatsApp, Teams or email.
+  // It lives under /branding/, which needs no event code.
+  const preview = {
+    url: '/branding/og-image.png',
+    width: 1200,
+    height: 630,
+    alt: `${event.name}: ${description}`,
+  };
   return {
+    metadataBase: new URL(event.portalUrl),
     // The favicon.ico in public/ covers old browsers; these cover the rest.
     icons: {
       icon: [
@@ -50,7 +60,18 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: branding.appleIconPath ? [{ url: branding.appleIconPath }] : [],
     },
     title: { default: event.name, template: `%s | ${event.shortName}` },
-    description: event.tagline || `${event.name}, ${event.venue}`,
+    description,
+    openGraph: {
+      type: 'website',
+      siteName: event.shortName,
+      title: event.name,
+      description,
+      url: '/',
+      locale: 'en_MY',
+      images: [preview],
+    },
+    twitter: { card: 'summary_large_image', title: event.name, description, images: [preview] },
+    formatDetection: { telephone: false },
     // Nothing here reaches an external service. No analytics, no tracking.
     robots: { index: false, follow: false },
     applicationName: event.shortName,
@@ -110,7 +131,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* The logo mark, for the hexagon loader and the big screen wipe. */}
         <style>{markCss(markFor(config.branding, theme), markFor(config.branding, 'dark'))}</style>
       </head>
-      <body className="min-h-dvh font-sans antialiased">
+      <body className="min-h-svh font-sans antialiased">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary"

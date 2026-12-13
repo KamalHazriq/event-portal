@@ -19,7 +19,7 @@
 }
 
 /* A quiet, techy backdrop: three soft glows in the theme colours drifting
-   behind a fine grid that fades out towards the edges. Cards stay solid on
+   behind the page. Cards stay solid on
    top, so the glow only shows in the gaps. */
 [data-style='ruled'] body::before {
   background:
@@ -39,15 +39,6 @@
       transparent 70%
     );
 }
-[data-style='ruled'] body::after {
-  background:
-    linear-gradient(color-mix(in srgb, var(--c-text) 5%, transparent) 1px, transparent 1px) 0 0 /
-      64px 64px,
-    linear-gradient(90deg, color-mix(in srgb, var(--c-text) 5%, transparent) 1px, transparent 1px) 0
-      0 / 64px 64px;
-  mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, black, transparent 80%);
-}
-
 /* Display type at a steady 500, tight, with no accent bar under titles. */
 [data-style='ruled'] :is(h1, h2, h3) {
   font-weight: 500;

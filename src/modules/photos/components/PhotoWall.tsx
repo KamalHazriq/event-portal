@@ -118,7 +118,7 @@ function Tile({ slide, large = false }: { slide: Slide; large?: boolean }) {
       <LikeBadge count={slide.likes} large={large} />
       {slide.caption ? (
         <figcaption
-          className={`absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/80 to-transparent px-[1vw] pt-[3vh] pb-[1vh] font-semibold text-white ${
+          className={`absolute inset-x-0 bottom-0 truncate scrim-b px-[1vw] pt-[3vh] pb-[1vh] font-semibold text-white ${
             large ? 'text-[clamp(1rem,1.8vw,2.6rem)]' : 'text-[clamp(0.8rem,1.2vw,1.8rem)]'
           }`}
         >
@@ -225,7 +225,7 @@ function WallPhoto({ slide }: { slide: Slide }) {
       />
       <LikeBadge count={slide.likes} />
       {slide.caption ? (
-        <figcaption className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/80 to-transparent px-[1vw] pt-[3vh] pb-[1vh] text-[clamp(0.8rem,1.2vw,1.8rem)] font-semibold text-white">
+        <figcaption className="absolute inset-x-0 bottom-0 truncate scrim-b px-[1vw] pt-[3vh] pb-[1vh] text-[clamp(0.8rem,1.2vw,1.8rem)] font-semibold text-white">
           {slide.caption}
         </figcaption>
       ) : null}

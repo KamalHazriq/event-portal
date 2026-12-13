@@ -163,7 +163,7 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
           onClick={() => window.location.reload()}
           className={buttonClass('secondary', 'md', 'mt-3')}
         >
-          I have allowed them: check again
+          Allowed: check again
         </button>
       </section>
     );
