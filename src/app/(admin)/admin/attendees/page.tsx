@@ -302,8 +302,9 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
           The secretariat ({secretariat} marked)
         </summary>
         <p className="mt-1 text-sm text-ink-soft">
-          Kept off the leaderboard only. Anyone with Secretariat in their department, role or remark
-          is found by itself; paste a staff number here only for someone missed.
+          Left out of the Who&apos;s Here count on Home; they still earn points and show on the
+          leaderboard. Anyone with Secretariat in their department, role or remark is found by
+          itself; paste a staff number here only for someone missed.
         </p>
         {params.secretariat === 'saved' ? (
           <p role="status" className="mt-2 font-semibold text-ink">
