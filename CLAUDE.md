@@ -84,8 +84,8 @@ export default defineConfig({
 });
 ```
 
-Last green run (12 Dec 2026): 614 unit tests; 262 end-to-end passed,
-31 skipped.
+Last green run (12 Dec 2026): 623 unit tests; 264 end-to-end passed,
+33 skipped.
 
 To look at pages locally with the real event file, start the built app with
 the same sqlite variables plus
@@ -127,6 +127,15 @@ the same sqlite variables plus
 
 ## Recent work (newest first)
 
+- Office laptops whose web filter isolates powersummit.my open
+  `https://portal--powersummit-7d255.asia-southeast1.hosted.app/laptop` once;
+  a cookie (`ep-stay`) then keeps that browser on the Firebase address
+  (`src/lib/canonical-host.ts`). Phones are still sent on. The sign in page
+  now says a sign in lasts until the end of the last event day.
+- Server error alerts: every server error logs one ERROR line for Google
+  Cloud (`docs/ERROR-ALERTS.md`) and shows on the Overview page, with a
+  test button. Links to Venue, Speakers and Resources prefetch the whole
+  page (`src/lib/prefetch.ts`); never add personal pages there.
 - Page changes show a calm placeholder with a small gold hexagon and a thin
   gold bar instead of a centred loader.
 - Slides: upload a PDF per session in Agenda (Secretariat). It shows as
@@ -171,13 +180,9 @@ load:test` and `npm run load:social` exist; run them against a local
 
 ### During the event
 
-5. **Error alerts.** Nothing reports server errors today. An
-   `onRequestError` hook in `src/instrumentation.ts` that logs to Cloud
-   Logging (and an alert on it in Google Cloud) would show problems before
-   attendees report them.
-6. **Faster first tap on public pages.** Pages that are the same for everyone
-   (Venue, Speakers, Resources) could use `prefetch` safely. Never on
-   personal pages (points, leaderboard, Home, Agenda with favourites).
+5. ~~Error alerts~~ and 6. ~~faster first tap on shared pages~~: done
+   12 Dec. The organiser still sets up the email alert once
+   (`docs/ERROR-ALERTS.md`).
 
 ### After the event
 

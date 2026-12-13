@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import { getAdminSession } from '@/lib/admin-guard';
 import { KIOSK_COOKIE } from '@/lib/kiosk';
 import { getAdminPin } from '@/lib/auth';
+import { tryLoadEventConfig } from '@/lib/config';
+import { formatShortDate } from '@/lib/time';
 import { buttonClass, fieldClass } from '@/components/ui/classes';
 
 export const dynamic = 'force-dynamic';
@@ -33,6 +35,12 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
   // A kiosk tablet must type the PIN to leave the kiosk, even though it is
   // signed in, so the form shows instead of skipping ahead.
   const kioskLocked = (await cookies()).has(KIOSK_COOKIE);
+
+  // A sign in lasts until 23:59 on the last event day (src/lib/admin-session.ts).
+  const loaded = tryLoadEventConfig();
+  const endsOn = loaded.ok
+    ? formatShortDate(loaded.config.event.endDate, loaded.config.event.timezone)
+    : null;
 
   // Already signed in, so go where they were heading.
   if (!kioskLocked && (await getAdminSession())) {
@@ -126,7 +134,9 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
       </form>
 
       <p className="text-sm text-ink-soft">
-        You stay signed in on this device for about fourteen hours, which covers one event day.
+        {endsOn
+          ? `You stay signed in on this device until the end of ${endsOn}, the last event day.`
+          : 'You stay signed in on this device for at least fourteen hours.'}
       </p>
     </div>
   );

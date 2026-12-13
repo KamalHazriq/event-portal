@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FIREBASE_HOST, movedTo } from './canonical-host';
+import { FIREBASE_HOST, movedTo, onFirebaseHost } from './canonical-host';
 
 const NEW = 'https://powersummit.my';
 
@@ -24,5 +24,12 @@ describe('movedTo', () => {
     expect(movedTo(FIREBASE_HOST, '/', '', `https://${FIREBASE_HOST}`)).toBeNull();
     expect(movedTo(FIREBASE_HOST, '/', '', 'not a url')).toBeNull();
     expect(movedTo(FIREBASE_HOST, '/', '', 'http://powersummit.my')).toBeNull();
+  });
+
+  it('leaves a laptop that chose to stay on the old address alone', () => {
+    expect(movedTo(FIREBASE_HOST, '/agenda', '', NEW, true)).toBeNull();
+    expect(onFirebaseHost(`${FIREBASE_HOST}:443`)).toBe(true);
+    expect(onFirebaseHost('powersummit.my')).toBe(false);
+    expect(onFirebaseHost(null)).toBe(false);
   });
 });
