@@ -506,7 +506,7 @@ export async function RuledHome({
           </span>
           {/* The question keeps at least 13rem: on a phone the button goes underneath. */}
           <span className="min-w-0 grow basis-52">
-            <span className="block text-sm font-semibold opacity-90">{a.kicker}</span>
+            <span className="block text-sm font-semibold">{a.kicker}</span>
             <span className="block text-lg font-bold leading-snug">{a.title}</span>
           </span>
           {/* The full-strength blue: the lighter tint fails contrast on this white button. */}

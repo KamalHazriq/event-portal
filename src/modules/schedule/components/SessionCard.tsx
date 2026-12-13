@@ -52,12 +52,12 @@ export function SessionCard({
           // The same height for every card, so the grid reads evenly.
           'flex h-full min-h-[5.5rem] flex-col rounded-lg border p-3 no-underline sm:p-4',
           'hover:border-primary focus-visible:border-primary',
-          // A finished session fades back, on a plain background with a dashed edge,
-          // and says "Finished": done, but still readable.
+          // A finished session sits on a plain background with a dashed edge and says
+          // "Finished". No fading, so its text keeps full contrast.
           status === 'live'
             ? 'session-live border-live bg-surface'
             : status === 'past'
-              ? 'border-dashed border-line bg-transparent opacity-60 transition-opacity hover:opacity-100'
+              ? 'border-dashed border-line bg-transparent'
               : golden
                 ? 'border-[#E2A93B]/45 bg-[#E2A93B]/10'
                 : 'border-line bg-surface',

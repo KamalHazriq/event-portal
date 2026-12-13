@@ -237,7 +237,7 @@ export default async function MyPointsPage({
                       myArrivals[i] === 'early'
                         ? 'bg-success/15 text-success'
                         : myArrivals[i] === 'late'
-                          ? 'bg-primary/15 text-primary'
+                          ? 'bg-primary/10 text-primary'
                           : 'bg-muted text-ink-soft'
                     }`}
                   >
@@ -284,7 +284,7 @@ export default async function MyPointsPage({
                       .join(' · ')}
                   </span>
                 </span>
-                <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 font-bold tabular-nums text-primary">
+                <span className="shrink-0 rounded-full bg-primary/10 px-3 py-1 font-bold tabular-nums text-primary">
                   +{POINTS[kind]}
                 </span>
               </li>

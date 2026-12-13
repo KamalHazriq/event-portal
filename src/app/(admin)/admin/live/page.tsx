@@ -239,7 +239,7 @@ export default async function LiveControlPage() {
                       className={[
                         'pressable flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left hover:bg-muted',
                         isOn ? 'bg-[#E2A93B]/10' : '',
-                        done ? 'opacity-60' : '',
+                        done ? 'line-through decoration-ink-soft/60' : '',
                       ].join(' ')}
                     >
                       <span className="w-20 shrink-0 text-sm tabular-nums text-ink-soft">
