@@ -52,13 +52,6 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
       <section>
         {/* The day tabs above already say Day 1, 2, 3: here the date and what to wear. */}
         <h2 className="text-lg font-bold text-ink">{formatLongDate(day.date, tz)}</h2>
-        {day.date === now.date && day.sessions.length > 0 ? (
-          <DayProgress
-            start={Math.min(...day.sessions.map((s) => s.startMinutes))}
-            end={Math.max(...day.sessions.map((s) => s.endMinutes))}
-            now={now.minutes}
-          />
-        ) : null}
         {day.subtitle ? <DaySubtitle text={day.subtitle} /> : <div className="mb-3" />}
 
         {earlier.length > 0 ? (
@@ -147,29 +140,5 @@ function DaySubtitle({ text }: { text: string }) {
         text
       )}
     </p>
-  );
-}
-
-/** How far through today's sessions we are, as a gold bar. */
-function DayProgress({ start, end, now }: { start: number; end: number; now: number }) {
-  const pct = Math.round(Math.min(1, Math.max(0, (now - start) / Math.max(1, end - start))) * 100);
-  const label = pct >= 100 ? 'Day done' : pct <= 0 ? 'Not started yet' : `${pct}% through the day`;
-  return (
-    <div className="mt-2">
-      <div
-        role="progressbar"
-        aria-label="Day progress"
-        aria-valuenow={pct}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        className="h-2 overflow-hidden rounded-full bg-muted"
-      >
-        <div
-          className="day-progress h-full rounded-full bg-gradient-to-r from-[#E2A93B] to-[#F7D57A]"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <p className="mt-1 text-xs font-semibold text-ink-soft">{label}</p>
-    </div>
   );
 }

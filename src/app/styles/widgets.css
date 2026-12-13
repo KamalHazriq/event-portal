@@ -483,19 +483,10 @@ html.reveal-on [data-reveal]:not(.is-shown) {
   .agenda-timeline > li[data-status='live']::before {
     animation: tl-glow 1.8s ease-in-out infinite;
   }
-  .day-progress {
-    animation: day-grow 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    transform-origin: left;
-  }
 }
 @keyframes tl-glow {
   50% {
     box-shadow: 0 0 0 9px rgb(226 169 59 / 0%);
-  }
-}
-@keyframes day-grow {
-  from {
-    transform: scaleX(0);
   }
 }
 @media (min-width: 1024px) {

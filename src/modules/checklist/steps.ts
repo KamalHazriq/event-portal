@@ -187,10 +187,10 @@ export const TEST_PLAN: Part[] = [
           },
           {
             id: 'a-home-speakers',
-            rev: 12,
+            rev: 13,
             do: 'Open Speakers from the Home card or the "Meet the speakers" button on Agenda. Then open a session with a speaker and tap the speaker\'s name.',
             expect:
-              'Speakers are grouped under each session, day by day, as tall portrait cards: photo (or gold initials) on a navy tile, the name on a plate, the title, and View profile for the bio. A photo with its background removed rises above its tile. A mystery speaker shows a dark outline with a question mark and no name. Tapping a session opens it; tapping a name on a session page jumps to that card. Sessions with no speaker are left out.',
+              'Speakers are grouped under each session, day by day, as tall portrait cards: photo (or gold initials) on a navy tile, the name on a plate, the title, and View profile for the bio. A photo with its background removed rises above its tile. A mystery speaker shows a dark figure in a suit, arms folded and lit from behind, with a question mark and no name. No room under the session time. Tapping a session opens it; tapping a name on a session page jumps to that card. Sessions with no speaker are left out.',
             links: [
               { href: '/speakers', label: 'Speakers' },
               { href: '/agenda', label: 'Agenda' },
