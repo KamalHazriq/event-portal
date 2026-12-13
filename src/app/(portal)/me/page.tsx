@@ -6,16 +6,12 @@ import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
 import { joinLeaderboard, leaveLeaderboard } from '@/modules/points/actions';
 import { POINT_LABELS, POINT_RULES, POINTS, type PointKind } from '@/modules/points/logic';
-import { resolveEventNow } from '@/lib/time';
 import { currentPlayer, loadScoreboard } from '@/modules/points/server';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { InstallApp } from '@/components/InstallApp';
 import { FormPending } from '@/components/FormPending';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 import { readBackupMode } from '@/modules/backup/server';
-import { PointsTips } from '@/modules/points/components/PointsTips';
-import { tipsFor } from '@/modules/points/tips-server';
-import { pageNowParam } from '@/lib/test-clock-server';
 import { PageHero } from '@/components/PageHero';
 
 export const dynamic = 'force-dynamic';
@@ -63,18 +59,6 @@ export default async function MyPointsPage({
   // Fresh right after joining or acting (the page says what happened), so the
   // new points show; otherwise the shared copy, a few seconds old at most.
   const board = me ? await loadScoreboard({ shared: !state }) : null;
-  // The suggestions, without the rank: this page already leads with it.
-  const tips = me
-    ? (
-        await tipsFor(
-          me,
-          resolveEventNow({
-            timezone: config.event.timezone,
-            overrideParam: await pageNowParam(null),
-          }),
-        ).catch(() => [])
-      ).filter((t) => t.key !== 'rank')
-    : [];
   const score = me ? board?.scores.get(me.id) : undefined;
   const row = me ? board?.people.find((p) => p.attendeeId === me.id) : undefined;
 
@@ -116,13 +100,13 @@ export default async function MyPointsPage({
 
       {me ? (
         <section className="rise overflow-hidden rounded-2xl border border-line bg-surface">
-          <div className="flex flex-wrap items-end justify-between gap-4 p-5">
+          <div className="flex flex-col gap-4 p-5">
             <div className="min-w-0">
               <p className="text-sm text-ink-soft">Signed in as</p>
               <p className="text-xl font-bold text-ink">{me.name}</p>
               <p className="text-sm text-ink-soft">{shortDepartment(config, me.department)}</p>
             </div>
-            <div className="text-right">
+            <div className="text-center">
               <p className="text-5xl font-bold tabular-nums leading-none text-gradient">
                 {score?.total ?? 0}
               </p>
@@ -191,16 +175,10 @@ export default async function MyPointsPage({
         </section>
       )}
 
-      <PointsTips tips={tips} />
-
       <section aria-labelledby="earn">
         <h2 id="earn" className="text-lg font-bold text-ink">
           Ways to earn points
         </h2>
-        <p className="mt-1 text-sm text-ink-soft">
-          Points add up by themselves. People on the same points share a place, and the secretariat
-          may add bonus points.
-        </p>
         <ul className="stagger mt-3 grid gap-2 sm:grid-cols-2">
           {offered.map((kind) => {
             const done = score?.counts[kind] ?? 0;
