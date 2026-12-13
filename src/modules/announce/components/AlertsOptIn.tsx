@@ -144,7 +144,7 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
       <section aria-label="Event alerts" className={box}>
         <p className="flex items-center gap-2 text-lg font-bold text-ink">
           <Icon name="bell" className="size-6 text-primary" />
-          Get a reminder before each talk
+          Get event alerts
         </p>
         <p className="mt-1 text-sm text-ink">
           On iPhone, add the portal to your Home Screen first (Share, then Add to Home Screen), then
@@ -204,7 +204,7 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
       <p className={`mt-1 text-sm ${team ? 'text-ink-soft' : 'text-ink'}`}>
         {team
           ? 'For the secretariat: set-up reminders, photos and comments waiting, and messages sent to the team only. Attendees never get these.'
-          : 'Turn them on so you never miss a talk: a reminder 10 minutes before, polls and announcements. Turn off any time.'}
+          : 'Turn them on for announcements, polls and feedback reminders. Turn off any time.'}
       </p>
       <button
         type="button"
