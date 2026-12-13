@@ -44,58 +44,109 @@ export type ZipEntry = {
 const DOS_TIME = 0;
 const DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
 
+/** The local header, the data and the central record of one entry, placed at `offset`. */
+function entryParts(entry: ZipEntry, offset: number): { local: Buffer[]; central: Buffer[] } {
+  const name = Buffer.from(entry.name, 'utf8');
+  const compressed = entry.store ? entry.data : deflateRawSync(entry.data);
+  const method = entry.store ? 0 : 8;
+  const crc = crc32(entry.data);
+
+  const local = Buffer.alloc(30);
+  local.writeUInt32LE(0x04034b50, 0);
+  local.writeUInt16LE(20, 4); // version needed
+  local.writeUInt16LE(0x0800, 6); // UTF-8 names
+  local.writeUInt16LE(method, 8); // 0 stored, 8 deflate
+  local.writeUInt16LE(DOS_TIME, 10);
+  local.writeUInt16LE(DOS_DATE, 12);
+  local.writeUInt32LE(crc, 14);
+  local.writeUInt32LE(compressed.length, 18);
+  local.writeUInt32LE(entry.data.length, 22);
+  local.writeUInt16LE(name.length, 26);
+  local.writeUInt16LE(0, 28);
+
+  const central = Buffer.alloc(46);
+  central.writeUInt32LE(0x02014b50, 0);
+  central.writeUInt16LE(20, 4); // version made by
+  central.writeUInt16LE(20, 6);
+  central.writeUInt16LE(0x0800, 8);
+  central.writeUInt16LE(method, 10);
+  central.writeUInt16LE(DOS_TIME, 12);
+  central.writeUInt16LE(DOS_DATE, 14);
+  central.writeUInt32LE(crc, 16);
+  central.writeUInt32LE(compressed.length, 20);
+  central.writeUInt32LE(entry.data.length, 24);
+  central.writeUInt16LE(name.length, 28);
+  central.writeUInt32LE(offset, 42);
+
+  return { local: [local, name, compressed], central: [central, name] };
+}
+
+/** The end record: how many entries, and where the central records start. */
+function endRecord(count: number, centralSize: number, centralOffset: number): Buffer {
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(count, 8);
+  end.writeUInt16LE(count, 10);
+  end.writeUInt32LE(centralSize, 12);
+  end.writeUInt32LE(centralOffset, 16);
+  return end;
+}
+
+const byteLength = (parts: Buffer[]) => parts.reduce((sum, b) => sum + b.length, 0);
+
 export function writeZip(entries: ZipEntry[]): Buffer {
   const locals: Buffer[] = [];
   const centrals: Buffer[] = [];
   let offset = 0;
-
   for (const entry of entries) {
-    const name = Buffer.from(entry.name, 'utf8');
-    const compressed = entry.store ? entry.data : deflateRawSync(entry.data);
-    const method = entry.store ? 0 : 8;
-    const crc = crc32(entry.data);
-
-    const local = Buffer.alloc(30);
-    local.writeUInt32LE(0x04034b50, 0);
-    local.writeUInt16LE(20, 4); // version needed
-    local.writeUInt16LE(0x0800, 6); // UTF-8 names
-    local.writeUInt16LE(method, 8); // 0 stored, 8 deflate
-    local.writeUInt16LE(DOS_TIME, 10);
-    local.writeUInt16LE(DOS_DATE, 12);
-    local.writeUInt32LE(crc, 14);
-    local.writeUInt32LE(compressed.length, 18);
-    local.writeUInt32LE(entry.data.length, 22);
-    local.writeUInt16LE(name.length, 26);
-    local.writeUInt16LE(0, 28);
-    locals.push(local, name, compressed);
-
-    const central = Buffer.alloc(46);
-    central.writeUInt32LE(0x02014b50, 0);
-    central.writeUInt16LE(20, 4); // version made by
-    central.writeUInt16LE(20, 6);
-    central.writeUInt16LE(0x0800, 8);
-    central.writeUInt16LE(method, 10);
-    central.writeUInt16LE(DOS_TIME, 12);
-    central.writeUInt16LE(DOS_DATE, 14);
-    central.writeUInt32LE(crc, 16);
-    central.writeUInt32LE(compressed.length, 20);
-    central.writeUInt32LE(entry.data.length, 24);
-    central.writeUInt16LE(name.length, 28);
-    central.writeUInt32LE(offset, 42);
-    centrals.push(central, name);
-
-    offset += local.length + name.length + compressed.length;
+    const { local, central } = entryParts(entry, offset);
+    locals.push(...local);
+    centrals.push(...central);
+    offset += byteLength(local);
   }
+  return Buffer.concat([
+    ...locals,
+    ...centrals,
+    endRecord(entries.length, byteLength(centrals), offset),
+  ]);
+}
 
-  const centralSize = centrals.reduce((sum, b) => sum + b.length, 0);
-  const end = Buffer.alloc(22);
-  end.writeUInt32LE(0x06054b50, 0);
-  end.writeUInt16LE(entries.length, 8);
-  end.writeUInt16LE(entries.length, 10);
-  end.writeUInt32LE(centralSize, 12);
-  end.writeUInt32LE(offset, 16);
-
-  return Buffer.concat([...locals, ...centrals, end]);
+/**
+ * The same zip, sent one entry at a time as the entries arrive. Used for the
+ * photo download: the hosting cuts off any reply over 32 MB that is not
+ * streamed, and it keeps only one photo in memory at a time.
+ * Stays under 4 GB and 65,535 entries (no zip64).
+ */
+export function zipStream(entries: AsyncIterable<ZipEntry>): ReadableStream<Uint8Array> {
+  const iterator = entries[Symbol.asyncIterator]();
+  const centrals: Buffer[] = [];
+  let offset = 0;
+  let count = 0;
+  let finished = false;
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      if (finished) return;
+      const next = await iterator.next();
+      if (next.done) {
+        finished = true;
+        controller.enqueue(
+          new Uint8Array(
+            Buffer.concat([...centrals, endRecord(count, byteLength(centrals), offset)]),
+          ),
+        );
+        controller.close();
+        return;
+      }
+      const { local, central } = entryParts(next.value, offset);
+      centrals.push(...central);
+      offset += byteLength(local);
+      count += 1;
+      controller.enqueue(new Uint8Array(Buffer.concat(local)));
+    },
+    async cancel() {
+      await iterator.return?.();
+    },
+  });
 }
 
 /* ----------------------------------------------------------------- reading */

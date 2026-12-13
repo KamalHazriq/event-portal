@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { readXlsx } from './read';
 import { columnLetters, escapeXml, safeSheetNames, writeXlsx } from './write';
-import { crc32, readZip, writeZip, ZipError } from './zip';
+import { crc32, readZip, writeZip, zipStream, ZipError } from './zip';
 
 describe('zip', () => {
   it('computes the standard crc32', () => {
@@ -136,5 +136,21 @@ describe('reading xlsx written by Excel', () => {
   it('respects the row and column limits', () => {
     const [sheet] = readXlsx(excelStyle(), { maxRows: 1, maxColumns: 1 });
     expect(sheet?.rows).toEqual([['Option']]);
+  });
+});
+
+describe('zipStream', () => {
+  it('sends the same bytes as writeZip, one entry at a time', async () => {
+    const entries = [
+      { name: 'photo-001.jpg', data: Buffer.alloc(50_000, 7), store: true },
+      { name: 'captions.csv', data: Buffer.from('file,caption\nphoto-001.jpg,"Hello"') },
+    ];
+    async function* source() {
+      for (const e of entries) yield e;
+    }
+    const streamed = Buffer.from(await new Response(zipStream(source())).arrayBuffer());
+    expect(streamed.equals(writeZip(entries))).toBe(true);
+    const back = readZip(streamed);
+    expect(back.get('captions.csv')?.toString('utf8')).toContain('Hello');
   });
 });
