@@ -35,6 +35,8 @@ import {
   photoDayOptions,
   PHOTO_DAY_BEFORE,
   photoNamesShown,
+  resolveTopCount,
+  TOP_COUNTS,
   resolvePhotoDay,
   resolvePhotoLayout,
 } from '@/modules/photos/logic';
@@ -145,6 +147,7 @@ export default async function BigScreenControlPage({
   const loopItems = buildLoopItems({ ...loopContent, liveFacts: false });
   const photoDay = resolvePhotoDay(await getData().settings.get(PHOTO_KEYS.day), config.days);
   const photoNames = photoNamesShown(await getData().settings.get(PHOTO_KEYS.names));
+  const topCount = resolveTopCount(await getData().settings.get(PHOTO_KEYS.topCount));
   const [chosenRaw, commentLayoutRaw, approvalRaw] = await Promise.all([
     getData().settings.get(COMMENT_KEYS.screenSession),
     getData().settings.get(COMMENT_KEYS.screenLayout),
@@ -513,32 +516,54 @@ export default async function BigScreenControlPage({
             Most liked photos
           </h2>
           <p className="mt-1 text-sm text-ink-soft">
-            One tap puts that day’s three most liked photos on the big screen, first place in the
-            middle.
+            Pick how many, then the day: its most liked photos go on the big screen, first place in
+            the middle.
             {settings.view === 'photos' && photoLayout === 'top' ? (
-              <strong className="text-ink"> On screen now.</strong>
+              <strong className="text-ink"> On screen now: Top {topCount}.</strong>
             ) : null}
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {photoDayOptions(config.days)
-              .filter((option) => option.id !== PHOTO_DAY_BEFORE)
-              .map((option) => {
-                const showing =
-                  settings.view === 'photos' && photoLayout === 'top' && photoDay === option.id;
-                return (
-                  <form key={option.id} action={showTopPhotos}>
-                    <input type="hidden" name="day" value={option.id} />
+          <form action={showTopPhotos} className="mt-3 space-y-3">
+            <fieldset>
+              <legend className="text-sm font-semibold text-ink">How many</legend>
+              <div className="mt-1 flex flex-wrap gap-2">
+                {TOP_COUNTS.map((n) => (
+                  <label
+                    key={n}
+                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 has-[:checked]:border-primary has-[:checked]:bg-primary/10"
+                  >
+                    <input
+                      type="radio"
+                      name="count"
+                      value={n}
+                      defaultChecked={n === topCount}
+                      className="size-4 accent-[var(--c-primary)]"
+                    />
+                    Top {n}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div className="flex flex-wrap gap-2">
+              {photoDayOptions(config.days)
+                .filter((option) => option.id !== PHOTO_DAY_BEFORE)
+                .map((option) => {
+                  const showing =
+                    settings.view === 'photos' && photoLayout === 'top' && photoDay === option.id;
+                  return (
                     <button
+                      key={option.id}
                       type="submit"
+                      name="day"
+                      value={option.id}
                       aria-pressed={showing}
                       className={buttonClass(showing ? 'primary' : 'secondary', 'md')}
                     >
-                      Top 3 of {option.id === 'all' ? 'all days' : option.label}
+                      Show {option.id === 'all' ? 'all days' : option.label}
                     </button>
-                  </form>
-                );
-              })}
-          </div>
+                  );
+                })}
+            </div>
+          </form>
           <div className="mt-4 border-t border-line pt-3">
             <p className="text-ink">
               Names of who shared each photo are{' '}

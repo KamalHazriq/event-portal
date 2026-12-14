@@ -30,7 +30,12 @@ test('the podium is revealed one place at a time, then put back', async ({ page 
 
   // The projector shows the podium view.
   await page.goto('/screen?view=podium');
-  await expect(page.getByRole('heading', { name: 'Top 5 best participants' })).toBeVisible();
+  // With no points yet (on time, questions and reactions earn nothing since 15 Dec) it says so.
+  await expect(
+    page
+      .getByRole('heading', { name: 'Top 5 best participants' })
+      .or(page.getByText('No points yet, so there is nothing to reveal.')),
+  ).toBeVisible();
 
   // Put the screen back for the other tests.
   await page.goto('/admin/big-screen');

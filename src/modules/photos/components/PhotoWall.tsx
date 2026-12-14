@@ -279,40 +279,65 @@ function MosaicWall({ slides }: { slides: Slide[] }) {
   );
 }
 
-const PLACES = ['1st', '2nd', '3rd'];
+/** 1st, 2nd, 3rd, 4th … 10th. */
+function place(i: number): string {
+  const n = i + 1;
+  return n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`;
+}
 
-/** The most liked photos, first place in the middle and a little larger. */
+function likesLabel(likes: number | undefined): string {
+  return `${likes ?? 0} ${likes === 1 ? 'like' : 'likes'}`;
+}
+
+/**
+ * The most liked photos. The top three stand like a podium (2nd, 1st, 3rd);
+ * with Top 5 or Top 10 the rest line up smaller underneath, in order.
+ */
 function TopWall({ slides }: { slides: Slide[] }) {
   // Shown left to right as 2nd, 1st, 3rd, like a podium.
   const order = [1, 0, 2].filter((i) => slides[i]);
+  const rest = slides.slice(3);
+  const many = rest.length > 0;
+  // Smaller podium when a row sits under it; smaller still for Top 10.
+  const firstH = !many ? 'max-h-[56vh]' : rest.length > 2 ? 'max-h-[36vh]' : 'max-h-[40vh]';
+  const otherH = !many ? 'max-h-[44vh]' : rest.length > 2 ? 'max-h-[28vh]' : 'max-h-[32vh]';
+  const restH = rest.length > 2 ? 'max-h-[17vh]' : 'max-h-[22vh]';
   return (
     <div data-layout="top" className="screen-fade flex h-full flex-col">
       <h2 className="text-center text-[clamp(1.4rem,2.6vw,3.6rem)] font-bold text-ink">
-        Most liked photos
+        {many ? `Top ${slides.length} most liked photos` : 'Most liked photos'}
       </h2>
-      <div className="mt-[3vh] grid min-h-0 flex-1 grid-cols-3 items-end gap-[2vw] pb-[2vh]">
+      <div
+        className={`mt-[2vh] grid min-h-0 grid-cols-3 items-end gap-[2vw] ${many ? '' : 'flex-1 pb-[2vh]'}`}
+      >
         {order.map((i) => {
           const slide = slides[i]!;
           const first = i === 0;
           return (
             <figure key={slide.id} className="flex min-w-0 flex-col items-center justify-end">
               <p
-                className={`rounded-full px-[1.2vw] py-[0.4vh] text-[clamp(1rem,2vw,2.8rem)] font-bold ${
-                  first ? 'bg-primary text-on-primary' : 'bg-surface text-ink'
-                }`}
+                className={`rounded-full px-[1.2vw] py-[0.4vh] font-bold ${
+                  many ? 'text-[clamp(0.9rem,1.6vw,2.2rem)]' : 'text-[clamp(1rem,2vw,2.8rem)]'
+                } ${first ? 'bg-primary text-on-primary' : 'bg-surface text-ink'}`}
               >
-                {PLACES[i]} · {slide.likes ?? 0} {slide.likes === 1 ? 'like' : 'likes'}
+                {place(i)} · {likesLabel(slide.likes)}
               </p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`/api/photos/${slide.id}`}
-                alt={slide.caption || `The ${PLACES[i]} most liked photo`}
-                className={`mt-[1.5vh] max-w-full rounded-[1vw] object-contain shadow-2xl ${
-                  first ? 'max-h-[56vh] ring-[0.4vw] ring-primary' : 'max-h-[44vh]'
+                alt={slide.caption || `The ${place(i)} most liked photo`}
+                className={`mt-[1vh] max-w-full rounded-[1vw] object-contain shadow-2xl ${
+                  first ? `${firstH} ring-[0.4vw] ring-primary` : otherH
                 }`}
               />
               {slide.caption || slide.by ? (
-                <figcaption className="mt-[1.5vh] line-clamp-2 max-w-full text-center text-[clamp(0.9rem,1.6vw,2.2rem)] font-semibold text-ink">
+                <figcaption
+                  className={`mt-[1vh] max-w-full text-center font-semibold text-ink ${
+                    many
+                      ? 'line-clamp-1 text-[clamp(0.8rem,1.3vw,1.8rem)]'
+                      : 'line-clamp-2 text-[clamp(0.9rem,1.6vw,2.2rem)]'
+                  }`}
+                >
                   <CaptionLine slide={slide} />
                 </figcaption>
               ) : null}
@@ -320,6 +345,26 @@ function TopWall({ slides }: { slides: Slide[] }) {
           );
         })}
       </div>
+      {many ? (
+        <div className="mt-[2.5vh] flex min-h-0 flex-1 items-start justify-center gap-[1.2vw] pb-[1vh]">
+          {rest.map((slide, k) => (
+            <figure
+              key={slide.id}
+              className={`flex min-w-0 flex-col items-center ${rest.length > 2 ? 'w-[13%]' : 'w-[26%]'}`}
+            >
+              <p className="rounded-full bg-surface px-[0.9vw] py-[0.3vh] text-[clamp(0.75rem,1.2vw,1.7rem)] font-bold text-ink">
+                {place(k + 3)} · {likesLabel(slide.likes)}
+              </p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/api/photos/${slide.id}`}
+                alt={slide.caption || `The ${place(k + 3)} most liked photo`}
+                className={`mt-[0.8vh] max-w-full rounded-[0.8vw] object-contain shadow-xl ${restH}`}
+              />
+            </figure>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

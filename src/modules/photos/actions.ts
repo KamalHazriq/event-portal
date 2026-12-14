@@ -12,6 +12,7 @@ import {
   PHOTO_LAYOUT_INFO,
   resolvePhotoDay,
   resolvePhotoLayout,
+  resolveTopCount,
 } from '@/modules/photos/logic';
 import { forgetImages } from './image-cache';
 import { recordActivity } from '@/modules/admins/record';
@@ -126,11 +127,13 @@ export async function showTopPhotos(formData: FormData): Promise<void> {
     getEventConfig().days,
   );
   const settings = getData().settings;
+  const count = resolveTopCount(String(formData.get('count') ?? ''));
+  await settings.set(PHOTO_KEYS.topCount, String(count));
   await settings.set(PHOTO_KEYS.day, day);
   await settings.set(PHOTO_KEYS.layout, 'top');
   await settings.set(SCREEN_KEYS.view, 'photos');
   await recordActivity(
-    `Put the top 3 photos of ${day === 'all' ? 'all days' : day} on the big screen`,
+    `Put the top ${count} photos of ${day === 'all' ? 'all days' : day} on the big screen`,
     operator,
   );
   revalidatePath('/admin/big-screen');
