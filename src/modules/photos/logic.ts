@@ -148,10 +148,11 @@ export function fitWithin(
 
 /** File names inside the zip of approved photos: photo-001.jpg and so on. */
 /**
- * Photos per zip when the download is split into parts. About 25 MB each, so a
- * part stays well under the 32 MB the hosting allows in one reply.
+ * Photos per zip when the download is split into parts. Photos are about
+ * 2–3 MB each since the sharp photos (15 Dec), so 8 make about 16–24 MB and
+ * a part stays under the 32 MB the hosting allows in one reply.
  */
-export const PHOTOS_PER_ZIP = 35;
+export const PHOTOS_PER_ZIP = 8;
 
 /** Parts 1..n for `count` photos (none when one zip is enough). */
 export function zipParts(count: number): { part: number; from: number; to: number }[] {

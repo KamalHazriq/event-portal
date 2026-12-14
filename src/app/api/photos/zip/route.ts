@@ -27,7 +27,7 @@ export async function GET(request: Request): Promise<Response> {
   const config = getEventConfig();
   const params = new URL(request.url).searchParams;
   const day = resolvePhotoDay(params.get('day'), config.days);
-  // `?part=2` gives photos 36 to 70, and so on: each part stays small.
+  // `?part=2` gives photos 9 to 16, and so on: each part stays small.
   const part = resolveZipPart(params.get('part'));
   await recordActivity(
     `Downloaded the approved photos (${day === 'all' ? 'all days' : day})`,
