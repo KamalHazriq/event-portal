@@ -135,16 +135,19 @@ export function clampCommentPage(raw: unknown, count: number): number {
 /**
  * What the projector shows from the approved comments (newest first): one
  * comment large when the secretariat picked one that is still approved,
- * else one page of them.
+ * else all of them in the list look (the laptop scrolls them), or one page
+ * of them as bubbles.
  */
 export function pickScreenComments<T extends { id: string }>(
   list: T[],
   page: unknown,
   spotlight: string | null,
+  all = false,
 ): { shown: T[]; spotlight: boolean; page: number; pages: number } {
-  const pages = Math.max(1, Math.ceil(list.length / SCREEN_COMMENTS));
+  const pages = all ? 1 : Math.max(1, Math.ceil(list.length / SCREEN_COMMENTS));
   const one = spotlight ? list.find((c) => c.id === spotlight) : undefined;
   if (one) return { shown: [one], spotlight: true, page: 0, pages };
+  if (all) return { shown: list, spotlight: false, page: 0, pages };
   const at = clampCommentPage(page, list.length);
   return {
     shown: list.slice(at * SCREEN_COMMENTS, (at + 1) * SCREEN_COMMENTS),

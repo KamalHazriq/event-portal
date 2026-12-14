@@ -182,7 +182,7 @@ export default async function BigScreenControlPage({
     overrideParam: await pageNowParam(null),
   });
   const suggestion = suggestScreenView(buildAgenda(config), now, views);
-  // The comments on the projector now, so the MC can page through them or show one.
+  // The comments on the projector now, so the MC can show one large (or page through bubbles).
   const commentScreen =
     settings.view === 'comments' && config.features.comments
       ? await (async () => {
@@ -191,7 +191,11 @@ export default async function BigScreenControlPage({
             getData().settings.get(COMMENT_KEYS.screenPage),
             getData().settings.get(COMMENT_KEYS.screenSpotlight),
           ]);
-          return { comments, pick: pickScreenComments(comments, pageRaw, spotlightRaw) };
+          return {
+            comments,
+            list: commentLayout === 'list',
+            pick: pickScreenComments(comments, pageRaw, spotlightRaw, commentLayout === 'list'),
+          };
         })()
       : null;
   // Who last changed something, so two people on the console see each other.
@@ -592,9 +596,12 @@ export default async function BigScreenControlPage({
 /** Next and Back through the projector's comments, and one comment shown large. */
 function CommentScreenPanel({
   comments,
+  list,
   pick,
 }: {
   comments: { id: string; text: string; name: string }[];
+  /** The list look shows every comment; the laptop scrolls them. */
+  list: boolean;
   pick: ReturnType<typeof pickScreenComments>;
 }) {
   const from = pick.page * SCREEN_COMMENTS + 1;
@@ -623,12 +630,14 @@ function CommentScreenPanel({
           <p className="mt-1 text-sm text-ink-soft" aria-live="polite">
             {pick.spotlight
               ? 'One comment, shown large.'
-              : `Comments ${from} to ${to} of ${comments.length}, newest first.`}
+              : list
+                ? `All ${comments.length} comments, newest first. Scroll them on the projector laptop with the mouse wheel or the arrow keys.`
+                : `Comments ${from} to ${to} of ${comments.length}, newest first.`}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {pick.spotlight ? (
               control('all', 'Back to all comments')
-            ) : (
+            ) : list ? null : (
               <>
                 {control('back', 'Back', pick.page === 0)}
                 {control('next', 'Next', pick.page >= pick.pages - 1)}
@@ -650,7 +659,7 @@ function CommentScreenPanel({
                     <span className="line-clamp-3">{c.text}</span>
                     <span className="block text-xs text-ink-soft">
                       {c.name}
-                      {!pick.spotlight && shownIds.has(c.id) ? ' · on screen now' : ''}
+                      {!pick.spotlight && !list && shownIds.has(c.id) ? ' · on screen now' : ''}
                     </span>
                   </p>
                   {large ? (

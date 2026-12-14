@@ -439,13 +439,14 @@ export async function loadScreenView(
         data.settings.get(COMMENT_KEYS.screenPage),
         data.settings.get(COMMENT_KEYS.screenSpotlight),
       ]);
-      const pick = pickScreenComments(all, pageRaw, spotlightRaw);
+      const layout = resolveCommentLayout(await data.settings.get(COMMENT_KEYS.screenLayout));
+      const pick = pickScreenComments(all, pageRaw, spotlightRaw, layout === 'list');
       const list = pick.shown;
       return {
         view,
         props: {
           sessionTitle: session?.title ?? '',
-          layout: resolveCommentLayout(await data.settings.get(COMMENT_KEYS.screenLayout)),
+          layout,
           spotlight: pick.spotlight,
           comments: list.map((c) => ({
             id: c.id,

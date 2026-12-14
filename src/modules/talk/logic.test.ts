@@ -128,6 +128,13 @@ describe('the comments on the projector', () => {
     expect(last.pages).toBe(3);
   });
 
+  it('shows them all in the list look, for the laptop to scroll', () => {
+    const all = pickScreenComments(list, '2', null, true);
+    expect(all.shown).toHaveLength(12);
+    expect(all.pages).toBe(1);
+    expect(pickScreenComments(list, '0', 'c7', true).shown.map((c) => c.id)).toEqual(['c7']);
+  });
+
   it('shows one comment large while it is still approved', () => {
     const one = pickScreenComments(list, '2', 'c7');
     expect(one.spotlight).toBe(true);
