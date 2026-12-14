@@ -15,6 +15,7 @@ import {
   parseBonus,
   POINT_LABELS,
   POINTS,
+  earns,
   type PointKind,
 } from '@/modules/points/logic';
 import { attendanceRules, loadScoreboard } from '@/modules/points/server';
@@ -25,7 +26,8 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Points' };
 
-const KINDS = Object.keys(POINTS) as PointKind[];
+/** Only the ways that earn points; a kind set to 0 is left off. */
+const KINDS = (Object.keys(POINTS) as PointKind[]).filter(earns);
 
 /**
  * Where everyone's points came from: one row per person on the leaderboard,
@@ -230,9 +232,11 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
         <p className="mt-1 text-sm text-ink-soft">
           Each day is scanned on its own date: the desk and the kiosk use the day that matches today
           (before the event they use Day 1, and the desk can pick another day at the top of the Desk
-          page). A scan on a day earns {POINTS.checkIn} points. A scan before the early time below
-          earns {POINTS.onTime} more. Scan later that day: just the {POINTS.checkIn}. No scan that
-          day: nothing. Participants see these rules on My points.
+          page).{' '}
+          {POINTS.onTime > 0
+            ? `A scan on a day earns ${POINTS.checkIn} points, and a scan before the early time below earns ${POINTS.onTime} more.`
+            : `A scan on a day earns ${POINTS.checkIn} points, early or late.`}{' '}
+          No scan that day: nothing. Participants see these rules on My points.
         </p>
         {params.early === 'saved' ? (
           <p

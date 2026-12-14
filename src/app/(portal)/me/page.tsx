@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
 import { joinLeaderboard, leaveLeaderboard } from '@/modules/points/actions';
-import { POINT_LABELS, POINT_RULES, POINTS, type PointKind } from '@/modules/points/logic';
+import { earns, POINT_LABELS, POINT_RULES, POINTS, type PointKind } from '@/modules/points/logic';
 import { currentPlayer, loadScoreboard } from '@/modules/points/server';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { InstallApp } from '@/components/InstallApp';
@@ -69,6 +69,7 @@ export default async function MyPointsPage({
   // Arriving has its own card above, day by day, so it is not listed twice.
   const offered = EARN_ORDER.filter(
     (kind) =>
+      earns(kind) &&
       kind !== 'checkIn' &&
       kind !== 'onTime' &&
       (kind !== 'feedback' || config.features.feedback) &&

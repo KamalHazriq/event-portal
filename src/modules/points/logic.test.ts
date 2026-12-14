@@ -130,10 +130,10 @@ describe('computeScores', () => {
       ],
     });
     expect(scores.get('a')?.counts.photoComment).toBe(8);
-    expect(scores.get('a')?.total).toBe(5 + 8);
+    expect(scores.get('a')?.total).toBe(POINTS.joined + 8 * POINTS.photoComment);
   });
 
-  it('counts one question and one comment per talk, however many are sent', () => {
+  it('counts one question per talk, and every comment', () => {
     const scores = computeScores({
       ...empty,
       links: [{ deviceId: 'p', attendeeId: 'a' }],
@@ -148,7 +148,7 @@ describe('computeScores', () => {
         sessionId: `s${(i % 6) + 1}`,
       })),
     });
-    expect(scores.get('a')?.counts).toMatchObject({ question: 2, comment: 6 });
+    expect(scores.get('a')?.counts).toMatchObject({ question: 2, comment: 12 });
   });
 
   it('counts reacting once per talk, and approved comments', () => {
