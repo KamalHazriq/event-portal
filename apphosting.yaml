@@ -25,6 +25,12 @@ env:
   # Up to 10 database connections per server, so a page that reads many
   # things at once (the leaderboard) never queues. Neon's pooled address
   # takes many more than that.
+  # Neon is on the paid Launch plan (14 Dec 2026), which bills storage by the
+  # GB instead of stopping at 0.5 GB. The Overview page measures use against
+  # this budget: 5 GB is about 7,000 photos.
+  - variable: DB_LIMIT_MB
+    value: '5120'
+    availability: [RUNTIME]
   - variable: PG_POOL_MAX
     value: '10'
     availability: [RUNTIME]
