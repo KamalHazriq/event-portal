@@ -389,20 +389,31 @@ export async function RuledHome({
 
       {/* The summary posters of the day before, one tap away. */}
       {recap ? (
+        // Glassy gold: a see-through gold fill, a soft shine on the top half and
+        // a gold edge. No blur, so it stays light on phones.
         <Link
           href={`/recap#day-${recap.dayId}`}
-          className="pressable mt-3 flex min-h-11 items-center gap-2.5 rounded-xl bg-gradient-to-r from-[#C98A1C] via-[#E2A93B] to-[#F5CE6E] px-3 py-1.5 font-bold text-[#1F1503] no-underline shadow-md shadow-[#E2A93B]/25 lg:mt-4"
+          className="pressable relative mt-3 flex min-h-11 items-center gap-2.5 overflow-hidden rounded-xl border border-[#E2A93B]/60 px-3 py-1.5 font-bold text-ink no-underline lg:mt-4"
+          style={{
+            background:
+              'linear-gradient(120deg, rgba(245,206,110,.30) 0%, rgba(226,169,59,.14) 55%, rgba(226,169,59,.24) 100%)',
+            boxShadow: 'inset 0 1px 0 rgba(255,236,180,.35), 0 8px 24px -12px rgba(226,169,59,.6)',
+          }}
         >
           <span
             aria-hidden="true"
-            className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#1F1503]/15"
+            className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent"
+          />
+          <span
+            aria-hidden="true"
+            className="relative grid size-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#F5CE6E] to-[#C98A1C] text-[#1F1503] shadow-sm"
           >
             <Icon name="image" className="size-4" />
           </span>
-          <span className="grow">See {recap.label} Recap!</span>
+          <span className="relative grow">See {recap.label} Recap!</span>
           <span
             aria-hidden="true"
-            className="grid size-7 shrink-0 place-items-center rounded-full bg-[#1F1503] text-[#F5CE6E]"
+            className="relative grid size-7 shrink-0 place-items-center rounded-full border border-[#E2A93B]/70 text-[#E2A93B]"
           >
             <Icon name="arrow" className="size-4" />
           </span>
