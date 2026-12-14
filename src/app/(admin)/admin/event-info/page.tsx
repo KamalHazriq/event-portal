@@ -528,7 +528,14 @@ export default async function EventInfoEditorPage({
                   <optgroup label="A session's summary poster">
                     {config.days.flatMap((d) =>
                       d.sessions
-                        .filter((x) => !x.hidden)
+                        // Meals, breaks and logistics (lunch, free and easy) have no poster.
+                        .filter(
+                          (x) =>
+                            !x.hidden &&
+                            x.type !== 'meal' &&
+                            x.type !== 'break' &&
+                            x.type !== 'logistics',
+                        )
                         .map((x) => (
                           <option key={x.id} value={`session:${x.id}`}>
                             {d.label} · {x.title}
