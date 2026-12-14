@@ -10,6 +10,7 @@ import { formatShortDate, formatTimeRange } from '@/lib/time';
 import { pageNowParam } from '@/lib/test-clock-server';
 import { resolveEventNow } from '@/lib/time';
 import { buildAgenda, findNowAndNext, readNowParam } from '@/modules/schedule/logic';
+import { JumpToDay } from '@/modules/schedule/components/JumpToDay';
 import { SpeakerProfile } from '@/modules/schedule/components/SpeakerProfile';
 import { speakerPhoto, speakersBySession } from '@/modules/schedule/speakers';
 
@@ -35,20 +36,21 @@ export default async function SpeakersPage({
     timezone,
     overrideParam: await pageNowParam(readNowParam((await searchParams).now)),
   });
-  // Today's speakers first (or the next day's), then the days after, then
-  // the days already over, so nobody scrolls past Day 1 to find Day 2.
-  const all = speakersBySession(agenda);
-  const focus = findNowAndNext(agenda, now).focusDay?.date ?? '';
-  const days = [...all.filter((d) => d.date >= focus), ...all.filter((d) => d.date < focus)];
+  // The days stay in order; the page opens at today's (or the next day's)
+  // speakers, so nobody scrolls past Day 1 to find Day 2.
+  const days = speakersBySession(agenda);
+  const focusId = findNowAndNext(agenda, now).focusDay?.id ?? null;
+  const jumpTo = focusId && focusId !== days[0]?.dayId ? `day-${focusId}` : null;
 
   return (
     <div className="space-y-4">
       <PageHero
         title="Speakers"
         icon="users"
-        sub="Who is on stage today first, session by session. Tap a session to open it."
+        sub="Who is on stage, session by session. Tap a session to open it."
       />
 
+      {jumpTo ? <JumpToDay id={jumpTo} /> : null}
       {days.length === 0 ? (
         <p className={cardClass('text-ink-soft')}>
           The speakers will be listed here soon. The agenda has every session.
@@ -56,9 +58,8 @@ export default async function SpeakersPage({
       ) : (
         days.map((day) => (
           <section key={day.dayId} aria-labelledby={`day-${day.dayId}`} className="space-y-3">
-            <h2 id={`day-${day.dayId}`} className="pt-2 text-xl font-bold text-ink">
+            <h2 id={`day-${day.dayId}`} className="scroll-mt-20 pt-2 text-xl font-bold text-ink">
               {day.label}
-              {day.date < focus ? <span className="font-normal text-ink-soft"> (done)</span> : null}
               <span className="font-normal text-ink-soft">
                 {' '}
                 · {formatShortDate(day.date, timezone)}
