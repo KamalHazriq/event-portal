@@ -107,6 +107,17 @@ export async function setPhotoDay(formData: FormData): Promise<void> {
   done();
 }
 
+/** Stage control: show or hide who shared each photo, on phones and the big screen. */
+export async function setPhotoNames(formData: FormData): Promise<void> {
+  const operator = await assertAdmin();
+  const on = formData.get('names') === 'on';
+  await getData().settings.set(PHOTO_KEYS.names, on ? 'on' : 'off');
+  await recordActivity(on ? 'Showed photo names' : 'Hid photo names', operator);
+  revalidatePath('/admin/big-screen');
+  revalidatePath('/photos');
+  done();
+}
+
 /** One tap on Stage control: the most liked photos of a day, straight onto the big screen. */
 export async function showTopPhotos(formData: FormData): Promise<void> {
   const operator = await assertAdmin();

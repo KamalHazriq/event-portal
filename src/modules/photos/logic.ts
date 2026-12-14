@@ -186,7 +186,14 @@ export const PHOTO_KEYS = {
   layout: 'photos.layout',
   /** Which day's photos the big screen shows: a day id, or "all". */
   day: 'photos.day',
+  /** "on" shows who shared each photo to attendees and on the big screen. */
+  names: 'photos.names',
 } as const;
+
+/** Names of who shared each photo are hidden unless Stage control turned them on. */
+export function photoNamesShown(stored: string | null): boolean {
+  return stored === 'on';
+}
 
 export function moderationOn(stored: string | null): boolean {
   return stored !== 'off';

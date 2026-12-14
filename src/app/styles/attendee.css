@@ -312,3 +312,26 @@ a.session-live.border {
     transform: translateX(260%);
   }
 }
+
+/* Phones: loops that repaint every frame keep the main thread busy, and on
+ * some Android phones (Xiaomi, Samsung) taps on the bottom bar then felt
+ * stuck. On a phone these effects stand still; laptops and the big screen
+ * keep them. */
+@media (max-width: 1023px) {
+  .gold-shine,
+  .hero-pulse,
+  .hero-ring,
+  .blue-band-glow,
+  .border-live {
+    animation: none !important;
+  }
+}
+
+/* Taps answer at once: no double-tap zoom wait, no grey flash. */
+a,
+button,
+summary,
+label,
+[role='button'] {
+  touch-action: manipulation;
+}

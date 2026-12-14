@@ -53,7 +53,7 @@ export function InfoTabs({ tabs }: { tabs: InfoTab[] }) {
       <div
         role="tablist"
         aria-label="Venue Info"
-        className="sticky top-0 z-30 -mx-6 flex gap-2 overflow-x-auto bg-canvas/90 py-2 pl-6 pr-20 backdrop-blur [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-6 lg:top-[var(--float-header-h)]"
+        className="sticky top-0 z-30 -mx-6 flex gap-2 overflow-x-auto bg-canvas py-2 pl-6 pr-20 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-6 lg:top-[var(--float-header-h)]"
       >
         {tabs.map((t, i) => {
           const on = t.id === active;

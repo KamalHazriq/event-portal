@@ -129,6 +129,17 @@ the same sqlite variables plus
 
 ## Recent work (newest first)
 
+- Day 2 morning (15 Dec): Recap page (`/recap`) shows each session's
+  summary poster (upload per session: Agenda or Event info → "A session's
+  summary poster"); Home has a "See Day 1 recap" button under the hero,
+  the agenda before Who's here, no Venue info card and no "Arrived today";
+  Speakers lists today first; photo sharer names are hidden unless Stage
+  control → Most liked photos → "Show the names" (`photos.names`, the
+  secretariat Photos page always shows them). Phones: no blur on the
+  bottom bar or photo like buttons, looping hero/now animations stand
+  still below 1024 px, and the tapped tab shows its dot at once
+  (`useLinkStatus`), after reports of stuck taps on Xiaomi and Samsung.
+
 - Day 2 batch (14 Dec night): a popup asks people to turn on alerts (iPhone:
   Add to Home Screen first), at most once a day; Save photo button; names of
   who shared each photo (wall, viewer, big screen); "Top 3" photo layout on

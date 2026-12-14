@@ -7,7 +7,9 @@ import type { Speaker } from '@/lib/event-schema';
 import { getEventConfig } from '@/lib/config';
 import { initials } from '@/lib/text';
 import { formatShortDate, formatTimeRange } from '@/lib/time';
-import { buildAgenda } from '@/modules/schedule/logic';
+import { pageNowParam } from '@/lib/test-clock-server';
+import { resolveEventNow } from '@/lib/time';
+import { buildAgenda, findNowAndNext, readNowParam } from '@/modules/schedule/logic';
 import { SpeakerProfile } from '@/modules/schedule/components/SpeakerProfile';
 import { speakerPhoto, speakersBySession } from '@/modules/schedule/speakers';
 
@@ -21,17 +23,30 @@ export const dynamic = 'force-dynamic';
  * cards with a "View profile" pop-up for the bio. Sessions with no speaker
  * are left out.
  */
-export default function SpeakersPage() {
+export default async function SpeakersPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const config = getEventConfig();
-  const days = speakersBySession(buildAgenda(config));
+  const agenda = buildAgenda(config);
   const timezone = config.event.timezone;
+  const now = resolveEventNow({
+    timezone,
+    overrideParam: await pageNowParam(readNowParam((await searchParams).now)),
+  });
+  // Today's speakers first (or the next day's), then the days after, then
+  // the days already over, so nobody scrolls past Day 1 to find Day 2.
+  const all = speakersBySession(agenda);
+  const focus = findNowAndNext(agenda, now).focusDay?.date ?? '';
+  const days = [...all.filter((d) => d.date >= focus), ...all.filter((d) => d.date < focus)];
 
   return (
     <div className="space-y-4">
       <PageHero
         title="Speakers"
         icon="users"
-        sub="Who is on stage, session by session. Tap a session to open it."
+        sub="Who is on stage today first, session by session. Tap a session to open it."
       />
 
       {days.length === 0 ? (
@@ -43,6 +58,7 @@ export default function SpeakersPage() {
           <section key={day.dayId} aria-labelledby={`day-${day.dayId}`} className="space-y-3">
             <h2 id={`day-${day.dayId}`} className="pt-2 text-xl font-bold text-ink">
               {day.label}
+              {day.date < focus ? <span className="font-normal text-ink-soft"> (done)</span> : null}
               <span className="font-normal text-ink-soft">
                 {' '}
                 · {formatShortDate(day.date, timezone)}
