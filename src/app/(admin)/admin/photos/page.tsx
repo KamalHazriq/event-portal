@@ -2,6 +2,8 @@ import { PhotoOpen } from '@/modules/photos/components/PhotoOpen';
 import { ClearAllButPhotos } from '@/modules/checklist/components/ClearAllButPhotos';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+
+import { DownloadAllParts } from '@/modules/photos/components/DownloadAllParts';
 import { notFound } from 'next/navigation';
 
 import { AutoRefresh } from '@/components/AutoRefresh';
@@ -150,8 +152,16 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
           // Big downloads can be cut off on the way; parts of 8 photos always come through.
           <div className="mt-3">
             <p className="text-sm text-ink-soft">
-              If the zip will not open, download it in parts instead:
+              If the zip will not open, download it in parts instead: all at once, or one by one.
             </p>
+            <DownloadAllParts
+              parts={zipParts(
+                day === 'all' ? (counts.approved ?? 0) : (dayCounts.get(day) ?? 0),
+              ).map((p) => ({
+                href: `/api/photos/zip?part=${p.part}${day === 'all' ? '' : `&day=${day}`}`,
+                name: `photos${day === 'all' ? '' : `-${day}`}-part-${p.part}.zip`,
+              }))}
+            />
             <ul className="mt-2 flex flex-wrap gap-2">
               {zipParts(day === 'all' ? (counts.approved ?? 0) : (dayCounts.get(day) ?? 0)).map(
                 (p) => (
