@@ -204,17 +204,17 @@ export async function RuledHome({
 
   // The agenda leads, under the hero; Who's here comes after it.
   const whoFirst = false;
-  // Colours alternate down the page: right under the blue hero, Who's here
-  // sits on the page colour; further down, it is the blue band.
-  const whoBlue = !whoFirst;
+  // Colours alternate down the page: hero (blue), recap (gold), agenda (blue
+  // band), Who's here (page colour), Speakers (blue card).
+  const whoBlue = false;
   const bandCard = whoBlue ? 'border-white/15 bg-white/[.06]' : 'border-line bg-surface';
   // The blue band behind a section, edge to edge like the hero.
   const bandStyle = {
     backgroundColor: branding.brand.navy,
     backgroundImage: `radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 60%, transparent) 0%, transparent 65%)`,
   };
-  // Who's here sits on the page colour, so the agenda below it takes the blue band.
-  const agendaBlue = whoFirst;
+  // The agenda takes the blue band, so it does not look plain.
+  const agendaBlue = true;
   // Who's here: the numbers, then the departments, in a blue band edge to edge.
   // Under the bars, beside "Show all": each bar opens that department's names.
   const tapHint = (
@@ -391,16 +391,21 @@ export async function RuledHome({
       {recap ? (
         <Link
           href={`/recap#day-${recap.dayId}`}
-          className="pressable mt-4 flex min-h-12 items-center gap-3 rounded-2xl border border-[#E2A93B]/60 bg-surface px-4 py-2.5 font-bold text-ink no-underline shadow-sm hover:border-[#E2A93B] lg:mt-6"
+          className="pressable mt-4 flex min-h-14 items-center gap-3 rounded-2xl bg-gradient-to-r from-[#C98A1C] via-[#E2A93B] to-[#F5CE6E] px-4 py-3 text-lg font-bold text-[#1F1503] no-underline shadow-lg shadow-[#E2A93B]/30 lg:mt-6"
         >
           <span
             aria-hidden="true"
-            className="badge-gold grid size-9 shrink-0 place-items-center rounded-xl"
+            className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#1F1503]/15"
           >
             <Icon name="image" className="size-5" />
           </span>
-          <span className="grow">See {recap.label} recap</span>
-          <Icon name="arrow" className="size-5 shrink-0 text-ink-soft" />
+          <span className="grow">See {recap.label} Recap!</span>
+          <span
+            aria-hidden="true"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-[#1F1503] text-[#F5CE6E]"
+          >
+            <Icon name="arrow" className="size-5" />
+          </span>
         </Link>
       ) : null}
 
@@ -598,7 +603,8 @@ export async function RuledHome({
       {whoFirst ? null : whoHere}
       {config.days.some((d) => d.sessions.some((s) => !s.hidden && s.speakerIds.length > 0)) ? (
         <ShortcutCard
-          href="/speakers"
+          // Opens at today's speakers; earlier days stay above.
+          href={focusDay ? `/speakers#day-${focusDay.id}` : '/speakers'}
           title="Speakers"
           text="Who is on stage"
           icon="users"
