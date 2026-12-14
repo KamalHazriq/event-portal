@@ -189,7 +189,18 @@ export const PHOTO_KEYS = {
   day: 'photos.day',
   /** "on" shows who shared each photo to attendees and on the big screen. */
   names: 'photos.names',
+  /** How many the "Top" layout shows: 3, 5 or 10. */
+  topCount: 'photos.topCount',
 } as const;
+
+/** The choices for the "Top" layout on Stage control. */
+export const TOP_COUNTS = [3, 5, 10] as const;
+
+/** The stored number of top photos, or 3. */
+export function resolveTopCount(stored: string | null): number {
+  const n = Number(stored);
+  return (TOP_COUNTS as readonly number[]).includes(n) ? n : 3;
+}
 
 /** Names of who shared each photo are hidden unless Stage control turned them on. */
 export function photoNamesShown(stored: string | null): boolean {

@@ -15,6 +15,7 @@ import {
   resolvePhotoDay,
   zipParts,
   resolveZipPart,
+  resolveTopCount,
   photoNamesShown,
 } from './logic';
 
@@ -232,5 +233,14 @@ describe('photoNamesShown', () => {
     expect(photoNamesShown(null)).toBe(false);
     expect(photoNamesShown('off')).toBe(false);
     expect(photoNamesShown('on')).toBe(true);
+  });
+});
+
+describe('resolveTopCount', () => {
+  it('takes 3, 5 or 10, else 3', () => {
+    expect(resolveTopCount('5')).toBe(5);
+    expect(resolveTopCount('10')).toBe(10);
+    expect(resolveTopCount('7')).toBe(3);
+    expect(resolveTopCount(null)).toBe(3);
   });
 });

@@ -14,6 +14,7 @@ import { shortName } from '@/modules/points/logic';
 import {
   LAYOUT_COUNT,
   topPhotos,
+  resolveTopCount,
   PHOTO_KEYS,
   photoDayOf,
   resolvePhotoDay,
@@ -333,16 +334,18 @@ export async function loadScreenView(
 
     case 'photos': {
       if (!config.features.photoWall) return loadScreenView('welcome', now, settings);
-      const [allApproved, layoutSetting, daySetting, likes, posters] = await Promise.all([
-        data.photos.list('approved'),
-        data.settings.get(PHOTO_KEYS.layout),
-        data.settings.get(PHOTO_KEYS.day),
-        photoLikes(null).catch(() => ({
-          counts: new Map<string, number>(),
-          mine: new Set<string>(),
-        })),
-        posterNames().catch(() => new Map<string, string>()),
-      ]);
+      const [allApproved, layoutSetting, daySetting, likes, posters, topSetting] =
+        await Promise.all([
+          data.photos.list('approved'),
+          data.settings.get(PHOTO_KEYS.layout),
+          data.settings.get(PHOTO_KEYS.day),
+          photoLikes(null).catch(() => ({
+            counts: new Map<string, number>(),
+            mine: new Set<string>(),
+          })),
+          posterNames().catch(() => new Map<string, string>()),
+          data.settings.get(PHOTO_KEYS.topCount),
+        ]);
       const layout = resolvePhotoLayout(layoutSetting);
       // One day's photos, by the day each was taken in the event's time zone.
       // Day 0 is everything sent before the first event day.
@@ -362,9 +365,10 @@ export async function loadScreenView(
         props: {
           layout,
           slides: (layout === 'top'
-            ? topPhotos(approved.map((p) => ({ p, likes: likes.counts.get(p.id) ?? 0 }))).map(
-                (t) => t.p,
-              )
+            ? topPhotos(
+                approved.map((p) => ({ p, likes: likes.counts.get(p.id) ?? 0 })),
+                resolveTopCount(topSetting),
+              ).map((t) => t.p)
             : approved.slice(0, LAYOUT_COUNT[layout])
           ).map((p) => ({
             id: p.id,
