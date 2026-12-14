@@ -247,8 +247,8 @@ export async function RuledHome({
             Who&apos;s Here
           </h2>
           {/* Compact: the numbers in a narrow column (laptop) or a row (phone), then the departments. */}
-          <div className="mt-3 grid gap-2.5 sm:mt-5 lg:grid-cols-[16rem_1fr] lg:items-start lg:gap-4">
-            <ul className="grid grid-cols-1 gap-2 sm:gap-3 lg:grid-cols-1">
+          <div className="mt-3 grid gap-2.5 sm:mt-5 lg:grid-cols-[16rem_1fr] lg:items-stretch lg:gap-4">
+            <ul className="grid grid-cols-1 gap-2 sm:gap-3 lg:grid-cols-1 lg:grid-rows-1">
               {/* Only the total: by Day 2 everyone has arrived, so no "Arrived today". */}
               {[{ icon: 'users' as const, value: who.total, label: 'Participants' }].map((s, i) => (
                 <li
@@ -389,34 +389,22 @@ export async function RuledHome({
 
       {/* The summary posters of the day before, one tap away. */}
       {recap ? (
-        // Glassy gold: a see-through gold fill, a soft shine on the top half and
-        // a gold edge. No blur, so it stays light on phones.
+        // Built like the Who's here cards: a dark card, a round icon badge and
+        // a gold edge, so the page keeps one set of colours.
         <Link
           href={`/recap#day-${recap.dayId}`}
-          className="pressable relative mt-3 flex min-h-11 items-center gap-2.5 overflow-hidden rounded-xl border border-[#E2A93B]/60 px-3 py-1.5 font-bold text-ink no-underline lg:mt-4"
-          style={{
-            background:
-              'linear-gradient(120deg, rgba(245,206,110,.30) 0%, rgba(226,169,59,.14) 55%, rgba(226,169,59,.24) 100%)',
-            boxShadow: 'inset 0 1px 0 rgba(255,236,180,.35), 0 8px 24px -12px rgba(226,169,59,.6)',
-          }}
+          className="band-card pressable mt-3 flex min-h-12 items-center gap-3 rounded-xl border border-[#E2A93B]/55 bg-surface px-3 py-2 text-ink no-underline lg:mt-4 lg:px-4"
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent"
-          />
-          <span
-            aria-hidden="true"
-            className="relative grid size-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#F5CE6E] to-[#C98A1C] text-[#1F1503] shadow-sm"
+            className="badge-gold grid size-9 shrink-0 place-items-center rounded-full"
           >
-            <Icon name="image" className="size-4" />
+            <Icon name="image" className="size-5" />
           </span>
-          <span className="relative grow">See {recap.label} Recap!</span>
-          <span
-            aria-hidden="true"
-            className="relative grid size-7 shrink-0 place-items-center rounded-full border border-[#E2A93B]/70 text-[#E2A93B]"
-          >
-            <Icon name="arrow" className="size-4" />
+          <span className="grow font-semibold">
+            See {recap.label} <span className="num-gold">Recap!</span>
           </span>
+          <Icon name="arrow" className="size-5 shrink-0 text-[#E2A93B]" />
         </Link>
       ) : null}
 
