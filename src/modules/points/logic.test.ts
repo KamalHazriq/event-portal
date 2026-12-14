@@ -76,7 +76,7 @@ describe('computeScores', () => {
     expect(scores.get('a')?.counts).toMatchObject({ joined: 1, poll: 1 });
   });
 
-  it('counts up to ten photos on each day', () => {
+  it('counts every photo, with no daily limit', () => {
     const scores = computeScores({
       ...empty,
       links: [{ deviceId: 'p', attendeeId: 'a' }],
@@ -93,10 +93,10 @@ describe('computeScores', () => {
         })),
       ],
     });
-    expect(scores.get('a')?.counts.photo).toBe(12);
+    expect(scores.get('a')?.counts.photo).toBe(16);
   });
 
-  it('counts likes up to ten a day, but not on your own things', () => {
+  it('counts every like, but not on your own things', () => {
     const scores = computeScores({
       ...empty,
       links: [
@@ -116,11 +116,11 @@ describe('computeScores', () => {
         { ref: 'photo:own', deviceId: 'p', day: '2026-12-15', ownerDeviceId: 'p2' },
       ],
     });
-    expect(scores.get('a')?.counts.like).toBe(11);
+    expect(scores.get('a')?.counts.like).toBe(15);
     expect(scores.get('b')?.counts.like).toBe(0);
   });
 
-  it('counts photo comments up to five a day', () => {
+  it('counts every photo comment', () => {
     const scores = computeScores({
       ...empty,
       links: [{ deviceId: 'p', attendeeId: 'a' }],
@@ -129,8 +129,8 @@ describe('computeScores', () => {
         { id: 'd', deviceId: 'p', day: '2026-12-15' },
       ],
     });
-    expect(scores.get('a')?.counts.photoComment).toBe(6);
-    expect(scores.get('a')?.total).toBe(5 + 6);
+    expect(scores.get('a')?.counts.photoComment).toBe(8);
+    expect(scores.get('a')?.total).toBe(5 + 8);
   });
 
   it('counts one question and one comment per talk, however many are sent', () => {

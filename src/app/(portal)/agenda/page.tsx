@@ -42,44 +42,20 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
   const tz = config.event.timezone;
   const linkSuffix = nowLinkSuffix(now);
 
-  /** One day's sessions. On that very day, two or more finished ones fold away. */
-  const dayPanel = (day: ResolvedDay) => {
-    const finished =
-      day.date === now.date ? day.sessions.filter((s) => sessionStatus(s, now) === 'past') : [];
-    const earlier = finished.length >= 2 ? finished : [];
-    const upcoming = day.sessions.filter((s) => !earlier.includes(s));
-    return (
-      <section>
-        {/* The day tabs above already say Day 1, 2, 3: here the date and what to wear. */}
-        <h2 className="text-lg font-bold text-ink">{formatLongDate(day.date, tz)}</h2>
-        {day.subtitle ? <DaySubtitle text={day.subtitle} /> : <div className="mb-3" />}
-
-        {earlier.length > 0 ? (
-          <details className="mb-2 rounded-lg border border-line bg-surface">
-            <summary className="cursor-pointer px-3 py-2.5 text-sm font-semibold text-ink-soft">
-              Earlier today ({earlier.length} finished)
-            </summary>
-            <div className="px-2 pb-2">
-              <SessionList
-                sessions={earlier}
-                statusOf={(session) => sessionStatus(session, now)}
-                linkSuffix={linkSuffix}
-              />
-            </div>
-          </details>
-        ) : null}
-
-        <SessionList
-          sessions={upcoming}
-          statusOf={(session) => sessionStatus(session, now)}
-          linkSuffix={linkSuffix}
-          emptyMessage={
-            earlier.length > 0 ? 'That is everything for today.' : 'No sessions on this day yet.'
-          }
-        />
-      </section>
-    );
-  };
+  /** One day's sessions. Finished ones stay in place, faded, so the day reads in order. */
+  const dayPanel = (day: ResolvedDay) => (
+    <section>
+      {/* The day tabs above already say Day 1, 2, 3: here the date and what to wear. */}
+      <h2 className="text-lg font-bold text-ink">{formatLongDate(day.date, tz)}</h2>
+      {day.subtitle ? <DaySubtitle text={day.subtitle} /> : <div className="mb-3" />}
+      <SessionList
+        sessions={day.sessions}
+        statusOf={(session) => sessionStatus(session, now)}
+        linkSuffix={linkSuffix}
+        emptyMessage="No sessions on this day yet."
+      />
+    </section>
+  );
 
   const panels = {
     ...Object.fromEntries(agenda.days.map((day) => [day.id, dayPanel(day)])),

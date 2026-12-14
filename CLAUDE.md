@@ -135,9 +135,11 @@ the same sqlite variables plus
   the big screen (most liked, per day); poll alerts open the poll; Home
   "Rate this talk" card for 2 hours after a talk; announcement as a slim bar
   under the Home hero; soft length warnings (announcements past 200,
-  captions past 120, captions up to 500); points: photos up to 10 a day,
-  likes +1 (10 a day), photo comments +1 (5 a day); no QR on the leaderboard
-  screen; sharp photos in the database.
+  captions past 120, captions up to 500); points: photos +5, likes +1 and
+  photo comments +1, all with no daily limit (`DAILY_LIMITS` in
+  `src/modules/points/logic.ts` can bring one back); finished sessions stay
+  in the agenda, shown as Finished, instead of folding away; no QR on the
+  leaderboard screen; sharp photos in the database.
 
 - Day 1 (14 Dec): big screen comments show every comment on one page that
   the projector laptop scrolls (wheel or keys, also in full screen), no QR;
