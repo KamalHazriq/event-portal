@@ -170,11 +170,10 @@ Ideas, in order of value. Ask the organiser before building any of them
    (`src/modules/announce/talk-soon.ts`). Check the ice-breaker and any new
    session types behave as the organiser expects. This was put off until
    the new agenda is in.
-3. **Storage.** Photos (about 0.7 MB each, 2048 px JPEG from
-   `src/modules/photos/compress.ts`) and slide PDFs (up to 8 MB) are stored
-   in Postgres. The Overview page shows "used of 512 MB". If Neon stays on
-   the free plan, lower photos to about 1600 px and quality 0.8 (roughly
-   half the size), or ask the organiser to upgrade Neon to Launch.
+3. **Storage.** Done: Neon is on the paid Launch plan (14 Dec), which bills
+   storage per GB. `DB_LIMIT_MB` in `apphosting.yaml` is 5120, so the
+   Overview page measures use against 5 GB (about 7,000 photos). Photos
+   are about 0.7 MB each and slide PDFs up to 8 MB, all in Postgres.
 4. **A short load test against a copy, never production.** `npm run
 load:test` and `npm run load:social` exist; run them against a local
    build or a Neon branch made for it.
