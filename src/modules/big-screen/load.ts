@@ -478,8 +478,9 @@ export async function loadScreenView(
         view,
         props: {
           people: board.people
-            // Eight fit a 1080p projector, under the header, at a size the back row can read.
-            .slice(0, 8)
+            // Eight show at once on a 1080p projector; the rest are a scroll away
+            // (mouse wheel or arrow keys on the projector laptop).
+            .slice(0, 100)
             .map((row) => ({
               id: row.attendeeId,
               rank: row.rank,
