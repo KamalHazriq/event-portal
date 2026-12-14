@@ -6,6 +6,7 @@
  * from the back of a ballroom, and scale down sensibly on a laptop preview.
  * Every colour comes from the theme tokens.
  */
+import { ScrollAnywhere } from './ScrollAnywhere';
 import { Icon } from '@/components/icons';
 import { QrCode } from '@/components/QrCode';
 
@@ -836,8 +837,9 @@ export function CommentsView({
           <p className="mt-[3vh] text-[clamp(1.2rem,2.2vw,3rem)] text-ink-soft">No comments yet.</p>
         ) : (
           // Long comments can run past the bottom: the person at the laptop
-          // scrolls the list with the mouse wheel or the arrow keys.
+          // scrolls the list with the mouse wheel or the arrow keys, from anywhere.
           <ul
+            id="screen-comments"
             tabIndex={0}
             aria-label="Comments. Scroll to read more."
             className="mt-[3vh] min-h-0 flex-1 space-y-[1.6vh] overflow-y-auto pb-[2vh] pr-[0.8vw] [scrollbar-width:thin]"
@@ -865,6 +867,7 @@ export function CommentsView({
           </ul>
         )}
       </section>
+      <ScrollAnywhere targetId="screen-comments" />
     </div>
   );
 }
