@@ -658,16 +658,26 @@ export function LeaderboardView({
 }) {
   return (
     <div className="screen-fade relative h-full">
-      <section className="h-full min-h-0">
+      <section className="flex h-full min-h-0 flex-col">
         <h2 className="text-[clamp(1.4rem,2.6vw,3.6rem)] font-bold text-ink">Leaderboard</h2>
         {people.length === 0 ? (
           <p className="mt-[2vh] text-[clamp(1.1rem,2vw,2.8rem)] text-ink-soft">
             No points yet. Take part to earn points.
           </p>
         ) : (
-          <AnimatedPeople people={people} />
+          // The top eight fill the screen; the person at the laptop scrolls down for
+          // the rest with the mouse wheel or the arrow keys, also in full screen.
+          <div
+            id="screen-leaderboard"
+            tabIndex={0}
+            aria-label="Leaderboard. Scroll to see more."
+            className="relative min-h-0 flex-1 overflow-y-auto pb-[2vh] pr-[0.8vw] [scrollbar-width:thin]"
+          >
+            <AnimatedPeople people={people} />
+          </div>
         )}
       </section>
+      <ScrollAnywhere targetId="screen-leaderboard" />
     </div>
   );
 }

@@ -28,7 +28,8 @@ function useRowMotion(items: { key: string; rank: number; value: number }[]) {
     for (const item of items) {
       const el = rows.current.get(item.key);
       if (!el) continue;
-      const top = el.getBoundingClientRect().top;
+      // Measured inside the list, so scrolling the list does not look like rows moving.
+      const top = el.offsetTop;
       const before = last.current.get(item.key);
       if (before && !reduce) {
         if (Math.abs(before.top - top) > 1) {
@@ -82,7 +83,8 @@ export function AnimatedPeople({ people }: { people: Person[] }) {
           key={row.id}
           ref={ref(row.id)}
           className="board-row relative flex items-center gap-[1.2vw] rounded-[1vw] border border-line bg-surface px-[1.2vw] py-[0.5vh]"
-          style={{ animationDelay: `${i * 60}ms` }}
+          // A long list does not wait seconds for its last rows to appear.
+          style={{ animationDelay: `${Math.min(i, 12) * 60}ms` }}
         >
           <span
             className={`flex size-[clamp(2rem,3vw,4rem)] shrink-0 items-center justify-center rounded-full text-[clamp(1rem,1.8vw,2.4rem)] font-bold tabular-nums ${rankClass(
