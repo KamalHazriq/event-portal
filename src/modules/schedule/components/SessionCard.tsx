@@ -7,6 +7,7 @@ import { FavouriteStar } from './FavouriteStar';
 import { SpeakerNames } from './SpeakerList';
 import { StatusBadge } from './StatusBadge';
 import { cardClass } from '@/components/ui/classes';
+import { Icon } from '@/components/icons';
 
 /**
  * One row in the agenda.
@@ -20,10 +21,15 @@ export function SessionCard({
   status,
   /** Pass a query string such as "?now=..." so a dev override survives taps. */
   linkSuffix = '',
+  toRate = false,
+  ratePoints = 0,
 }: {
   session: ResolvedSession;
   status: SessionStatus;
   linkSuffix?: string;
+  /** Finished and not rated yet by this person: a gold edge and a "Not rated yet" tag. */
+  toRate?: boolean;
+  ratePoints?: number;
 }) {
   const quiet = session.type === 'break' || session.type === 'logistics';
   const starrable = !quiet && session.type !== 'meal';
@@ -54,11 +60,13 @@ export function SessionCard({
           // "Finished". No fading, so its text keeps full contrast.
           status === 'live'
             ? 'session-live border-live bg-surface'
-            : status === 'past'
-              ? 'border-dashed border-line bg-transparent'
-              : golden
-                ? 'border-[#E2A93B]/45 bg-[#E2A93B]/10'
-                : 'border-line bg-surface',
+            : toRate
+              ? 'border-2 border-[#E2A93B] bg-[#E2A93B]/10'
+              : status === 'past'
+                ? 'border-dashed border-line bg-transparent'
+                : golden
+                  ? 'border-[#E2A93B]/45 bg-[#E2A93B]/10'
+                  : 'border-line bg-surface',
         ].join(' ')}
       >
         <div className={`flex flex-wrap items-center gap-2 ${starrable ? 'pr-10' : ''}`}>
@@ -66,6 +74,12 @@ export function SessionCard({
             {startTime}
           </span>
           <StatusBadge status={status} />
+          {toRate ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#E2A93B] px-2 py-0.5 text-xs font-bold text-[#0B1F4D]">
+              <Icon name="star" className="size-3.5" />
+              Not rated yet{ratePoints > 0 ? ` · +${ratePoints}` : ''}
+            </span>
+          ) : null}
         </div>
 
         <h3
@@ -102,11 +116,16 @@ export function SessionList({
   statusOf,
   linkSuffix = '',
   emptyMessage = 'Nothing scheduled.',
+  toRate,
+  ratePoints = 0,
 }: {
   sessions: ResolvedSession[];
   statusOf: (session: ResolvedSession) => SessionStatus;
   linkSuffix?: string;
   emptyMessage?: string;
+  /** Finished talks this person has not rated yet. */
+  toRate?: Set<string>;
+  ratePoints?: number;
 }) {
   if (sessions.length === 0) {
     return <p className={cardClass('text-ink-soft')}>{emptyMessage}</p>;
@@ -121,6 +140,8 @@ export function SessionList({
           session={session}
           status={statusOf(session)}
           linkSuffix={linkSuffix}
+          toRate={toRate?.has(session.id) ?? false}
+          ratePoints={ratePoints}
         />
       ))}
     </ul>

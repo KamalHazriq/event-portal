@@ -129,6 +129,11 @@ the same sqlite variables plus
 
 ## Recent work (newest first)
 
+- Points (15 Dec): feedback 10, every session comment 8 (no limit per
+  talk), poll 5, photo 5, photo comment 3, like 1, check in 10; on time,
+  questions and reactions are 0 and left off every list (`earns()`).
+  Agenda marks finished talks this person has not rated in gold
+  ("Not rated yet · +10", `src/modules/feedback/unrated.ts`).
 - Day 2 morning (15 Dec): Recap page (`/recap`) shows each session's
   summary poster (upload per session: Agenda or Event info → "A session's
   summary poster"); Home has a "See Day 1 recap" button under the hero,

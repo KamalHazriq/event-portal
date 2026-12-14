@@ -18,25 +18,30 @@ export const POINTS = {
   joined: 5,
   /** Arriving, per day. */
   checkIn: 10,
-  /** Arriving before the day's first session starts. */
-  onTime: 5,
-  /** A feedback form sent, per form. */
-  feedback: 5,
+  /** Arriving before the day's first session starts. Off since 15 Dec. */
+  onTime: 0,
+  /** A feedback form sent, per form. Serious input, so it pays the most. */
+  feedback: 10,
   /** A poll answered, per poll. */
-  poll: 2,
+  poll: 5,
   /** A photo on the wall. */
   photo: 5,
-  /** A question asked in the backup Q&A that was not hidden, one per talk. */
-  question: 3,
-  /** Reacting during a talk, once per talk. */
-  reaction: 1,
-  /** A comment on a talk that the secretariat approved, one per talk. */
-  comment: 3,
+  /** A question asked in the backup Q&A. Not used at this event, so 0. */
+  question: 0,
+  /** Reacting during a talk. Not used at this event, so 0. */
+  reaction: 0,
+  /** A comment on a talk that is shown, every one: serious conversation pays. */
+  comment: 8,
   /** Liking someone else's photo or talk comment. */
   like: 1,
   /** A comment under a photo. */
-  photoComment: 1,
+  photoComment: 3,
 } as const;
+
+/** Kinds that earn points at all; a kind set to 0 is left off every list. */
+export function earns(kind: PointKind): boolean {
+  return POINTS[kind] !== 0;
+}
 
 export type PointKind = keyof typeof POINTS;
 
@@ -59,7 +64,7 @@ export const POINT_RULES: Partial<Record<PointKind, string>> = {
   photo: 'each photo',
   question: 'one per talk',
   reaction: 'once per talk',
-  comment: 'one per talk',
+  comment: 'each comment',
   like: 'each like',
   photoComment: 'each comment',
 };
@@ -73,7 +78,7 @@ export const POINT_LABELS: Record<PointKind, string> = {
   photo: 'Photo on the wall',
   question: 'Question asked',
   reaction: 'Reacted during a talk',
-  comment: 'Comment on a talk shown',
+  comment: 'Commented on a session',
   like: 'Liked a photo or a comment',
   photoComment: 'Commented on a photo',
 };
@@ -183,7 +188,8 @@ export function computeScores(sources: ScoreSources): Map<string, Score> {
     add(ownerOf.get(reaction.deviceId), 'reaction', reaction.sessionId);
   }
   for (const comment of sources.comments ?? []) {
-    add(ownerOf.get(comment.deviceId), 'comment', comment.sessionId ?? comment.id);
+    // Every comment counts, not one per talk (15 Dec).
+    add(ownerOf.get(comment.deviceId), 'comment', comment.id);
   }
   // A daily-limited kind's reference starts with its day, so the limit can be applied below.
   for (const like of sources.likes ?? []) {

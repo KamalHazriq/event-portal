@@ -19,6 +19,8 @@ import {
 } from '@/modules/schedule/logic';
 import { cardClass } from '@/components/ui/classes';
 import { PageHero } from '@/components/PageHero';
+import { unratedSessionIds } from '@/modules/feedback/unrated';
+import { POINTS } from '@/modules/points/logic';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,6 +44,13 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
   const tz = config.event.timezone;
   const linkSuffix = nowLinkSuffix(now);
 
+  // Finished talks this person has not rated yet get a gold "Not rated yet" mark.
+  const toRate = config.features.feedback
+    ? await unratedSessionIds(
+        agenda.days.flatMap((d) => d.sessions).filter((s) => sessionStatus(s, now) === 'past'),
+      ).catch(() => new Set<string>())
+    : new Set<string>();
+
   /** One day's sessions. Finished ones stay in place, faded, so the day reads in order. */
   const dayPanel = (day: ResolvedDay) => (
     <section>
@@ -53,6 +62,8 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
         statusOf={(session) => sessionStatus(session, now)}
         linkSuffix={linkSuffix}
         emptyMessage="No sessions on this day yet."
+        toRate={toRate}
+        ratePoints={POINTS.feedback}
       />
     </section>
   );

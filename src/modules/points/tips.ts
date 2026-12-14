@@ -31,7 +31,10 @@ export function pointsTips(input: TipInput): Tip[] {
   if (input.earlyBy) {
     tips.push({
       key: 'early',
-      text: `Check in at the desk or kiosk before ${input.earlyBy} for ${POINTS.checkIn + POINTS.onTime} points.`,
+      text:
+        POINTS.onTime > 0
+          ? `Check in at the desk or kiosk before ${input.earlyBy} for ${POINTS.checkIn + POINTS.onTime} points.`
+          : `Check in at the desk or kiosk today for ${POINTS.checkIn} points.`,
       link: null,
     });
   }

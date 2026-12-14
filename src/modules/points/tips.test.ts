@@ -20,7 +20,7 @@ describe('pointsTips', () => {
       earlyBy: '9:00 am',
     });
     expect(tips.map((t) => t.key)).toEqual(['early', 'rate', 'photo', 'rank']);
-    expect(tips[1]?.text).toBe('2 talks today still to rate, +5 each.');
+    expect(tips[1]?.text).toBe('2 talks today still to rate, +10 each.');
     expect(tips[1]?.link?.href).toBe('/feedback/d2-breakout-1');
     expect(tips[2]?.text).toContain('no limit');
     expect(tips[3]?.text).toBe('You are number 12 of 78, with 86 points.');
