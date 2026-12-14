@@ -147,7 +147,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
           </a>
         </div>
         {zipParts(day === 'all' ? (counts.approved ?? 0) : (dayCounts.get(day) ?? 0)).length > 0 ? (
-          // Big downloads can be cut off on the way; parts of 35 photos always come through.
+          // Big downloads can be cut off on the way; parts of 8 photos always come through.
           <div className="mt-3">
             <p className="text-sm text-ink-soft">
               If the zip will not open, download it in parts instead:

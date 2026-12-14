@@ -195,12 +195,12 @@ describe('newPhotoMs', () => {
 });
 
 describe('zipParts', () => {
-  it('splits into parts of 35 only when one zip is too big', () => {
-    expect(zipParts(35)).toEqual([]);
-    expect(zipParts(80)).toEqual([
-      { part: 1, from: 1, to: 35 },
-      { part: 2, from: 36, to: 70 },
-      { part: 3, from: 71, to: 80 },
+  it('splits into parts of 8 only when one zip is too big', () => {
+    expect(zipParts(8)).toEqual([]);
+    expect(zipParts(20)).toEqual([
+      { part: 1, from: 1, to: 8 },
+      { part: 2, from: 9, to: 16 },
+      { part: 3, from: 17, to: 20 },
     ]);
   });
   it('reads ?part= as a whole number from 1, else every photo', () => {
