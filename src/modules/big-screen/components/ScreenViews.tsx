@@ -824,8 +824,8 @@ export function CommentsView({
     );
   }
   return (
-    <div className="screen-fade grid h-full gap-[3vw] lg:grid-cols-[1fr_auto]">
-      <section className="min-h-0">
+    <div className="screen-fade flex h-full flex-col">
+      <section className="flex min-h-0 flex-1 flex-col">
         <p className="pr-[12vw] text-[clamp(0.9rem,1.4vw,2rem)] font-semibold text-ink-soft">
           {sessionTitle}
         </p>
@@ -835,7 +835,13 @@ export function CommentsView({
         {comments.length === 0 ? (
           <p className="mt-[3vh] text-[clamp(1.2rem,2.2vw,3rem)] text-ink-soft">No comments yet.</p>
         ) : (
-          <ul className="mt-[3vh] space-y-[1.6vh]">
+          // Long comments can run past the bottom: the person at the laptop
+          // scrolls the list with the mouse wheel or the arrow keys.
+          <ul
+            tabIndex={0}
+            aria-label="Comments. Scroll to read more."
+            className="mt-[3vh] min-h-0 flex-1 space-y-[1.6vh] overflow-y-auto pb-[2vh] pr-[0.8vw] [scrollbar-width:thin]"
+          >
             {comments.map((c) => (
               <li
                 key={c.id}
