@@ -26,19 +26,22 @@ export function readWhoIsHere(
   const data = getData();
   const value = Promise.all([
     data.attendees.list(),
-    todayId ? data.checkIns.headcount(todayId).catch(() => null) : Promise.resolve(null),
     // Everyone checked in on any day so far: their names show green.
     Promise.all(config.days.map((d) => data.checkIns.listByDay(d.id).catch(() => []))),
-  ]).then(([people, headcount, byDay]) => {
+  ]).then(([people, byDay]) => {
     const arrivedIds = new Set(byDay.flat().map((c) => c.attendee.id));
+    const participants = people.filter((p) => !p.isSecretariat);
+    // Arrived today counts participants only, to match the participant total.
+    const todayIndex = config.days.findIndex((d) => d.id === todayId);
+    const todayIds = new Set(
+      todayIndex >= 0 ? (byDay[todayIndex] ?? []).map((c) => c.attendee.id) : [],
+    );
     return {
       ...whoIsHere(
-        people
-          .filter((p) => !p.isSecretariat)
-          .map((p) => ({ ...p, checkedIn: arrivedIds.has(p.id) })),
+        participants.map((p) => ({ ...p, checkedIn: arrivedIds.has(p.id) })),
         (d) => shortDepartment(config, d),
       ),
-      arrived: headcount?.arrived ?? null,
+      arrived: todayIndex >= 0 ? participants.filter((p) => todayIds.has(p.id)).length : null,
     };
   });
   // A failed read is not kept, so the next visit tries again.
