@@ -33,6 +33,7 @@ import {
 } from '@/modules/photos/logic';
 import { getData } from '@/data';
 import {
+  commentScreenControl,
   podiumControl,
   setFeedbackTarget,
   setHideNames,
@@ -49,11 +50,13 @@ import {
   COMMENT_KEYS,
   commentsNeedApproval,
   isInteractiveSession,
+  pickScreenComments,
   resolveCommentLayout,
+  SCREEN_COMMENTS,
 } from '@/modules/talk/logic';
 import { setCommentApproval, setCommentLayout } from '@/modules/talk/actions';
 import { ScaledPreview } from '@/modules/big-screen/components/ScaledPreview';
-import { readScreenSettings } from '@/modules/big-screen/load';
+import { loadScreenComments, readScreenSettings } from '@/modules/big-screen/load';
 import {
   availableScreenViews,
   clampPodiumStep,
@@ -179,6 +182,18 @@ export default async function BigScreenControlPage({
     overrideParam: await pageNowParam(null),
   });
   const suggestion = suggestScreenView(buildAgenda(config), now, views);
+  // The comments on the projector now, so the MC can page through them or show one.
+  const commentScreen =
+    settings.view === 'comments' && config.features.comments
+      ? await (async () => {
+          const { comments } = await loadScreenComments(now);
+          const [pageRaw, spotlightRaw] = await Promise.all([
+            getData().settings.get(COMMENT_KEYS.screenPage),
+            getData().settings.get(COMMENT_KEYS.screenSpotlight),
+          ]);
+          return { comments, pick: pickScreenComments(comments, pageRaw, spotlightRaw) };
+        })()
+      : null;
   // Who last changed something, so two people on the console see each other.
   const lastEntry = (
     await getData()
@@ -314,6 +329,7 @@ export default async function BigScreenControlPage({
               </form>
             </div>
           ) : null}
+          {commentScreen ? <CommentScreenPanel {...commentScreen} /> : null}
         </section>
       ) : null}
       {settings.view === 'countdown' ? <CountdownPanel /> : null}
@@ -569,6 +585,85 @@ export default async function BigScreenControlPage({
           .
         </p>
       </details>
+    </div>
+  );
+}
+
+/** Next and Back through the projector's comments, and one comment shown large. */
+function CommentScreenPanel({
+  comments,
+  pick,
+}: {
+  comments: { id: string; text: string; name: string }[];
+  pick: ReturnType<typeof pickScreenComments>;
+}) {
+  const from = pick.page * SCREEN_COMMENTS + 1;
+  const to = Math.min(comments.length, from + SCREEN_COMMENTS - 1);
+  const shownIds = new Set(pick.shown.map((c) => c.id));
+  const control = (action: string, label: string, disabled = false, id?: string) => (
+    <form action={commentScreenControl}>
+      <input type="hidden" name="action" value={action} />
+      {id ? <input type="hidden" name="id" value={id} /> : null}
+      <button
+        type="submit"
+        disabled={disabled}
+        className={buttonClass(action === 'show' ? 'secondary' : 'primary', 'sm')}
+      >
+        {label}
+      </button>
+    </form>
+  );
+  return (
+    <div className="mt-4 border-t border-line pt-3">
+      <h3 className="text-sm font-bold text-ink">On the screen</h3>
+      {comments.length === 0 ? (
+        <p className="mt-1 text-sm text-ink-soft">No approved comments for this talk yet.</p>
+      ) : (
+        <>
+          <p className="mt-1 text-sm text-ink-soft" aria-live="polite">
+            {pick.spotlight
+              ? 'One comment, shown large.'
+              : `Comments ${from} to ${to} of ${comments.length}, newest first.`}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {pick.spotlight ? (
+              control('all', 'Back to all comments')
+            ) : (
+              <>
+                {control('back', 'Back', pick.page === 0)}
+                {control('next', 'Next', pick.page >= pick.pages - 1)}
+              </>
+            )}
+          </div>
+          <ul className="mt-3 space-y-2">
+            {comments.map((c) => {
+              const large = pick.spotlight && shownIds.has(c.id);
+              return (
+                <li
+                  key={c.id}
+                  className={[
+                    'flex flex-wrap items-start justify-between gap-2 rounded-lg border px-3 py-2',
+                    large ? 'border-success' : 'border-line',
+                  ].join(' ')}
+                >
+                  <p className="min-w-0 flex-1 text-sm text-ink">
+                    <span className="line-clamp-3">{c.text}</span>
+                    <span className="block text-xs text-ink-soft">
+                      {c.name}
+                      {!pick.spotlight && shownIds.has(c.id) ? ' · on screen now' : ''}
+                    </span>
+                  </p>
+                  {large ? (
+                    <span className="text-sm font-semibold text-success">Shown large</span>
+                  ) : (
+                    control('show', 'Show on screen', false, c.id)
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

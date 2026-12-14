@@ -1,9 +1,20 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 const WIDTH = 1920;
 const HEIGHT = 1080;
+const PHONE = '(max-width: 767px)';
+
+function watchPhone(change: () => void): () => void {
+  const query = window.matchMedia(PHONE);
+  query.addEventListener('change', change);
+  return () => query.removeEventListener('change', change);
+}
+
+function isPhone(): boolean {
+  return window.matchMedia(PHONE).matches;
+}
 
 /**
  * A live, shrunk copy of what the projector shows. The page inside is laid
@@ -11,12 +22,17 @@ const HEIGHT = 1080;
  * phone is exactly what the room sees.
  *
  * Can be switched off, because it polls like the projector does and a phone
- * on hotel Wi-Fi may not want to.
+ * on hotel Wi-Fi may not want to. It starts off on phones: a full projector
+ * page inside the control page ran some iPhones out of memory, and Safari
+ * then gave up with "A problem repeatedly occurred".
  */
 export function ScaledPreview({ src }: { src: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
-  const [on, setOn] = useState(true);
+  // Off on the server and on phones, so a phone never loads it unasked.
+  const phone = useSyncExternalStore(watchPhone, isPhone, () => true);
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const on = choice ?? !phone;
 
   useEffect(() => {
     const el = box.current;
@@ -49,7 +65,7 @@ export function ScaledPreview({ src }: { src: string }) {
       ) : null}
       <button
         type="button"
-        onClick={() => setOn((v) => !v)}
+        onClick={() => setChoice(!on)}
         className="mt-2 text-sm font-semibold text-primary underline"
       >
         {on ? 'Hide the live preview' : 'Show the live preview'}

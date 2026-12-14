@@ -118,7 +118,41 @@ export const COMMENT_KEYS = {
   screenSession: 'comments.screenSession',
   /** "off" stops reactions floating up on the projector. */
   screenReactions: 'reactions.onScreen',
+  /** Which page of comments the projector shows, from 0 (the newest). */
+  screenPage: 'comments.screenPage',
+  /** One comment shown large on the projector, by id. Empty shows the list. */
+  screenSpotlight: 'comments.screenSpotlight',
 } as const;
+
+/** A saved page number, kept inside the pages that exist. */
+export function clampCommentPage(raw: unknown, count: number): number {
+  const pages = Math.max(1, Math.ceil(count / SCREEN_COMMENTS));
+  const page = Math.floor(Number(raw));
+  if (!Number.isFinite(page) || page < 0) return 0;
+  return Math.min(page, pages - 1);
+}
+
+/**
+ * What the projector shows from the approved comments (newest first): one
+ * comment large when the secretariat picked one that is still approved,
+ * else one page of them.
+ */
+export function pickScreenComments<T extends { id: string }>(
+  list: T[],
+  page: unknown,
+  spotlight: string | null,
+): { shown: T[]; spotlight: boolean; page: number; pages: number } {
+  const pages = Math.max(1, Math.ceil(list.length / SCREEN_COMMENTS));
+  const one = spotlight ? list.find((c) => c.id === spotlight) : undefined;
+  if (one) return { shown: [one], spotlight: true, page: 0, pages };
+  const at = clampCommentPage(page, list.length);
+  return {
+    shown: list.slice(at * SCREEN_COMMENTS, (at + 1) * SCREEN_COMMENTS),
+    spotlight: false,
+    page: at,
+    pages,
+  };
+}
 
 export type CommentProblem = 'empty' | 'too-long';
 
