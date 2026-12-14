@@ -17,7 +17,9 @@ export const PHOTO_LIMITS = {
   maxImageBytes: 3_500_000,
   maxThumbBytes: 700_000,
   maxDimension: 2100,
-  maxCaption: 120,
+  /** Captions past this many characters get a gentle warning, not a stop. */
+  softCaption: 120,
+  maxCaption: 500,
 } as const;
 
 /**
@@ -190,7 +192,7 @@ export function moderationOn(stored: string | null): boolean {
   return stored !== 'off';
 }
 
-export const PHOTO_LAYOUTS = ['slideshow', 'grid', 'mosaic'] as const;
+export const PHOTO_LAYOUTS = ['slideshow', 'grid', 'mosaic', 'top'] as const;
 export type PhotoLayout = (typeof PHOTO_LAYOUTS)[number];
 
 export const PHOTO_LAYOUT_INFO: Record<PhotoLayout, { title: string; description: string }> = {
@@ -208,7 +210,22 @@ export const PHOTO_LAYOUT_INFO: Record<PhotoLayout, { title: string; description
     description:
       'One photo large with eight smaller around it, turning to the next nine every 12 seconds.',
   },
+  top: {
+    title: 'Top 3',
+    description:
+      'The three most liked photos side by side, first place in the middle. Pick a day to show that day’s best.',
+  },
 };
+
+/** The most liked photos first; equal likes keep the earlier photo first. */
+export function topPhotos<T extends { likes?: number }>(photos: T[], count = 3): T[] {
+  return photos
+    .map((p, i) => ({ p, i }))
+    .filter(({ p }) => (p.likes ?? 0) > 0)
+    .sort((a, b) => (b.p.likes ?? 0) - (a.p.likes ?? 0) || b.i - a.i)
+    .slice(0, count)
+    .map(({ p }) => p);
+}
 
 export function resolvePhotoLayout(stored: string | null): PhotoLayout {
   return (PHOTO_LAYOUTS as readonly string[]).includes(stored ?? '')
@@ -225,6 +242,7 @@ export const LAYOUT_COUNT: Record<PhotoLayout, number> = {
   slideshow: 300,
   grid: 300,
   mosaic: 300,
+  top: 3,
 };
 
 /** Photos on one page of the grid, and of the mosaic (one large and eight). */

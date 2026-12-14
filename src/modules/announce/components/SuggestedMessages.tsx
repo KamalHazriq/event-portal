@@ -35,6 +35,7 @@ export function SuggestedMessages({
     if (push) push.checked = s.push;
     if (text) {
       text.value = s.text;
+      text.dispatchEvent(new Event('input', { bubbles: true }));
       text.focus();
     }
     setFilled(s.note ? `${s.when}. ${s.note}` : s.when);

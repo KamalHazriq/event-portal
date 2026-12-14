@@ -6,7 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { alertSupport, type AlertSupport } from '../logic';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 
-function detect(): AlertSupport {
+export function detect(): AlertSupport {
   const nav = navigator as Navigator & { standalone?: boolean };
   const ios =
     /iPad|iPhone|iPod/.test(nav.userAgent) ||
@@ -50,7 +50,7 @@ function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-async function currentSubscription(): Promise<PushSubscription | null> {
+export async function currentSubscription(): Promise<PushSubscription | null> {
   const reg = await navigator.serviceWorker.getRegistration('/');
   return (await reg?.pushManager.getSubscription()) ?? null;
 }
@@ -60,7 +60,14 @@ async function currentSubscription(): Promise<PushSubscription | null> {
  * when tapped, and says plainly when a phone cannot (or must be added to
  * the home screen first, on iPhone).
  */
-export function AlertsOptIn({ team = false }: { team?: boolean }) {
+export function AlertsOptIn({
+  team = false,
+  onDone,
+}: {
+  team?: boolean;
+  /** Called once alerts are on (the popup closes itself then). */
+  onDone?: () => void;
+}) {
   // Attendees who have not turned alerts on get a card that stands out, so
   // they do not miss the talk reminders. The team card stays plain.
   const box = team
@@ -111,6 +118,7 @@ export function AlertsOptIn({ team = false }: { team?: boolean }) {
       });
       if (!response.ok) throw new Error('save failed');
       setOn(true);
+      onDone?.();
     } catch {
       setProblem('Alerts could not be turned on. Try again in a moment.');
     } finally {

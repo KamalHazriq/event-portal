@@ -242,7 +242,11 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {shown.map((photo) => (
             <li key={photo.id} className="overflow-hidden rounded-xl border border-line bg-surface">
-              <PhotoOpen photoId={photo.id} caption={photo.caption}>
+              <PhotoOpen
+                photoId={photo.id}
+                caption={photo.caption}
+                by={senderOf.get(photo.deviceId) || undefined}
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`/api/photos/${photo.id}?size=thumb`}
@@ -321,7 +325,11 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
             Choose how the photos are laid out. A new photo always pops up large for a few seconds
             first, then joins the wall.
           </p>
-          <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Photo layout">
+          <div
+            className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"
+            role="group"
+            aria-label="Photo layout"
+          >
             {PHOTO_LAYOUTS.map((option) => (
               <form key={option} action={setPhotoLayout}>
                 <input type="hidden" name="layout" value={option} />

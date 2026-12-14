@@ -1,3 +1,4 @@
+import { CharHint } from '@/components/CharHint';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 
@@ -33,6 +34,7 @@ import {
 import {
   ANNOUNCE_KEYS,
   ANNOUNCE_MAX_CHARS,
+  ANNOUNCE_SOFT_CHARS,
   isLive,
   NUDGE_KEYS,
   NUDGE_WINDOW_MINUTES,
@@ -261,9 +263,12 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             placeholder={EXAMPLES[0]}
             className={fieldClass('mt-1 w-full py-2')}
           />
-          <p className="mt-1 text-sm text-ink-soft">
-            Up to {ANNOUNCE_MAX_CHARS} characters. It replaces the one showing now.
-          </p>
+          <CharHint
+            targetId="announce-text"
+            soft={ANNOUNCE_SOFT_CHARS}
+            warning="That is long: it may be cut short on phones' alerts and the big screen."
+            note="It replaces the one showing now."
+          />
         </div>
         <fieldset>
           <legend className="font-semibold text-ink">Send it to</legend>

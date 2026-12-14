@@ -1,6 +1,8 @@
 import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { EventEndedBanner } from '@/components/EventEndedBanner';
 import { OfflineSupport } from '@/components/OfflineSupport';
+import { NotOnHome } from '@/components/NotOnHome';
+import { AlertsPrompt } from '@/modules/announce/components/AlertsPrompt';
 import { NameGate } from '@/modules/identity/components/NameGate';
 import { RULED_CONTAINER, RuledFooter, RuledHeader } from '@/components/ruled/RuledChrome';
 import { AnnouncementBanner } from '@/modules/announce/components/AnnouncementBanner';
@@ -29,6 +31,7 @@ export default async function PortalLayout({ children }: { children: React.React
       <OfflineSupport />
       <ConnectionBanner />
       <NameGate />
+      <AlertsPrompt />
       <RuledHeader config={config} mark={markFor(branding, theme)} theme={theme} />
       <main
         id="main"
@@ -38,7 +41,10 @@ export default async function PortalLayout({ children }: { children: React.React
         {/* Room below a banner: the home hero pulls up 2rem (3rem wide) under the header, so this adds that back plus a 1.5rem gap. */}
         <div className="portal-banners mb-14 w-full !max-w-none empty:hidden lg:mb-[4.5rem]">
           <EventEndedBanner />
-          <AnnouncementBanner />
+          {/* Home shows it as a slim bar under its hero instead. */}
+          <NotOnHome>
+            <AnnouncementBanner />
+          </NotOnHome>
         </div>
         {children}
       </main>

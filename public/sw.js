@@ -106,14 +106,24 @@ self.addEventListener('notificationclick', (event) => {
   const path = (event.notification.data && event.notification.data.url) || '/';
   const target = new URL(path, self.location.origin).href;
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
-      for (const w of windows) {
-        if (w.url.startsWith(self.location.origin) && 'focus' in w) {
-          w.navigate(target);
-          return w.focus();
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (windows) => {
+      const open = windows.find((w) => w.url.startsWith(self.location.origin) && 'focus' in w);
+      if (!open) return self.clients.openWindow(target);
+      // Bring the app forward, then move it to the alert's page. On an iPhone
+      // navigate() can fail when the page was not loaded through this worker,
+      // which left people on the page they had open; the page then moves
+      // itself when told to (OfflineSupport listens for this message).
+      const focused = await open.focus().catch(() => open);
+      try {
+        if (focused.navigate) {
+          const moved = await focused.navigate(target);
+          if (moved) return moved;
         }
+      } catch {
+        // Fall through to the message below.
       }
-      return self.clients.openWindow(target);
+      (focused || open).postMessage({ type: 'open-url', url: target });
+      return focused;
     }),
   );
 });

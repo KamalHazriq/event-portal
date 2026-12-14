@@ -5,6 +5,7 @@ import { resolveEventNow } from '@/lib/time';
 import { AutoRefresh } from '@/components/AutoRefresh';
 import { pollsThisRequest, readBackupMode } from '@/modules/backup/server';
 import { RuledHome } from '@/modules/look/RuledHome';
+import { AnnouncementBanner } from '@/modules/announce/components/AnnouncementBanner';
 import { DevTimeNotice } from '@/modules/schedule/components/DevTimeNotice';
 import { EVENT_FORM_ID, EVENT_FORM_SLUG } from '@/modules/feedback/logic';
 import { readFormSettings } from '@/modules/feedback/settings';
@@ -49,6 +50,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
     <>
       <AutoRefresh enabled={!now.isOverride} />
       <RuledHome
+        banner={<AnnouncementBanner slim />}
         notice={<DevTimeNotice now={now} timezone={config.event.timezone} />}
         config={config}
         now={now}

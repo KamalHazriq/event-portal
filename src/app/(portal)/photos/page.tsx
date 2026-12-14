@@ -6,7 +6,7 @@ import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 
 import { getData } from '@/data';
-import { objectStoreFromEnv } from '@/data/object-storage';
+import { photosInHighQuality } from '@/modules/photos/quality';
 import { getEventConfig } from '@/lib/config';
 import { DEVICE_COOKIE, readDeviceId } from '@/lib/device';
 import Link from 'next/link';
@@ -14,6 +14,7 @@ import { currentPlayer } from '@/modules/points/server';
 import { PhotoLike } from '@/modules/photos/components/PhotoLike';
 import { isPhotoSession, PHOTO_SESSION_PREFIX, photoLikes } from '@/modules/photos/social';
 import { COMMENT_MESSAGES, MAX_COMMENT } from '@/modules/talk/logic';
+import { posterNames } from '@/modules/photos/posters';
 import { PhotoUploader } from '@/modules/photos/components/PhotoUploader';
 import { moderationOn, PHOTO_KEYS } from '@/modules/photos/logic';
 import { buttonClass, fieldClass } from '@/components/ui/classes';
@@ -50,10 +51,11 @@ export default async function PhotosPage({
     data.photos.list('approved'),
   ]);
   const moderated = moderationOn(moderation);
-  const [likes, me, allComments] = await Promise.all([
+  const [likes, me, allComments, posters] = await Promise.all([
     photoLikes(deviceId),
     config.features.comments ? currentPlayer() : Promise.resolve(null),
     config.features.comments ? data.comments.listApproved() : Promise.resolve([]),
+    posterNames(),
   ]);
   const commentsByPhoto = new Map<string, typeof allComments>();
   for (const c of allComments) {
@@ -80,7 +82,7 @@ export default async function PhotosPage({
       <PhotoUploader
         alreadySent={alreadySent}
         moderated={moderated}
-        highQuality={objectStoreFromEnv() !== null}
+        highQuality={photosInHighQuality()}
       />
 
       <section aria-labelledby="wall" className="space-y-3 pt-4">
@@ -108,7 +110,11 @@ export default async function PhotosPage({
                   id={`photo-${photo.id}`}
                   className="photo-card scroll-mt-20 overflow-hidden rounded-lg border border-line bg-surface"
                 >
-                  <PhotoOpen photoId={photo.id} caption={photo.caption}>
+                  <PhotoOpen
+                    photoId={photo.id}
+                    caption={photo.caption}
+                    by={posters.get(photo.deviceId)}
+                  >
                     <LoadedImg
                       src={`/api/photos/${photo.id}?size=thumb`}
                       alt={photo.caption || 'A photo from the event'}
@@ -120,6 +126,11 @@ export default async function PhotosPage({
                     <p className="line-clamp-2 text-sm text-ink">{photo.caption || ' '}</p>
                     {/* When it was shared: the event day and the time there. */}
                     <p className="text-xs text-ink-soft">
+                      {posters.get(photo.deviceId) ? (
+                        <span className="font-semibold text-ink">
+                          {posters.get(photo.deviceId)} ·{' '}
+                        </span>
+                      ) : null}
                       <time dateTime={photo.createdAt}>{sharedWhen(photo.createdAt)}</time>
                     </p>
                     <div className="flex flex-wrap items-center gap-2">

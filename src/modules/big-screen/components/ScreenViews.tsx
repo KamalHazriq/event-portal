@@ -448,7 +448,7 @@ export function PhotosView({
   shareUrl,
   layout,
 }: {
-  slides: { id: string; caption: string }[];
+  slides: { id: string; caption: string; by?: string }[];
   shareUrl: string;
   layout: PhotoLayout;
 }) {
@@ -652,30 +652,22 @@ export function PollView({
 
 export function LeaderboardView({
   people,
-  joinUrl,
 }: {
   people: { id: string; rank: number; name: string; department: string; points: number }[];
-  joinUrl: string;
+  joinUrl?: string;
 }) {
   return (
     <div className="screen-fade relative h-full">
-      {/* The list keeps clear of the small QR in the top right corner. */}
-      <section className="h-full min-h-0 pr-[13vw]">
+      <section className="h-full min-h-0">
         <h2 className="text-[clamp(1.4rem,2.6vw,3.6rem)] font-bold text-ink">Leaderboard</h2>
         {people.length === 0 ? (
           <p className="mt-[2vh] text-[clamp(1.1rem,2vw,2.8rem)] text-ink-soft">
-            No points yet. Scan to join, then take part.
+            No points yet. Take part to earn points.
           </p>
         ) : (
           <AnimatedPeople people={people} />
         )}
       </section>
-
-      <CornerScan
-        url={joinUrl}
-        label="QR code that opens the leaderboard sign in"
-        caption="Scan to join"
-      />
     </div>
   );
 }

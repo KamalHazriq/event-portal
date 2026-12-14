@@ -25,6 +25,21 @@ export function OfflineSupport() {
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
     navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => undefined);
+    // Tapping an alert while the app is open: go to the alert's page (sw.js).
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; url?: string } | null;
+      if (data?.type !== 'open-url' || typeof data.url !== 'string') return;
+      try {
+        const url = new URL(data.url, window.location.origin);
+        if (url.origin === window.location.origin && url.href !== window.location.href) {
+          window.location.assign(url.href);
+        }
+      } catch {
+        // Not a usable address: stay where we are.
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', onMessage);
+    return () => navigator.serviceWorker.removeEventListener('message', onMessage);
   }, []);
 
   if (online) return null;

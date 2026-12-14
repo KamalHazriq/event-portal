@@ -13,6 +13,7 @@ import { eventPass, passLink } from '@/lib/event-pass-server';
 import { shortName } from '@/modules/points/logic';
 import {
   LAYOUT_COUNT,
+  topPhotos,
   PHOTO_KEYS,
   photoDayOf,
   resolvePhotoDay,
@@ -31,6 +32,7 @@ import { logoFor, resolveTheme } from '@/lib/theme';
 import type { EventConfig } from '@/lib/event-schema';
 import { formatClock, formatShortDate, wallClockInZone, type EventNow } from '@/lib/time';
 import { photoLikes } from '@/modules/photos/social';
+import { posterNames } from '@/modules/photos/posters';
 import {
   minutesLeftInSession,
   resolveSurprise,
@@ -331,7 +333,7 @@ export async function loadScreenView(
 
     case 'photos': {
       if (!config.features.photoWall) return loadScreenView('welcome', now, settings);
-      const [allApproved, layoutSetting, daySetting, likes] = await Promise.all([
+      const [allApproved, layoutSetting, daySetting, likes, posters] = await Promise.all([
         data.photos.list('approved'),
         data.settings.get(PHOTO_KEYS.layout),
         data.settings.get(PHOTO_KEYS.day),
@@ -339,6 +341,7 @@ export async function loadScreenView(
           counts: new Map<string, number>(),
           mine: new Set<string>(),
         })),
+        posterNames().catch(() => new Map<string, string>()),
       ]);
       const layout = resolvePhotoLayout(layoutSetting);
       // One day's photos, by the day each was taken in the event's time zone.
@@ -358,12 +361,18 @@ export async function loadScreenView(
         view,
         props: {
           layout,
-          slides: approved.slice(0, LAYOUT_COUNT[layout]).map((p) => ({
+          slides: (layout === 'top'
+            ? topPhotos(approved.map((p) => ({ p, likes: likes.counts.get(p.id) ?? 0 }))).map(
+                (t) => t.p,
+              )
+            : approved.slice(0, LAYOUT_COUNT[layout])
+          ).map((p) => ({
             id: p.id,
             caption: p.caption,
             width: p.width,
             height: p.height,
             likes: likes.counts.get(p.id) ?? 0,
+            by: posters.get(p.deviceId),
           })),
           shareUrl: passLink(`${config.event.portalUrl.replace(/\/$/, '')}/photos`),
         },

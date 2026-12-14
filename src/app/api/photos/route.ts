@@ -6,7 +6,7 @@ import { cookies } from 'next/headers';
 import { after } from 'next/server';
 
 import { getData } from '@/data';
-import { objectStoreFromEnv } from '@/data/object-storage';
+import { photosInHighQuality } from '@/modules/photos/quality';
 import { getEventConfig } from '@/lib/config';
 import { DEVICE_COOKIE, deviceCookieOptions, newDeviceId, readDeviceId } from '@/lib/device';
 import { LIMITS, rateLimit } from '@/lib/rate-limit';
@@ -31,8 +31,8 @@ export async function POST(request: Request): Promise<Response> {
 
   // The body is two small JPEGs; anything far bigger is not from our page.
   const declared = Number(request.headers.get('content-length') ?? 0);
-  // Larger and sharper when photos go to object storage; the database keeps the small size.
-  const high = objectStoreFromEnv() !== null;
+  // Larger and sharper unless PHOTO_QUALITY=standard (src/modules/photos/quality.ts).
+  const high = photosInHighQuality();
   const imageCeiling = high ? HIGH_QUALITY.maxImageBytes : PHOTO_LIMITS.maxImageBytes;
   if (declared > imageCeiling + PHOTO_LIMITS.maxThumbBytes + 64 * 1024) {
     return refuse('too-big', 413);

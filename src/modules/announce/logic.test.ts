@@ -49,7 +49,8 @@ describe('announcements', () => {
 
   it('keeps one tidy line', () => {
     expect(cleanAnnouncementText('  Bus\n\nleaves   7:30 ')).toBe('Bus leaves 7:30');
-    expect(cleanAnnouncementText('x'.repeat(300))).toHaveLength(200);
+    expect(cleanAnnouncementText('x'.repeat(300))).toHaveLength(300);
+    expect(cleanAnnouncementText('x'.repeat(1200))).toHaveLength(1000);
   });
 
   it('keeps the history readable', () => {

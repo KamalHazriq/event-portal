@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { SLIDE_MS } from '../logic';
 import { LikeBadge } from './LikeBadge';
 
-type Slide = { id: string; caption: string; likes?: number };
+type Slide = { id: string; caption: string; likes?: number; by?: string };
 
 /**
  * The big screen slideshow: one approved photo at a time, cross fading. The
@@ -64,6 +64,12 @@ export function PhotoSlideshow({ slides }: { slides: Slide[] }) {
       <div className="mt-[2vh] flex items-baseline justify-between gap-[2vw]">
         <p className="min-w-0 truncate text-[clamp(1rem,2vw,2.8rem)] font-bold text-ink">
           {current.caption}
+          {current.by ? (
+            <span className="font-normal text-ink-soft">
+              {current.caption ? ' · ' : ''}
+              {current.by}
+            </span>
+          ) : null}
         </p>
         <p className="shrink-0 text-[clamp(0.9rem,1.4vw,2rem)] tabular-nums text-ink-soft">
           {(index % slides.length) + 1} / {slides.length}
