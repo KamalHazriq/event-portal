@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { PageHero } from '@/components/PageHero';
 import { cardClass } from '@/components/ui/classes';
 import { getEventConfig } from '@/lib/config';
-import { formatShortDate, formatTimeRange } from '@/lib/time';
+import { formatShortDate } from '@/lib/time';
 import { PosterGrid } from '@/modules/recap/components/PosterGrid';
 import { loadRecap } from '@/modules/recap/server';
 
@@ -24,11 +24,7 @@ export default async function RecapPage() {
 
   return (
     <div className="space-y-4">
-      <PageHero
-        title="Recap"
-        icon="image"
-        sub="The summary poster of each session. Tap one to read it in full."
-      />
+      <PageHero title="Recap" icon="image" />
 
       {days.length === 0 ? (
         <p className={cardClass('text-ink-soft')}>
@@ -53,7 +49,6 @@ export default async function RecapPage() {
               posters={day.sessions.map((session) => ({
                 id: session.id,
                 title: session.title,
-                time: formatTimeRange(session.start, session.end),
                 src: session.posterUrl!,
               }))}
             />
