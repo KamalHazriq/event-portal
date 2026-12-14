@@ -290,35 +290,29 @@ function likesLabel(likes: number | undefined): string {
 }
 
 /**
- * The most liked photos. The top three stand like a podium (2nd, 1st, 3rd);
- * with Top 5 or Top 10 the rest line up smaller underneath, in order.
+ * The most liked photos. Top 3 stands like a podium (2nd, 1st, 3rd). Top 5
+ * and Top 10 are rows of five, every photo the same size, in order, each with
+ * its place, likes, caption and who shared it (when names are shown).
  */
 function TopWall({ slides }: { slides: Slide[] }) {
+  if (slides.length > 3) return <TopRows slides={slides} />;
   // Shown left to right as 2nd, 1st, 3rd, like a podium.
   const order = [1, 0, 2].filter((i) => slides[i]);
-  const rest = slides.slice(3);
-  const many = rest.length > 0;
-  // Smaller podium when a row sits under it; smaller still for Top 10.
-  const firstH = !many ? 'max-h-[56vh]' : rest.length > 2 ? 'max-h-[36vh]' : 'max-h-[40vh]';
-  const otherH = !many ? 'max-h-[44vh]' : rest.length > 2 ? 'max-h-[28vh]' : 'max-h-[32vh]';
-  const restH = rest.length > 2 ? 'max-h-[17vh]' : 'max-h-[22vh]';
   return (
     <div data-layout="top" className="screen-fade flex h-full flex-col">
       <h2 className="text-center text-[clamp(1.4rem,2.6vw,3.6rem)] font-bold text-ink">
-        {many ? `Top ${slides.length} most liked photos` : 'Most liked photos'}
+        Most liked photos
       </h2>
-      <div
-        className={`mt-[2vh] grid min-h-0 grid-cols-3 items-end gap-[2vw] ${many ? '' : 'flex-1 pb-[2vh]'}`}
-      >
+      <div className="mt-[3vh] grid min-h-0 flex-1 grid-cols-3 items-end gap-[2vw] pb-[2vh]">
         {order.map((i) => {
           const slide = slides[i]!;
           const first = i === 0;
           return (
             <figure key={slide.id} className="flex min-w-0 flex-col items-center justify-end">
               <p
-                className={`rounded-full px-[1.2vw] py-[0.4vh] font-bold ${
-                  many ? 'text-[clamp(0.9rem,1.6vw,2.2rem)]' : 'text-[clamp(1rem,2vw,2.8rem)]'
-                } ${first ? 'bg-primary text-on-primary' : 'bg-surface text-ink'}`}
+                className={`rounded-full px-[1.2vw] py-[0.4vh] text-[clamp(1rem,2vw,2.8rem)] font-bold ${
+                  first ? 'bg-primary text-on-primary' : 'bg-surface text-ink'
+                }`}
               >
                 {place(i)} · {likesLabel(slide.likes)}
               </p>
@@ -326,18 +320,12 @@ function TopWall({ slides }: { slides: Slide[] }) {
               <img
                 src={`/api/photos/${slide.id}`}
                 alt={slide.caption || `The ${place(i)} most liked photo`}
-                className={`mt-[1vh] max-w-full rounded-[1vw] object-contain shadow-2xl ${
-                  first ? `${firstH} ring-[0.4vw] ring-primary` : otherH
+                className={`mt-[1.5vh] max-w-full rounded-[1vw] object-contain shadow-2xl ${
+                  first ? 'max-h-[56vh] ring-[0.4vw] ring-primary' : 'max-h-[44vh]'
                 }`}
               />
               {slide.caption || slide.by ? (
-                <figcaption
-                  className={`mt-[1vh] max-w-full text-center font-semibold text-ink ${
-                    many
-                      ? 'line-clamp-1 text-[clamp(0.8rem,1.3vw,1.8rem)]'
-                      : 'line-clamp-2 text-[clamp(0.9rem,1.6vw,2.2rem)]'
-                  }`}
-                >
+                <figcaption className="mt-[1.5vh] line-clamp-2 max-w-full text-center text-[clamp(0.9rem,1.6vw,2.2rem)] font-semibold text-ink">
                   <CaptionLine slide={slide} />
                 </figcaption>
               ) : null}
@@ -345,26 +333,55 @@ function TopWall({ slides }: { slides: Slide[] }) {
           );
         })}
       </div>
-      {many ? (
-        <div className="mt-[2.5vh] flex min-h-0 flex-1 items-start justify-center gap-[1.2vw] pb-[1vh]">
-          {rest.map((slide, k) => (
-            <figure
-              key={slide.id}
-              className={`flex min-w-0 flex-col items-center ${rest.length > 2 ? 'w-[13%]' : 'w-[26%]'}`}
+    </div>
+  );
+}
+
+/** Top 5 or Top 10: rows of five, all the same size, first place first. */
+function TopRows({ slides }: { slides: Slide[] }) {
+  const rows = Math.ceil(slides.length / 5);
+  return (
+    <div data-layout="top" className="screen-fade flex h-full flex-col">
+      <h2 className="text-center text-[clamp(1.4rem,2.6vw,3.6rem)] font-bold text-ink">
+        Top {slides.length} most liked photos
+      </h2>
+      <div
+        className={`mt-[2.5vh] grid min-h-0 flex-1 grid-cols-5 gap-x-[1.5vw] gap-y-[2.5vh] pb-[1vh] ${rows > 1 ? '' : 'content-center'}`}
+        // One row (Top 5): photos keep a 3:4 shape, centred; two rows fill the height.
+        style={rows > 1 ? { gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` } : undefined}
+      >
+        {slides.map((slide, i) => (
+          <figure key={slide.id} className="flex min-h-0 min-w-0 flex-col">
+            <div
+              className={`relative overflow-hidden rounded-[0.8vw] bg-surface shadow-xl ${rows > 1 ? 'min-h-0 flex-1' : 'mx-auto aspect-[3/4] max-h-[60vh] w-full'}`}
             >
-              <p className="rounded-full bg-surface px-[0.9vw] py-[0.3vh] text-[clamp(0.75rem,1.2vw,1.7rem)] font-bold text-ink">
-                {place(k + 3)} · {likesLabel(slide.likes)}
-              </p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`/api/photos/${slide.id}`}
-                alt={slide.caption || `The ${place(k + 3)} most liked photo`}
-                className={`mt-[0.8vh] max-w-full rounded-[0.8vw] object-contain shadow-xl ${restH}`}
+                alt={slide.caption || `The ${place(i)} most liked photo`}
+                className="absolute inset-0 size-full object-cover"
               />
-            </figure>
-          ))}
-        </div>
-      ) : null}
+              <p
+                className={`absolute left-[0.6vw] top-[0.6vw] rounded-full px-[0.8vw] py-[0.3vh] text-[clamp(0.75rem,1.2vw,1.8rem)] font-bold shadow-lg ${
+                  i === 0 ? 'bg-primary text-on-primary' : 'bg-black/75 text-white'
+                }`}
+              >
+                {place(i)} · {likesLabel(slide.likes)}
+              </p>
+            </div>
+            <figcaption className="mt-[0.8vh] text-center text-ink">
+              <span className="line-clamp-1 text-[clamp(0.8rem,1.2vw,1.8rem)] font-semibold">
+                {slide.caption || '\u00a0'}
+              </span>
+              {slide.by ? (
+                <span className="line-clamp-1 text-[clamp(0.7rem,1vw,1.5rem)] text-ink-soft">
+                  {slide.by}
+                </span>
+              ) : null}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
     </div>
   );
 }
