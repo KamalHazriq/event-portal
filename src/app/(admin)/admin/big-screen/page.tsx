@@ -22,12 +22,13 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin-guard';
 import { FIREBASE_HOST } from '@/lib/canonical-host';
 import { getEventConfig } from '@/lib/config';
-import { setPhotoDay, setPhotoLayout } from '@/modules/photos/actions';
+import { setPhotoDay, setPhotoLayout, showTopPhotos } from '@/modules/photos/actions';
 import {
   PHOTO_KEYS,
   PHOTO_LAYOUT_INFO,
   PHOTO_LAYOUTS,
   photoDayOptions,
+  PHOTO_DAY_BEFORE,
   resolvePhotoDay,
   resolvePhotoLayout,
 } from '@/modules/photos/logic';
@@ -469,7 +470,7 @@ export default async function BigScreenControlPage({
               </form>
             ))}
           </div>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {PHOTO_LAYOUTS.map((option) => (
               <li key={option}>
                 <form action={setPhotoLayout} className="h-full">
@@ -496,6 +497,41 @@ export default async function BigScreenControlPage({
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+
+      {config.features.photoWall ? (
+        <section className={cardClass()} aria-labelledby="top-photos-h">
+          <h2 id="top-photos-h" className="text-sm font-bold uppercase tracking-wide text-ink-soft">
+            Most liked photos
+          </h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            One tap puts that day’s three most liked photos on the big screen, first place in the
+            middle, with who shared them.
+            {settings.view === 'photos' && photoLayout === 'top' ? (
+              <strong className="text-ink"> On screen now.</strong>
+            ) : null}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {photoDayOptions(config.days)
+              .filter((option) => option.id !== PHOTO_DAY_BEFORE)
+              .map((option) => {
+                const showing =
+                  settings.view === 'photos' && photoLayout === 'top' && photoDay === option.id;
+                return (
+                  <form key={option.id} action={showTopPhotos}>
+                    <input type="hidden" name="day" value={option.id} />
+                    <button
+                      type="submit"
+                      aria-pressed={showing}
+                      className={buttonClass(showing ? 'primary' : 'secondary', 'md')}
+                    >
+                      Top 3 of {option.id === 'all' ? 'all days' : option.label}
+                    </button>
+                  </form>
+                );
+              })}
+          </div>
         </section>
       ) : null}
 
