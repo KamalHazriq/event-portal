@@ -14,6 +14,7 @@ import { currentPlayer } from '@/modules/points/server';
 import { PhotoLike } from '@/modules/photos/components/PhotoLike';
 import { isPhotoSession, PHOTO_SESSION_PREFIX, photoLikes } from '@/modules/photos/social';
 import { COMMENT_MESSAGES, MAX_COMMENT } from '@/modules/talk/logic';
+import { ShortList } from '@/components/ShortList';
 import { posterNames } from '@/modules/photos/posters';
 import { PhotoUploader } from '@/modules/photos/components/PhotoUploader';
 import { moderationOn, PHOTO_KEYS } from '@/modules/photos/logic';
@@ -155,14 +156,17 @@ export default async function PhotosPage({
                         <summary className="cursor-pointer text-sm font-semibold text-ink">
                           Comments ({comments.length})
                         </summary>
-                        <ul className="mt-2 space-y-2">
-                          {comments.map((c) => (
-                            <li key={c.id} className="rounded-lg bg-canvas p-2 text-sm">
-                              <p className="text-ink">{c.text}</p>
-                              <p className="text-xs text-ink-soft">{c.name}</p>
-                            </li>
-                          ))}
-                        </ul>
+                        {/* Newest first: the latest three, the rest behind Show all. */}
+                        <ShortList className="mt-2 space-y-2">
+                          {[...comments]
+                            .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+                            .map((c) => (
+                              <li key={c.id} className="rounded-lg bg-canvas p-2 text-sm">
+                                <p className="text-ink">{c.text}</p>
+                                <p className="text-xs text-ink-soft">{c.name}</p>
+                              </li>
+                            ))}
+                        </ShortList>
                         {me ? (
                           <form
                             action="/api/photos/social"
