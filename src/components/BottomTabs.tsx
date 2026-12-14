@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 
 import { prefetchFor } from '@/lib/prefetch';
 import { usePathname } from 'next/navigation';
@@ -20,7 +20,7 @@ export function BottomTabs({ items }: { items: TabItem[] }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
     >
       <ul
         className="grid"
@@ -34,7 +34,7 @@ export function BottomTabs({ items }: { items: TabItem[] }) {
                 href={item.href}
                 prefetch={prefetchFor(item.href)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex h-full min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-label font-semibold no-underline ${
+                className={`relative flex h-full min-h-14 select-none active:bg-ink/5 flex-col items-center justify-center gap-0.5 px-1 text-label font-semibold no-underline ${
                   active ? 'text-primary' : 'text-ink-soft hover:text-ink'
                 }`}
               >
@@ -42,16 +42,28 @@ export function BottomTabs({ items }: { items: TabItem[] }) {
                 <span className="line-clamp-2 max-w-full text-center leading-tight">
                   {item.label}
                 </span>
-                {/* A small gold dot under the page you are on. */}
-                <span
-                  aria-hidden="true"
-                  className={`tab-dot absolute bottom-1 size-1.5 rounded-full bg-[#E2A93B] ${active ? 'opacity-100' : 'scale-0 opacity-0'}`}
-                />
+                <TabDot active={active} />
               </Link>
             </li>
           );
         })}
       </ul>
     </nav>
+  );
+}
+
+/**
+ * A small gold dot under the page you are on. It shows straight away on the
+ * tab just tapped, while that page is still loading, so a tap never looks
+ * as if it did nothing.
+ */
+function TabDot({ active }: { active: boolean }) {
+  const { pending } = useLinkStatus();
+  const on = active || pending;
+  return (
+    <span
+      aria-hidden="true"
+      className={`tab-dot absolute bottom-1 size-1.5 rounded-full bg-[#E2A93B] ${on ? 'opacity-100' : 'scale-0 opacity-0'} ${pending ? 'animate-pulse' : ''}`}
+    />
   );
 }

@@ -15,6 +15,7 @@ import {
   resolvePhotoDay,
   zipParts,
   resolveZipPart,
+  photoNamesShown,
 } from './logic';
 
 /** The smallest valid looking JPEG header: SOI, an APP0, then a baseline SOF0. */
@@ -223,5 +224,13 @@ describe('topPhotos', () => {
     ];
     expect(topPhotos(list).map((p) => p.id)).toEqual(['a', 'c', 'old']);
     expect(topPhotos([{ id: 'x', likes: 0 }])).toEqual([]);
+  });
+});
+
+describe('photoNamesShown', () => {
+  it('is off unless Stage control turned it on', () => {
+    expect(photoNamesShown(null)).toBe(false);
+    expect(photoNamesShown('off')).toBe(false);
+    expect(photoNamesShown('on')).toBe(true);
   });
 });

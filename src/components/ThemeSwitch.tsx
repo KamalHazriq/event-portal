@@ -37,7 +37,7 @@ export function ThemeSwitch({
         type="button"
         onClick={toggle}
         aria-label={`Switch to ${next} mode`}
-        className={`pressable fixed right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50 grid size-11 place-items-center rounded-full border border-white/25 bg-black/35 text-white shadow-lg backdrop-blur-md ${className}`}
+        className={`pressable fixed right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50 grid size-11 place-items-center rounded-full border border-white/25 bg-black/55 text-white shadow-lg ${className}`}
       >
         <Icon name={next === 'light' ? 'sun' : 'moon'} className="size-5" />
       </button>

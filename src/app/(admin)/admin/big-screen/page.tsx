@@ -22,13 +22,19 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin-guard';
 import { FIREBASE_HOST } from '@/lib/canonical-host';
 import { getEventConfig } from '@/lib/config';
-import { setPhotoDay, setPhotoLayout, showTopPhotos } from '@/modules/photos/actions';
+import {
+  setPhotoDay,
+  setPhotoLayout,
+  setPhotoNames,
+  showTopPhotos,
+} from '@/modules/photos/actions';
 import {
   PHOTO_KEYS,
   PHOTO_LAYOUT_INFO,
   PHOTO_LAYOUTS,
   photoDayOptions,
   PHOTO_DAY_BEFORE,
+  photoNamesShown,
   resolvePhotoDay,
   resolvePhotoLayout,
 } from '@/modules/photos/logic';
@@ -138,6 +144,7 @@ export default async function BigScreenControlPage({
   const loopCommand = parseLoopCommand(await getData().settings.get(LOOP_COMMAND_KEY));
   const loopItems = buildLoopItems({ ...loopContent, liveFacts: false });
   const photoDay = resolvePhotoDay(await getData().settings.get(PHOTO_KEYS.day), config.days);
+  const photoNames = photoNamesShown(await getData().settings.get(PHOTO_KEYS.names));
   const [chosenRaw, commentLayoutRaw, approvalRaw] = await Promise.all([
     getData().settings.get(COMMENT_KEYS.screenSession),
     getData().settings.get(COMMENT_KEYS.screenLayout),
@@ -507,7 +514,7 @@ export default async function BigScreenControlPage({
           </h2>
           <p className="mt-1 text-sm text-ink-soft">
             One tap puts that day’s three most liked photos on the big screen, first place in the
-            middle, with who shared them.
+            middle.
             {settings.view === 'photos' && photoLayout === 'top' ? (
               <strong className="text-ink"> On screen now.</strong>
             ) : null}
@@ -531,6 +538,21 @@ export default async function BigScreenControlPage({
                   </form>
                 );
               })}
+          </div>
+          <div className="mt-4 border-t border-line pt-3">
+            <p className="text-ink">
+              Names of who shared each photo are{' '}
+              <span className="font-bold">{photoNames ? 'shown' : 'hidden'}</span>
+              {photoNames
+                ? ' on phones and on the big screen.'
+                : '. Only the secretariat Photos page shows them.'}
+            </p>
+            <form action={setPhotoNames} className="mt-2">
+              <input type="hidden" name="names" value={photoNames ? 'off' : 'on'} />
+              <button type="submit" className={buttonClass('secondary', 'md')}>
+                {photoNames ? 'Hide the names' : 'Show the names'}
+              </button>
+            </form>
           </div>
         </section>
       ) : null}

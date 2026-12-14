@@ -5,12 +5,14 @@
  *  1. Hero: the event name in gold over the brand field, a power-grid network
  *     with a pulse, the mark as a watermark. Chips: dates (before) or the
  *     day, the venue and the Wi-Fi, under the title.
+ *     Under it, the announcement bar and a "See Day 1 recap" button once
+ *     an earlier day has summary posters.
  *  2. Now: the live talk with its actions, what is next and later.
- *  3. Actions: the open poll or the summit feedback, as a big card, only
- *     while open. Then one slim row to Venue info. The pages themselves are
- *     in the tab bar (phone) and the top bar (laptop), so no tiles repeat them.
- *  4. Get the app and alerts: phones that have not set up yet, see SetupBar.
- *  5. Who's here: the people in the room, by role and by department.
+ *  3. Actions: the open poll, the talk to rate or the summit feedback, as a
+ *     big card, only while open. The pages themselves are in the tab bar
+ *     (phone) and the top bar (laptop), so no tiles repeat them.
+ *  4. Who's here: the people in the room, by department. Then Speakers,
+ *     the weather, and the app and alerts set-up (see SetupBar).
  *  6. Did you know: a forward-looking fact that changes every few minutes.
  *  7. The photo wall, the only "Share a photo" on the page.
  *
@@ -55,6 +57,8 @@ import { HomePhotos } from './HomePhotos';
 import { SetupBar } from './SetupBar';
 import { ShowMore } from './ShowMore';
 import { WeatherCard } from '@/modules/weather/WeatherCard';
+import { latestRecapDay } from '@/modules/recap/logic';
+import { loadRecap } from '@/modules/recap/server';
 
 import { readWhoIsHere } from './who-server';
 
@@ -108,7 +112,7 @@ export async function RuledHome({
     features.feedback && nowAndNext.today
       ? talkToRate(nowAndNext.today.sessions, now.minutes)
       : null;
-  const [photos, who, poll, savedFacts, rateOpen] = await Promise.all([
+  const [photos, who, poll, savedFacts, rateOpen, recap] = await Promise.all([
     features.photoWall
       ? Promise.all([data.photos.list('approved'), photoLikes(deviceId)])
           .then(([list, likes]) =>
@@ -135,6 +139,10 @@ export async function RuledHome({
           .then(([form, done]) => form.open && !done)
           .catch(() => false)
       : Promise.resolve(false),
+    // The latest earlier day with summary posters, for the recap button.
+    loadRecap()
+      .then((days) => latestRecapDay(days, now.date))
+      .catch(() => null),
   ]);
 
   const dates = formatDateRange(event.startDate, event.endDate, tz);
@@ -194,8 +202,8 @@ export async function RuledHome({
         : []),
     ];
 
-  // Who's here always leads, under the hero; the agenda comes after it.
-  const whoFirst = true;
+  // The agenda leads, under the hero; Who's here comes after it.
+  const whoFirst = false;
   // Colours alternate down the page: right under the blue hero, Who's here
   // sits on the page colour; further down, it is the blue band.
   const whoBlue = !whoFirst;
@@ -240,16 +248,9 @@ export async function RuledHome({
           </h2>
           {/* Compact: the numbers in a narrow column (laptop) or a row (phone), then the departments. */}
           <div className="mt-3 grid gap-2.5 sm:mt-5 lg:grid-cols-[16rem_1fr] lg:items-start lg:gap-4">
-            <ul
-              className={`grid gap-2 sm:gap-3 lg:grid-cols-1 ${who.arrived !== null ? 'grid-cols-2' : 'grid-cols-1'}`}
-            >
-              {[
-                { icon: 'users' as const, value: who.total, label: 'Participants' },
-                // Arrivals only on the day; no filler number before.
-                ...(who.arrived !== null
-                  ? [{ icon: 'check' as const, value: who.arrived, label: 'Arrived today' }]
-                  : []),
-              ].map((s, i) => (
+            <ul className="grid grid-cols-1 gap-2 sm:gap-3 lg:grid-cols-1">
+              {/* Only the total: by Day 2 everyone has arrived, so no "Arrived today". */}
+              {[{ icon: 'users' as const, value: who.total, label: 'Participants' }].map((s, i) => (
                 <li
                   key={s.label}
                   data-reveal
@@ -385,6 +386,23 @@ export async function RuledHome({
       </section>
 
       {banner ? <div className="mt-4 empty:hidden lg:mt-6">{banner}</div> : null}
+
+      {/* The summary posters of the day before, one tap away. */}
+      {recap ? (
+        <Link
+          href={`/recap#day-${recap.dayId}`}
+          className="pressable mt-4 flex min-h-12 items-center gap-3 rounded-2xl border border-[#E2A93B]/60 bg-surface px-4 py-2.5 font-bold text-ink no-underline shadow-sm hover:border-[#E2A93B] lg:mt-6"
+        >
+          <span
+            aria-hidden="true"
+            className="badge-gold grid size-9 shrink-0 place-items-center rounded-xl"
+          >
+            <Icon name="image" className="size-5" />
+          </span>
+          <span className="grow">See {recap.label} recap</span>
+          <Icon name="arrow" className="size-5 shrink-0 text-ink-soft" />
+        </Link>
+      ) : null}
 
       {whoFirst ? whoHere : null}
 
@@ -575,15 +593,9 @@ export async function RuledHome({
         </Link>
       ))}
       {eventFeedbackOpen ? <FeedbackPrompt href={eventFeedbackHref} /> : null}
-      {config.info ? (
-        <ShortcutCard
-          href="/info"
-          title="Venue Info"
-          text="Dress code, dining, facilities and contacts"
-          icon="pin"
-          photo={config.info.photos[0]?.src}
-        />
-      ) : null}
+      {/* 4. Who's here, after the agenda and anything open now (see whoFirst). Venue
+          info is left out: people know the venue by now, and it is in the menu. */}
+      {whoFirst ? null : whoHere}
       {config.days.some((d) => d.sessions.some((s) => !s.hidden && s.speakerIds.length > 0)) ? (
         <ShortcutCard
           href="/speakers"
@@ -632,9 +644,6 @@ export async function RuledHome({
       </SetupBar>
 
       {notice ? <div className="mt-6">{notice}</div> : null}
-
-      {/* 5. Who's here, here unless it opens the page (see whoFirst). */}
-      {whoFirst ? null : whoHere}
 
       {/* 6. Did you know: one forward-looking fact, changing every few minutes. */}
       <section

@@ -61,7 +61,7 @@ export function PhotoLike({
         aria-label={`${on ? 'Liked' : 'Like'} this photo, ${count} so far`}
         className={
           overlay
-            ? `pressable inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/60 px-3 text-sm font-semibold text-white backdrop-blur-sm ${on ? 'text-rose-300' : ''}`
+            ? `pressable inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/60 px-3 text-sm font-semibold text-white ${on ? 'text-rose-300' : ''}`
             : buttonClass(
                 'secondary',
                 'sm',
