@@ -883,6 +883,17 @@ export function createPrismaAdapter(
       return rows.map((r) => r.photoId);
     },
 
+    async allLikes() {
+      const rows = await prisma.photoLike.findMany({
+        select: { photoId: true, deviceId: true, at: true },
+      });
+      return rows.map((r) => ({
+        photoId: r.photoId,
+        deviceId: r.deviceId,
+        at: r.at.toISOString(),
+      }));
+    },
+
     async image(id, size) {
       const row = await prisma.photo.findUnique({
         where: { id },
@@ -1335,6 +1346,24 @@ export function createPrismaAdapter(
         select: { commentId: true },
       });
       return rows.map((r) => r.commentId);
+    },
+
+    async allLikes() {
+      const rows = await prisma.commentLike.findMany({
+        where: { comment: { status: 'approved' } },
+        select: {
+          commentId: true,
+          deviceId: true,
+          comment: { select: { sessionId: true, deviceId: true, createdAt: true } },
+        },
+      });
+      return rows.map((r) => ({
+        commentId: r.commentId,
+        deviceId: r.deviceId,
+        sessionId: r.comment.sessionId,
+        ownerDeviceId: r.comment.deviceId,
+        at: r.comment.createdAt.toISOString(),
+      }));
     },
   };
 

@@ -24,7 +24,7 @@ export const POINTS = {
   feedback: 5,
   /** A poll answered, per poll. */
   poll: 2,
-  /** A photo the secretariat approved for the wall, up to PHOTOS_PER_DAY a day. */
+  /** A photo the secretariat approved for the wall, up to DAILY_LIMITS.photo a day. */
   photo: 5,
   /** A question asked in the backup Q&A that was not hidden, one per talk. */
   question: 3,
@@ -32,15 +32,23 @@ export const POINTS = {
   reaction: 1,
   /** A comment on a talk that the secretariat approved, one per talk. */
   comment: 3,
+  /** Liking someone else's photo or talk comment, up to DAILY_LIMITS.like a day. */
+  like: 1,
+  /** A comment under a photo, up to DAILY_LIMITS.photoComment a day. */
+  photoComment: 1,
 } as const;
 
 export type PointKind = keyof typeof POINTS;
 
 /**
- * Photos that count each event day, so nobody wins by uploading forty, and
- * every day is worth sharing. More can be shared; they just earn nothing.
+ * The kinds that only count so many times a day, so nobody wins by tapping
+ * like on everything. More can be done; it just earns nothing extra.
  */
-export const PHOTOS_PER_DAY = 4;
+export const DAILY_LIMITS: Partial<Record<PointKind, number>> = {
+  photo: 10,
+  like: 10,
+  photoComment: 5,
+};
 
 /**
  * The limit on each kind, in words, for the points lists. Questions and
@@ -51,10 +59,12 @@ export const POINT_RULES: Partial<Record<PointKind, string>> = {
   checkIn: 'each day',
   feedback: 'per form',
   poll: 'per poll',
-  photo: `up to ${PHOTOS_PER_DAY} a day`,
+  photo: `up to ${DAILY_LIMITS.photo} a day`,
   question: 'one per talk',
   reaction: 'once per talk',
   comment: 'one per talk',
+  like: `up to ${DAILY_LIMITS.like} a day`,
+  photoComment: `up to ${DAILY_LIMITS.photoComment} a day`,
 };
 
 export const POINT_LABELS: Record<PointKind, string> = {
@@ -67,6 +77,8 @@ export const POINT_LABELS: Record<PointKind, string> = {
   question: 'Question asked',
   reaction: 'Reacted during a talk',
   comment: 'Comment on a talk shown',
+  like: 'Liked a photo or a comment',
+  photoComment: 'Commented on a photo',
 };
 
 export type ScorePerson = {
@@ -91,6 +103,13 @@ export type ScoreSources = {
   reactions?: { sessionId: string; deviceId: string }[];
   /** Approved comments on talks only (not on photos), with their talk. */
   comments?: { id: string; deviceId: string; sessionId?: string }[];
+  /**
+   * Likes on photos and talk comments, with the day (YYYY-MM-DD) and the
+   * phone that made the liked thing, so liking your own does not count.
+   */
+  likes?: { ref: string; deviceId: string; day: string; ownerDeviceId?: string }[];
+  /** Approved comments under photos, with the day each was sent. */
+  photoComments?: { id: string; deviceId: string; day: string }[];
   /** Extra points the secretariat gave by hand. */
   bonus?: { attendeeId: string; points: number }[];
 };
@@ -115,6 +134,8 @@ function emptyCounts(): Record<PointKind, number> {
     question: 0,
     reaction: 0,
     comment: 0,
+    like: 0,
+    photoComment: 0,
   };
 }
 
@@ -167,6 +188,18 @@ export function computeScores(sources: ScoreSources): Map<string, Score> {
   for (const comment of sources.comments ?? []) {
     add(ownerOf.get(comment.deviceId), 'comment', comment.sessionId ?? comment.id);
   }
+  // A daily-limited kind's reference starts with its day, so the limit can be applied below.
+  for (const like of sources.likes ?? []) {
+    const liker = ownerOf.get(like.deviceId);
+    if (!liker) continue;
+    // Liking your own photo or comment earns nothing.
+    const owner = like.ownerDeviceId ? ownerOf.get(like.ownerDeviceId) : undefined;
+    if (like.ownerDeviceId === like.deviceId || owner === liker) continue;
+    add(liker, 'like', `${like.day}|${like.ref}`);
+  }
+  for (const c of sources.photoComments ?? []) {
+    add(ownerOf.get(c.deviceId), 'photoComment', `${c.day}|${c.id}`);
+  }
 
   const bonusOf = new Map<string, number>();
   for (const b of sources.bonus ?? []) {
@@ -181,7 +214,8 @@ export function computeScores(sources: ScoreSources): Map<string, Score> {
     const counts = emptyCounts();
     let total = 0;
     for (const [kind, refs] of kinds) {
-      const count = kind === 'photo' ? photosCounted(refs) : refs.size;
+      const limit = DAILY_LIMITS[kind];
+      const count = limit ? countedPerDay(refs, limit) : refs.size;
       counts[kind] = count;
       total += count * POINTS[kind];
     }
@@ -191,15 +225,15 @@ export function computeScores(sources: ScoreSources): Map<string, Score> {
   return scores;
 }
 
-/** Photos that count: up to PHOTOS_PER_DAY on each day. */
-function photosCounted(refs: Set<string>): number {
+/** How many count when only `limit` a day do. Each reference is "day|id". */
+function countedPerDay(refs: Set<string>, limit: number): number {
   const perDay = new Map<string, number>();
   for (const ref of refs) {
     const day = ref.slice(0, ref.indexOf('|'));
     perDay.set(day, (perDay.get(day) ?? 0) + 1);
   }
   let total = 0;
-  for (const n of perDay.values()) total += Math.min(n, PHOTOS_PER_DAY);
+  for (const n of perDay.values()) total += Math.min(n, limit);
   return total;
 }
 

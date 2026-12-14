@@ -319,3 +319,22 @@ export function tallyBestSessions(
     .map(([sessionId, votes]) => ({ sessionId, votes }))
     .sort((a, b) => b.votes - a.votes || a.sessionId.localeCompare(b.sessionId));
 }
+
+/** How long after a talk ends Home keeps offering to rate it. */
+export const RATE_WINDOW_MINUTES = 120;
+
+/**
+ * The talk that ended most recently today, within RATE_WINDOW_MINUTES, that
+ * asks for feedback. Home offers it as "Rate this talk". Null when none.
+ */
+export function talkToRate<
+  S extends { feedbackEnabled: boolean; hidden?: boolean; endMinutes: number },
+>(sessions: S[], nowMinutes: number): S | null {
+  let best: S | null = null;
+  for (const s of sessions) {
+    if (!s.feedbackEnabled || s.hidden) continue;
+    if (nowMinutes < s.endMinutes || nowMinutes >= s.endMinutes + RATE_WINDOW_MINUTES) continue;
+    if (!best || s.endMinutes > best.endMinutes) best = s;
+  }
+  return best;
+}

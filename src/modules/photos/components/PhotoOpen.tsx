@@ -10,14 +10,41 @@ import { useEffect, useRef, useState } from 'react';
  * full screen view that closes with the ✕ button, a tap outside the photo,
  * Escape, or the phone's own back button (it adds one history step, which
  * back takes away). Without JavaScript the link still opens the photo.
+ *
+ * Save photo uses the phone's own share sheet (Save Image on an iPhone), so
+ * saving never leaves the app. Where that is not offered, it downloads.
  */
+async function savePhoto(photoId: string): Promise<void> {
+  const url = `/api/photos/${photoId}`;
+  try {
+    const blob = await (await fetch(url)).blob();
+    const file = new File([blob], `power-summit-${photoId}.jpg`, { type: 'image/jpeg' });
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file] });
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = file.name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  } catch {
+    // Closing the share sheet without choosing counts as an error: ignore it.
+  }
+}
+
 export function PhotoOpen({
   photoId,
   caption,
+  by,
   children,
 }: {
   photoId: string;
   caption: string;
+  /** Who shared it, when the phone was signed in. */
+  by?: string;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -92,6 +119,14 @@ export function PhotoOpen({
               className="max-h-[80svh] max-w-full rounded-lg object-contain"
             />
             {caption ? <p className="max-w-prose text-center text-base">{caption}</p> : null}
+            {by ? <p className="text-center text-sm text-white/80">Shared by {by}</p> : null}
+            <button
+              type="button"
+              onClick={() => void savePhoto(photoId)}
+              className="min-h-11 rounded-full bg-white px-5 font-semibold text-black hover:bg-white/90"
+            >
+              Save photo
+            </button>
           </div>
         ) : null}
       </dialog>

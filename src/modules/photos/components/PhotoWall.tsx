@@ -17,7 +17,30 @@ import { LoadedImg } from '@/components/LoadedImg';
 import { LikeBadge } from './LikeBadge';
 import { PhotoSlideshow } from './PhotoSlideshow';
 
-type Slide = { id: string; caption: string; width?: number; height?: number; likes?: number };
+type Slide = {
+  id: string;
+  caption: string;
+  width?: number;
+  height?: number;
+  likes?: number;
+  /** Who shared it, when their phone was signed in. */
+  by?: string;
+};
+
+/** The caption, then who shared it, on one line. */
+function CaptionLine({ slide }: { slide: Slide }) {
+  return (
+    <>
+      {slide.caption}
+      {slide.by ? (
+        <span className="font-normal opacity-90">
+          {slide.caption ? ' · ' : ''}
+          {slide.by}
+        </span>
+      ) : null}
+    </>
+  );
+}
 
 /**
  * The big screen photo wall, in the layout the secretariat picked. The screen
@@ -88,6 +111,8 @@ export function PhotoWall({
     <div className="relative h-full">
       {slides.length === 0 ? (
         empty
+      ) : layout === 'top' ? (
+        <TopWall slides={slides} />
       ) : layout === 'slideshow' ? (
         <PhotoSlideshow slides={slides} />
       ) : layout === 'grid' ? (
@@ -101,7 +126,10 @@ export function PhotoWall({
       ) : (
         <MosaicWall slides={slides} />
       )}
-      {showing ? <NewPhoto key={showing.id} slide={showing} waiting={queue.length - 1} /> : null}
+      {/* The top three only change by likes: nothing there is "new". */}
+      {showing && layout !== 'top' ? (
+        <NewPhoto key={showing.id} slide={showing} waiting={queue.length - 1} />
+      ) : null}
     </div>
   );
 }
@@ -116,13 +144,13 @@ function Tile({ slide, large = false }: { slide: Slide; large?: boolean }) {
         className="absolute inset-0 h-full w-full object-cover"
       />
       <LikeBadge count={slide.likes} large={large} />
-      {slide.caption ? (
+      {slide.caption || slide.by ? (
         <figcaption
           className={`absolute inset-x-0 bottom-0 truncate scrim-b px-[1vw] pt-[3vh] pb-[1vh] font-semibold text-white ${
             large ? 'text-[clamp(1rem,1.8vw,2.6rem)]' : 'text-[clamp(0.8rem,1.2vw,1.8rem)]'
           }`}
         >
-          {slide.caption}
+          <CaptionLine slide={slide} />
         </figcaption>
       ) : null}
     </figure>
@@ -223,9 +251,9 @@ function WallPhoto({ slide }: { slide: Slide }) {
         className="absolute inset-0 h-full w-full object-cover"
       />
       <LikeBadge count={slide.likes} />
-      {slide.caption ? (
+      {slide.caption || slide.by ? (
         <figcaption className="absolute inset-x-0 bottom-0 truncate scrim-b px-[1vw] pt-[3vh] pb-[1vh] text-[clamp(0.8rem,1.2vw,1.8rem)] font-semibold text-white">
-          {slide.caption}
+          <CaptionLine slide={slide} />
         </figcaption>
       ) : null}
     </figure>
@@ -251,6 +279,51 @@ function MosaicWall({ slides }: { slides: Slide[] }) {
   );
 }
 
+const PLACES = ['1st', '2nd', '3rd'];
+
+/** The most liked photos, first place in the middle and a little larger. */
+function TopWall({ slides }: { slides: Slide[] }) {
+  // Shown left to right as 2nd, 1st, 3rd, like a podium.
+  const order = [1, 0, 2].filter((i) => slides[i]);
+  return (
+    <div data-layout="top" className="screen-fade flex h-full flex-col">
+      <h2 className="text-center text-[clamp(1.4rem,2.6vw,3.6rem)] font-bold text-ink">
+        Most liked photos
+      </h2>
+      <div className="mt-[3vh] grid min-h-0 flex-1 grid-cols-3 items-end gap-[2vw] pb-[2vh]">
+        {order.map((i) => {
+          const slide = slides[i]!;
+          const first = i === 0;
+          return (
+            <figure key={slide.id} className="flex min-w-0 flex-col items-center justify-end">
+              <p
+                className={`rounded-full px-[1.2vw] py-[0.4vh] text-[clamp(1rem,2vw,2.8rem)] font-bold ${
+                  first ? 'bg-primary text-on-primary' : 'bg-surface text-ink'
+                }`}
+              >
+                {PLACES[i]} · {slide.likes ?? 0} {slide.likes === 1 ? 'like' : 'likes'}
+              </p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/api/photos/${slide.id}`}
+                alt={slide.caption || `The ${PLACES[i]} most liked photo`}
+                className={`mt-[1.5vh] max-w-full rounded-[1vw] object-contain shadow-2xl ${
+                  first ? 'max-h-[56vh] ring-[0.4vw] ring-primary' : 'max-h-[44vh]'
+                }`}
+              />
+              {slide.caption || slide.by ? (
+                <figcaption className="mt-[1.5vh] line-clamp-2 max-w-full text-center text-[clamp(0.9rem,1.6vw,2.2rem)] font-semibold text-ink">
+                  <CaptionLine slide={slide} />
+                </figcaption>
+              ) : null}
+            </figure>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function NewPhoto({ slide, waiting }: { slide: Slide; waiting: number }) {
   return (
     <div
@@ -272,6 +345,9 @@ function NewPhoto({ slide, waiting }: { slide: Slide; waiting: number }) {
       <p className="max-w-full truncate text-[clamp(1.1rem,2.4vw,3.2rem)] font-bold text-ink">
         {slide.caption || ' '}
       </p>
+      {slide.by ? (
+        <p className="text-[clamp(0.9rem,1.6vw,2.2rem)] text-ink-soft">Shared by {slide.by}</p>
+      ) : null}
       {waiting > 0 ? (
         <p className="text-[clamp(0.8rem,1.2vw,1.8rem)] text-ink-soft">{waiting} more coming up</p>
       ) : null}

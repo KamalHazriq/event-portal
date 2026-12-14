@@ -5,7 +5,10 @@
  */
 export const ANNOUNCE_KEYS = { current: 'announce.current', history: 'announce.history' } as const;
 
-export const ANNOUNCE_MAX_CHARS = 200;
+/** Past this many characters an announcement may be cut on small screens: the page warns. */
+export const ANNOUNCE_SOFT_CHARS = 200;
+/** A safety cap only: long messages are allowed, with a warning. */
+export const ANNOUNCE_MAX_CHARS = 1000;
 /** An announcement nobody removed disappears by itself after this long. */
 export const ANNOUNCE_HOURS = 12;
 export const HISTORY_SIZE = 10;

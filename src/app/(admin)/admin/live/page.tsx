@@ -48,9 +48,13 @@ function PutOn({
   variant?: 'primary' | 'secondary';
 }) {
   return (
-    <form action={setLiveSession}>
+    <form action={setLiveSession} className="min-w-0 max-w-full">
       <input type="hidden" name="sessionId" value={session.id} />
-      <button type="submit" className={buttonClass(variant, 'md')}>
+      {/* A long session title wraps instead of running off a phone screen. */}
+      <button
+        type="submit"
+        className={buttonClass(variant, 'md', 'h-auto max-w-full whitespace-normal py-2')}
+      >
         {label}
       </button>
     </form>

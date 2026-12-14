@@ -18,6 +18,7 @@ import {
   problemMessage,
   ratingBarWidths,
   resolveAnonymity,
+  talkToRate,
   slugForFormId,
   tallyBestSessions,
   validateSubmission,
@@ -376,5 +377,28 @@ describe('best session choices', () => {
     expect(ids.has('d1-keynote')).toBe(true);
     expect(ids.has('d1-registration')).toBe(false);
     expect(ids.has('d2-breakfast')).toBe(false);
+  });
+});
+
+describe('talkToRate', () => {
+  const s = (id: string, endMinutes: number, feedbackEnabled = true, hidden = false) => ({
+    id,
+    endMinutes,
+    feedbackEnabled,
+    hidden,
+  });
+
+  it('offers the talk that ended last, for two hours', () => {
+    const list = [s('a', 600), s('b', 660), s('c', 720)];
+    expect(talkToRate(list, 700)?.id).toBe('b');
+    expect(talkToRate(list, 660)?.id).toBe('b');
+    expect(talkToRate(list, 650)?.id).toBe('a');
+    expect(talkToRate(list, 600 + 120)?.id).toBe('c');
+    expect(talkToRate([s('a', 600)], 720)).toBeNull();
+  });
+
+  it('skips breaks and hidden sessions, and talks not yet over', () => {
+    expect(talkToRate([s('a', 600, false), s('b', 610, true, true)], 620)).toBeNull();
+    expect(talkToRate([s('a', 600)], 599)).toBeNull();
   });
 });

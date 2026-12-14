@@ -209,3 +209,19 @@ describe('zipParts', () => {
     expect(resolveZipPart(null)).toBeNull();
   });
 });
+
+describe('topPhotos', () => {
+  it('picks the most liked, skipping photos nobody liked', async () => {
+    const { topPhotos } = await import('./logic');
+    // Newest first, as the wall lists them: on a tie the earlier photo (later in the list) wins.
+    const list = [
+      { id: 'new', likes: 4 },
+      { id: 'a', likes: 9 },
+      { id: 'b', likes: 0 },
+      { id: 'old', likes: 4 },
+      { id: 'c', likes: 6 },
+    ];
+    expect(topPhotos(list).map((p) => p.id)).toEqual(['a', 'c', 'old']);
+    expect(topPhotos([{ id: 'x', likes: 0 }])).toEqual([]);
+  });
+});

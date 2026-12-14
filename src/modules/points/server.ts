@@ -66,11 +66,17 @@ async function computeScoreboard(): Promise<Scoreboard> {
         : Promise.resolve([]),
     ]);
   const bonusRaw = await data.settings.get(BONUS_KEY);
-  const [voteLists, reactions, comments] = await Promise.all([
+  const [voteLists, reactions, comments, photoLikes, commentLikes] = await Promise.all([
     Promise.all(polls.map((poll) => data.polls.votes(poll.id))),
     config.features.reactions ? data.reactions.participation() : Promise.resolve([]),
     config.features.comments ? data.comments.listApproved() : Promise.resolve([]),
+    config.features.photoWall ? data.photos.allLikes() : Promise.resolve([]),
+    config.features.comments ? data.comments.allLikes() : Promise.resolve([]),
   ]);
+  const tz = config.event.timezone;
+  const dayOf = (iso: string) => wallClockInZone(tz, new Date(iso)).date;
+  // Likes count only on photos that are on the wall.
+  const photoOwner = new Map(photos.map((p) => [p.id, p.deviceId]));
 
   const cutoffs = parseEarlyCutoffs(await data.settings.get(EARLY_KEY));
   const dayStarts: ScoreSources['dayStarts'] = {};
@@ -111,6 +117,28 @@ async function computeScoreboard(): Promise<Scoreboard> {
     comments: comments
       .filter((c) => !isPhotoSession(c.sessionId))
       .map((c) => ({ id: c.id, deviceId: c.deviceId, sessionId: c.sessionId })),
+    likes: [
+      ...photoLikes
+        .filter((l) => photoOwner.has(l.photoId))
+        .map((l) => ({
+          ref: `photo:${l.photoId}`,
+          deviceId: l.deviceId,
+          day: dayOf(l.at),
+          ownerDeviceId: photoOwner.get(l.photoId),
+        })),
+      // Likes on talk comments; a comment under a photo has no likes button.
+      ...commentLikes
+        .filter((l) => !isPhotoSession(l.sessionId))
+        .map((l) => ({
+          ref: `comment:${l.commentId}`,
+          deviceId: l.deviceId,
+          day: dayOf(l.at),
+          ownerDeviceId: l.ownerDeviceId,
+        })),
+    ],
+    photoComments: comments
+      .filter((c) => isPhotoSession(c.sessionId))
+      .map((c) => ({ id: c.id, deviceId: c.deviceId, day: dayOf(c.createdAt) })),
     bonus: parseBonus(bonusRaw),
   });
 

@@ -192,6 +192,15 @@ export function PhotoUploader({
                 disabled={busy}
                 className={fieldClass('block w-full')}
               />
+              {item.caption.length > PHOTO_LIMITS.softCaption ? (
+                <span
+                  className="mt-1 block text-sm font-semibold text-[#B54708]"
+                  aria-live="polite"
+                >
+                  {item.caption.length} characters. Long captions may be cut short on the big
+                  screen.
+                </span>
+              ) : null}
             </label>
           </div>
         ))}

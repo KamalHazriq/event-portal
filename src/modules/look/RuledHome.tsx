@@ -45,6 +45,8 @@ import { factFor, factFrom, FACTS_KEY, parseFacts } from '@/modules/trivia/facts
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { DEVICE_COOKIE, readDeviceId } from '@/lib/device';
 import { photoLikes } from '@/modules/photos/social';
+import { slugForFormId, talkToRate } from '@/modules/feedback/logic';
+import { readFormSettings } from '@/modules/feedback/settings';
 
 import { CountUp } from './CountUp';
 import { FeedbackPrompt } from './FeedbackPrompt';
@@ -69,6 +71,7 @@ export async function RuledHome({
   eventFeedbackHref,
   pollOpen,
   notice,
+  banner,
 }: {
   config: EventConfig;
   now: EventNow;
@@ -78,6 +81,8 @@ export async function RuledHome({
   pollOpen: boolean;
   /** The test clock notice, shown under the live panel rather than over the hero. */
   notice?: React.ReactNode;
+  /** The current announcement, as a slim bar right under the hero. */
+  banner?: React.ReactNode;
 }) {
   const { event, features, branding } = config;
   const data = getData();
@@ -98,7 +103,12 @@ export async function RuledHome({
 
   // The database bits, each optional: the page still renders without them.
   const deviceId = readDeviceId((await cookies()).get(DEVICE_COOKIE)?.value);
-  const [photos, who, poll, savedFacts] = await Promise.all([
+  // The talk that just ended, offered for rating unless this phone already did.
+  const ended =
+    features.feedback && nowAndNext.today
+      ? talkToRate(nowAndNext.today.sessions, now.minutes)
+      : null;
+  const [photos, who, poll, savedFacts, rateOpen] = await Promise.all([
     features.photoWall
       ? Promise.all([data.photos.list('approved'), photoLikes(deviceId)])
           .then(([list, likes]) =>
@@ -117,6 +127,14 @@ export async function RuledHome({
       .get(FACTS_KEY)
       .then(parseFacts)
       .catch(() => null),
+    ended
+      ? Promise.all([
+          readFormSettings(ended.id),
+          deviceId ? data.feedback.hasSubmitted(ended.id, deviceId) : false,
+        ])
+          .then(([form, done]) => form.open && !done)
+          .catch(() => false)
+      : Promise.resolve(false),
   ]);
 
   const dates = formatDateRange(event.startDate, event.endDate, tz);
@@ -149,6 +167,17 @@ export async function RuledHome({
               title: poll?.question ?? 'Have your say',
               label: 'Vote now',
               icon: 'vote' as const,
+            },
+          ]
+        : []),
+      ...(ended && rateOpen
+        ? [
+            {
+              href: `/feedback/${slugForFormId(ended.id)}${nowLinkSuffix(now)}`,
+              kicker: 'Just ended: how was it?',
+              title: ended.title,
+              label: 'Rate this talk',
+              icon: 'star' as const,
             },
           ]
         : []),
@@ -354,6 +383,8 @@ export async function RuledHome({
           </p>
         </div>
       </section>
+
+      {banner ? <div className="mt-4 empty:hidden lg:mt-6">{banner}</div> : null}
 
       {whoFirst ? whoHere : null}
 

@@ -13,7 +13,6 @@ import {
   type ScorePerson,
   type ScoreSources,
   findByName,
-  PHOTOS_PER_DAY,
   leaderboardView,
   standingOf,
   type PersonRow,
@@ -77,12 +76,12 @@ describe('computeScores', () => {
     expect(scores.get('a')?.counts).toMatchObject({ joined: 1, poll: 1 });
   });
 
-  it('counts up to four photos on each day', () => {
+  it('counts up to ten photos on each day', () => {
     const scores = computeScores({
       ...empty,
       links: [{ deviceId: 'p', attendeeId: 'a' }],
       photos: [
-        ...Array.from({ length: 10 }, (_, i) => ({
+        ...Array.from({ length: 14 }, (_, i) => ({
           id: `d1-${i}`,
           deviceId: 'p',
           day: '2026-12-14',
@@ -94,7 +93,44 @@ describe('computeScores', () => {
         })),
       ],
     });
-    expect(scores.get('a')?.counts.photo).toBe(PHOTOS_PER_DAY + 2);
+    expect(scores.get('a')?.counts.photo).toBe(12);
+  });
+
+  it('counts likes up to ten a day, but not on your own things', () => {
+    const scores = computeScores({
+      ...empty,
+      links: [
+        { deviceId: 'p', attendeeId: 'a' },
+        { deviceId: 'q', attendeeId: 'b' },
+        { deviceId: 'p2', attendeeId: 'a' },
+      ],
+      likes: [
+        ...Array.from({ length: 14 }, (_, i) => ({
+          ref: `photo:${i}`,
+          deviceId: 'p',
+          day: '2026-12-14',
+          ownerDeviceId: 'q',
+        })),
+        { ref: 'comment:x', deviceId: 'p', day: '2026-12-15', ownerDeviceId: 'q' },
+        // Their own photo, liked from their other phone: no point.
+        { ref: 'photo:own', deviceId: 'p', day: '2026-12-15', ownerDeviceId: 'p2' },
+      ],
+    });
+    expect(scores.get('a')?.counts.like).toBe(11);
+    expect(scores.get('b')?.counts.like).toBe(0);
+  });
+
+  it('counts photo comments up to five a day', () => {
+    const scores = computeScores({
+      ...empty,
+      links: [{ deviceId: 'p', attendeeId: 'a' }],
+      photoComments: [
+        ...Array.from({ length: 7 }, (_, i) => ({ id: `c${i}`, deviceId: 'p', day: '2026-12-14' })),
+        { id: 'd', deviceId: 'p', day: '2026-12-15' },
+      ],
+    });
+    expect(scores.get('a')?.counts.photoComment).toBe(6);
+    expect(scores.get('a')?.total).toBe(5 + 6);
   });
 
   it('counts one question and one comment per talk, however many are sent', () => {

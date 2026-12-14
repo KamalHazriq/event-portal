@@ -250,6 +250,8 @@ export interface PhotoRepository {
   likeCounts(): Promise<Map<string, number>>;
   /** The photos this phone has liked. */
   likedBy(deviceId: string): Promise<string[]>;
+  /** Every like, with when it was made, for points. */
+  allLikes(): Promise<{ photoId: string; deviceId: string; at: string }[]>;
 }
 
 /** The backup Q&A (Module 2). */
@@ -354,6 +356,13 @@ export interface CommentRepository {
   /** False when this device already liked it. */
   like(commentId: string, deviceId: string): Promise<boolean>;
   likedIds(sessionId: string, deviceId: string): Promise<string[]>;
+  /**
+   * Every like on an approved comment, for points. A like has no time of its
+   * own, so it carries the comment's: likes come soon after a comment.
+   */
+  allLikes(): Promise<
+    { commentId: string; deviceId: string; sessionId: string; ownerDeviceId: string; at: string }[]
+  >;
 }
 
 /** A file the secretariat uploaded, without its bytes. */

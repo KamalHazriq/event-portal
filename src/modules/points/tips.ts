@@ -6,7 +6,7 @@
  *
  * Pure, see tips.test.ts. The data is gathered in tips-server.ts.
  */
-import { PHOTOS_PER_DAY, POINTS } from './logic';
+import { DAILY_LIMITS, POINTS } from './logic';
 
 export type TipInput = {
   /** Their place, when they have points. */
@@ -47,7 +47,7 @@ export function pointsTips(input: TipInput): Tip[] {
   }
 
   if (input.photosToday !== null) {
-    const left = PHOTOS_PER_DAY - input.photosToday;
+    const left = (DAILY_LIMITS.photo ?? 0) - input.photosToday;
     if (left > 0) {
       tips.push({
         key: 'photo',

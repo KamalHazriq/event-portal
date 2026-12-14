@@ -108,7 +108,8 @@ the same sqlite variables plus
   remove).
 - Sqlite locally, Postgres in production (`prisma/schema.prisma` and
   `prisma/postgres/`). Photos and uploads are stored in Postgres
-  (`PHOTO_STORAGE=database`), about 0.7 MB per photo.
+  (`PHOTO_STORAGE=database`), about 2–3 MB per photo since 15 Dec (sharp
+  photos; `PHOTO_QUALITY=standard` goes back to about 0.7 MB).
 - Every minute a Cloud Scheduler job (`portal-reminders`, `* * 13-16 12 *`,
   Asia/Kuala_Lumpur) calls `/api/cron/reminders`. It sends talk reminders
   10 minutes before each talk, feedback nudges, scheduled announcements and
@@ -127,6 +128,16 @@ the same sqlite variables plus
   outdated points.
 
 ## Recent work (newest first)
+
+- Day 2 batch (14 Dec night): a popup asks people to turn on alerts (iPhone:
+  Add to Home Screen first), at most once a day; Save photo button; names of
+  who shared each photo (wall, viewer, big screen); "Top 3" photo layout on
+  the big screen (most liked, per day); poll alerts open the poll; Home
+  "Rate this talk" card for 2 hours after a talk; announcement as a slim bar
+  under the Home hero; soft length warnings (announcements past 200,
+  captions past 120, captions up to 500); points: photos up to 10 a day,
+  likes +1 (10 a day), photo comments +1 (5 a day); no QR on the leaderboard
+  screen; sharp photos in the database.
 
 - Day 1 (14 Dec): big screen comments show every comment on one page that
   the projector laptop scrolls (wheel or keys, also in full screen), no QR;
@@ -179,7 +190,7 @@ Ideas, in order of value. Ask the organiser before building any of them
 3. **Storage.** Done: Neon is on the paid Launch plan (14 Dec), which bills
    storage per GB. `DB_LIMIT_MB` in `apphosting.yaml` is 5120, so the
    Overview page measures use against 5 GB (about 7,000 photos). Photos
-   are about 0.7 MB each and slide PDFs up to 8 MB, all in Postgres.
+   are about 2–3 MB each since 15 Dec (about 2,000 photos) and slide PDFs up to 8 MB, all in Postgres.
 4. **A short load test against a copy, never production.** `npm run
 load:test` and `npm run load:social` exist; run them against a local
    build or a Neon branch made for it.
