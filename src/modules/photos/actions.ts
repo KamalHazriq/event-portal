@@ -106,3 +106,22 @@ export async function setPhotoDay(formData: FormData): Promise<void> {
   revalidatePath('/admin/big-screen');
   done();
 }
+
+/** One tap on Stage control: the most liked photos of a day, straight onto the big screen. */
+export async function showTopPhotos(formData: FormData): Promise<void> {
+  const operator = await assertAdmin();
+  const day = resolvePhotoDay(
+    String(formData.get('day') ?? 'all').slice(0, 40),
+    getEventConfig().days,
+  );
+  const settings = getData().settings;
+  await settings.set(PHOTO_KEYS.day, day);
+  await settings.set(PHOTO_KEYS.layout, 'top');
+  await settings.set(SCREEN_KEYS.view, 'photos');
+  await recordActivity(
+    `Put the top 3 photos of ${day === 'all' ? 'all days' : day} on the big screen`,
+    operator,
+  );
+  revalidatePath('/admin/big-screen');
+  done();
+}
