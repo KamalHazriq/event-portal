@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  clampCommentPage,
+  pickScreenComments,
   commentStarter,
   COMMENT_STARTERS,
   isInteractiveSession,
@@ -98,5 +100,39 @@ describe('isInteractiveSession', () => {
     expect(isInteractiveSession({ type: 'meal' })).toBe(false);
     expect(isInteractiveSession({ type: 'talk', plain: true })).toBe(false);
     expect(isInteractiveSession({ type: 'activity', plain: false })).toBe(true);
+  });
+});
+
+describe('the comments on the projector', () => {
+  const list = Array.from({ length: 12 }, (_, i) => ({ id: `c${i}` }));
+
+  it('keeps the page inside the pages that exist', () => {
+    expect(clampCommentPage('1', 12)).toBe(1);
+    expect(clampCommentPage('9', 12)).toBe(2);
+    expect(clampCommentPage('-1', 12)).toBe(0);
+    expect(clampCommentPage(null, 12)).toBe(0);
+    expect(clampCommentPage('nonsense', 12)).toBe(0);
+    expect(clampCommentPage('3', 0)).toBe(0);
+  });
+
+  it('shows five at a time', () => {
+    expect(pickScreenComments(list, '0', null).shown.map((c) => c.id)).toEqual([
+      'c0',
+      'c1',
+      'c2',
+      'c3',
+      'c4',
+    ]);
+    const last = pickScreenComments(list, '2', null);
+    expect(last.shown.map((c) => c.id)).toEqual(['c10', 'c11']);
+    expect(last.pages).toBe(3);
+  });
+
+  it('shows one comment large while it is still approved', () => {
+    const one = pickScreenComments(list, '2', 'c7');
+    expect(one.spotlight).toBe(true);
+    expect(one.shown.map((c) => c.id)).toEqual(['c7']);
+    // Hidden since, or from another talk: back to the list.
+    expect(pickScreenComments(list, '0', 'gone').spotlight).toBe(false);
   });
 });

@@ -743,13 +743,42 @@ export function CommentsView({
   sessionTitle,
   comments,
   layout = 'list',
+  spotlight = false,
 }: {
   sessionTitle: string;
   comments: { id: string; text: string; name: string; likes: number }[];
   /** Kept for callers; the screen no longer shows a QR, since only the speaker faces it. */
   commentUrl: string;
   layout?: 'list' | 'bubbles';
+  /** One comment, picked on Stage control, shown large. */
+  spotlight?: boolean;
 }) {
+  const one = spotlight ? comments[0] : undefined;
+  if (one) {
+    return (
+      <div className="screen-fade flex h-full flex-col">
+        <p className="text-[clamp(0.9rem,1.4vw,2rem)] font-semibold text-ink-soft">
+          {sessionTitle}
+        </p>
+        <div className="flex min-h-0 flex-1 items-center">
+          <figure className="w-full rounded-[1.4vw] border border-line bg-surface px-[3vw] py-[4vh]">
+            <StarterTag text={one.text} className="mb-[1vh]" />
+            <blockquote className="text-[clamp(1.6rem,3.4vw,4.8rem)] font-bold leading-snug text-ink">
+              {one.text}
+            </blockquote>
+            <figcaption className="mt-[2vh] flex justify-between text-[clamp(1rem,1.8vw,2.4rem)] text-ink-soft">
+              <span>{one.name}</span>
+              {one.likes > 0 ? (
+                <span className="inline-flex items-center gap-[0.4vw] tabular-nums">
+                  <Icon name="thumb" className="size-[1em]" /> {one.likes}
+                </span>
+              ) : null}
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    );
+  }
   if (layout === 'bubbles') {
     // Bubbles, like a word cloud: the more a comment is liked, the bigger it floats.
     const most = Math.max(1, ...comments.map((c) => c.likes));

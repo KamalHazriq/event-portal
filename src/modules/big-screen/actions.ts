@@ -16,7 +16,10 @@ import {
 import { recordActivity } from '@/modules/admins/record';
 import { getEventConfig } from '@/lib/config';
 import { QA_KEYS } from '@/modules/qa/logic';
-import { COMMENT_KEYS } from '@/modules/talk/logic';
+import { clampCommentPage, COMMENT_KEYS } from '@/modules/talk/logic';
+import { pageNowParam } from '@/lib/test-clock-server';
+import { resolveEventNow } from '@/lib/time';
+import { loadScreenComments } from './load';
 import { clearPickerScreen } from '@/modules/name-picker/server';
 
 /**
@@ -77,6 +80,9 @@ export async function setScreenTalk(formData: FormData): Promise<void> {
   const known = getEventConfig()
     .days.flatMap((d) => d.sessions)
     .some((s) => s.id === raw);
+  // A new talk starts from its newest comments.
+  await data.settings.set(COMMENT_KEYS.screenPage, '0');
+  await data.settings.remove(COMMENT_KEYS.screenSpotlight);
   if (known) {
     await data.settings.set(COMMENT_KEYS.screenSession, raw);
     await data.settings.set(QA_KEYS.screenSession, raw);
@@ -141,5 +147,38 @@ export async function setFeedbackTarget(formData: FormData): Promise<void> {
   await getData().settings.set(SCREEN_KEYS.feedbackTarget, known ? raw : 'auto');
   await getData().settings.set(SCREEN_KEYS.view, 'feedback');
   await recordActivity('Put the feedback QR on the big screen');
+  revalidatePath('/admin/big-screen');
+}
+
+/**
+ * Moving the projector's comments: "next" and "back" page through them five
+ * at a time, "show" puts one comment up large, "all" goes back to the list.
+ */
+export async function commentScreenControl(formData: FormData): Promise<void> {
+  await assertAdmin();
+  const data = getData();
+  const action = String(formData.get('action') ?? '');
+  const config = getEventConfig();
+  const now = resolveEventNow({
+    timezone: config.event.timezone,
+    overrideParam: await pageNowParam(null),
+  });
+  const { comments } = await loadScreenComments(now);
+  const page = clampCommentPage(await data.settings.get(COMMENT_KEYS.screenPage), comments.length);
+
+  if (action === 'next' || action === 'back') {
+    const to = clampCommentPage(action === 'next' ? page + 1 : page - 1, comments.length);
+    await data.settings.set(COMMENT_KEYS.screenPage, String(to));
+    await data.settings.remove(COMMENT_KEYS.screenSpotlight);
+  } else if (action === 'show') {
+    const id = String(formData.get('id') ?? '');
+    if (!comments.some((c) => c.id === id)) throw new Error('That comment is not on screen.');
+    await data.settings.set(COMMENT_KEYS.screenSpotlight, id);
+    await data.settings.set(SCREEN_KEYS.view, 'comments');
+    await recordActivity('Showed one comment on the big screen');
+  } else if (action === 'all') {
+    await data.settings.remove(COMMENT_KEYS.screenSpotlight);
+    await recordActivity('Showed all comments on the big screen');
+  }
   revalidatePath('/admin/big-screen');
 }

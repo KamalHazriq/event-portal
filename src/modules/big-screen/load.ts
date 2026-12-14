@@ -20,9 +20,9 @@ import {
 } from '@/modules/photos/logic';
 import {
   COMMENT_KEYS,
+  pickScreenComments,
   screenComments,
   reactionEmoji,
-  SCREEN_COMMENTS,
   SCREEN_REACTION_WINDOW_MS,
   resolveCommentLayout,
 } from '@/modules/talk/logic';
@@ -101,6 +101,21 @@ export async function loadScreenReactions(): Promise<{ id: string; emoji: string
     id: r.id,
     emoji: reactionEmoji(r.kind),
   }));
+}
+
+/**
+ * The talk the projector's comments are about (the one the secretariat
+ * chose, else the one on now, else the next) and its approved comments,
+ * newest first. Shared by the screen and Stage control.
+ */
+export async function loadScreenComments(now: EventNow) {
+  const data = getData();
+  const agenda = buildAgenda(getEventConfig());
+  const chosen = await data.settings.get(COMMENT_KEYS.screenSession);
+  const live = findNowAndNext(agenda, now);
+  const session = agenda.byId.get(chosen ?? '') ?? live.live[0] ?? live.next ?? agenda.sessions[0];
+  const comments = session ? screenComments(await data.comments.listBySession(session.id)) : [];
+  return { session, comments };
 }
 
 export async function readScreenSettings(): Promise<ScreenSettings> {
@@ -419,20 +434,19 @@ export async function loadScreenView(
 
     case 'comments': {
       if (!config.features.comments) return loadScreenView('welcome', now, settings);
-      const agenda = buildAgenda(config);
-      // The talk the secretariat chose, else the one on now, else the next.
-      const chosen = await data.settings.get(COMMENT_KEYS.screenSession);
-      const live = findNowAndNext(agenda, now);
-      const session =
-        agenda.byId.get(chosen ?? '') ?? live.live[0] ?? live.next ?? agenda.sessions[0];
-      const list = session
-        ? screenComments(await data.comments.listBySession(session.id)).slice(0, SCREEN_COMMENTS)
-        : [];
+      const { session, comments: all } = await loadScreenComments(now);
+      const [pageRaw, spotlightRaw] = await Promise.all([
+        data.settings.get(COMMENT_KEYS.screenPage),
+        data.settings.get(COMMENT_KEYS.screenSpotlight),
+      ]);
+      const pick = pickScreenComments(all, pageRaw, spotlightRaw);
+      const list = pick.shown;
       return {
         view,
         props: {
           sessionTitle: session?.title ?? '',
           layout: resolveCommentLayout(await data.settings.get(COMMENT_KEYS.screenLayout)),
+          spotlight: pick.spotlight,
           comments: list.map((c) => ({
             id: c.id,
             text: c.text,
