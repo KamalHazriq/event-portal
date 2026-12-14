@@ -104,7 +104,7 @@ test('a comment waits for approval, then shows, can be liked, and reaches the pr
   await admin.goto('/screen/comments');
   await expect(admin.getByRole('heading', { name: 'What people are saying' })).toBeVisible();
   await expect(admin.getByText(text)).toBeVisible();
-  await expect(admin.getByText('Scan to comment')).toBeVisible();
+  await expect(admin.getByText('Scan to comment')).toHaveCount(0);
 
   // Put the default back: no approval.
   await admin.goto('/admin/comments');
