@@ -395,9 +395,10 @@ export async function RuledHome({
           href={`/recap#day-${recap.dayId}`}
           className="band-card pressable mt-3 flex min-h-12 items-center gap-3 rounded-xl border border-[#E2A93B]/55 bg-surface px-3 py-2 text-ink no-underline lg:mt-4 lg:px-4"
         >
+          {/* The gold tile of the Secretariat's main buttons. */}
           <span
             aria-hidden="true"
-            className="badge-gold grid size-9 shrink-0 place-items-center rounded-full"
+            className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-b from-[#F7D57A] to-[#E2A93B] text-[#0B1F45] shadow-md"
           >
             <Icon name="image" className="size-5" />
           </span>

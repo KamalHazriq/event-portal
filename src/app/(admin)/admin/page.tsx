@@ -18,7 +18,6 @@ import { getEventConfig } from '@/lib/config';
 import { departmentsWithoutShortName } from '@/lib/departments';
 import { isPlaceholderUrl, looksUnconfirmed } from '@/lib/placeholder';
 import { formatClock, formatShortDate, resolveEventNow } from '@/lib/time';
-import { readBackupMode } from '@/modules/backup/server';
 import { arrivalRate, resolveCheckInDay } from '@/modules/check-in/logic';
 import { buildAgenda, findNowAndNext } from '@/modules/schedule/logic';
 import { loadInsightsInput } from '@/modules/insights/load';
@@ -119,6 +118,26 @@ function StatTile({ stat }: { stat: Stat }) {
   );
 }
 
+/**
+ * Attendance for the Overview: the day with the most check-ins so far. On
+ * Day 2 nobody scans again, so this shows Day 1's full attendance instead of
+ * an empty Day 2.
+ */
+async function bestHeadcount(
+  days: { id: string; label: string; date: string }[],
+  today: string,
+): Promise<{ label: string; arrived: number; expected: number } | null> {
+  const data = getData();
+  const sofar = days.filter((d) => d.date <= today);
+  const list = sofar.length > 0 ? sofar : days.slice(0, 1);
+  const counts = await Promise.all(
+    list.map(async (d) => ({ label: d.label, ...(await data.checkIns.headcount(d.id)) })),
+  );
+  let best = counts[0] ?? null;
+  for (const c of counts) if (best && c.arrived > best.arrived) best = c;
+  return best;
+}
+
 export default async function AdminHomePage() {
   const session = await requireAdmin('/admin');
 
@@ -129,22 +148,16 @@ export default async function AdminHomePage() {
   const live = findNowAndNext(buildAgenda(config), now);
 
   const data = getData();
-  const qaSessions = config.days.flatMap((d) => d.sessions).filter((s) => s.qaEnabled);
   const photosModerated = config.features.photoWall
     ? moderationOn(await data.settings.get(PHOTO_KEYS.moderation).catch(() => null))
     : false;
-  const [health, headcount, summaries, waitingPhotos, backupOn, questionLists, people] =
-    await Promise.all([
-      data.healthCheck(),
-      day ? data.checkIns.headcount(day.id) : Promise.resolve(null),
-      data.feedback.summaries(),
-      photosModerated ? data.photos.list('pending') : Promise.resolve([]),
-      config.features.qa ? readBackupMode() : Promise.resolve(false),
-      config.features.qa
-        ? Promise.all(qaSessions.map((s) => data.questions.listBySession(s.id)))
-        : Promise.resolve([]),
-      data.attendees.count().catch(() => 0),
-    ]);
+  const [health, headcount, summaries, waitingPhotos, people] = await Promise.all([
+    data.healthCheck(),
+    bestHeadcount(config.days, now.date),
+    data.feedback.summaries(),
+    photosModerated ? data.photos.list('pending') : Promise.resolve([]),
+    data.attendees.count().catch(() => 0),
+  ]);
   const missingShort =
     config.departments.length > 0
       ? departmentsWithoutShortName(config, await data.attendees.departments().catch(() => []))
@@ -196,20 +209,30 @@ export default async function AdminHomePage() {
     })(),
   ];
 
-  const [dbBytes, uploadCount, waitingComments, serverErrors] = await Promise.all([
-    data.databaseBytes().catch(() => null),
-    data.uploads
-      .list()
-      .then((u) => u.length)
-      .catch(() => 0),
-    config.features.comments
-      ? data.comments
-          .listAll()
-          .then((all) => all.filter((c) => c.status === 'pending').length)
-          .catch(() => 0)
-      : 0,
-    readErrorLog().catch(() => []),
-  ]);
+  const [dbBytes, uploadCount, allComments, serverErrors, approvedPhotos, pollAnswers, likeMap] =
+    await Promise.all([
+      data.databaseBytes().catch(() => null),
+      data.uploads
+        .list()
+        .then((u) => u.length)
+        .catch(() => 0),
+      config.features.comments ? data.comments.listAll().catch(() => []) : Promise.resolve([]),
+      readErrorLog().catch(() => []),
+      config.features.photoWall
+        ? data.photos.list('approved').catch(() => [])
+        : Promise.resolve([]),
+      data.polls
+        .list()
+        .then((polls) => Promise.all(polls.map((poll) => data.polls.votes(poll.id))))
+        .then((lists) => lists.reduce((sum, v) => sum + v.length, 0))
+        .catch(() => 0),
+      config.features.photoWall
+        ? data.photos.likeCounts().catch(() => new Map<string, number>())
+        : Promise.resolve(new Map<string, number>()),
+    ]);
+  const waitingComments = allComments.filter((c) => c.status === 'pending').length;
+  const shownComments = allComments.filter((c) => c.status === 'approved').length;
+  const photoLikes = approvedPhotos.reduce((sum, p) => sum + (likeMap.get(p.id) ?? 0), 0);
   const realNow = new Date();
   const errorsLastHour = errorsSince(serverErrors, new Date(realNow.getTime() - 60 * 60_000));
   const errorsRecent = errorsSince(serverErrors, new Date(realNow.getTime() - 15 * 60_000)) > 0;
@@ -226,14 +249,17 @@ export default async function AdminHomePage() {
           rated.reduce((sum, s) => sum + s.responses, 0),
         )
       : null;
-  const waitingQuestions = questionLists.flat().filter((q) => q.status === 'pending').length;
 
   const stats: Stat[] = [
     {
-      label: day ? `Arrived, ${day.label}` : 'Arrived',
+      label: headcount ? `Arrived, ${headcount.label}` : 'Arrived',
       value: String(rate?.arrived ?? 0),
       of: String(rate?.expected ?? 0),
-      note: rate ? `${rate.remaining} still to arrive` : 'Nobody expected yet',
+      note: rate
+        ? rate.remaining === 0
+          ? 'Everyone came'
+          : `${rate.remaining} did not check in`
+        : 'Nobody expected yet',
       href: '/admin/headcount',
       icon: 'users',
       percent: rate?.percent ?? 0,
@@ -271,19 +297,35 @@ export default async function AdminHomePage() {
           },
         ]
       : []),
-    // Only while the portal's own Q&A stands in for Slido.
-    ...(backupOn
+    ...(config.features.photoWall
       ? [
           {
-            label: 'Questions waiting',
-            value: String(waitingQuestions),
-            note: waitingQuestions > 0 ? 'Approve them on Q&A' : 'All caught up',
-            href: '/admin/qa',
-            icon: 'message' as const,
-            alert: waitingQuestions > 0,
+            label: 'Photos shared',
+            value: String(approvedPhotos.length),
+            note: `${photoLikes} ${photoLikes === 1 ? 'like' : 'likes'} in all`,
+            href: '/admin/photos',
+            icon: 'image' as const,
           },
         ]
       : []),
+    ...(config.features.comments
+      ? [
+          {
+            label: 'Session comments',
+            value: String(shownComments),
+            note: 'On the talks so far',
+            href: '/admin/comments',
+            icon: 'message' as const,
+          },
+        ]
+      : []),
+    {
+      label: 'Poll answers',
+      value: String(pollAnswers),
+      note: 'Across every poll',
+      href: '/admin/polls',
+      icon: 'chart',
+    },
   ];
 
   // The pages used most during the event, as big gold tiles, with what waits on each.
