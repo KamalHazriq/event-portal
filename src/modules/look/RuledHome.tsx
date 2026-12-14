@@ -391,20 +391,20 @@ export async function RuledHome({
       {recap ? (
         <Link
           href={`/recap#day-${recap.dayId}`}
-          className="pressable mt-4 flex min-h-14 items-center gap-3 rounded-2xl bg-gradient-to-r from-[#C98A1C] via-[#E2A93B] to-[#F5CE6E] px-4 py-3 text-lg font-bold text-[#1F1503] no-underline shadow-lg shadow-[#E2A93B]/30 lg:mt-6"
+          className="pressable mt-3 flex min-h-11 items-center gap-2.5 rounded-xl bg-gradient-to-r from-[#C98A1C] via-[#E2A93B] to-[#F5CE6E] px-3 py-1.5 font-bold text-[#1F1503] no-underline shadow-md shadow-[#E2A93B]/25 lg:mt-4"
         >
           <span
             aria-hidden="true"
-            className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#1F1503]/15"
+            className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#1F1503]/15"
           >
-            <Icon name="image" className="size-5" />
+            <Icon name="image" className="size-4" />
           </span>
           <span className="grow">See {recap.label} Recap!</span>
           <span
             aria-hidden="true"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-[#1F1503] text-[#F5CE6E]"
+            className="grid size-7 shrink-0 place-items-center rounded-full bg-[#1F1503] text-[#F5CE6E]"
           >
-            <Icon name="arrow" className="size-5" />
+            <Icon name="arrow" className="size-4" />
           </span>
         </Link>
       ) : null}
@@ -417,7 +417,7 @@ export async function RuledHome({
         data-reveal
         className={
           agendaBlue
-            ? 'blue-band relative mt-8 ml-[calc(50%-50vw)] w-screen overflow-hidden py-6 text-ink sm:py-8 lg:mt-12'
+            ? 'blue-band relative mt-3 ml-[calc(50%-50vw)] w-screen overflow-hidden py-4 text-ink sm:py-5 lg:mt-4'
             : 'mt-8 lg:mt-12'
         }
         style={agendaBlue ? bandStyle : undefined}
