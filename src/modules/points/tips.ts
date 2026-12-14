@@ -47,8 +47,18 @@ export function pointsTips(input: TipInput): Tip[] {
   }
 
   if (input.photosToday !== null) {
-    const left = (DAILY_LIMITS.photo ?? 0) - input.photosToday;
-    if (left > 0) {
+    const limit = DAILY_LIMITS.photo;
+    const left = limit === undefined ? null : limit - input.photosToday;
+    if (left === null) {
+      // No daily limit: a nudge only for someone who has not shared one today.
+      if (input.photosToday === 0) {
+        tips.push({
+          key: 'photo',
+          text: `Share a photo from today: +${POINTS.photo} for every one, no limit.`,
+          link: { href: '/photos', label: 'Share a Photo' },
+        });
+      }
+    } else if (left > 0) {
       tips.push({
         key: 'photo',
         text: `Share a photo from today: ${left} more ${left === 1 ? 'counts' : 'count'} for points, +${POINTS.photo} each.`,

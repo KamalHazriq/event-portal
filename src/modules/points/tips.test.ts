@@ -16,18 +16,18 @@ describe('pointsTips', () => {
         { id: 'd2-breakout-1', title: 'Breakout 1' },
         { id: 'd2-tea', title: 'Tea' },
       ],
-      photosToday: 1,
+      photosToday: 0,
       earlyBy: '9:00 am',
     });
     expect(tips.map((t) => t.key)).toEqual(['early', 'rate', 'photo', 'rank']);
     expect(tips[1]?.text).toBe('2 talks today still to rate, +5 each.');
     expect(tips[1]?.link?.href).toBe('/feedback/d2-breakout-1');
-    expect(tips[2]?.text).toContain('9 more count');
+    expect(tips[2]?.text).toContain('no limit');
     expect(tips[3]?.text).toBe('You are number 12 of 78, with 86 points.');
   });
 
-  it('drops the photo tip once today’s photos all count', () => {
-    expect(pointsTips({ ...none, photosToday: 10 })).toEqual([]);
+  it('drops the photo tip once a photo is shared today', () => {
+    expect(pointsTips({ ...none, photosToday: 1 })).toEqual([]);
   });
 
   it('says "talk" for one', () => {

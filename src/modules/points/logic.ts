@@ -24,7 +24,7 @@ export const POINTS = {
   feedback: 5,
   /** A poll answered, per poll. */
   poll: 2,
-  /** A photo the secretariat approved for the wall, up to DAILY_LIMITS.photo a day. */
+  /** A photo on the wall. */
   photo: 5,
   /** A question asked in the backup Q&A that was not hidden, one per talk. */
   question: 3,
@@ -32,23 +32,20 @@ export const POINTS = {
   reaction: 1,
   /** A comment on a talk that the secretariat approved, one per talk. */
   comment: 3,
-  /** Liking someone else's photo or talk comment, up to DAILY_LIMITS.like a day. */
+  /** Liking someone else's photo or talk comment. */
   like: 1,
-  /** A comment under a photo, up to DAILY_LIMITS.photoComment a day. */
+  /** A comment under a photo. */
   photoComment: 1,
 } as const;
 
 export type PointKind = keyof typeof POINTS;
 
 /**
- * The kinds that only count so many times a day, so nobody wins by tapping
- * like on everything. More can be done; it just earns nothing extra.
+ * Kinds that only count so many times a day. None for now: the organiser
+ * chose no limits (15 Dec). Add one here, e.g. { like: 20 }, to bring a
+ * limit back; the points pages then say so by themselves.
  */
-export const DAILY_LIMITS: Partial<Record<PointKind, number>> = {
-  photo: 10,
-  like: 10,
-  photoComment: 5,
-};
+export const DAILY_LIMITS: Partial<Record<PointKind, number>> = {};
 
 /**
  * The limit on each kind, in words, for the points lists. Questions and
@@ -59,12 +56,12 @@ export const POINT_RULES: Partial<Record<PointKind, string>> = {
   checkIn: 'each day',
   feedback: 'per form',
   poll: 'per poll',
-  photo: `up to ${DAILY_LIMITS.photo} a day`,
+  photo: 'each photo',
   question: 'one per talk',
   reaction: 'once per talk',
   comment: 'one per talk',
-  like: `up to ${DAILY_LIMITS.like} a day`,
-  photoComment: `up to ${DAILY_LIMITS.photoComment} a day`,
+  like: 'each like',
+  photoComment: 'each comment',
 };
 
 export const POINT_LABELS: Record<PointKind, string> = {
