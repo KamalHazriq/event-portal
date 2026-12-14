@@ -3,7 +3,8 @@
 Written for Claude, but they apply to any AI assistant (Codex, Cursor,
 Copilot, Gemini and others) working on this repo.
 
-Read this first, then `AGENTS.md`, `docs/HANDOVER-DEC.md` (status and the
+Read this first, then `docs/HANDOVER-DAY1.md` (the event is live: latest
+state and how to work with the organiser), `AGENTS.md`, `docs/HANDOVER-DEC.md` (status and the
 organiser's to-do list), `docs/ARCHITECTURE.md` and `docs/DEPLOYING.md`.
 
 ## What this is
@@ -127,6 +128,11 @@ the same sqlite variables plus
 
 ## Recent work (newest first)
 
+- Day 1 (14 Dec): big screen comments show every comment on one page that
+  the projector laptop scrolls (wheel or keys, also in full screen), no QR;
+  Stage control can show one comment large; the live preview starts off on
+  phones; Home "Arrived today" leaves out the secretariat. Details in
+  `docs/HANDOVER-DAY1.md`.
 - Office laptops whose web filter isolates powersummit.my open
   `https://portal--powersummit-7d255.asia-southeast1.hosted.app/laptop` once;
   a cookie (`ep-stay`) then keeps that browser on the Firebase address
