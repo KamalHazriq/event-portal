@@ -19,7 +19,7 @@ export function PosterGrid({ posters }: { posters: RecapPoster[] }) {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <>
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-5">
         {posters.map((poster, i) => (
           <li key={poster.id} className="flex">
             <button
@@ -37,9 +37,9 @@ export function PosterGrid({ posters }: { posters: RecapPoster[] }) {
                   className="size-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
                 />
               </span>
-              {/* Every plate is the same height; a long title stops at three lines. */}
-              <span className="relative z-10 -mt-4 flex h-[4.5rem] w-[92%] items-center justify-center rounded-xl border border-[#E2A93B]/60 bg-surface px-2 py-1.5 shadow-md">
-                <span className="line-clamp-3 text-[0.8rem] font-bold leading-snug text-ink">
+              {/* The full title. Plates in a row grow to the tallest one, so cards line up. */}
+              <span className="relative z-10 -mt-4 flex min-h-[4.5rem] w-[92%] grow items-center justify-center rounded-xl border border-[#E2A93B]/60 bg-surface px-2 py-1.5 shadow-md">
+                <span className="text-[0.8rem] font-bold leading-snug text-ink sm:text-sm">
                   {poster.title}
                 </span>
               </span>
