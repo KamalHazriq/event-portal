@@ -742,11 +742,11 @@ function StarterTag({ text, className = '' }: { text: string; className?: string
 export function CommentsView({
   sessionTitle,
   comments,
-  commentUrl,
   layout = 'list',
 }: {
   sessionTitle: string;
   comments: { id: string; text: string; name: string; likes: number }[];
+  /** Kept for callers; the screen no longer shows a QR, since only the speaker faces it. */
   commentUrl: string;
   layout?: 'list' | 'bubbles';
 }) {
@@ -764,7 +764,7 @@ export function CommentsView({
           </h2>
           {comments.length === 0 ? (
             <p className="mt-[3vh] text-[clamp(1.2rem,2.2vw,3rem)] text-ink-soft">
-              No comments yet. Scan to add yours.
+              No comments yet.
             </p>
           ) : (
             <ul className="bubble-cloud mt-[2vh]">
@@ -791,11 +791,6 @@ export function CommentsView({
             </ul>
           )}
         </section>
-        <CornerScan
-          url={commentUrl}
-          label="QR code that opens the talk to comment"
-          caption="Scan to comment"
-        />
       </div>
     );
   }
@@ -809,9 +804,7 @@ export function CommentsView({
           What people are saying
         </h2>
         {comments.length === 0 ? (
-          <p className="mt-[3vh] text-[clamp(1.2rem,2.2vw,3rem)] text-ink-soft">
-            No comments yet. Scan to add yours.
-          </p>
+          <p className="mt-[3vh] text-[clamp(1.2rem,2.2vw,3rem)] text-ink-soft">No comments yet.</p>
         ) : (
           <ul className="mt-[3vh] space-y-[1.6vh]">
             {comments.map((c) => (
@@ -837,11 +830,6 @@ export function CommentsView({
           </ul>
         )}
       </section>
-      <CornerScan
-        url={commentUrl}
-        label="QR code that opens the talk to comment"
-        caption="Scan to comment"
-      />
     </div>
   );
 }
