@@ -72,6 +72,13 @@ describe('open and closed', () => {
     expect(isFormOpen('open')).toBe(true);
     expect(isFormOpen('closed')).toBe(false);
   });
+
+  it('keeps the whole-summit form closed until it is opened', () => {
+    expect(isFormOpen(null, EVENT_FORM_ID)).toBe(false);
+    expect(isFormOpen('closed', EVENT_FORM_ID)).toBe(false);
+    expect(isFormOpen('open', EVENT_FORM_ID)).toBe(true);
+    expect(isFormOpen(null, 'd1-keynote')).toBe(true);
+  });
 });
 
 describe('form ids and slugs', () => {

@@ -11,6 +11,7 @@ import { cookies } from 'next/headers';
 import { submitFeedback } from '@/modules/feedback/actions';
 import { StarRating } from '@/modules/feedback/components/StarRating';
 import {
+  EVENT_FORM_ID,
   EVENT_RATINGS,
   EVENT_TEXTS,
   SETTING_KEYS,
@@ -77,6 +78,15 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
             ? 'Your feedback has been recorded.'
             : 'Each form takes one answer per phone, so there is nothing more to do here.'
         }
+      />
+    );
+  }
+
+  if (!settings.open && form.id === EVENT_FORM_ID) {
+    return (
+      <Done
+        heading="Not open yet"
+        detail="The summit feedback opens at the closing. Your phone gets an alert when it does, if alerts are on."
       />
     );
   }

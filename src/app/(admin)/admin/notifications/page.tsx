@@ -12,7 +12,7 @@ import { formatClock, formatShortDate } from '@/lib/time';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { NUDGE_KEYS, NUDGE_WINDOW_MINUTES } from '@/modules/announce/logic';
 import { sendTestNotification } from '@/modules/announce/test-actions';
-import { EVENT_FORM_SLUG, isFormOpen, SETTING_KEYS } from '@/modules/feedback/logic';
+import { EVENT_FORM_ID, EVENT_FORM_SLUG, isFormOpen, SETTING_KEYS } from '@/modules/feedback/logic';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
@@ -120,7 +120,10 @@ export default async function TestNotificationsPage({
       sessions: day.sessions.filter((s) => s.feedbackEnabled && !s.hidden),
     }))
     .filter((day) => day.sessions.length > 0);
-  const eventFormOpen = isFormOpen(values.get(SETTING_KEYS.openFor(EVENT_FORM_SLUG)) ?? null);
+  const eventFormOpen = isFormOpen(
+    values.get(SETTING_KEYS.openFor(EVENT_FORM_ID)) ?? null,
+    EVENT_FORM_ID,
+  );
 
   // The result shows next to the button that was pressed.
   const resultFor = (kind: string, sessionId = '') =>
@@ -185,7 +188,7 @@ export default async function TestNotificationsPage({
               <ul className="mt-2 divide-y divide-line">
                 {day.sessions.map((s) => {
                   const sent = values.has(NUDGE_KEYS.sentFor(s.id));
-                  const open = isFormOpen(values.get(SETTING_KEYS.openFor(s.id)) ?? null);
+                  const open = isFormOpen(values.get(SETTING_KEYS.openFor(s.id)) ?? null, s.id);
                   return (
                     <li
                       key={s.id}

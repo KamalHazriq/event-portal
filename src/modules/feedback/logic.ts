@@ -11,6 +11,8 @@ import { multilineText, plainText } from '@/lib/text';
 
 /** The whole event form, as opposed to a single session. */
 export const EVENT_FORM_ID = 'event-final';
+/** When the secretariat last opened the final feedback, for the Overview page. */
+export const FINAL_OPENED_KEY = 'feedback.final.openedAt';
 
 /** The nicer looking path. The stored id stays EVENT_FORM_ID. */
 export const EVENT_FORM_SLUG = 'event';
@@ -54,8 +56,13 @@ export function resolveAnonymity(
   return DEFAULT_ANONYMITY;
 }
 
-/** Forms are open unless an admin has closed them. */
-export function isFormOpen(setting: string | null): boolean {
+/**
+ * Session forms are open unless an admin has closed them. The whole-summit
+ * form is the other way round: closed until the secretariat opens it (the
+ * button on the Overview page), so nobody fills it in before the closing.
+ */
+export function isFormOpen(setting: string | null, formId?: string): boolean {
+  if (formId === EVENT_FORM_ID) return setting === 'open';
   return setting !== 'closed';
 }
 

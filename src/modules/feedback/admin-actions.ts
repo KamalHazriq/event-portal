@@ -5,7 +5,17 @@ import { revalidatePath } from 'next/cache';
 import { requireAdminApi } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 
-import { findFeedbackForm, isAnonymityMode } from './logic';
+import { getData } from '@/data';
+import { NUDGE_KEYS } from '@/modules/announce/logic';
+import { publishAnnouncement } from '@/modules/announce/publish';
+
+import {
+  EVENT_FORM_ID,
+  EVENT_FORM_SLUG,
+  FINAL_OPENED_KEY,
+  findFeedbackForm,
+  isAnonymityMode,
+} from './logic';
 import { setEventAnonymityDefault, setFormAnonymity, setFormOpen } from './settings';
 import { recordActivity } from '@/modules/admins/record';
 
@@ -65,4 +75,43 @@ export async function updateFormOpen(formData: FormData): Promise<void> {
   await setFormOpen(formId, open);
   await recordActivity(open ? 'Opened a feedback form' : 'Closed a feedback form');
   revalidatePath('/admin/feedback');
+}
+
+/**
+ * The Overview page's "Open the final feedback": opens the whole-summit form,
+ * which puts its button on Home. With "alert" ticked it also sends one alert
+ * to every phone and puts up a banner. The alert goes once only: the
+ * automatic reminder after the last session shares the same marker.
+ */
+export async function openFinalFeedback(formData: FormData): Promise<void> {
+  const auth = await requireAdminApi();
+  if (!auth.ok) throw new Error('Not signed in.');
+  const data = getData();
+  await setFormOpen(EVENT_FORM_ID, true);
+  await data.settings.set(FINAL_OPENED_KEY, new Date().toISOString());
+  if (String(formData.get('alert') ?? '') === 'on') {
+    const firstTime = await data.settings.claim(NUDGE_KEYS.eventSent, new Date().toISOString());
+    await publishAnnouncement({
+      text: `The final feedback is open. Tell us how ${getEventConfig().event.shortName} went: it takes a few minutes.`,
+      href: `/feedback/${EVENT_FORM_SLUG}`,
+      teamOnly: false,
+      push: firstTime,
+      operator: auth.session.operator,
+    });
+  }
+  await recordActivity('Opened the final feedback', auth.session.operator);
+  revalidatePath('/admin');
+  revalidatePath('/admin/feedback');
+  revalidatePath('/');
+}
+
+/** Closes the whole-summit form again. Its button leaves Home. */
+export async function closeFinalFeedback(): Promise<void> {
+  const auth = await requireAdminApi();
+  if (!auth.ok) throw new Error('Not signed in.');
+  await setFormOpen(EVENT_FORM_ID, false);
+  await recordActivity('Closed the final feedback', auth.session.operator);
+  revalidatePath('/admin');
+  revalidatePath('/admin/feedback');
+  revalidatePath('/');
 }

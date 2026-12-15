@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { asAttendee } from './as-attendee';
+import { openFinalFeedback } from './final-feedback';
 
 /**
  * Module 5 happy path.
@@ -90,6 +91,12 @@ test.describe('a session feedback form', () => {
 });
 
 test.describe('the whole event form', () => {
+  // Closed until the secretariat opens it on the Overview page.
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await openFinalFeedback(page);
+  });
+
   test('needs the stars and both picks, keeps the written ones optional, then thanks', async ({
     page,
   }) => {
@@ -192,21 +199,28 @@ test.describe('the secretariat view', () => {
     await row.getByRole('button', { name: 'Close this form' }).click();
     await expect(row.getByRole('button', { name: 'Closed, reopen it' })).toBeVisible();
 
-    // An attendee now sees that it is closed.
+    // An attendee now sees that it is not open, and Home has no button to it.
     await page.context().clearCookies();
     await page.goto('/feedback/event');
-    await expect(page.getByRole('heading', { name: 'This form is closed' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Not open yet' })).toBeVisible();
 
-    // Put it back, so the suite can run again.
+    // The Overview page opens it again (here without the alert to every phone).
     await signIn(page);
-    await page.goto('/admin/feedback');
-    const again = page.locator('li', { hasText: 'About Power Summit' }).first();
-    await again.getByRole('button', { name: 'Closed, reopen it' }).click();
-    await expect(again.getByRole('button', { name: 'Close this form' })).toBeVisible();
+    const card = page.locator('section', {
+      has: page.getByRole('heading', { name: 'Final feedback' }),
+    });
+    await expect(card.getByText('Not open yet')).toBeVisible();
+    await card.getByText('Open the final feedback…').click();
+    await card.getByLabel(/Also send an alert/).uncheck();
+    await card.getByRole('button', { name: 'Yes, open it now' }).click();
+    await expect(card.getByRole('button', { name: 'Close it again' })).toBeVisible();
+    await expect(card.getByText('Open', { exact: true })).toBeVisible();
   });
 });
 
 test('the feedback pages reach nothing outside this machine', async ({ page }) => {
+  await page.goto('/');
+  await openFinalFeedback(page);
   const offSite: string[] = [];
   page.on('request', (request) => {
     const url = new URL(request.url());
