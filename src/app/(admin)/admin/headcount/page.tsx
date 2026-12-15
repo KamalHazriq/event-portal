@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { bestCheckInDay } from '@/modules/check-in/best-day';
 import Link from 'next/link';
 
 import { AutoRefresh } from '@/components/AutoRefresh';
@@ -47,7 +48,11 @@ export default async function HeadcountPage({ searchParams }: { searchParams: Se
   const params = await searchParams;
   const now = resolveEventNow({ timezone: config.event.timezone });
   const days = checkInDays(config);
-  const day = resolveCheckInDay(days, now, first(params.day));
+  // A tab picked stays; otherwise today, or Day 1 when nobody is scanned today.
+  const asked = first(params.day);
+  const day = asked
+    ? resolveCheckInDay(days, now, asked)
+    : await bestCheckInDay(days, resolveCheckInDay(days, now));
 
   if (!day) return <p className="text-ink">This event has no days set up yet.</p>;
 
