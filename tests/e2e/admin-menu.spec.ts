@@ -15,6 +15,7 @@ test('each menu name is its address, and each section has its own page', async (
     ['/admin/engage-the-room', 'Engage the Room'],
     ['/admin/set-up', 'Set up'],
     ['/admin/more', 'More'],
+    ['/admin/archive', 'Archive'],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
@@ -46,7 +47,7 @@ test('each menu name is its address, and each section has its own page', async (
   ).toBeVisible();
 });
 
-test('the sidebar shows the four sections, and opens the one you are in', async ({
+test('the sidebar shows the five sections, and opens the one you are in', async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'the sidebar is for laptop width');
@@ -57,7 +58,7 @@ test('the sidebar shows the four sections, and opens the one you are in', async 
   await page.goto('/admin/test-plan');
 
   const nav = page.getByRole('navigation', { name: 'Secretariat' });
-  for (const name of ['On the Day', 'Engage the Room', 'Set up', 'More']) {
+  for (const name of ['On the Day', 'Engage the Room', 'Set up', 'More', 'Archive']) {
     await expect(nav.getByRole('link', { name })).toBeVisible();
   }
   // Only the section you are in is open.

@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { getEventConfig } from '@/lib/config';
-import { formatClock, formatShortDate, formatTimeRange, resolveEventNow } from '@/lib/time';
+import { formatShortDate, formatTimeRange, resolveEventNow } from '@/lib/time';
 import { initials } from '@/lib/text';
 import { AutoRefresh } from '@/components/AutoRefresh';
 import { NavChevron } from '@/components/NavChevron';
@@ -68,11 +68,8 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
   });
 
   const status = sessionStatus(session, now);
-  // How far along it is, or how soon it starts, for the line under the title.
+  // How soon it starts, for the line under the title.
   const sameDayNow = now.date === session.date;
-  const length = Math.max(1, session.endMinutes - session.startMinutes);
-  const done = status === 'live' ? (now.minutes - session.startMinutes) / length : 0;
-  const minutesLeft = session.endMinutes - now.minutes;
   const startsIn = sameDayNow ? session.startMinutes - now.minutes : null;
   const linkSuffix = nowLinkSuffix(now);
   // Passed back with each reaction and comment, so a test clock agrees.
@@ -271,23 +268,9 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
             </div>
           ) : null}
         </dl>
-        {status === 'live' ? (
-          <div className="mt-3 max-w-sm">
-            <p className="text-sm font-semibold text-white">
-              {minutesLeft <= 1 ? 'Ending now' : `${minutesLeft} minutes left`}, ends at{' '}
-              {formatClock(session.end)}
-            </p>
-            <span
-              aria-hidden="true"
-              className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/20"
-            >
-              <span
-                className="block h-full rounded-full bg-[#E2A93B]"
-                style={{ width: `${Math.round(Math.min(1, Math.max(0, done)) * 100)}%` }}
-              />
-            </span>
-          </div>
-        ) : startsIn !== null && startsIn > 0 && startsIn <= 180 ? (
+        {/* No "minutes left" bar while it is on: a talk held over in Live control
+            would show a wrong count. */}
+        {status !== 'live' && startsIn !== null && startsIn > 0 && startsIn <= 180 ? (
           <p className="mt-3 text-sm font-semibold text-white">
             Starts {formatMinutesUntil(startsIn)}
           </p>
