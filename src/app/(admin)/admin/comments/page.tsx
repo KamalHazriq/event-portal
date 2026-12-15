@@ -38,6 +38,10 @@ const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : n
 
 const TABS: (CommentStatus | 'all')[] = ['pending', 'approved', 'hidden', 'all'];
 
+/** Comments on a photo are stored under `photo:<photo id>` instead of a session id. */
+const PHOTO_PREFIX = 'photo:';
+type Kind = 'session' | 'photo';
+
 export default async function CommentsPage({ searchParams }: { searchParams: SearchParams }) {
   await requireAdmin('/admin/comments');
   const config = getEventConfig();
@@ -65,13 +69,35 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
     : null;
 
   const data = getData();
-  const [all, totals, screenReactions, approvalRaw] = await Promise.all([
+  const [everything, totals, screenReactions, approvalRaw, photos, likeMap] = await Promise.all([
     // Every talk in one list: no picking a session to moderate.
     config.features.comments ? data.comments.listAll() : Promise.resolve([]),
     session && config.features.reactions ? data.reactions.totals(session.id) : null,
     data.settings.get(COMMENT_KEYS.screenReactions),
     data.settings.get(COMMENT_KEYS.approval),
+    config.features.photoWall ? data.photos.list('approved').catch(() => []) : [],
+    config.features.photoWall
+      ? data.photos.likeCounts().catch(() => new Map<string, number>())
+      : new Map<string, number>(),
   ]);
+  // Session comments and photo wall comments are kept apart.
+  const isPhoto = (sessionId: string) => sessionId.startsWith(PHOTO_PREFIX);
+  const sessionComments = everything.filter((c) => !isPhoto(c.sessionId));
+  const photoComments = everything.filter((c) => isPhoto(c.sessionId));
+  const kind: Kind = one(params.kind) === 'photo' ? 'photo' : 'session';
+  const all = kind === 'photo' ? photoComments : sessionComments;
+  const pendingEverywhere = everything.filter((c) => c.status === 'pending').length;
+  const photoLikes = photos.reduce((sum, p) => sum + (likeMap.get(p.id) ?? 0), 0);
+  const stats = [
+    { label: 'Session comments', value: sessionComments.length },
+    ...(config.features.photoWall
+      ? [
+          { label: 'Photo wall comments', value: photoComments.length },
+          { label: 'Photos shared', value: photos.length },
+          { label: 'Likes on photos', value: photoLikes },
+        ]
+      : []),
+  ];
   const approvalOn = commentsNeedApproval(approvalRaw);
   const reactionsOnScreen = screenReactions !== 'off';
   const counts = { pending: 0, approved: 0, hidden: 0 };
@@ -79,7 +105,8 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
   // Opens where the work is: Waiting when anything waits, else what is showing.
   const tab = askedTab ?? (counts.pending > 0 || approvalOn ? 'pending' : 'approved');
   const shown = rankComments(all.filter((c) => tab === 'all' || c.status === tab));
-  const link = (status: string) => `/admin/comments?session=${session?.id ?? ''}&status=${status}`;
+  const link = (status: string, k: Kind = kind) =>
+    `/admin/comments?session=${session?.id ?? ''}&kind=${k}&status=${status}`;
   const titleOf = new Map(sessions.map((s) => [s.id, `${s.dayLabel}, ${s.start}: ${s.title}`]));
 
   const act = (id: string, name: string, label: string, primary = false) => (
@@ -103,6 +130,15 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
         Every talk&apos;s comments in one list. With approval on, each waits here first; with it
         off, they go straight up and you can hide any.
       </AdminPageHeader>
+
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Totals so far">
+        {stats.map((st) => (
+          <li key={st.label} className={cardClass('p-3')}>
+            <p className="text-xs font-semibold text-ink-soft">{st.label}</p>
+            <p className="mt-1 font-display text-2xl font-bold tabular-nums text-ink">{st.value}</p>
+          </li>
+        ))}
+      </ul>
 
       {!session ? (
         <p className={cardClass('text-ink-soft')}>The agenda has no sessions.</p>
@@ -179,11 +215,12 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
                   </button>
                 </form>
               ) : null}
-              {counts.pending > 0 ? (
+              {/* Approves every waiting comment, on talks and on photos. */}
+              {pendingEverywhere > 0 ? (
                 <form action={approveAllComments}>
                   <input type="hidden" name="sessionId" value="" />
                   <button type="submit" className={buttonClass('secondary', 'sm')}>
-                    Approve all {counts.pending} waiting
+                    Approve all {pendingEverywhere} waiting
                   </button>
                 </form>
               ) : null}
@@ -192,6 +229,30 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
 
           {config.features.comments ? (
             <>
+              {config.features.photoWall ? (
+                <nav
+                  aria-label="Which comments"
+                  className="inline-flex rounded-xl border border-line p-1"
+                >
+                  {(
+                    [
+                      ['session', `Session comments (${sessionComments.length})`],
+                      ['photo', `Photo wall comments (${photoComments.length})`],
+                    ] as const
+                  ).map(([k, label]) => (
+                    <Link
+                      key={k}
+                      href={link('all', k).replace('&status=all', '')}
+                      aria-current={k === kind ? 'page' : undefined}
+                      className={`pressable rounded-lg px-3 py-2 text-sm font-semibold no-underline ${
+                        k === kind ? 'bg-primary text-on-primary' : 'text-ink'
+                      }`}
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </nav>
+              ) : null}
               <nav aria-label="Filter comments" className="flex flex-wrap gap-2">
                 {TABS.map((t) => (
                   <Link
@@ -214,20 +275,39 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
               ) : (
                 <ShowMoreList className="space-y-2" step={30} noun="more">
                   {shown.map((c) => (
-                    <li key={c.id} className={cardClass()}>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
-                        {titleOf.get(c.sessionId) ??
-                          (c.sessionId.startsWith('photo:') ? 'Photo wall' : c.sessionId)}
-                      </p>
-                      <p className="mt-1 text-ink">{c.text}</p>
-                      <p className="mt-1 text-sm text-ink-soft">
-                        {c.name || 'No name'} · {localClock(c.createdAt, config.event.timezone)} ·{' '}
-                        {c.likes} likes · {COMMENT_STATUS_LABEL[c.status]}
-                      </p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {c.status !== 'approved' ? act(c.id, 'approve', 'Approve', true) : null}
-                        {c.status !== 'hidden' ? act(c.id, 'hide', 'Hide') : null}
-                        {act(c.id, 'delete', 'Delete')}
+                    <li key={c.id} className={cardClass('flex gap-3')}>
+                      {isPhoto(c.sessionId) ? (
+                        <a
+                          href={`/api/photos/${c.sessionId.slice(PHOTO_PREFIX.length)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="shrink-0"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element -- a small thumbnail */}
+                          <img
+                            src={`/api/photos/${c.sessionId.slice(PHOTO_PREFIX.length)}?size=thumb`}
+                            alt="The photo"
+                            loading="lazy"
+                            decoding="async"
+                            className="size-16 rounded-lg object-cover"
+                          />
+                        </a>
+                      ) : null}
+                      <div className="min-w-0 grow">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                          {titleOf.get(c.sessionId) ??
+                            (isPhoto(c.sessionId) ? 'Photo wall' : c.sessionId)}
+                        </p>
+                        <p className="mt-1 text-ink">{c.text}</p>
+                        <p className="mt-1 text-sm text-ink-soft">
+                          {c.name || 'No name'} · {localClock(c.createdAt, config.event.timezone)} ·{' '}
+                          {c.likes} likes · {COMMENT_STATUS_LABEL[c.status]}
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {c.status !== 'approved' ? act(c.id, 'approve', 'Approve', true) : null}
+                          {c.status !== 'hidden' ? act(c.id, 'hide', 'Hide') : null}
+                          {act(c.id, 'delete', 'Delete')}
+                        </div>
                       </div>
                     </li>
                   ))}

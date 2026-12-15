@@ -231,7 +231,12 @@ export default async function AdminHomePage() {
         : Promise.resolve(new Map<string, number>()),
     ]);
   const waitingComments = allComments.filter((c) => c.status === 'pending').length;
-  const shownComments = allComments.filter((c) => c.status === 'approved').length;
+  const shownComments = allComments.filter(
+    (c) => c.status === 'approved' && !c.sessionId.startsWith('photo:'),
+  ).length;
+  const photoComments = allComments.filter(
+    (c) => c.status === 'approved' && c.sessionId.startsWith('photo:'),
+  ).length;
   const photoLikes = approvedPhotos.reduce((sum, p) => sum + (likeMap.get(p.id) ?? 0), 0);
   const realNow = new Date();
   const errorsLastHour = errorsSince(serverErrors, new Date(realNow.getTime() - 60 * 60_000));
@@ -302,7 +307,7 @@ export default async function AdminHomePage() {
           {
             label: 'Photos shared',
             value: String(approvedPhotos.length),
-            note: `${photoLikes} ${photoLikes === 1 ? 'like' : 'likes'} in all`,
+            note: `${photoLikes} ${photoLikes === 1 ? 'like' : 'likes'}, ${photoComments} ${photoComments === 1 ? 'comment' : 'comments'}`,
             href: '/admin/photos',
             icon: 'image' as const,
           },
