@@ -1,0 +1,112 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, useTransition } from 'react';
+
+import { podiumControl } from '../actions';
+import type { PodiumStageKind } from '../logic';
+
+type Kind = Exclude<PodiumStageKind, 'done'> | 'open';
+
+// How long the projector takes over each stage (drum roll and all) before the next press.
+const SETTLE_MS: Record<Kind, number> = {
+  open: 1500,
+  rest: 2500,
+  bronze: 4500,
+  silver: 5000,
+  gold: 9000,
+};
+
+/**
+ * A glowing hexagon the VIP presses and holds (about 1.5 seconds, a ring
+ * fills) to reveal the next stage of the podium. Letting go early cancels,
+ * so a brush of the screen does nothing. Space or Enter held down works too.
+ */
+export function RevealButton({ kind, label, step }: { kind: Kind; label: string; step: number }) {
+  const router = useRouter();
+  const [holding, setHolding] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  // Follow Stage control: if someone presses there, this page catches up.
+  useEffect(() => {
+    if (holding || busy) return;
+    const t = window.setInterval(() => router.refresh(), 4000);
+    return () => window.clearInterval(t);
+  }, [holding, busy, router]);
+
+  const fire = () => {
+    setHolding(false);
+    setBusy(true);
+    const form = new FormData();
+    form.set('action', kind === 'open' ? 'open' : 'next');
+    startTransition(async () => {
+      await podiumControl(form);
+    });
+    window.setTimeout(() => {
+      setBusy(false);
+      router.refresh();
+    }, SETTLE_MS[kind]);
+  };
+
+  const off = busy || pending;
+  const start = () => {
+    if (!off) setHolding(true);
+  };
+  const stop = () => setHolding(false);
+
+  return (
+    <div className="flex flex-col items-center gap-6" key={step}>
+      <button
+        type="button"
+        aria-label={`${label}. Press and hold.`}
+        aria-disabled={off}
+        className={`reveal-hex reveal-${kind} ${holding ? 'is-holding' : ''} ${off ? 'is-busy' : ''}`}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          start();
+        }}
+        onPointerUp={stop}
+        onPointerCancel={stop}
+        onLostPointerCapture={stop}
+        onContextMenu={(e) => e.preventDefault()}
+        onKeyDown={(e) => {
+          if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+            e.preventDefault();
+            start();
+          }
+        }}
+        onKeyUp={(e) => {
+          if (e.key === ' ' || e.key === 'Enter') stop();
+        }}
+        onBlur={stop}
+      >
+        <span aria-hidden="true" className="reveal-hex-glow" />
+        <span aria-hidden="true" className="reveal-hex-face">
+          <span className="reveal-hex-icon">
+            {kind === 'gold' ? '👑' : kind === 'open' ? '✦' : kind === 'rest' ? '★' : '🏅'}
+          </span>
+        </span>
+        <svg aria-hidden="true" viewBox="0 0 100 100" className="reveal-ring">
+          <circle cx="50" cy="50" r="47" className="reveal-ring-track" />
+          <circle
+            cx="50"
+            cy="50"
+            r="47"
+            pathLength={100}
+            className="reveal-ring-fill"
+            onAnimationEnd={() => {
+              if (holding) fire();
+            }}
+          />
+        </svg>
+      </button>
+      <div aria-live="polite">
+        <p className="text-3xl font-bold text-ink sm:text-4xl">{off ? 'Revealing…' : label}</p>
+        <p className="mt-2 text-lg text-ink-soft">
+          {off ? 'Watch the big screen' : 'Press and hold the button'}
+        </p>
+      </div>
+    </div>
+  );
+}

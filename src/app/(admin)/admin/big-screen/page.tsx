@@ -1,5 +1,6 @@
 import { CuePanel } from '@/modules/stage/components/CuePanel';
 import Link from 'next/link';
+import { clampNumbersStep, NUMBERS_STEP_NAMES, NUMBERS_STEPS } from '@/modules/big-screen/numbers';
 import { SideScreenControl } from '@/modules/side-tv/components/SideScreenControl';
 import { readSideTvSettings } from '@/modules/side-tv/server';
 import { CountdownPanel } from '@/modules/stage/components/CountdownPanel';
@@ -44,6 +45,7 @@ import { getData } from '@/data';
 import {
   commentScreenControl,
   podiumControl,
+  numbersControl,
   setFeedbackTarget,
   setHideNames,
   setScreenCalm,
@@ -170,6 +172,7 @@ export default async function BigScreenControlPage({
     Number((await getData().settings.get(SCREEN_KEYS.podiumStep)) ?? 0),
     podiumGroupsNow.length,
   );
+  const numbersStep = clampNumbersStep(await getData().settings.get(SCREEN_KEYS.numbersStep));
   const feedbackTarget = (await getData().settings.get(SCREEN_KEYS.feedbackTarget)) ?? 'auto';
   const feedbackSessions = buildAgenda(config).sessions.filter(
     (s) => s.feedbackEnabled && !s.hidden,
@@ -380,6 +383,40 @@ export default async function BigScreenControlPage({
         </section>
       ) : null}
 
+      {settings.view === 'numbers' ? (
+        <section className={cardClass()}>
+          <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">In numbers</h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Step {numbersStep + 1} of {NUMBERS_STEPS}: {NUMBERS_STEP_NAMES[numbersStep]}.
+            {numbersStep < NUMBERS_STEPS - 1
+              ? ` Next shows ${NUMBERS_STEP_NAMES[numbersStep + 1]!.toLowerCase()}.`
+              : ' Everything is on the screen.'}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[
+              ['next', 'Next', 'bg-primary text-on-primary'],
+              ['back', 'Back', 'border border-line bg-surface text-ink'],
+              ['all', 'Show all', 'border border-line bg-surface text-ink'],
+              ['reset', 'Start again', 'border border-line bg-surface text-ink'],
+            ].map(([action, label, look]) => (
+              <form key={action} action={numbersControl}>
+                <input type="hidden" name="action" value={action} />
+                <button
+                  type="submit"
+                  disabled={
+                    (action === 'next' && numbersStep >= NUMBERS_STEPS - 1) ||
+                    (action === 'back' && numbersStep === 0)
+                  }
+                  className={`min-h-11 rounded-lg px-4 font-bold disabled:opacity-50 ${look}`}
+                >
+                  {label}
+                </button>
+              </form>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {config.features.leaderboard && settings.view === 'podium' ? (
         <section className={cardClass()}>
           <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Podium reveal</h2>
@@ -439,6 +476,14 @@ export default async function BigScreenControlPage({
           <p className="mt-2 text-xs text-ink-soft">
             Every button also puts the podium on the projector. Click the projector screen once
             beforehand so the browser allows sound.
+          </p>
+          <p className="mt-2 text-sm text-ink-soft">
+            For a VIP to press: open{' '}
+            <Link href="/reveal" className="font-semibold text-primary">
+              the reveal button page
+            </Link>{' '}
+            on an iPad signed in to the secretariat. It shows no names. These buttons still work as
+            a backup.
           </p>
         </section>
       ) : null}

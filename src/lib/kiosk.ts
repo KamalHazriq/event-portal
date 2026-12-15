@@ -12,7 +12,7 @@ export const KIOSK_COOKIE = 'ep_kiosk';
 /** Whether a request from a locked device must go back to the kiosk. */
 /**
  * The secretariat's pages: everything under /admin (but its sign in page and
- * app manifest), the big screen, the kiosk and the guide. The proxy sends
+ * app manifest), the big screen, the kiosk, the VIP reveal page and the guide. The proxy sends
  * anyone without a valid sign in to the PIN screen before the page is built.
  */
 export function needsAdmin(pathname: string): boolean {
@@ -24,6 +24,7 @@ export function needsAdmin(pathname: string): boolean {
     pathname === '/screen' ||
     pathname.startsWith('/screen/') ||
     pathname === '/kiosk' ||
+    pathname === '/reveal' ||
     pathname === '/guide'
   );
 }

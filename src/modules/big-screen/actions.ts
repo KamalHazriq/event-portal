@@ -1,5 +1,6 @@
 'use server';
 
+import { clampNumbersStep, NUMBERS_STEPS } from './numbers';
 import { revalidatePath } from 'next/cache';
 
 import { getData } from '@/data';
@@ -45,6 +46,8 @@ export async function setScreenView(formData: FormData): Promise<void> {
   if (view === 'name-picker' && before !== 'name-picker') await clearPickerScreen();
   // A podium always starts with nothing revealed.
   if (view === 'podium') await getData().settings.set(SCREEN_KEYS.podiumStep, '0');
+  // So does the summary in numbers.
+  if (view === 'numbers') await getData().settings.set(SCREEN_KEYS.numbersStep, '0');
   await recordActivity(`Put "${SCREEN_VIEW_INFO[view].title}" on the big screen`);
   revalidatePath('/admin/big-screen');
 }
@@ -103,7 +106,8 @@ export async function setScreenTalk(formData: FormData): Promise<void> {
 /**
  * The podium reveal. "size" picks top 3, 5 or 10 and starts again from the
  * bottom; "next" reveals one more place; "all" shows everything; "reset"
- * hides it again. The screen clamps the step to the places that exist.
+ * hides it again; "open" only puts the podium on the projector (the VIP
+ * reveal page's first press). The screen clamps the step to the places that exist.
  */
 export async function podiumControl(formData: FormData): Promise<void> {
   await assertAdmin();
@@ -135,6 +139,26 @@ export async function podiumControl(formData: FormData): Promise<void> {
     await data.settings.set(SCREEN_KEYS.podiumStep, '0');
   }
   await data.settings.set(SCREEN_KEYS.view, 'podium');
+  revalidatePath('/admin/big-screen');
+  revalidatePath('/reveal');
+}
+
+/** "In numbers": the presenter's Next, Back, Show all and Start again. Puts it on the projector. */
+export async function numbersControl(formData: FormData): Promise<void> {
+  await assertAdmin();
+  const data = getData();
+  const action = String(formData.get('action') ?? '');
+  const current = clampNumbersStep(await data.settings.get(SCREEN_KEYS.numbersStep));
+  const step =
+    action === 'next'
+      ? current + 1
+      : action === 'back'
+        ? current - 1
+        : action === 'all'
+          ? NUMBERS_STEPS - 1
+          : 0;
+  await data.settings.set(SCREEN_KEYS.numbersStep, String(clampNumbersStep(step)));
+  await data.settings.set(SCREEN_KEYS.view, 'numbers');
   revalidatePath('/admin/big-screen');
 }
 

@@ -17,6 +17,7 @@ export const CUE_ORDER: readonly ScreenView[] = [
   'name-picker',
   'photos',
   'leaderboard',
+  'numbers',
   'podium',
   'feedback',
   'loop',

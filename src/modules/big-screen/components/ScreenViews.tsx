@@ -447,10 +447,12 @@ export function PhotosView({
   slides,
   shareUrl,
   layout,
+  dayLabel,
 }: {
   slides: { id: string; caption: string; by?: string }[];
   shareUrl: string;
   layout: PhotoLayout;
+  dayLabel?: string;
 }) {
   const empty = (
     <div className="screen-fade grid h-full items-center gap-[4vw] md:grid-cols-[1fr_auto]">
@@ -471,7 +473,7 @@ export function PhotosView({
       </div>
     </div>
   );
-  return <PhotoWall slides={slides} layout={layout} empty={empty} />;
+  return <PhotoWall slides={slides} layout={layout} empty={empty} dayLabel={dayLabel} />;
 }
 
 /* -------------------------------------------------------------- questions */
