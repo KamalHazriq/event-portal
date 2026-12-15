@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   filterBoard,
+  mainContributor,
   pageOf,
   computeScores,
   POINTS,
@@ -412,5 +413,16 @@ describe('leaderboard search, department and pages', () => {
     expect(pageOf(list, 3).items).toEqual([40, 41, 42, 43, 44]);
     expect(pageOf(list, 9).page).toBe(3);
     expect(pageOf([], 1)).toEqual({ items: [], page: 1, pages: 1 });
+  });
+});
+
+describe('the main contributor line', () => {
+  it('names the kind that earned the most points', () => {
+    expect(mainContributor({ photo: 42, photoLike: 100, comment: 3 })).toEqual({
+      label: 'Photos',
+      count: 42,
+      points: 42 * POINTS.photo,
+    });
+    expect(mainContributor({ joined: 1 })).toBeNull();
   });
 });

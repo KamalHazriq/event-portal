@@ -10,6 +10,7 @@ import {
   isScreenView,
   parsePodiumSize,
   podiumGroups,
+  nextPodiumStep,
   SCREEN_KEYS,
   SCREEN_VIEW_INFO,
 } from './logic';
@@ -116,7 +117,10 @@ export async function podiumControl(formData: FormData): Promise<void> {
     await data.settings.set(SCREEN_KEYS.podiumStep, '0');
     await recordActivity(`Podium: top ${size}`);
   } else if (action === 'next') {
-    await data.settings.set(SCREEN_KEYS.podiumStep, String(current + 1));
+    // Places 4 and below together, then 3rd, 2nd and 1st one at a time.
+    const size = parsePodiumSize(await data.settings.get(SCREEN_KEYS.podiumSize));
+    const groups = podiumGroups((await loadScoreboard({ shared: true })).people, size);
+    await data.settings.set(SCREEN_KEYS.podiumStep, String(nextPodiumStep(groups, current)));
   } else if (action === 'back') {
     await data.settings.set(SCREEN_KEYS.podiumStep, String(Math.max(0, current - 1)));
   } else if (action === 'rest') {

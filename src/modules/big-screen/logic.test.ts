@@ -15,6 +15,8 @@ import {
   clampPodiumStep,
   parsePodiumSize,
   podiumGroups,
+  nextPodiumStep,
+  podiumNextStage,
 } from './logic';
 
 describe('screen settings', () => {
@@ -138,5 +140,24 @@ describe('podium', () => {
     expect(clampPodiumStep(-2, 3)).toBe(0);
     expect(parsePodiumSize('7')).toBe(3);
     expect(parsePodiumSize('10')).toBe(10);
+  });
+});
+
+describe('the podium reveal steps', () => {
+  const top10 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((rank) => ({ rank }));
+  it('shows places 4 to 10 in one press, then 3rd, 2nd and 1st', () => {
+    expect(podiumNextStage(top10, 0)).toEqual({ kind: 'rest', label: 'Reveal places 4 to 10' });
+    expect(nextPodiumStep(top10, 0)).toBe(7);
+    expect(podiumNextStage(top10, 7).kind).toBe('bronze');
+    expect(nextPodiumStep(top10, 7)).toBe(8);
+    expect(podiumNextStage(top10, 8).kind).toBe('silver');
+    expect(podiumNextStage(top10, 9).kind).toBe('gold');
+    expect(nextPodiumStep(top10, 10)).toBe(10);
+    expect(podiumNextStage(top10, 10).kind).toBe('done');
+  });
+  it('top 3 starts with bronze', () => {
+    const top3 = [{ rank: 1 }, { rank: 2 }, { rank: 3 }];
+    expect(podiumNextStage(top3, 0).kind).toBe('bronze');
+    expect(nextPodiumStep(top3, 0)).toBe(1);
   });
 });

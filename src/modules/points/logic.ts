@@ -533,3 +533,32 @@ export function pageOf<T>(
   const current = Math.min(Math.max(1, Math.floor(page) || 1), pages);
   return { items: list.slice((current - 1) * size, current * size), page: current, pages };
 }
+
+/** Short names for the podium's "main contributor" line. */
+const SOURCE_LABELS: Partial<Record<PointKind, string>> = {
+  photo: 'Photos',
+  photoLike: 'Photo likes',
+  photoComment: 'Photo comments',
+  comment: 'Session comments',
+  commentLike: 'Comment likes',
+  feedback: 'Feedback',
+  poll: 'Polls',
+  checkIn: 'Check-ins',
+};
+
+/**
+ * Where most of someone's points came from, for one short line under their
+ * name on the podium: "Photos: 42 (+210)". Null when nothing stands out
+ * (only joining or a bonus).
+ */
+export function mainContributor(
+  counts: Partial<Record<PointKind, number>>,
+): { label: string; count: number; points: number } | null {
+  let best: { label: string; count: number; points: number } | null = null;
+  for (const [kind, label] of Object.entries(SOURCE_LABELS) as [PointKind, string][]) {
+    const count = counts[kind] ?? 0;
+    const points = count * POINTS[kind];
+    if (points > 0 && (!best || points > best.points)) best = { label, count, points };
+  }
+  return best;
+}
