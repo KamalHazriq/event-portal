@@ -47,7 +47,17 @@ export type NumbersInput = {
   people: number;
 };
 
-export type NumbersTile = { key: string; label: string; value: number };
+/** The theme colour family a tile wears: photos, talks, voice (feedback and polls), points. */
+export type NumbersTone = 'photos' | 'talks' | 'voice' | 'points';
+
+export type NumbersTile = {
+  key: string;
+  label: string;
+  value: number;
+  tone: NumbersTone;
+  /** How many on each event day, in the order of the days. None for points. */
+  byDay?: number[];
+};
 
 export type PulseDay = {
   id: string;
@@ -64,7 +74,8 @@ export type EventNumbers = {
   pulse: PulseDay[];
   /** The busiest hour: "Day 2, 9pm". Null when nothing happened. */
   peak: { label: string; count: number } | null;
-  topPhoto: { id: string; caption: string; likes: number; by?: string } | null;
+  /** The talk with the most comments. */
+  topSession: { title: string; comments: number } | null;
   topComment: { text: string; name: string; likes: number; sessionTitle?: string } | null;
 };
 
@@ -81,15 +92,70 @@ function hourLabel(h: number): string {
 export function buildEventNumbers(input: NumbersInput): EventNumbers {
   const talkComments = input.comments.filter((c) => !c.onPhoto);
   const photoComments = input.comments.filter((c) => c.onPhoto);
+  const tz = input.timezone;
+  const dayIndex = new Map(input.days.map((d, i) => [d.date, i]));
+  // How many of these fell on each event day.
+  const perDay = (times: string[]): number[] => {
+    const counts = input.days.map(() => 0);
+    for (const iso of times) {
+      const ms = Date.parse(iso);
+      if (!Number.isFinite(ms)) continue;
+      const i = dayIndex.get(wallClockInZone(tz, new Date(ms)).date);
+      if (i !== undefined) counts[i]! += 1;
+    }
+    return counts;
+  };
+  const tile = (key: string, label: string, tone: NumbersTone, times: string[]): NumbersTile => ({
+    key,
+    label,
+    tone,
+    value: times.length,
+    byDay: perDay(times),
+  });
   const tiles: NumbersTile[] = [
-    { key: 'photos', label: 'Photos shared', value: input.photos.length },
-    { key: 'photoLikes', label: 'Photo likes', value: input.photoLikes.length },
-    { key: 'comments', label: 'Session comments', value: talkComments.length },
-    { key: 'photoComments', label: 'Photo comments', value: photoComments.length },
-    { key: 'commentLikes', label: 'Comment likes', value: input.commentLikes.length },
-    { key: 'feedback', label: 'Feedback sent', value: input.feedback.length },
-    { key: 'polls', label: 'Poll answers', value: input.pollVotes.length },
-    { key: 'points', label: 'Points earned', value: input.totalPoints },
+    tile(
+      'photos',
+      'Photos shared',
+      'photos',
+      input.photos.map((p) => p.createdAt),
+    ),
+    tile(
+      'photoLikes',
+      'Photo likes',
+      'photos',
+      input.photoLikes.map((l) => l.at),
+    ),
+    tile(
+      'photoComments',
+      'Photo comments',
+      'photos',
+      photoComments.map((c) => c.createdAt),
+    ),
+    tile(
+      'comments',
+      'Session comments',
+      'talks',
+      talkComments.map((c) => c.createdAt),
+    ),
+    tile(
+      'commentLikes',
+      'Comment likes',
+      'talks',
+      input.commentLikes.map((l) => l.at),
+    ),
+    tile(
+      'feedback',
+      'Feedback sent',
+      'voice',
+      input.feedback.map((f) => f.at),
+    ),
+    tile(
+      'polls',
+      'Poll answers',
+      'voice',
+      input.pollVotes.map((v) => v.at),
+    ),
+    { key: 'points', label: 'Points earned', tone: 'points', value: input.totalPoints },
   ];
 
   // Every action with its time, for the pulse and the day split.
@@ -130,18 +196,16 @@ export function buildEventNumbers(input: NumbersInput): EventNumbers {
     });
   }
 
+  // The talk people commented on most; a tie keeps the first one reached.
+  const perSession = new Map<string, number>();
+  for (const c of talkComments) {
+    if (c.sessionTitle) perSession.set(c.sessionTitle, (perSession.get(c.sessionTitle) ?? 0) + 1);
+  }
+  let topSession: EventNumbers['topSession'] = null;
+  for (const [title, comments] of perSession) {
+    if (!topSession || comments > topSession.comments) topSession = { title, comments };
+  }
   // Most liked first; equal likes keep the earlier one.
-  const likesPerPhoto = new Map<string, number>();
-  for (const l of input.photoLikes) {
-    likesPerPhoto.set(l.photoId, (likesPerPhoto.get(l.photoId) ?? 0) + 1);
-  }
-  let topPhoto: EventNumbers['topPhoto'] = null;
-  for (const p of [...input.photos].sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
-    const likes = likesPerPhoto.get(p.id) ?? 0;
-    if (likes > 0 && (!topPhoto || likes > topPhoto.likes)) {
-      topPhoto = { id: p.id, caption: p.caption, likes, by: p.by };
-    }
-  }
   let topComment: EventNumbers['topComment'] = null;
   for (const c of [...talkComments].sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
     if (c.likes > 0 && (!topComment || c.likes > topComment.likes)) {
@@ -155,7 +219,7 @@ export function buildEventNumbers(input: NumbersInput): EventNumbers {
     tiles,
     pulse,
     peak,
-    topPhoto,
+    topSession,
     topComment,
   };
 }

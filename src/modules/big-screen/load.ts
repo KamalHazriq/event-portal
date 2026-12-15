@@ -630,27 +630,17 @@ export async function loadScreenView(
 
     case 'numbers': {
       const data = getData();
-      const [
-        photos,
-        photoLikeRows,
-        comments,
-        commentLikes,
-        feedback,
-        polls,
-        board,
-        posters,
-        stepRaw,
-      ] = await Promise.all([
-        config.features.photoWall ? data.photos.list('approved') : Promise.resolve([]),
-        config.features.photoWall ? data.photos.allLikes() : Promise.resolve([]),
-        config.features.comments ? data.comments.listApproved() : Promise.resolve([]),
-        config.features.comments ? data.comments.allLikes() : Promise.resolve([]),
-        config.features.feedback ? data.feedback.listAll() : Promise.resolve([]),
-        config.features.polls ? data.polls.list() : Promise.resolve([]),
-        loadScoreboard({ shared: true }),
-        posterNames().catch(() => new Map<string, string>()),
-        data.settings.get(SCREEN_KEYS.numbersStep),
-      ]);
+      const [photos, photoLikeRows, comments, commentLikes, feedback, polls, board, stepRaw] =
+        await Promise.all([
+          config.features.photoWall ? data.photos.list('approved') : Promise.resolve([]),
+          config.features.photoWall ? data.photos.allLikes() : Promise.resolve([]),
+          config.features.comments ? data.comments.listApproved() : Promise.resolve([]),
+          config.features.comments ? data.comments.allLikes() : Promise.resolve([]),
+          config.features.feedback ? data.feedback.listAll() : Promise.resolve([]),
+          config.features.polls ? data.polls.list() : Promise.resolve([]),
+          loadScoreboard({ shared: true }),
+          data.settings.get(SCREEN_KEYS.numbersStep),
+        ]);
       const votes = (await Promise.all(polls.map((p) => data.polls.votes(p.id)))).flat();
       const onWall = new Set(photos.map((p) => p.id));
       const titles = new Map(
@@ -664,7 +654,6 @@ export async function loadScreenView(
           id: p.id,
           caption: p.caption,
           createdAt: p.createdAt,
-          by: posters.get(p.deviceId),
         })),
         photoLikes: photoLikeRows.filter((l) => onWall.has(l.photoId)),
         comments: comments.map((c) => ({

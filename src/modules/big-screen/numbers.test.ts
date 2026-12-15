@@ -63,16 +63,22 @@ describe('buildEventNumbers', () => {
     expect(n.peak).toEqual({ label: 'Day 2, 9pm', count: 5 });
   });
 
-  it('picks the most liked photo and talk comment', () => {
+  it('splits each tile by day', () => {
     const n = buildEventNumbers(base);
-    expect(n.topPhoto).toMatchObject({ id: 'p2', likes: 2, by: 'Aina' });
+    expect(n.tiles.find((t) => t.key === 'photoLikes')?.byDay).toEqual([1, 2]);
+    expect(n.tiles.find((t) => t.key === 'points')?.byDay).toBeUndefined();
+  });
+
+  it('picks the busiest talk and the most liked talk comment', () => {
+    const n = buildEventNumbers(base);
+    expect(n.topSession).toEqual({ title: 'Keynote', comments: 1 });
     // c2 has more likes but sits under a photo, so the talk comment wins.
     expect(n.topComment).toMatchObject({ text: 'Great talk', likes: 4, sessionTitle: 'Keynote' });
   });
 
   it('has no highlights when nothing was liked', () => {
     const n = buildEventNumbers({ ...base, photoLikes: [], comments: [] });
-    expect(n.topPhoto).toBeNull();
+    expect(n.topSession).toBeNull();
     expect(n.topComment).toBeNull();
   });
 });
