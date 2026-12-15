@@ -38,19 +38,16 @@ export type NumbersInput = {
   people: number;
 };
 
-/**
- * The theme colour family a tile wears: talks, voice (feedback and polls),
- * photos, people (orange).
- */
-export type NumbersTone = 'photos' | 'talks' | 'voice' | 'live';
+/** The theme colour family a tile wears: talks, voice (feedback and polls), photos. */
+export type NumbersTone = 'photos' | 'talks' | 'voice';
 
 export type NumbersTile = {
   key: string;
   label: string;
   value: number;
   tone: NumbersTone;
-  /** How many on each event day, in the order of the days. None for people. */
-  byDay?: number[];
+  /** How many on each event day, in the order of the days. */
+  byDay: number[];
 };
 
 export type PulseDay = {
@@ -64,7 +61,7 @@ export type PulseDay = {
 export type EventNumbers = {
   total: number;
   people: number;
-  /** Eight tiles: talks and voice first, then photos and the people taking part. */
+  /** Seven tiles: talks and voice first, then photos. */
   tiles: NumbersTile[];
   /** The big box: every point earned, and the average per person taking part. */
   points: { total: number; perPerson: number };
@@ -141,7 +138,6 @@ export function buildEventNumbers(input: NumbersInput): EventNumbers {
       'photos',
       input.photoLikes.map((l) => l.at),
     ),
-    { key: 'people', label: 'People taking part', tone: 'live', value: input.people },
   ];
 
   // Every action with its time, for the pulse and the day split.

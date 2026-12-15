@@ -38,7 +38,6 @@ describe('buildEventNumbers', () => {
     expect(tile('comments')).toBe(1);
     expect(tile('photoComments')).toBe(1);
     expect(tile('polls')).toBe(1);
-    expect(tile('people')).toBe(5);
     expect(n.points).toEqual({ total: 120, perPerson: 24 });
     expect(n.total).toBe(10);
   });
@@ -51,7 +50,6 @@ describe('buildEventNumbers', () => {
   it('splits each tile by day', () => {
     const n = buildEventNumbers(base);
     expect(n.tiles.find((t) => t.key === 'photoLikes')?.byDay).toEqual([1, 2]);
-    expect(n.tiles.find((t) => t.key === 'people')?.byDay).toBeUndefined();
   });
 
   it('puts the tiles in the presenting order', () => {
@@ -63,7 +61,6 @@ describe('buildEventNumbers', () => {
       'photos',
       'photoComments',
       'photoLikes',
-      'people',
     ]);
   });
 

@@ -91,9 +91,9 @@ export function NumbersView({
         </p>
       </header>
 
-      {/* Four tiles on top (talks, feedback, polls), four below (photos and
-          people), and the big points box on the right across both rows. */}
-      <ol className="relative grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)] grid-rows-2 gap-[0.9vw]">
+      {/* Four tiles on top (talks, feedback, polls), three wider ones below
+          (photos), and the big points box on the right across both rows. */}
+      <ol className="relative grid grid-cols-[repeat(12,minmax(0,1fr))_minmax(0,4fr)] grid-rows-2 gap-[0.9vw]">
         {numbers.tiles.map((t, k) => (
           <Tile
             key={t.key}
@@ -102,6 +102,7 @@ export function NumbersView({
             run={run(1)}
             fx={fx}
             delay={run(1) ? k * 90 : 0}
+            span={k < 4 ? 'col-span-3' : 'col-span-4'}
           />
         ))}
         <PointsBox
@@ -144,17 +145,19 @@ function Tile({
   run,
   fx,
   delay,
+  span,
 }: {
   tile: NumbersTile;
   days: string[];
   run: boolean;
   fx: string;
   delay: number;
+  span: string;
 }) {
-  const max = Math.max(1, ...(tile.byDay ?? []));
+  const max = Math.max(1, ...tile.byDay);
   return (
     <li
-      className={`hud-panel hud-tile tone-${tile.tone} flex flex-col px-[1vw] py-[1.4vh] ${fx}`}
+      className={`hud-panel hud-tile tone-${tile.tone} ${span} flex flex-col px-[1vw] py-[1.4vh] ${fx}`}
       style={fx ? { animationDelay: `${delay}ms` } : undefined}
     >
       <p className="hud-label flex items-center gap-[0.5vw] text-[clamp(0.6rem,min(0.9vw,1.6vh),1.3rem)] tracking-[0.04em]">
@@ -164,28 +167,22 @@ function Tile({
       <p className="mt-[0.8vh] text-[clamp(1.6rem,min(3.2vw,5.6vh),4.6rem)] font-extrabold leading-none tabular-nums text-ink">
         <CountUp value={tile.value} run={run} format={fmt} />
       </p>
-      {tile.byDay ? (
-        // Each day's share, as small bars: the tallest day fills the space.
-        <ol className="mt-auto flex items-end gap-[0.4vw] pt-[1vh]" aria-label="By day">
-          {tile.byDay.map((n, i) => (
-            <li key={days[i] ?? i} className="flex min-w-0 flex-1 flex-col gap-[0.4vh]">
-              <span className="hud-bar-track" aria-hidden="true">
-                <span
-                  className={`hud-bar ${run ? 'hud-bar-grow' : ''}`}
-                  style={{ height: `${Math.max(6, (n / max) * 100)}%` }}
-                />
-              </span>
-              <span className="truncate text-[clamp(0.55rem,min(0.8vw,1.4vh),1.1rem)] tabular-nums text-ink-soft">
-                {(days[i] ?? '').replace(/^Day\s*/i, 'D')} · {fmt(n)}
-              </span>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="mt-auto pt-[1vh] text-[clamp(0.6rem,min(0.9vw,1.6vh),1.2rem)] text-ink-soft">
-          earned at least one point
-        </p>
-      )}
+      {/* Each day's share, as small bars: the tallest day fills the space. */}
+      <ol className="mt-auto flex items-end gap-[0.4vw] pt-[1vh]" aria-label="By day">
+        {tile.byDay.map((n, i) => (
+          <li key={days[i] ?? i} className="flex min-w-0 flex-1 flex-col gap-[0.4vh]">
+            <span className="hud-bar-track" aria-hidden="true">
+              <span
+                className={`hud-bar ${run ? 'hud-bar-grow' : ''}`}
+                style={{ height: `${Math.max(6, (n / max) * 100)}%` }}
+              />
+            </span>
+            <span className="truncate text-[clamp(0.55rem,min(0.8vw,1.4vh),1.1rem)] tabular-nums text-ink-soft">
+              {(days[i] ?? '').replace(/^Day\s*/i, 'D')} · {fmt(n)}
+            </span>
+          </li>
+        ))}
+      </ol>
     </li>
   );
 }
@@ -206,7 +203,7 @@ function PointsBox({
 }) {
   return (
     <li
-      className={`hud-panel hud-tile tone-points col-start-5 row-span-2 row-start-1 flex flex-col justify-center px-[1.4vw] py-[2vh] ${fx}`}
+      className={`hud-panel hud-tile tone-points col-start-13 row-span-2 row-start-1 flex flex-col justify-center px-[1.4vw] py-[2vh] ${fx}`}
       style={fx ? { animationDelay: `${delay}ms` } : undefined}
     >
       <p className="hud-label flex items-center gap-[0.5vw] text-[clamp(0.75rem,min(1.2vw,2.1vh),1.7rem)]">
