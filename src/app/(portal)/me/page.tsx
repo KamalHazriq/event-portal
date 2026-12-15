@@ -43,7 +43,8 @@ const EARN_ORDER: PointKind[] = [
   'question',
   'reaction',
   'comment',
-  'like',
+  'commentLike',
+  'photoLike',
   'photoComment',
 ];
 
@@ -82,7 +83,8 @@ export default async function MyPointsPage({
         (config.features.qa && (backupOn || (score?.counts.question ?? 0) > 0))) &&
       (kind !== 'reaction' || config.features.reactions) &&
       (kind !== 'comment' || config.features.comments) &&
-      (kind !== 'like' || config.features.photoWall || config.features.comments) &&
+      (kind !== 'photoLike' || config.features.photoWall) &&
+      (kind !== 'commentLike' || config.features.comments) &&
       (kind !== 'photoComment' || (config.features.photoWall && config.features.comments)),
   );
 

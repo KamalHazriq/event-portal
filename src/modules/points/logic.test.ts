@@ -116,8 +116,10 @@ describe('computeScores', () => {
         { ref: 'photo:own', deviceId: 'p', day: '2026-12-15', ownerDeviceId: 'p2' },
       ],
     });
-    expect(scores.get('a')?.counts.like).toBe(15);
-    expect(scores.get('b')?.counts.like).toBe(0);
+    // Photo likes and comment likes are counted apart.
+    expect(scores.get('a')?.counts.photoLike).toBe(14);
+    expect(scores.get('a')?.counts.commentLike).toBe(1);
+    expect(scores.get('b')?.counts.photoLike).toBe(0);
   });
 
   it('counts every photo comment', () => {
