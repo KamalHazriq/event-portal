@@ -203,11 +203,10 @@ export function computeScores(sources: ScoreSources): Map<string, Score> {
     // Liking your own photo or comment earns nothing.
     const owner = like.ownerDeviceId ? ownerOf.get(like.ownerDeviceId) : undefined;
     if (like.ownerDeviceId === like.deviceId || owner === liker) continue;
-    add(
-      liker,
-      like.ref.startsWith('photo:') ? 'photoLike' : 'commentLike',
-      `${like.day}|${like.ref}`,
-    );
+    const kind: PointKind = like.ref.startsWith('photo:') ? 'photoLike' : 'commentLike';
+    // Once per person per photo or comment, however many phones or days. The
+    // day is only part of the reference when a daily limit needs it.
+    add(liker, kind, DAILY_LIMITS[kind] ? `${like.day}|${like.ref}` : like.ref);
   }
   for (const c of sources.photoComments ?? []) {
     add(ownerOf.get(c.deviceId), 'photoComment', `${c.day}|${c.id}`);
