@@ -405,8 +405,15 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
                 <span className="font-mono text-sm text-ink-soft">{r.at.replace('T', ' ')}</span>
                 <span className="min-w-0 flex-1 text-ink">{r.text}</span>
                 <span className="text-sm text-ink-soft">
-                  {r.audience === 'team' ? 'Team' : 'Everyone'} ·{' '}
-                  {r.status === 'sent' ? 'Sent' : r.status === 'missed' ? 'Missed' : 'Waiting'}
+                  {r.audience === 'team'
+                    ? 'Team notification'
+                    : [
+                        (r.push ?? true) ? 'Notification' : null,
+                        (r.banner ?? true) ? 'Banner' : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' + ')}{' '}
+                  · {r.status === 'sent' ? 'Sent' : r.status === 'missed' ? 'Missed' : 'Waiting'}
                 </span>
                 <form action={deleteReminder}>
                   <input type="hidden" name="id" value={r.id} />

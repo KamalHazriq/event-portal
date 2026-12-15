@@ -41,6 +41,7 @@ import {
   surpriseInstant,
 } from '@/modules/admin/logic';
 import { arrivalRate, resolveCheckInDay } from '@/modules/check-in/logic';
+import { bestCheckInDay } from '@/modules/check-in/best-day';
 import { tallyPoll } from '@/modules/polls/logic';
 import { QA_KEYS, screenQuestions } from '@/modules/qa/logic';
 import { groupDraws, LUCKY_KEYS, resolveExclusions } from '@/modules/lucky-draw/logic';
@@ -520,7 +521,8 @@ export async function loadScreenView(
       const command = parseLoopCommand(commandRaw);
       let facts = content.facts;
       if (content.liveFacts) {
-        const day = resolveCheckInDay(config.days, now);
+        // Today, or Day 1 when nobody is scanned today (so never "0 checked in").
+        const day = await bestCheckInDay(config.days, resolveCheckInDay(config.days, now));
         const [people, headcount, photos, comments] = await Promise.all([
           data.attendees.count().catch(() => 0),
           day ? data.checkIns.headcount(day.id).catch(() => null) : Promise.resolve(null),

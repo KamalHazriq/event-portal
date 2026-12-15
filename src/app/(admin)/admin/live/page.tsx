@@ -10,6 +10,7 @@ import { setLiveSession } from '@/modules/admin/actions';
 import { liveChoices, minutesOnFor } from '@/modules/admin/live-control';
 import { manualPin, scheduleDelayMinutes } from '@/lib/schedule-delay-state';
 import { arrivalRate, resolveCheckInDay } from '@/modules/check-in/logic';
+import { bestCheckInDay } from '@/modules/check-in/best-day';
 import { buildAgenda, type ResolvedSession } from '@/modules/schedule/logic';
 import { after } from 'next/server';
 import { runFeedbackNudges, runTalkSoon } from '@/modules/announce/nudges';
@@ -86,7 +87,8 @@ export default async function LiveControlPage({
   const agenda = buildAgenda(config);
 
   const data = getData();
-  const day = resolveCheckInDay(config.days, now);
+  // Today, or Day 1 when nobody is scanned today.
+  const day = await bestCheckInDay(config.days, resolveCheckInDay(config.days, now));
   const headcount = day ? await data.checkIns.headcount(day.id) : null;
   const rate = headcount ? arrivalRate(headcount.arrived, headcount.expected) : null;
 
