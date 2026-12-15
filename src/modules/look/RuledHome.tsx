@@ -5,8 +5,8 @@
  *  1. Hero: the event name in gold over the brand field, a power-grid network
  *     with a pulse, the mark as a watermark. Chips: dates (before) or the
  *     day, the venue and the Wi-Fi, under the title.
- *     Under it, the announcement bar and a "See Day 1 recap" button once
- *     an earlier day has summary posters.
+ *     Under it, the announcement bar and a "See Session Recaps" button once
+ *     any day so far has summary posters.
  *  2. Now: the live talk with its actions, what is next and later.
  *  3. Actions: the open poll, the talk to rate or the summit feedback, as a
  *     big card, only while open. The pages themselves are in the tab bar
@@ -139,7 +139,7 @@ export async function RuledHome({
           .then(([form, done]) => form.open && !done)
           .catch(() => false)
       : Promise.resolve(false),
-    // The latest earlier day with summary posters, for the recap button.
+    // Any day so far with summary posters: then the recap button shows.
     loadRecap()
       .then((days) => latestRecapDay(days, now.date))
       .catch(() => null),
@@ -392,7 +392,8 @@ export async function RuledHome({
         // Built like the Who's here cards: a dark card, a round icon badge and
         // a gold edge, so the page keeps one set of colours.
         <Link
-          href={`/recap#day-${recap.dayId}`}
+          // The recap page lists the newest day first.
+          href="/recap"
           className="band-card pressable mt-3 flex min-h-12 items-center gap-3 rounded-xl border border-[#E2A93B]/55 bg-surface px-3 py-2 text-ink no-underline lg:mt-4 lg:px-4"
         >
           {/* The gold tile of the Secretariat's main buttons. */}
@@ -403,7 +404,7 @@ export async function RuledHome({
             <Icon name="image" className="size-5" />
           </span>
           <span className="grow font-semibold">
-            See {recap.label} <span className="num-gold">Recap!</span>
+            See Session <span className="num-gold">Recaps</span>
           </span>
           <Icon name="arrow" className="size-5 shrink-0 text-[#E2A93B]" />
         </Link>

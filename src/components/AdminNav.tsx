@@ -34,7 +34,7 @@ function tabPages(pathname: string, hidden: string[]): AdminPage[] {
     label: g.name,
     title: g.name,
     description: '',
-    icon: g.slug === 'more' ? 'folder' : g.pages[0]!.icon,
+    icon: g.slug === 'more' || g.slug === 'archive' ? 'folder' : g.pages[0]!.icon,
   }));
   const current = ADMIN_PAGES.find(
     (page) => !hidden.includes(page.href) && isActive(pathname, page.href),

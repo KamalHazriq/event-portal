@@ -14,9 +14,10 @@ export type AdminPage = {
 };
 
 /**
- * A group of pages. A folded group sits under "More": pages used rarely or
- * only when something goes wrong (the Slido backups, reports, the log), so
- * the everyday menu stays short.
+ * A group of pages. A folded group sits at the foot of the menu: "More" for
+ * pages used now and then (reports, polls), "Archive" for pages done with
+ * once the event is running (setup, printing, testing, the Slido backup).
+ * Archived pages still open from their address and the search.
  */
 export type AdminGroup = {
   name: string;
@@ -60,13 +61,6 @@ export const ADMIN_GROUPS: AdminGroup[] = [
         title: 'Stage control',
         description: 'What the projector shows: cues, countdown, draws and polls.',
         icon: 'monitor',
-      },
-      {
-        href: '/admin/runbook',
-        label: 'Runbook',
-        title: 'Event-day runbook',
-        description: 'The plan for each day, and who does what. Printable.',
-        icon: 'book',
       },
     ],
   },
@@ -117,20 +111,6 @@ export const ADMIN_GROUPS: AdminGroup[] = [
         icon: 'bulb',
       },
       {
-        href: '/admin/screensaver',
-        label: 'Screensaver',
-        title: 'Screensaver',
-        description: 'What plays on the big screen during breaks.',
-        icon: 'film',
-      },
-      {
-        href: '/admin/door-gifts',
-        label: 'Door Gifts',
-        title: 'Door gifts',
-        description: 'Gift stock, and who got what.',
-        icon: 'gift',
-      },
-      {
         href: '/admin/insights',
         label: 'Insights',
         title: 'Insights',
@@ -164,6 +144,76 @@ export const ADMIN_GROUPS: AdminGroup[] = [
         title: 'Attendees',
         description: 'Upload the list. Add, edit or remove people.',
         icon: 'users',
+      },
+    ],
+  },
+  {
+    name: 'More',
+    slug: 'more',
+    folded: true,
+    pages: [
+      {
+        href: '/admin/points',
+        label: 'Points',
+        title: 'Points',
+        description: 'Where each person’s points come from.',
+        icon: 'star',
+      },
+      {
+        href: '/admin/feedback',
+        label: 'Feedback',
+        title: 'Feedback',
+        description: 'Session ratings and comments.',
+        icon: 'star',
+      },
+      {
+        href: '/admin/polls',
+        label: 'Polls',
+        title: 'Polls',
+        description: 'Slido backup: open, close and reveal polls.',
+        icon: 'poll',
+      },
+      {
+        href: '/admin/reports',
+        label: 'Reports',
+        title: 'Reports',
+        description: 'Download the event as Excel or a PDF summary.',
+        icon: 'chart',
+      },
+      {
+        href: '/admin/admins',
+        label: 'Admins',
+        title: 'Admins',
+        description: 'Desks signed in, and what each one did.',
+        icon: 'shield',
+      },
+    ],
+  },
+  {
+    name: 'Archive',
+    slug: 'archive',
+    folded: true,
+    pages: [
+      {
+        href: '/admin/runbook',
+        label: 'Runbook',
+        title: 'Event-day runbook',
+        description: 'The plan for each day, and who does what. Printable.',
+        icon: 'book',
+      },
+      {
+        href: '/admin/screensaver',
+        label: 'Screensaver',
+        title: 'Screensaver',
+        description: 'What plays on the big screen during breaks.',
+        icon: 'film',
+      },
+      {
+        href: '/admin/door-gifts',
+        label: 'Door Gifts',
+        title: 'Door gifts',
+        description: 'Gift stock, and who got what.',
+        icon: 'gift',
       },
       {
         href: '/admin/tour',
@@ -200,47 +250,12 @@ export const ADMIN_GROUPS: AdminGroup[] = [
         description: 'Print table tents. Get the portal QR for slides.',
         icon: 'qr',
       },
-    ],
-  },
-  {
-    name: 'More',
-    slug: 'more',
-    folded: true,
-    pages: [
-      {
-        href: '/admin/points',
-        label: 'Points',
-        title: 'Points',
-        description: 'Where each person’s points come from.',
-        icon: 'star',
-      },
-      {
-        href: '/admin/feedback',
-        label: 'Feedback',
-        title: 'Feedback',
-        description: 'Session ratings and comments.',
-        icon: 'star',
-      },
       {
         href: '/admin/qa',
         label: 'Q&A',
         title: 'Q&A queue',
         description: 'Slido backup: approve, pin and answer questions.',
         icon: 'message',
-      },
-      {
-        href: '/admin/polls',
-        label: 'Polls',
-        title: 'Polls',
-        description: 'Slido backup: open, close and reveal polls.',
-        icon: 'poll',
-      },
-      {
-        href: '/admin/reports',
-        label: 'Reports',
-        title: 'Reports',
-        description: 'Download the event as Excel or a PDF summary.',
-        icon: 'chart',
       },
       {
         href: '/admin/committees',
@@ -256,20 +271,13 @@ export const ADMIN_GROUPS: AdminGroup[] = [
         description: 'Send a test alert to this device.',
         icon: 'bell',
       },
-      {
-        href: '/admin/admins',
-        label: 'Admins',
-        title: 'Admins',
-        description: 'Desks signed in, and what each one did.',
-        icon: 'shield',
-      },
     ],
   },
 ];
 
 export const ADMIN_PAGES: AdminPage[] = ADMIN_GROUPS.flatMap((g) => g.pages);
 
-/** The pages in the everyday menu, without the folded "More" group. */
+/** The pages in the everyday menu, without the folded "More" and "Archive" groups. */
 export const EVERYDAY_PAGES: AdminPage[] = ADMIN_GROUPS.filter((g) => !g.folded).flatMap(
   (g) => g.pages,
 );

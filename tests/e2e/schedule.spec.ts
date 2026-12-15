@@ -90,9 +90,10 @@ test('a session page shows times, speakers and the Slido link', async ({ page })
   await expect(slido).toHaveAttribute('href', /sli\.do/);
   await expect(page.getByRole('main').getByText('#POWER2026')).toBeVisible();
 
-  // It is live right now, so it says so, with how long is left.
+  // It is live right now, so it says so. No "minutes left": a talk held over
+  // in Live control would show a wrong count.
   await expect(page.getByText('Happening now')).toBeVisible();
-  await expect(page.getByText(/minutes left, ends at 3:50 pm/)).toBeVisible();
+  await expect(page.getByText(/minutes left/)).toHaveCount(0);
 });
 
 test('a session with no Q&A does not show a Slido button', async ({ page }) => {
