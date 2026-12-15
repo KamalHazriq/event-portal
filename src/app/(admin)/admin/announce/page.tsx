@@ -188,6 +188,13 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
     ...(config.features.photoWall ? [{ href: '/photos', label: 'Photos' }] : []),
     // The session summary posters.
     { href: '/recap', label: 'Recap (session posters)' },
+    ...(config.features.resources ? [{ href: '/resources', label: 'Resources' }] : []),
+    // Each talk with slides: its page, where "Open the slides" is.
+    ...config.days.flatMap((d) =>
+      d.sessions
+        .filter((x) => !x.hidden && x.slidesUrl)
+        .map((x) => ({ href: `/session/${x.id}`, label: `Slides: ${d.label}, ${x.title}` })),
+    ),
     ...(config.features.leaderboard
       ? [
           { href: '/leaderboard', label: 'Leaderboard' },
