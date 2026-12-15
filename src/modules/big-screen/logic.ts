@@ -292,3 +292,41 @@ export function clampPodiumStep(step: number, groups: number): number {
   if (!Number.isFinite(step)) return 0;
   return Math.max(0, Math.min(groups, Math.floor(step)));
 }
+
+/**
+ * The step after this one. Places 4 and below come out together in one
+ * press (they slide in one after another on screen); then 3rd, 2nd and 1st
+ * one press each. Top 3 has only the three single steps.
+ */
+export function nextPodiumStep(groups: { rank: number }[], step: number): number {
+  const shown = clampPodiumStep(step, groups.length);
+  const next = groups[groups.length - shown - 1];
+  if (!next) return shown;
+  if (next.rank > 3) return Math.max(shown, groups.filter((g) => g.rank > 3).length);
+  return shown + 1;
+}
+
+/** The colour of the next reveal button: plain for places 4 and below, then the medals. */
+export type PodiumStageKind = 'rest' | 'bronze' | 'silver' | 'gold' | 'done';
+
+/** What the next press reveals, for the reveal button and Stage control. */
+export function podiumNextStage(
+  groups: { rank: number }[],
+  step: number,
+): { kind: PodiumStageKind; label: string } {
+  const shown = clampPodiumStep(step, groups.length);
+  const next = groups[groups.length - shown - 1];
+  if (!next) return { kind: 'done', label: 'All revealed' };
+  if (next.rank > 3) {
+    const ranks = groups.filter((g) => g.rank > 3).map((g) => g.rank);
+    const low = Math.min(...ranks);
+    const high = Math.max(...ranks);
+    return {
+      kind: 'rest',
+      label: low === high ? `Reveal place ${low}` : `Reveal places ${low} to ${high}`,
+    };
+  }
+  if (next.rank === 3) return { kind: 'bronze', label: 'Reveal 3rd place' };
+  if (next.rank === 2) return { kind: 'silver', label: 'Reveal 2nd place' };
+  return { kind: 'gold', label: 'Reveal the champion' };
+}

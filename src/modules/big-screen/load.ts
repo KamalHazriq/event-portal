@@ -10,7 +10,7 @@ import { portalPollsAvailable } from '@/modules/backup/server';
 import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
 import { eventPass, passLink } from '@/lib/event-pass-server';
-import { shortName } from '@/modules/points/logic';
+import { mainContributor, shortName, type Score } from '@/modules/points/logic';
 import {
   LAYOUT_COUNT,
   topPhotos,
@@ -612,6 +612,7 @@ export async function loadScreenView(
               id: p.attendeeId,
               name: settings.hideNames ? shortName(p.name) : p.name,
               department: shortDepartment(config, p.department),
+              contributor: contributorText(board.scores.get(p.attendeeId)?.counts),
             })),
           })),
         },
@@ -623,4 +624,10 @@ export async function loadScreenView(
       throw new Error(`Unknown screen view ${String(unreachable)}`);
     }
   }
+}
+
+/** A short line on where most of someone's points came from: "Photos: 42 (+210)". */
+function contributorText(counts: Score['counts'] | undefined): string | undefined {
+  const main = counts ? mainContributor(counts) : null;
+  return main ? `${main.label}: ${main.count} (+${main.points})` : undefined;
 }

@@ -23,17 +23,21 @@ test('the podium is revealed one place at a time, then put back', async ({ page 
   await page.getByRole('button', { name: 'Top 5', exact: true }).click();
   await expect(page.getByText(/0 of \d+ places revealed|Nobody has points yet/)).toBeVisible();
   await page
-    .getByRole('button', { name: /^Reveal (\d+(st|nd|rd|th) place|next)|All revealed/ })
+    .getByRole('button', {
+      name: /^Reveal (places?|\d+(st|nd|rd|th) place|the champion|next)|All revealed/,
+    })
     .last()
     .click();
-  await expect(page.getByText(/1 of \d+ places revealed|Nobody has points yet/)).toBeVisible();
+  await expect(
+    page.getByText(/[1-9]\d* of \d+ places revealed|Nobody has points yet/),
+  ).toBeVisible();
 
   // The projector shows the podium view.
   await page.goto('/screen?view=podium');
   // With no points yet (on time, questions and reactions earn nothing since 15 Dec) it says so.
   await expect(
     page
-      .getByRole('heading', { name: 'Top 5 best participants' })
+      .getByRole('heading', { name: 'Power Summit 2027 Champions!' })
       .or(page.getByText('No points yet, so there is nothing to reveal.')),
   ).toBeVisible();
 
