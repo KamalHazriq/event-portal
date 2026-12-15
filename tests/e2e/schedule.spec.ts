@@ -210,9 +210,17 @@ test('the test clock set on this device follows every attendee page', async ({
     await expect(page.getByText('Test clock: pretending it is now')).toBeVisible();
   }
   await page.getByRole('button', { name: 'Back to real time' }).click();
-  // The button leads home, at the real time.
+  // The button leads home, and this device stops pretending.
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
-  await expect(page.getByText('Test clock: pretending it is now')).toHaveCount(0);
-  await page.goto('/agenda');
-  await expect(page.getByText('Test clock: pretending it is now')).toHaveCount(0);
+  // When the test server itself runs on a pretend time (DEV_FAKE_NOW), the
+  // notice stays for that, so check this device's own clock is gone instead.
+  const serverPretends = Boolean(process.env.DEV_FAKE_NOW);
+  for (const path of ['/', '/agenda']) {
+    await page.goto(path);
+    await expect(page.getByRole('button', { name: 'Back to real time' })).toHaveCount(0);
+    await expect(page.getByText('Only this device pretends.')).toHaveCount(0);
+    if (!serverPretends) {
+      await expect(page.getByText('Test clock: pretending it is now')).toHaveCount(0);
+    }
+  }
 });
