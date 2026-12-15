@@ -54,12 +54,12 @@ test('post an announcement, see it on a phone, take it down', async ({ browser, 
   ).toBeVisible();
 
   await admin.goto('/admin/announce');
-  await expect(
-    admin.getByText(/Also send it as a notification to the \d+ phones? that/),
-  ).toBeVisible();
+  await expect(admin.getByText(/A notification to the \d+ phones? that turned on/)).toBeVisible();
   const text = `Buses leave at 7:30 ${Math.random().toString(36).slice(2, 6)}`;
   await admin.getByLabel('Message', { exact: true }).fill(text);
   await admin.getByLabel('Tapping it opens').selectOption('/agenda');
+  // The banner is off by default: tick it.
+  await admin.getByRole('checkbox', { name: /Also a banner/ }).check();
   await admin.getByRole('button', { name: 'Post or schedule' }).click();
   await expect(admin.getByRole('heading', { name: /^Showing now/ })).toBeVisible({
     timeout: 20_000,

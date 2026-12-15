@@ -194,18 +194,18 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
       : []),
     ...(config.features.polls ? [{ href: '/poll', label: 'Poll' }] : []),
     ...(config.features.feedback
-      ? [{ href: `/feedback/${EVENT_FORM_SLUG}`, label: 'Summit feedback' }]
+      ? [{ href: `/feedback/${EVENT_FORM_SLUG}`, label: 'Feedback form for the whole summit' }]
       : []),
   ];
 
   return (
     <div className="space-y-6">
       <AdminPageHeader title="Announcements">
-        A short message at the top of every attendee page. Tick the box to also alert the{' '}
+        A notification to the{' '}
         <strong className="text-ink">
           {phones} {phones === 1 ? 'phone' : 'phones'}
         </strong>{' '}
-        with event alerts on.
+        with event alerts on. Tick the box to also show it as a banner on every attendee page.
       </AdminPageHeader>
 
       {live ? (
@@ -232,6 +232,13 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
           className="rounded-lg border border-success bg-success/10 p-3 font-semibold text-ink"
         >
           Scheduled. It goes out at the time you picked: see Scheduled below.
+        </p>
+      ) : params.schedule === 'nothing' ? (
+        <p
+          role="alert"
+          className="rounded-lg border-2 border-warning bg-warning/10 p-3 font-semibold text-ink"
+        >
+          Nothing was sent: tick the notification, the banner, or both.
         </p>
       ) : params.schedule === 'bad' ? (
         <p
@@ -267,7 +274,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             targetId="announce-text"
             soft={ANNOUNCE_SOFT_CHARS}
             warning="That is long: it may be cut short on phones' alerts and the big screen."
-            note="It replaces the one showing now."
+            note="Short works best on phone alerts."
           />
         </div>
         <fieldset>
@@ -281,7 +288,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
                 defaultChecked
                 className="size-5"
               />
-              Everyone (a banner on every page)
+              Everyone
             </label>
             <label className="flex min-h-11 items-start gap-2 py-2 text-ink">
               <input type="radio" name="audience" value="team" className="mt-0.5 size-5 shrink-0" />
@@ -307,44 +314,59 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             ))}
           </select>
         </div>
-        <div>
-          <label htmlFor="announce-minutes" className="block font-semibold text-ink">
-            How long the banner stays up
-          </label>
-          <select
-            id="announce-minutes"
-            name="minutes"
-            defaultValue={DEFAULT_DURATION}
-            className={fieldClass('mt-1 w-full')}
-          >
-            {DURATION_CHOICES.map((c) => (
-              <option key={c.minutes} value={c.minutes}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-          <p className="mt-1 text-sm text-ink-soft">
-            Then it goes by itself. An hour suits most things; choose &ldquo;Until I take it
-            down&rdquo; for something that must stay.
-          </p>
-        </div>
         <WhenPicker timezone={tz} />
-        <label className="flex items-start gap-3 text-ink">
-          <input
-            id="announce-push"
-            type="checkbox"
-            name="push"
-            defaultChecked
-            className="mt-1 size-5"
-          />
-          <span>
-            Also send it as a notification to the {phones} {phones === 1 ? 'phone' : 'phones'} that
-            turned on alerts
-            <span className="block text-sm text-ink-soft">
-              Use it for things people need to act on. Too many and they turn alerts off.
+        <fieldset className="space-y-3">
+          <legend className="font-semibold text-ink">How it goes out (for everyone)</legend>
+          <label className="flex items-start gap-3 text-ink">
+            <input
+              id="announce-push"
+              type="checkbox"
+              name="push"
+              defaultChecked
+              className="mt-1 size-5"
+            />
+            <span>
+              A notification to the {phones} {phones === 1 ? 'phone' : 'phones'} that turned on
+              alerts
+              <span className="block text-sm text-ink-soft">
+                Use it for things people need to act on. Too many and they turn alerts off.
+              </span>
             </span>
-          </span>
-        </label>
+          </label>
+
+          <label className="flex items-start gap-3 text-ink">
+            <input type="checkbox" name="banner" className="mt-1 size-5" />
+            <span>
+              Also a banner at the top of every attendee page
+              <span className="block text-sm text-ink-soft">
+                Off by default. It replaces the banner showing now.
+              </span>
+            </span>
+          </label>
+          <div className="pl-8">
+            <div>
+              <label htmlFor="announce-minutes" className="block font-semibold text-ink">
+                If there is a banner: how long it stays up
+              </label>
+              <select
+                id="announce-minutes"
+                name="minutes"
+                defaultValue={DEFAULT_DURATION}
+                className={fieldClass('mt-1 w-full')}
+              >
+                {DURATION_CHOICES.map((c) => (
+                  <option key={c.minutes} value={c.minutes}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-sm text-ink-soft">
+                Then it goes by itself. An hour suits most things; choose &ldquo;Until I take it
+                down&rdquo; for something that must stay.
+              </p>
+            </div>
+          </div>
+        </fieldset>
         <button type="submit" className={buttonClass('primary', 'lg')}>
           Post or schedule
         </button>

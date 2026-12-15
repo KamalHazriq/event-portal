@@ -73,6 +73,7 @@ export async function dispatchDueReminders(now: Date = new Date()): Promise<numb
         teamOnly: r.audience === 'team',
         push: r.push ?? true,
         minutes: r.minutes,
+        banner: r.banner ?? true,
         operator: 'scheduled',
       }).catch(() => null);
     }

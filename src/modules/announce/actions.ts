@@ -43,6 +43,10 @@ export async function postAnnouncement(formData: FormData): Promise<void> {
   if (!text) return;
   const href = safeHref(String(formData.get('href') ?? ''));
   const teamOnly = formData.get('audience') === 'team';
+  // For everyone: the notification and the banner are each a choice; at least one is needed.
+  const push = formData.get('push') === 'on';
+  const banner = formData.get('banner') === 'on';
+  if (!teamOnly && !push && !banner) redirect('/admin/announce?schedule=nothing#compose');
 
   if (formData.get('when') === 'later') {
     const at = String(formData.get('at') ?? '').trim();
@@ -57,7 +61,8 @@ export async function postAnnouncement(formData: FormData): Promise<void> {
       text,
       audience: teamOnly ? 'team' : 'everyone',
       ...(href ? { href } : {}),
-      push: teamOnly || formData.get('push') === 'on',
+      push: teamOnly || push,
+      banner: !teamOnly && banner,
       minutes: parseDuration(formData.get('minutes')),
     };
     await saveReminders([...list, reminder]);
@@ -70,7 +75,8 @@ export async function postAnnouncement(formData: FormData): Promise<void> {
     text,
     href,
     teamOnly,
-    push: formData.get('push') === 'on',
+    push,
+    banner,
     operator,
     minutes: parseDuration(formData.get('minutes')),
   });
