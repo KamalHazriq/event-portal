@@ -335,3 +335,75 @@ label,
 [role='button'] {
   touch-action: manipulation;
 }
+
+/*
+ * Star questions on the feedback forms. Every star up to the picked one fills
+ * gold; the outline keeps empty stars visible in both themes. Works with no
+ * JavaScript, using :has().
+ */
+.star-row .star {
+  fill: transparent;
+  stroke: var(--color-ink-soft);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  transition:
+    fill 120ms ease,
+    transform 120ms ease;
+}
+.star-row label:has(input:checked) .star,
+.star-row label:has(~ label input:checked) .star {
+  fill: var(--color-gold);
+  stroke: #a87700;
+}
+.star-row label:has(input:checked) .star {
+  transform: scale(1.08);
+}
+@media (hover: hover) {
+  .star-row:hover label .star {
+    fill: transparent;
+    stroke: var(--color-ink-soft);
+  }
+  .star-row label:hover .star,
+  .star-row label:has(~ label:hover) .star {
+    fill: var(--color-gold);
+    stroke: #a87700;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .star-row .star {
+    transition: none;
+  }
+}
+/* The word for the picked star replaces the hint. */
+.star-word > span {
+  display: none;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+fieldset:has(.star-row input:checked) .star-hint {
+  display: none;
+}
+fieldset:has(.star-row input[value='1']:checked) .star-word > [data-star='1'],
+fieldset:has(.star-row input[value='2']:checked) .star-word > [data-star='2'],
+fieldset:has(.star-row input[value='3']:checked) .star-word > [data-star='3'],
+fieldset:has(.star-row input[value='4']:checked) .star-word > [data-star='4'],
+fieldset:has(.star-row input[value='5']:checked) .star-word > [data-star='5'] {
+  display: inline;
+}
+
+/* The number before each question on the whole-summit form. */
+.question-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  margin-right: 0.5rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  vertical-align: 0.1em;
+}

@@ -23,6 +23,7 @@ import {
   uploadUrl,
 } from '@/modules/uploads/logic';
 import { attachUpload, detachUpload } from '@/modules/uploads/server';
+import { SETTING_KEYS } from '@/modules/feedback/logic';
 
 function back(params: Record<string, string>): NextResponse {
   const query = new URLSearchParams({ tab: 'resources', ...params }).toString();
@@ -47,6 +48,14 @@ function backToSession(id: string, slides: string): NextResponse {
   return new NextResponse(null, {
     status: 303,
     headers: { Location: `/admin/agenda?${query}#s-${id}` },
+  });
+}
+
+/** Back to the whole-summit feedback page, after the thank-you photo was changed. */
+function backToThanks(photo: string): NextResponse {
+  return new NextResponse(null, {
+    status: 303,
+    headers: { Location: `/admin/feedback/event?photo=${photo}#thanks-photo` },
   });
 }
 
@@ -113,6 +122,40 @@ export async function POST(request: Request): Promise<Response> {
     if (oldId && oldId !== id) await data.uploads.remove(oldId);
     await recordActivity('Uploaded a speaker photo', operator);
     return backToSpeaker(speakerId, 'ok');
+  }
+
+  // The team photo on the thank-you screen of the whole-summit feedback form.
+  if (target.kind === 'thanks') {
+    const before = (await data.settings.get(SETTING_KEYS.thanksPhoto)) ?? '';
+    const oldId = uploadIdFromUrl(before);
+    if (form.get('intent') === 'remove') {
+      await data.settings.remove(SETTING_KEYS.thanksPhoto);
+      if (oldId) await data.uploads.remove(oldId);
+      await recordActivity('Removed the feedback thank-you photo', operator);
+      return backToThanks('removed');
+    }
+    if (!rateLimit(`upload:${operator}`, LIMITS.upload).allowed) return backToThanks('too-many');
+    const file = form.get('file');
+    if (!(file instanceof File) || file.size === 0) return backToThanks('no-file');
+    if (file.size > UPLOAD_LIMITS.maxFileBytes) return backToThanks('too-big');
+    if ((await data.uploads.list()).length >= UPLOAD_LIMITS.maxFiles) return backToThanks('full');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const kind = detectUpload(bytes);
+    if (!kind || !kind.mime.startsWith('image/')) return backToThanks('wrong-type');
+    const id = newId();
+    await data.uploads.add({
+      id,
+      name: safeFileName(file.name, kind.extension),
+      title: 'Feedback thank-you photo',
+      mime: kind.mime,
+      sizeBytes: bytes.byteLength,
+      data: bytes,
+      byOperator: operator,
+    });
+    await data.settings.set(SETTING_KEYS.thanksPhoto, uploadUrl(id));
+    if (oldId && oldId !== id) await data.uploads.remove(oldId);
+    await recordActivity('Uploaded the feedback thank-you photo', operator);
+    return backToThanks('ok');
   }
 
   // A session's slides, as a PDF: uploaded and attached here, the old file let go.

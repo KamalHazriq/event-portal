@@ -175,7 +175,7 @@ describe('report workbook', () => {
   });
 
   it('carries the name of everyone who answered', () => {
-    const names = (byName.get('Feedback') ?? []).slice(1).map((r) => r[14]);
+    const names = (byName.get('Feedback') ?? []).slice(1).map((r) => r[15]);
     expect(names.sort()).toEqual(['', '', 'Aina']);
   });
 

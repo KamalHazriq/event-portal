@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { asAttendee } from './as-attendee';
+import { openFinalFeedback } from './final-feedback';
 
 /**
  * Module 5 happy path.
@@ -90,21 +91,60 @@ test.describe('a session feedback form', () => {
 });
 
 test.describe('the whole event form', () => {
-  test('asks the extra questions and records them', async ({ page }) => {
+  // Closed until the secretariat opens it on the Overview page.
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await openFinalFeedback(page);
+  });
+
+  test('needs the stars and both picks, keeps the written ones optional, then thanks', async ({
+    page,
+  }) => {
     await asAttendee(page);
     await page.goto('/feedback/event');
 
-    await expect(page.getByRole('group', { name: 'Overall, how was the summit?' })).toBeVisible();
+    const stars = (question: string, n: number) =>
+      page
+        .getByRole('group', { name: question })
+        .getByRole('radio', { name: `${n} star` })
+        .check();
 
-    await page.getByRole('radio', { name: '5 stars' }).check();
+    await stars('Overall, how was the summit?', 5);
+    await stars('How useful was the content for your work?', 4);
+    await stars('How well was the summit organised?', 5);
+    // One star question left blank: the browser holds the form back.
+    await page.getByRole('button', { name: 'Send feedback' }).click();
+    await expect(page.getByRole('heading', { name: /Your ratings/ })).toBeVisible();
+
+    await stars('How were the venue, food and facilities?', 3);
+    await page.getByRole('radio', { name: /Day 2/ }).check();
     await page
-      .getByLabel('Which session was the most useful?')
-      .selectOption({ label: 'Day 1: Keynote: powering the nation through change' });
-    await page.getByLabel('One thing we should improve').fill('Longer breaks between sessions.');
-    await page.getByLabel(/Anything else/).fill('Best one yet.');
+      .getByRole('group', { name: 'Which session was the most useful?' })
+      .getByRole('radio', { name: 'Keynote: powering the nation through change' })
+      .check();
+    await page.getByLabel('What can be improved?').fill('Longer breaks between sessions.');
+    await page.getByLabel('Share your special memories from the summit').fill('Talent night.');
     await page.getByRole('button', { name: 'Send feedback' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Thank you' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^Thank you/ })).toBeVisible();
+    await expect(page.getByText(/making the D&I Power Summit a memorable one/)).toBeVisible();
+  });
+
+  test('the secretariat can add a team photo to the thank-you screen', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/feedback/event');
+    await page
+      .locator('#thanks-photo input[type="file"]')
+      .setInputFiles('scripts/demo-photos/demo-1.jpg');
+    await page.locator('#thanks-photo').getByRole('button', { name: 'Upload' }).click();
+    await expect(page.getByText('Photo saved.')).toBeVisible();
+
+    await page.goto('/feedback/event?state=thanks');
+    await expect(page.getByRole('img', { name: 'The Secretariat team' })).toBeVisible();
+
+    await page.goto('/admin/feedback/event');
+    await page.getByRole('button', { name: 'Remove the photo' }).click();
+    await expect(page.getByText('Photo removed.')).toBeVisible();
   });
 });
 
@@ -159,21 +199,28 @@ test.describe('the secretariat view', () => {
     await row.getByRole('button', { name: 'Close this form' }).click();
     await expect(row.getByRole('button', { name: 'Closed, reopen it' })).toBeVisible();
 
-    // An attendee now sees that it is closed.
+    // An attendee now sees that it is not open, and Home has no button to it.
     await page.context().clearCookies();
     await page.goto('/feedback/event');
-    await expect(page.getByRole('heading', { name: 'This form is closed' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Not open yet' })).toBeVisible();
 
-    // Put it back, so the suite can run again.
+    // The Overview page opens it again (here without the alert to every phone).
     await signIn(page);
-    await page.goto('/admin/feedback');
-    const again = page.locator('li', { hasText: 'About Power Summit' }).first();
-    await again.getByRole('button', { name: 'Closed, reopen it' }).click();
-    await expect(again.getByRole('button', { name: 'Close this form' })).toBeVisible();
+    const card = page.locator('section', {
+      has: page.getByRole('heading', { name: 'Final feedback' }),
+    });
+    await expect(card.getByText('Not open yet')).toBeVisible();
+    await card.getByText('Open the final feedback…').click();
+    await card.getByLabel(/Also send an alert/).uncheck();
+    await card.getByRole('button', { name: 'Yes, open it now' }).click();
+    await expect(card.getByRole('button', { name: 'Close it again' })).toBeVisible();
+    await expect(card.getByText('Open', { exact: true })).toBeVisible();
   });
 });
 
 test('the feedback pages reach nothing outside this machine', async ({ page }) => {
+  await page.goto('/');
+  await openFinalFeedback(page);
   const offSite: string[] = [];
   page.on('request', (request) => {
     const url = new URL(request.url());

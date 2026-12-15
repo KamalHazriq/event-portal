@@ -29,14 +29,11 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   const nowAndNext = findNowAndNext(buildAgenda(config), now);
   const linkSuffix = nowLinkSuffix(now);
 
-  // The whole-summit form is offered from the last day on, while it takes
-  // answers. Before that, feedback is per session, on each session's page.
-  const lastDay = config.days[config.days.length - 1]?.date ?? config.event.endDate;
+  // The whole-summit form is offered once the secretariat opens it (Overview
+  // page, at the closing). Before that, feedback is per session.
   // The reads this page needs, side by side rather than one after another.
   const [eventFeedbackOpen, pollOpen] = await Promise.all([
-    config.features.feedback && now.date >= lastDay
-      ? readFormSettings(EVENT_FORM_ID).then((f) => f.open)
-      : false,
+    config.features.feedback ? readFormSettings(EVENT_FORM_ID).then((f) => f.open) : false,
     // Backup mode only: offer the open poll. Skipped entirely when polls are
     // off, so the static schedule preview never needs a database.
     config.features.polls

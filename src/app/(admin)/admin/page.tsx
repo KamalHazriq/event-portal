@@ -14,6 +14,10 @@ import { localClock } from '@/modules/reports/logic';
 import { getData } from '@/data';
 import { moderationOn, PHOTO_KEYS } from '@/modules/photos/logic';
 import { requireAdmin } from '@/lib/admin-guard';
+import { closeFinalFeedback, openFinalFeedback } from '@/modules/feedback/admin-actions';
+import { EVENT_FORM_ID, FINAL_OPENED_KEY } from '@/modules/feedback/logic';
+import { readFormSettings } from '@/modules/feedback/settings';
+import { setFeedbackTarget } from '@/modules/big-screen/actions';
 import { getEventConfig } from '@/lib/config';
 import { departmentsWithoutShortName } from '@/lib/departments';
 import { isPlaceholderUrl, looksUnconfirmed } from '@/lib/placeholder';
@@ -158,6 +162,14 @@ export default async function AdminHomePage() {
     photosModerated ? data.photos.list('pending') : Promise.resolve([]),
     data.attendees.count().catch(() => 0),
   ]);
+  // The final feedback: closed until opened from here at the closing.
+  const finalFeedback = config.features.feedback
+    ? {
+        open: (await readFormSettings(EVENT_FORM_ID)).open,
+        openedAt: await data.settings.get(FINAL_OPENED_KEY),
+        answers: summaries.find((s) => s.formId === EVENT_FORM_ID)?.responses ?? 0,
+      }
+    : null;
   const missingShort =
     config.departments.length > 0
       ? departmentsWithoutShortName(config, await data.attendees.departments().catch(() => []))
@@ -431,6 +443,84 @@ export default async function AdminHomePage() {
             </Link>
           ))}
       </nav>
+
+      {finalFeedback ? (
+        <section
+          aria-labelledby="final-feedback"
+          className={cardClass(`p-5 ${finalFeedback.open ? 'border-success' : 'border-[#E2A93B]'}`)}
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="final-feedback" className="font-bold text-ink">
+              Final feedback
+            </h2>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                finalFeedback.open ? 'bg-success text-canvas' : 'bg-muted text-ink-soft'
+              }`}
+            >
+              {finalFeedback.open ? 'Open' : 'Not open yet'}
+            </span>
+          </div>
+          {finalFeedback.open ? (
+            <>
+              <p className="mt-1 text-sm text-ink-soft">
+                {finalFeedback.openedAt
+                  ? `Opened at ${localClock(finalFeedback.openedAt, config.event.timezone)}. `
+                  : ''}
+                {finalFeedback.answers} {finalFeedback.answers === 1 ? 'answer' : 'answers'} so far.
+                Home shows the button to it.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <form action={setFeedbackTarget}>
+                  <input type="hidden" name="target" value="event" />
+                  <button type="submit" className={buttonClass('primary', 'md')}>
+                    Show its QR on the big screen
+                  </button>
+                </form>
+                <Link href="/admin/feedback/event" className={buttonClass('secondary', 'md')}>
+                  See the answers
+                </Link>
+                <form action={closeFinalFeedback}>
+                  <button type="submit" className={buttonClass('secondary', 'md')}>
+                    Close it again
+                  </button>
+                </form>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="mt-1 text-sm text-ink-soft">
+                The whole-summit feedback form is hidden until you open it at the closing.
+              </p>
+              {/* Two steps, since opening can send an alert to every phone. */}
+              <details className="mt-3">
+                <summary className={buttonClass('primary', 'md', 'cursor-pointer list-none')}>
+                  Open the final feedback…
+                </summary>
+                <form action={openFinalFeedback} className="mt-3 space-y-3">
+                  <label className="flex items-start gap-2 text-sm text-ink">
+                    <input
+                      type="checkbox"
+                      name="alert"
+                      defaultChecked
+                      className="mt-0.5 size-5 accent-primary"
+                    />
+                    <span>
+                      Also send an alert to every phone and put up a banner
+                      <span className="block text-ink-soft">
+                        The alert goes once only, even if you open it again.
+                      </span>
+                    </span>
+                  </label>
+                  <button type="submit" className={buttonClass('primary', 'md')}>
+                    Yes, open it now
+                  </button>
+                </form>
+              </details>
+            </>
+          )}
+        </section>
+      ) : null}
 
       <section
         aria-label="At a glance"

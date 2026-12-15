@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readXlsx } from '../../src/lib/xlsx/read';
 
 import { asAttendee } from './as-attendee';
+import { openFinalFeedback } from './final-feedback';
 
 const PIN = process.env.E2E_ADMIN_PIN ?? '246810';
 
@@ -44,10 +45,13 @@ test('live control starts on the printed times, with the agenda as a suggestion'
 test('the whole-event form has the extra questions and takes a name from the sign in', async ({
   page,
 }) => {
+  await page.goto('/');
+  await openFinalFeedback(page);
   await asAttendee(page, 'D10014');
   await page.goto('/feedback/event');
-  await expect(page.getByText('A few more questions')).toBeVisible();
-  await expect(page.getByText('Would you recommend this summit to a colleague?')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Your ratings/ })).toBeVisible();
+  await expect(page.getByText('Share your special memories from the summit')).toBeVisible();
+  await expect(page.getByText('Would you recommend this summit to a colleague?')).toHaveCount(0);
   await expect(page.getByText(/Sent as /)).toBeVisible();
 });
 

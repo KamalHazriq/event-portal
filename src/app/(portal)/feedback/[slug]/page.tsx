@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -10,9 +11,10 @@ import { cookies } from 'next/headers';
 import { submitFeedback } from '@/modules/feedback/actions';
 import { StarRating } from '@/modules/feedback/components/StarRating';
 import {
+  EVENT_FORM_ID,
   EVENT_RATINGS,
-  EVENT_RECOMMEND,
   EVENT_TEXTS,
+  SETTING_KEYS,
   findFeedbackForm,
   formIdFromSlug,
   MAX_COMMENT,
@@ -62,6 +64,11 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
   const alreadyAnswered =
     deviceId !== null && (await getData().feedback.hasSubmitted(form.id, deviceId));
 
+  if (form.kind === 'event' && (state === 'thanks' || (alreadyAnswered && state !== 'invalid'))) {
+    const photo = await getData().settings.get(SETTING_KEYS.thanksPhoto);
+    return <EventThanks name={me?.name ?? null} photo={photo} />;
+  }
+
   if (state === 'thanks' || (alreadyAnswered && state !== 'invalid')) {
     return (
       <Done
@@ -71,6 +78,15 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
             ? 'Your feedback has been recorded.'
             : 'Each form takes one answer per phone, so there is nothing more to do here.'
         }
+      />
+    );
+  }
+
+  if (!settings.open && form.id === EVENT_FORM_ID) {
+    return (
+      <Done
+        heading="Not open yet"
+        detail="The summit feedback opens at the closing. Your phone gets an alert when it does, if alerts are on."
       />
     );
   }
@@ -143,136 +159,14 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
         <InlineValidation />
         <input type="hidden" name="formId" value={form.id} />
 
-        <StarRating
-          legend={form.kind === 'event' ? 'Overall, how was the summit?' : 'How was this session?'}
-        />
-
         {form.kind === 'event' ? (
-          <fieldset className={cardClass('space-y-4')}>
-            <legend className="px-1 font-semibold text-ink">A few more questions</legend>
-            {EVENT_RATINGS.map((q) => (
-              <div key={q.key}>
-                <p className="font-semibold text-ink">{q.label}</p>
-                <div className="mt-1 flex flex-wrap gap-2" role="radiogroup" aria-label={q.label}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <label
-                      key={n}
-                      className="pressable flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-line bg-canvas px-3 font-bold text-ink has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary"
-                    >
-                      <input type="radio" name={q.key} value={n} className="sr-only" />
-                      {n}
-                    </label>
-                  ))}
-                  <span className="self-center text-sm text-ink-soft">1 low, 5 high</span>
-                </div>
-              </div>
-            ))}
-            <div>
-              <label htmlFor="bestDay" className="block font-semibold text-ink">
-                Which day did you like most?
-              </label>
-              <select
-                id="bestDay"
-                name="bestDay"
-                defaultValue=""
-                className={fieldClass('mt-1 w-full py-2')}
-              >
-                <option value="">No answer</option>
-                {config.days.map((d) => (
-                  <option key={d.id} value={d.label}>
-                    {d.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <p className="font-semibold text-ink">
-                Would you recommend this summit to a colleague?
-              </p>
-              <div
-                className="mt-1 flex flex-wrap gap-2"
-                role="radiogroup"
-                aria-label="Would you recommend this summit"
-              >
-                {EVENT_RECOMMEND.map((r) => (
-                  <label
-                    key={r.value}
-                    className="pressable flex min-h-11 cursor-pointer items-center rounded-lg border border-line bg-canvas px-4 font-semibold text-ink has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary"
-                  >
-                    <input type="radio" name="recommend" value={r.value} className="sr-only" />
-                    {r.label}
-                  </label>
-                ))}
-              </div>
-            </div>
-            {EVENT_TEXTS.map((q) => (
-              <div key={q.key}>
-                <label htmlFor={q.key} className="block font-semibold text-ink">
-                  {q.label}
-                </label>
-                <textarea
-                  id={q.key}
-                  name={q.key}
-                  rows={2}
-                  maxLength={MAX_COMMENT}
-                  className={fieldClass('mt-1 w-full py-2')}
-                />
-              </div>
-            ))}
-          </fieldset>
-        ) : null}
-
-        {form.kind === 'event' ? (
-          <div>
-            <label htmlFor="bestSessionId" className="block font-semibold text-ink">
-              Which session was the most useful?
-            </label>
-            <select
-              id="bestSessionId"
-              name="bestSessionId"
-              defaultValue=""
-              className={fieldClass('mt-1 w-full py-2')}
-            >
-              <option value="">No answer</option>
-              {otherSessions.map((session) => (
-                <option key={session.id} value={session.id}>
-                  {session.day}: {session.title}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : null}
-
-        {form.kind === 'event' ? (
-          <div>
-            <label htmlFor="improve" className="block font-semibold text-ink">
-              One thing we should improve
-            </label>
-            <textarea
-              id="improve"
-              name="improve"
-              rows={3}
-              maxLength={MAX_COMMENT}
-              className={fieldClass('mt-1 w-full py-2')}
-            />
-          </div>
-        ) : null}
-
-        {/* A session asks for stars only; the whole-summit form keeps a comment box. */}
-        {form.kind === 'event' ? (
-          <div>
-            <label htmlFor="comment" className="block font-semibold text-ink">
-              Anything else? <span className="font-normal text-ink-soft">(optional)</span>
-            </label>
-            <textarea
-              id="comment"
-              name="comment"
-              rows={4}
-              maxLength={MAX_COMMENT}
-              className={fieldClass('mt-1 w-full py-2')}
-            />
-          </div>
-        ) : null}
+          <EventQuestions
+            days={config.days.map((d) => ({ id: d.id, label: d.label, date: d.date }))}
+            sessions={otherSessions}
+          />
+        ) : (
+          <StarRating legend="How was this session?" />
+        )}
 
         <p className="rounded-lg border border-line bg-muted p-3 text-sm text-ink">
           Sent as <strong>{me?.name}</strong>.
@@ -285,8 +179,175 @@ export default async function FeedbackPage({ params, searchParams }: PageProps) 
         <p className="text-sm text-ink-soft">
           One answer per phone. You cannot change it afterwards, so have a quick read before you
           send.
+          {form.kind === 'event' ? ' Questions 1 to 6 are needed; the rest are up to you.' : ''}
         </p>
       </form>
+    </div>
+  );
+}
+
+/** "Mon 14 Dec" from "2026-12-14". */
+function shortDate(date: string): string {
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return '';
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'UTC',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  })
+    .format(parsed)
+    .replace(',', '');
+}
+
+/** A tap card that is really a radio button, so it works with no JavaScript. */
+const CARD =
+  'pressable relative flex min-h-12 cursor-pointer rounded-lg border border-line bg-surface px-3 py-2.5 text-ink has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent';
+const CARD_INPUT = 'absolute inset-0 m-0 cursor-pointer appearance-none opacity-0';
+
+function Step({ step, title, children }: { step: number; title: string; children: ReactNode }) {
+  return (
+    <section className={cardClass('space-y-5')} aria-labelledby={`step-${step}`}>
+      <h2 id={`step-${step}`} className="text-lg font-bold text-ink">
+        <span className="block text-xs font-semibold uppercase tracking-wide text-ink-soft">
+          Part {step} of 3
+        </span>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function EventQuestions({
+  days,
+  sessions,
+}: {
+  days: { id: string; label: string; date: string }[];
+  sessions: { id: string; title: string; day: string }[];
+}) {
+  const byDay = days
+    .map((day) => ({ day, list: sessions.filter((s) => s.day === day.label) }))
+    .filter((group) => group.list.length > 0);
+  return (
+    <>
+      <Step step={1} title="Your ratings">
+        <StarRating number={1} legend="Overall, how was the summit?" />
+        {EVENT_RATINGS.map((q, i) => (
+          <StarRating key={q.key} number={i + 2} name={q.key} legend={q.label} />
+        ))}
+      </Step>
+
+      <Step step={2} title="Your favourites">
+        <fieldset className="border-0 p-0">
+          <legend className="mb-2 block font-semibold text-ink">
+            <span className="question-number">5</span>
+            Which day did you like the most?
+          </legend>
+          <div className="grid grid-cols-3 gap-2">
+            {days.map((d) => (
+              <label key={d.id} className={`${CARD} flex-col items-center text-center`}>
+                <input
+                  type="radio"
+                  name="bestDay"
+                  value={d.label}
+                  required
+                  className={CARD_INPUT}
+                />
+                <span className="pointer-events-none font-bold">{d.label}</span>
+                <span className="pointer-events-none text-xs opacity-80">{shortDate(d.date)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="border-0 p-0">
+          <legend className="mb-2 block font-semibold text-ink">
+            <span className="question-number">6</span>
+            Which session was the most useful?
+          </legend>
+          <div className="space-y-4">
+            {byDay.map(({ day, list }) => (
+              <div key={day.id}>
+                <p className="mb-1.5 text-sm font-semibold text-ink-soft">{day.label}</p>
+                <div className="space-y-2">
+                  {list.map((session) => (
+                    <label key={session.id} className={`${CARD} items-center`}>
+                      <input
+                        type="radio"
+                        name="bestSessionId"
+                        value={session.id}
+                        required
+                        className={CARD_INPUT}
+                      />
+                      <span className="pointer-events-none font-semibold leading-snug">
+                        {session.title}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+      </Step>
+
+      <Step step={3} title="In your own words (optional)">
+        {EVENT_TEXTS.map((q, i) => (
+          <div key={q.key}>
+            <label htmlFor={q.key} className="block font-semibold text-ink">
+              <span className="question-number">{i + 7}</span>
+              {q.label}
+            </label>
+            <textarea
+              id={q.key}
+              name={q.key}
+              rows={3}
+              maxLength={MAX_COMMENT}
+              className={fieldClass('mt-2 w-full py-2')}
+            />
+          </div>
+        ))}
+      </Step>
+    </>
+  );
+}
+
+/** After the whole-summit form: a thank you from the team, with their photo when there is one. */
+function EventThanks({ name, photo }: { name: string | null; photo: string | null }) {
+  const firstName = name?.split(' ')[0];
+  return (
+    <div className="space-y-5 py-6">
+      <div className={cardClass('space-y-3 border-gold/60 text-center')}>
+        <p aria-hidden="true" className="text-4xl leading-none">
+          🎉
+        </p>
+        <h1 className="text-2xl font-bold text-ink">
+          Thank you{firstName ? `, ${firstName}` : ''}!
+        </h1>
+        <p className="text-ink">Your feedback has been recorded.</p>
+        <p className="text-ink">
+          A big thank you for making the D&amp;I Power Summit a memorable one, and a special thank
+          you for bringing this app to life with your photos, comments and likes.
+        </p>
+      </div>
+      {photo ? (
+        <figure className="overflow-hidden rounded-xl border border-line bg-surface">
+          {/* eslint-disable-next-line @next/next/no-img-element -- an uploaded file, served as is */}
+          <img src={photo} alt="The Secretariat team" className="block h-auto w-full" />
+          <figcaption className="px-4 py-3 text-center font-semibold text-ink">
+            With thanks from the Secretariat team
+          </figcaption>
+        </figure>
+      ) : null}
+      <div className="flex flex-wrap justify-center gap-3">
+        <Link href="/" className={buttonClass('primary', 'md')}>
+          Back to the portal
+        </Link>
+        <Link href="/photos" className={buttonClass('secondary', 'md', 'bg-surface')}>
+          See the photos
+        </Link>
+      </div>
     </div>
   );
 }

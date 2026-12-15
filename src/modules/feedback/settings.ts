@@ -33,7 +33,7 @@ export async function readFormSettings(formId: string): Promise<FormSettings> {
   return {
     anonymity: resolveAnonymity(override, fallback),
     anonymityIsOverride: isAnonymityMode(override),
-    open: isFormOpen(openSetting),
+    open: isFormOpen(openSetting, formId),
   };
 }
 
@@ -53,7 +53,7 @@ export async function readAllFormSettings(
     byForm.set(form.id, {
       anonymity: resolveAnonymity(override, fallback),
       anonymityIsOverride: isAnonymityMode(override),
-      open: isFormOpen(values.get(SETTING_KEYS.openFor(form.id)) ?? null),
+      open: isFormOpen(values.get(SETTING_KEYS.openFor(form.id)) ?? null, form.id),
     });
   }
 

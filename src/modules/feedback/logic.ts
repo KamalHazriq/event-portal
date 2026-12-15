@@ -11,6 +11,8 @@ import { multilineText, plainText } from '@/lib/text';
 
 /** The whole event form, as opposed to a single session. */
 export const EVENT_FORM_ID = 'event-final';
+/** When the secretariat last opened the final feedback, for the Overview page. */
+export const FINAL_OPENED_KEY = 'feedback.final.openedAt';
 
 /** The nicer looking path. The stored id stays EVENT_FORM_ID. */
 export const EVENT_FORM_SLUG = 'event';
@@ -33,6 +35,8 @@ export const SETTING_KEYS = {
   anonymityDefault: 'feedback.anonymity.default',
   anonymityFor: (formId: string) => `feedback.anonymity.${formId}`,
   openFor: (formId: string) => `feedback.open.${formId}`,
+  /** The team photo on the thank-you screen of the whole-summit form: an /files/ link. */
+  thanksPhoto: 'feedback.thanksPhoto',
 } as const;
 
 export function isAnonymityMode(value: unknown): value is AnonymityMode {
@@ -52,8 +56,13 @@ export function resolveAnonymity(
   return DEFAULT_ANONYMITY;
 }
 
-/** Forms are open unless an admin has closed them. */
-export function isFormOpen(setting: string | null): boolean {
+/**
+ * Session forms are open unless an admin has closed them. The whole-summit
+ * form is the other way round: closed until the secretariat opens it (the
+ * button on the Overview page), so nobody fills it in before the closing.
+ */
+export function isFormOpen(setting: string | null, formId?: string): boolean {
+  if (formId === EVENT_FORM_ID) return setting === 'open';
   return setting !== 'closed';
 }
 
@@ -148,24 +157,31 @@ export function findFeedbackForm(config: EventConfig, formId: string): FeedbackF
 
 /* --------------------------------------------- the longer whole-event form */
 
-/** Extra 1 to 5 questions on the whole-event form, stored in the answers. */
+/**
+ * The star questions under "Overall" on the whole-event form, all required
+ * (16 Dec). The networking question and "would you recommend" were taken off
+ * the form; earlier answers to them stay in the report.
+ */
 export const EVENT_RATINGS = [
   { key: 'relevance', label: 'How useful was the content for your work?' },
   { key: 'organisation', label: 'How well was the summit organised?' },
   { key: 'venue', label: 'How were the venue, food and facilities?' },
-  { key: 'networking', label: 'How good was the chance to meet and talk with colleagues?' },
 ] as const;
 
+/** No longer asked. Kept so earlier answers still show on the secretariat page. */
 export const EVENT_RECOMMEND = [
   { value: 'yes', label: 'Yes, definitely' },
   { value: 'maybe', label: 'Maybe' },
   { value: 'no', label: 'No' },
 ] as const;
 
-/** Extra written questions on the whole-event form. */
+/** The written questions on the whole-event form, in order. All optional. */
 export const EVENT_TEXTS = [
   { key: 'wentWell', label: 'What went well?' },
+  { key: 'improve', label: 'What can be improved?' },
   { key: 'nextTopic', label: 'What should we cover next time?' },
+  { key: 'memories', label: 'Share your special memories from the summit' },
+  { key: 'comment', label: 'Any other comments?' },
 ] as const;
 
 /* ------------------------------------------------------------- validation */
@@ -182,7 +198,13 @@ export type SubmissionInput = {
 };
 
 export type SubmissionProblem =
-  'rating-missing' | 'rating-invalid' | 'name-missing' | 'comment-too-long';
+  | 'rating-missing'
+  | 'rating-invalid'
+  | 'name-missing'
+  | 'comment-too-long'
+  | 'ratings-missing'
+  | 'day-missing'
+  | 'session-missing';
 
 export type ValidatedSubmission = {
   rating: number;
@@ -228,28 +250,29 @@ export function validateSubmission(
   if (comment.length > 0) answers.comment = comment.slice(0, MAX_COMMENT);
 
   if (form.kind === 'event') {
-    const improve = multilineText(input.improve, MAX_COMMENT + 1);
-    if (improve.length > MAX_COMMENT) problems.push('comment-too-long');
-    if (improve.length > 0) answers.improve = improve.slice(0, MAX_COMMENT);
-
     const extras = input.extras ?? {};
+    // Every star question is required, like the overall one.
     for (const q of EVENT_RATINGS) {
       const value = parseRating(extras[q.key]);
-      if (value !== null) answers[q.key] = String(value);
+      if (value === null) problems.push('ratings-missing');
+      else answers[q.key] = String(value);
     }
-    const recommend = plainText(extras.recommend, 16);
-    if (EVENT_RECOMMEND.some((r) => r.value === recommend)) answers.recommend = recommend;
     const bestDay = plainText(extras.bestDay, 64);
-    if (bestDay.length > 0) answers.bestDay = bestDay;
-    for (const q of EVENT_TEXTS) {
-      const text = multilineText(extras[q.key], MAX_COMMENT + 1);
-      if (text.length > MAX_COMMENT) problems.push('comment-too-long');
-      if (text.length > 0) answers[q.key] = text.slice(0, MAX_COMMENT);
-    }
-
+    if (bestDay.length === 0) problems.push('day-missing');
+    else answers.bestDay = bestDay;
     // Only a session that exists, so the report cannot point at nothing.
     const best = plainText(input.bestSessionId, 64);
     if (best.length > 0 && knownSessionIds.has(best)) answers.bestSessionId = best;
+    else problems.push('session-missing');
+
+    // The written answers. "comment" was read above; "improve" comes in on its own.
+    const texts: Record<string, unknown> = { ...extras, improve: input.improve };
+    for (const q of EVENT_TEXTS) {
+      if (q.key === 'comment') continue;
+      const text = multilineText(texts[q.key], MAX_COMMENT + 1);
+      if (text.length > MAX_COMMENT) problems.push('comment-too-long');
+      if (text.length > 0) answers[q.key] = text.slice(0, MAX_COMMENT);
+    }
   }
 
   if (problems.length > 0) return { ok: false, problems: [...new Set(problems)] };
@@ -270,6 +293,12 @@ export function problemMessage(problem: SubmissionProblem): string {
       return 'This form asks for your name.';
     case 'comment-too-long':
       return `Please keep each comment under ${MAX_COMMENT} characters.`;
+    case 'ratings-missing':
+      return 'Please give stars for every rating question.';
+    case 'day-missing':
+      return 'Please pick the day you liked most.';
+    case 'session-missing':
+      return 'Please pick the session that was most useful.';
     default: {
       const unreachable: never = problem;
       return String(unreachable);
