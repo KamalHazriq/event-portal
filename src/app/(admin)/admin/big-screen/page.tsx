@@ -417,6 +417,23 @@ export default async function BigScreenControlPage({
         </section>
       ) : null}
 
+      {config.features.leaderboard ? (
+        <section aria-labelledby="vip-ipad" className={cardClass()}>
+          <h2 id="vip-ipad" className="text-sm font-bold uppercase tracking-wide text-ink-soft">
+            VIP reveal iPad
+          </h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Press this on the VIP&apos;s iPad, signed in to the secretariat. It opens the reveal
+            button and locks the iPad to it: the secretariat pages ask for the PIN again until
+            someone enters it.
+          </p>
+          {/* A plain link: a prefetch must never lock this device. */}
+          <a href="/reveal?lock=1" className={`mt-3 ${buttonClass('primary', 'md')}`}>
+            Open and lock this device to the reveal button
+          </a>
+        </section>
+      ) : null}
+
       {config.features.leaderboard && settings.view === 'podium' ? (
         <section className={cardClass()}>
           <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Podium reveal</h2>

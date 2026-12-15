@@ -29,7 +29,7 @@ test('the kiosk needs the PIN, then waits for a card', async ({ page }) => {
   for (const path of ['/admin', '/admin/attendees']) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/admin\/sign-in$/);
-    await expect(page.getByText(/locked to the self check in kiosk/)).toBeVisible();
+    await expect(page.getByText(/locked to the check in kiosk/)).toBeVisible();
   }
   // The kiosk itself still works while locked.
   await page.goto('/kiosk');

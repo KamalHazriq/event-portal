@@ -205,16 +205,8 @@ test.describe('the secretariat view', () => {
     await expect(page.getByRole('heading', { name: 'Not open yet' })).toBeVisible();
 
     // The Overview page opens it again (here without the alert to every phone).
-    await signIn(page);
-    const card = page.locator('section', {
-      has: page.getByRole('heading', { name: 'Final feedback' }),
-    });
-    await expect(card.getByText('Not open yet')).toBeVisible();
-    await card.getByText('Open the final feedback…').click();
-    await card.getByLabel(/Also send an alert/).uncheck();
-    await card.getByRole('button', { name: 'Yes, open it now' }).click();
-    await expect(card.getByRole('button', { name: 'Close it again' })).toBeVisible();
-    await expect(card.getByText('Open', { exact: true })).toBeVisible();
+    // Other tests running alongside may have opened it already, so this copes.
+    await openFinalFeedback(page);
   });
 });
 

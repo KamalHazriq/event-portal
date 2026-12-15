@@ -103,8 +103,13 @@ export async function proxy(request: NextRequest) {
 
 function withKiosk(request: NextRequest, response: NextResponse): NextResponse {
   const { pathname } = request.nextUrl;
-  // Only /kiosk?lock=1 locks; plain /kiosk is a preview.
-  if (kioskLockRequested(pathname, request.nextUrl.searchParams)) {
+  // Only /kiosk?lock=1 or /reveal?lock=1 locks; the plain pages are a preview.
+  // A background prefetch never locks: only a real visit does.
+  const prefetch =
+    request.headers.has('next-router-prefetch') ||
+    request.headers.get('purpose') === 'prefetch' ||
+    (request.headers.get('sec-purpose') ?? '').includes('prefetch');
+  if (!prefetch && kioskLockRequested(pathname, request.nextUrl.searchParams)) {
     response.cookies.set(KIOSK_COOKIE, '1', {
       httpOnly: true,
       secure: request.nextUrl.protocol === 'https:',

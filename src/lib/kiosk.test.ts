@@ -20,6 +20,8 @@ describe('kioskLockRequested', () => {
     expect(kioskLockRequested('/kiosk', new URLSearchParams(''))).toBe(false);
     expect(kioskLockRequested('/kiosk', new URLSearchParams('lock=0'))).toBe(false);
     expect(kioskLockRequested('/admin', new URLSearchParams('lock=1'))).toBe(false);
+    expect(kioskLockRequested('/reveal', new URLSearchParams('lock=1'))).toBe(true);
+    expect(kioskLockRequested('/reveal', new URLSearchParams(''))).toBe(false);
   });
 });
 

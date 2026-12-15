@@ -55,7 +55,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
         <h1 className="text-2xl font-bold text-ink">Secretariat sign in</h1>
         {kioskLocked ? (
           <p className="mt-1 font-semibold text-ink">
-            This device is locked to the self check in kiosk. Sign in with the PIN to unlock it.
+            This device is locked to the check in kiosk or the reveal button. Sign in with the PIN
+            to unlock it.
           </p>
         ) : null}
         {first(params.out) === 'all' ? (

@@ -1,5 +1,5 @@
 /**
- * Kiosk lock. A tablet left on a stand is signed in to the secretariat, so
+ * Kiosk lock. A tablet left on a stand (or handed to a VIP for the podium reveal) is signed in to the secretariat, so
  * it can be locked: opened with /kiosk?lock=1 (the Desk page has a button),
  * any admin page then asks for the PIN again, until someone enters it. So an
  * attendee at the stand cannot wander into the secretariat pages.
@@ -35,7 +35,10 @@ export function kioskBlocks(pathname: string, locked: boolean): boolean {
   return pathname === '/admin' || pathname.startsWith('/admin/');
 }
 
-/** Whether this request asks to lock the device: /kiosk?lock=1. */
+/**
+ * Whether this request asks to lock the device: /kiosk?lock=1 for the check in
+ * kiosk, or /reveal?lock=1 for the VIP's podium button on an iPad.
+ */
 export function kioskLockRequested(pathname: string, search: URLSearchParams): boolean {
-  return pathname === '/kiosk' && search.get('lock') === '1';
+  return (pathname === '/kiosk' || pathname === '/reveal') && search.get('lock') === '1';
 }

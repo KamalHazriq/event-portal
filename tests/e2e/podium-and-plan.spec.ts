@@ -108,3 +108,19 @@ test('the VIP reveal page shows one hold button and no names', async ({ page }, 
   ).toBeVisible();
   await expect(page.getByRole('link', { name: 'Stage control' })).toBeVisible();
 });
+
+test('Stage control locks the VIP iPad to the reveal button', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'one project is enough');
+  await signIn(page);
+  await page.goto('/admin/big-screen');
+  await page.getByRole('link', { name: 'Open and lock this device to the reveal button' }).click();
+  await expect(page).toHaveURL(/\/reveal/);
+
+  // The secretariat pages now ask for the PIN, and the PIN unlocks the device.
+  await page.goto('/admin/big-screen');
+  await expect(page).toHaveURL(/\/admin\/sign-in/);
+  await expect(page.getByText(/locked to the check in kiosk or the reveal button/)).toBeVisible();
+  await signIn(page);
+  await page.goto('/admin/big-screen');
+  await expect(page).toHaveURL(/\/admin\/big-screen/);
+});

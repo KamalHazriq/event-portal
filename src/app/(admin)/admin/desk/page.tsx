@@ -113,9 +113,10 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
             <Link href={`/kiosk?day=${day.id}`} className={buttonClass('secondary', 'md')}>
               Preview the kiosk for {day.label}
             </Link>
-            <Link href={`/kiosk?lock=1&day=${day.id}`} className={buttonClass('primary', 'md')}>
+            {/* A plain link: a prefetch must never lock this device. */}
+            <a href={`/kiosk?lock=1&day=${day.id}`} className={buttonClass('primary', 'md')}>
               Open and lock this device for {day.label}
-            </Link>
+            </a>
           </div>
         </div>
       </details>
