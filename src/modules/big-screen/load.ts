@@ -211,11 +211,25 @@ export async function loadScreenView(
     }
 
     case 'arrivals': {
-      const day = resolveCheckInDay(config.days, now);
-      const [people, checkIns] = await Promise.all([
+      const today = resolveCheckInDay(config.days, now);
+      const [people, todays] = await Promise.all([
         data.attendees.list(),
-        day ? data.checkIns.listByDay(day.id) : Promise.resolve([]),
+        today ? data.checkIns.listByDay(today.id) : Promise.resolve([]),
       ]);
+      // Nobody scans on later days, so an empty today shows the earlier day
+      // with the most check-ins (Day 1) instead of "0 arrived".
+      let day = today;
+      let checkIns = todays;
+      if (today && todays.length === 0) {
+        const earlier = config.days.filter((d) => d.date < today.date);
+        const lists = await Promise.all(earlier.map((d) => data.checkIns.listByDay(d.id)));
+        lists.forEach((list, i) => {
+          if (list.length > checkIns.length) {
+            checkIns = list;
+            day = earlier[i]!;
+          }
+        });
+      }
       const count = guestCount(
         people,
         checkIns.map((c) => c.attendeeId),
