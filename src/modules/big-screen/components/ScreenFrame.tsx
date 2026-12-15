@@ -1,5 +1,6 @@
 import { Icon } from '@/components/icons';
 import { PodiumView } from './PodiumView';
+import { NumbersView } from './NumbersView';
 import { FeedbackQrView } from './ScreenViews';
 import { LoopView } from './LoopView';
 import { AutoRefresh } from '@/components/AutoRefresh';
@@ -124,6 +125,7 @@ export function ScreenFrame({
           {payload.view === 'leaderboard' ? <LeaderboardView {...payload.props} /> : null}
           {payload.view === 'comments' ? <CommentsView {...payload.props} /> : null}
           {payload.view === 'podium' ? <PodiumView {...payload.props} /> : null}
+          {payload.view === 'numbers' ? <NumbersView {...payload.props} /> : null}
           {payload.view === 'feedback' ? <FeedbackQrView {...payload.props} /> : null}
           {payload.view === 'loop' ? <LoopView {...payload.props} calm={calm} /> : null}
         </div>

@@ -17,6 +17,7 @@ import {
   resolveTopCount,
   PHOTO_KEYS,
   photoDayOf,
+  photoDayOptions,
   resolvePhotoDay,
   resolvePhotoLayout,
 } from '@/modules/photos/logic';
@@ -81,6 +82,9 @@ import type {
 } from './components/ScreenViews';
 import type { ComponentProps } from 'react';
 import type { PodiumView } from './components/PodiumView';
+import type { NumbersView } from './components/NumbersView';
+import { buildEventNumbers, clampNumbersStep } from './numbers';
+import { isPhotoSession } from '@/modules/photos/social';
 import type { LoopView } from './components/LoopView';
 import {
   buildLoopItems,
@@ -163,6 +167,7 @@ export type ScreenPayload =
   | { view: 'leaderboard'; props: ComponentProps<typeof LeaderboardView> }
   | { view: 'comments'; props: ComponentProps<typeof CommentsView> }
   | { view: 'podium'; props: ComponentProps<typeof PodiumView> }
+  | { view: 'numbers'; props: ComponentProps<typeof NumbersView> }
   | { view: 'feedback'; props: ComponentProps<typeof FeedbackQrView> }
   | { view: 'loop'; props: ComponentProps<typeof LoopView> }
   | { view: 'slides'; props: Record<string, never> };
@@ -379,6 +384,10 @@ export async function loadScreenView(
         view,
         props: {
           layout,
+          dayLabel:
+            day === 'all'
+              ? 'Overall'
+              : (photoDayOptions(config.days).find((d) => d.id === day)?.label ?? undefined),
           slides: (layout === 'top'
             ? topPhotos(
                 approved.map((p) => ({ p, likes: likes.counts.get(p.id) ?? 0 })),
@@ -615,6 +624,78 @@ export async function loadScreenView(
               contributor: contributorText(board.scores.get(p.attendeeId)?.counts),
             })),
           })),
+        },
+      };
+    }
+
+    case 'numbers': {
+      const data = getData();
+      const [
+        photos,
+        photoLikeRows,
+        comments,
+        commentLikes,
+        feedback,
+        polls,
+        board,
+        posters,
+        stepRaw,
+      ] = await Promise.all([
+        config.features.photoWall ? data.photos.list('approved') : Promise.resolve([]),
+        config.features.photoWall ? data.photos.allLikes() : Promise.resolve([]),
+        config.features.comments ? data.comments.listApproved() : Promise.resolve([]),
+        config.features.comments ? data.comments.allLikes() : Promise.resolve([]),
+        config.features.feedback ? data.feedback.listAll() : Promise.resolve([]),
+        config.features.polls ? data.polls.list() : Promise.resolve([]),
+        loadScoreboard({ shared: true }),
+        posterNames().catch(() => new Map<string, string>()),
+        data.settings.get(SCREEN_KEYS.numbersStep),
+      ]);
+      const votes = (await Promise.all(polls.map((p) => data.polls.votes(p.id)))).flat();
+      const onWall = new Set(photos.map((p) => p.id));
+      const titles = new Map(
+        config.days.flatMap((d) => d.sessions).map((s) => [s.id, s.title] as const),
+      );
+      const scores = [...board.scores.values()];
+      const numbers = buildEventNumbers({
+        timezone: config.event.timezone,
+        days: config.days.map((d) => ({ id: d.id, label: d.label, date: d.date })),
+        photos: photos.map((p) => ({
+          id: p.id,
+          caption: p.caption,
+          createdAt: p.createdAt,
+          by: posters.get(p.deviceId),
+        })),
+        photoLikes: photoLikeRows.filter((l) => onWall.has(l.photoId)),
+        comments: comments.map((c) => ({
+          id: c.id,
+          text: c.text,
+          name: settings.hideNames ? shortName(c.name) : c.name,
+          likes: c.likes,
+          createdAt: c.createdAt,
+          onPhoto: isPhotoSession(c.sessionId),
+          sessionTitle: titles.get(c.sessionId),
+        })),
+        commentLikes: commentLikes.filter((l) => !isPhotoSession(l.sessionId)),
+        feedback: feedback.map((f) => ({ at: f.at })),
+        pollVotes: votes.map((v) => ({ at: v.at })),
+        totalPoints: scores.reduce((sum, s) => sum + s.total, 0),
+        people: scores.filter((s) => s.total > 0).length,
+      });
+      return {
+        view,
+        props: {
+          // "D&I Power Summit 2027 in numbers": the division's short name, then the event's.
+          title: [
+            config.departments?.find((d) => d.division)?.short,
+            config.event.name,
+            'in numbers',
+          ]
+            .filter(Boolean)
+            .join(' '),
+          step: clampNumbersStep(stepRaw ?? 0),
+          calm: settings.calm,
+          numbers,
         },
       };
     }

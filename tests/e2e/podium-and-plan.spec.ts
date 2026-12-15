@@ -12,44 +12,71 @@ async function signIn(page: Page): Promise<void> {
   ).toBeVisible();
 }
 
-test('the podium is revealed one place at a time, then put back', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'one project flips the shared screen');
-  await signIn(page);
-  await page.goto('/admin/big-screen');
-  // The reveal controls only show while the podium is on the projector.
-  await page.getByRole('button', { name: /^Podium/ }).click();
-  await expect(page.getByRole('heading', { name: 'Podium reveal', exact: true })).toBeVisible();
+// Both put views on the one shared projector, so they run one after the other.
+test.describe.serial('the shared projector', () => {
+  test('the podium is revealed one place at a time, then put back', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'one project flips the shared screen');
+    await signIn(page);
+    await page.goto('/admin/big-screen');
+    // The reveal controls only show while the podium is on the projector.
+    await page.getByRole('button', { name: /^Podium/ }).click();
+    await expect(page.getByRole('heading', { name: 'Podium reveal', exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Top 5', exact: true }).click();
-  await expect(page.getByText(/0 of \d+ places revealed|Nobody has points yet/)).toBeVisible();
-  await page
-    .getByRole('button', {
-      name: /^Reveal (places?|\d+(st|nd|rd|th) place|the champion|next)|All revealed/,
-    })
-    .last()
-    .click();
-  await expect(
-    page.getByText(/[1-9]\d* of \d+ places revealed|Nobody has points yet/),
-  ).toBeVisible();
+    await page.getByRole('button', { name: 'Top 5', exact: true }).click();
+    await expect(page.getByText(/0 of \d+ places revealed|Nobody has points yet/)).toBeVisible();
+    await page
+      .getByRole('button', {
+        name: /^Reveal (places?|\d+(st|nd|rd|th) place|the champion|next)|All revealed/,
+      })
+      .last()
+      .click();
+    await expect(
+      page.getByText(/[1-9]\d* of \d+ places revealed|Nobody has points yet/),
+    ).toBeVisible();
 
-  // The projector shows the podium view.
-  await page.goto('/screen?view=podium');
-  // With no points yet (on time, questions and reactions earn nothing since 15 Dec) it says so.
-  await expect(
-    page
-      .getByRole('heading', { name: 'Power Summit 2027 Champions!' })
-      .or(page.getByText('No points yet, so there is nothing to reveal.')),
-  ).toBeVisible();
+    // The projector shows the podium view.
+    await page.goto('/screen?view=podium');
+    // With no points yet (on time, questions and reactions earn nothing since 15 Dec) it says so.
+    await expect(
+      page
+        .getByRole('heading', { name: 'Power Summit 2027 Champions!' })
+        .or(page.getByText('No points yet, so there is nothing to reveal.')),
+    ).toBeVisible();
 
-  // Put the screen back for the other tests.
-  await page.goto('/admin/big-screen');
-  await page.getByRole('button', { name: 'Start again' }).click();
-  await page.getByRole('button', { name: 'Top 3', exact: true }).click();
-  await page
-    .locator('form', { has: page.locator('input[name="view"][value="welcome"]') })
-    .first()
-    .getByRole('button')
-    .click();
+    // Put the screen back for the other tests.
+    await page.goto('/admin/big-screen');
+    await page.getByRole('button', { name: 'Start again' }).click();
+    await page.getByRole('button', { name: 'Top 3', exact: true }).click();
+    await page
+      .locator('form', { has: page.locator('input[name="view"][value="welcome"]') })
+      .first()
+      .getByRole('button')
+      .click();
+  });
+
+  test('the summit in numbers shows its title and total', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'one project flips the shared screen');
+    await signIn(page);
+    await page.goto('/admin/big-screen');
+    await page
+      .getByRole('button', { name: /^In numbers/ })
+      .first()
+      .click();
+    await expect(page.getByText(/Step 1 of 4: The headline total/)).toBeVisible();
+    await page.goto('/screen');
+    await expect(page.getByRole('heading', { name: /in numbers$/ })).toBeVisible();
+    await expect(
+      page.getByText('things shared, liked, said and answered', { exact: false }),
+    ).toBeVisible();
+
+    // Put the screen back for the other tests.
+    await page.goto('/admin/big-screen');
+    await page
+      .locator('form', { has: page.locator('input[name="view"][value="welcome"]') })
+      .first()
+      .getByRole('button')
+      .click();
+  });
 });
 
 test('the test plan has a floating progress bar, Latest labels and a checked log', async ({
@@ -67,4 +94,17 @@ test('the test plan has a floating progress bar, Latest labels and a checked log
   // The log button stays off until every step is ticked.
   await expect(page.getByRole('button', { name: 'I have checked all of this' })).toBeDisabled();
   await first.uncheck();
+});
+
+test('the VIP reveal page shows one hold button and no names', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'one project is enough');
+  await signIn(page);
+  await page.goto('/reveal');
+  await expect(
+    page
+      .getByRole('button', { name: /Press and hold\.$/ })
+      .or(page.getByText('Nobody has points yet, so there is nothing to reveal.'))
+      .or(page.getByText('Thank you!')),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Stage control' })).toBeVisible();
 });

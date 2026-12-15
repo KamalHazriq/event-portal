@@ -22,6 +22,7 @@ export const SCREEN_VIEWS = [
   'poll',
   'leaderboard',
   'comments',
+  'numbers',
   'podium',
   'feedback',
   'loop',
@@ -37,6 +38,8 @@ export const SCREEN_KEYS = {
   /** The podium: how many places (3, 5 or 10) and how many the MC has revealed so far. */
   podiumSize: 'bigscreen.podium.size',
   podiumStep: 'bigscreen.podium.step',
+  /** "In numbers": how far the presenter has stepped (0 headline to 3 highlights). */
+  numbersStep: 'bigscreen.numbers.step',
   /** What the feedback QR is for: "auto" (the session now or just finished), "event", or a session id. */
   feedbackTarget: 'bigscreen.feedback.target',
   /** The slide deck (PowerPoint on the web, OneDrive, SharePoint) shown inside the screen. */
@@ -126,6 +129,12 @@ export const SCREEN_VIEW_INFO: Record<
     description:
       'A big QR code that opens the feedback form for the session on now (or the one that just finished), or for the whole summit.',
     whenToUse: 'The end of a session, and at the closing',
+  },
+  numbers: {
+    title: 'In numbers',
+    description:
+      'The summit in numbers: photos, likes, comments, feedback and poll answers, a pulse of activity per hour, and the most liked photo and comment. Step through it with Next.',
+    whenToUse: 'The closing, before the podium',
   },
   podium: {
     title: 'Podium reveal',

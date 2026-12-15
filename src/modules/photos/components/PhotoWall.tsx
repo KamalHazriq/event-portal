@@ -52,9 +52,12 @@ export function PhotoWall({
   slides,
   layout,
   empty,
+  dayLabel,
 }: {
   slides: Slide[];
   layout: PhotoLayout;
+  /** For the Top layout's title: "Day 1", "Overall". */
+  dayLabel?: string;
   /** Shown while nothing is on the wall yet. Kept inside, so the first photo pops up too. */
   empty?: ReactNode;
 }) {
@@ -112,7 +115,7 @@ export function PhotoWall({
       {slides.length === 0 ? (
         empty
       ) : layout === 'top' ? (
-        <TopWall slides={slides} />
+        <TopWall slides={slides} dayLabel={dayLabel} />
       ) : layout === 'slideshow' ? (
         <PhotoSlideshow slides={slides} />
       ) : layout === 'grid' ? (
@@ -279,6 +282,12 @@ function MosaicWall({ slides }: { slides: Slide[] }) {
   );
 }
 
+/** "Top 10 Most Liked Photos · Day 1", or "· Overall" for every day. */
+function topTitle(count: number, dayLabel: string | undefined): string {
+  const title = count > 1 ? `Top ${count} Most Liked Photos` : 'Most Liked Photo';
+  return dayLabel ? `${title} · ${dayLabel}` : title;
+}
+
 /** 1st, 2nd, 3rd, 4th … 10th. */
 function place(i: number): string {
   const n = i + 1;
@@ -294,14 +303,14 @@ function likesLabel(likes: number | undefined): string {
  * and Top 10 are rows of five, every photo the same size, in order, each with
  * its place, likes, caption and who shared it (when names are shown).
  */
-function TopWall({ slides }: { slides: Slide[] }) {
-  if (slides.length > 3) return <TopRows slides={slides} />;
+function TopWall({ slides, dayLabel }: { slides: Slide[]; dayLabel?: string }) {
+  if (slides.length > 3) return <TopRows slides={slides} dayLabel={dayLabel} />;
   // Shown left to right as 2nd, 1st, 3rd, like a podium.
   const order = [1, 0, 2].filter((i) => slides[i]);
   return (
     <div data-layout="top" className="screen-fade flex h-full flex-col">
       <h2 className="text-center text-[clamp(1.4rem,2.6vw,3.6rem)] font-bold text-ink">
-        Most liked photos
+        {topTitle(slides.length, dayLabel)}
       </h2>
       <div className="mt-[3vh] grid min-h-0 flex-1 grid-cols-3 items-end gap-[2vw] pb-[2vh]">
         {order.map((i) => {
@@ -338,12 +347,12 @@ function TopWall({ slides }: { slides: Slide[] }) {
 }
 
 /** Top 5 or Top 10: rows of five, all the same size, first place first. */
-function TopRows({ slides }: { slides: Slide[] }) {
+function TopRows({ slides, dayLabel }: { slides: Slide[]; dayLabel?: string }) {
   const rows = Math.ceil(slides.length / 5);
   return (
     <div data-layout="top" className="screen-fade flex h-full flex-col">
       <h2 className="text-center text-[clamp(1.4rem,2.6vw,3.6rem)] font-bold text-ink">
-        Top {slides.length} most liked photos
+        {topTitle(slides.length, dayLabel)}
       </h2>
       <div
         className={`mt-[2.5vh] grid min-h-0 flex-1 grid-cols-5 gap-x-[1.5vw] gap-y-[2.5vh] pb-[1vh] ${rows > 1 ? '' : 'content-center'}`}

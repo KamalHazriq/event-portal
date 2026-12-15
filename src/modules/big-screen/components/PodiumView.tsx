@@ -6,6 +6,8 @@ import { playDrumRoll, playFanfare, playImpact, playPing } from '@/modules/lucky
 import { Icon } from '@/components/icons';
 import { Confetti } from '@/modules/lucky-draw/components/LuckyDrawSpinner';
 
+import { CountUp } from './CountUp';
+
 export type PodiumPlace = {
   rank: number;
   points: number;
@@ -307,27 +309,4 @@ export function PodiumView({
       ) : null}
     </div>
   );
-}
-
-/** Counts up from 0 to the points once, on reveal. Shows the number at once otherwise. */
-function CountUp({ value, run }: { value: number; run: boolean }) {
-  const [n, setN] = useState(run ? 0 : value);
-  useEffect(() => {
-    if (!run) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const t = window.setTimeout(() => setN(value), 0);
-      return () => window.clearTimeout(t);
-    }
-    const start = performance.now();
-    const ms = 1400;
-    let frame = 0;
-    const tick = (t: number) => {
-      const k = Math.min(1, (t - start) / ms);
-      setN(Math.round(value * (1 - Math.pow(1 - k, 3))));
-      if (k < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [value, run]);
-  return <>{run ? n : value}</>;
 }
