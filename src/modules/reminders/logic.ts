@@ -25,6 +25,8 @@ export type Reminder = {
   push?: boolean;
   /** How long its banner stays up, in minutes (0: until taken down). */
   minutes?: number;
+  /** For everyone: also put up the banner on every page. Defaults to yes for older ones. */
+  banner?: boolean;
   /** When it was sent, as an ISO instant. */
   sentAt?: string;
 };

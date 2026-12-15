@@ -21,7 +21,6 @@ import {
   COMMENT_STATUS_LABEL,
   commentsNeedApproval,
   isInteractiveSession,
-  rankComments,
   REACTIONS,
 } from '@/modules/talk/logic';
 import { setCommentApproval } from '@/modules/talk/actions';
@@ -104,7 +103,24 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
   for (const c of all) counts[c.status] += 1;
   // Opens where the work is: Waiting when anything waits, else what is showing.
   const tab = askedTab ?? (counts.pending > 0 || approvalOn ? 'pending' : 'approved');
-  const shown = rankComments(all.filter((c) => tab === 'all' || c.status === tab));
+  // By talk in agenda order, then oldest first within each talk. Photo
+  // comments: grouped by photo, the photo first commented on first.
+  const order = new Map(sessions.map((s, i) => [s.id, i]));
+  const firstAt = new Map<string, string>();
+  for (const c of all) {
+    const seen = firstAt.get(c.sessionId);
+    if (!seen || c.createdAt < seen) firstAt.set(c.sessionId, c.createdAt);
+  }
+  const groupRank = (id: string) => order.get(id) ?? Number.MAX_SAFE_INTEGER;
+  const shown = all
+    .filter((c) => tab === 'all' || c.status === tab)
+    .sort(
+      (a, b) =>
+        groupRank(a.sessionId) - groupRank(b.sessionId) ||
+        (firstAt.get(a.sessionId) ?? '').localeCompare(firstAt.get(b.sessionId) ?? '') ||
+        a.sessionId.localeCompare(b.sessionId) ||
+        a.createdAt.localeCompare(b.createdAt),
+    );
   const link = (status: string, k: Kind = kind) =>
     `/admin/comments?session=${session?.id ?? ''}&kind=${k}&status=${status}`;
   const titleOf = new Map(sessions.map((s) => [s.id, `${s.dayLabel}, ${s.start}: ${s.title}`]));
