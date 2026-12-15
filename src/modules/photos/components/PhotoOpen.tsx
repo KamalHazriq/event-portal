@@ -35,6 +35,20 @@ async function savePhoto(photoId: string): Promise<void> {
   }
 }
 
+type Shown = { id: string; caption: string; by: string };
+
+/**
+ * The photos on this page, in the order they are shown, read from the page
+ * itself. That way each thumbnail does not have to carry the whole list.
+ */
+function photosOnPage(): Shown[] {
+  return [...document.querySelectorAll<HTMLAnchorElement>('a[data-photo-open]')].map((a) => ({
+    id: a.dataset.photoOpen ?? '',
+    caption: a.dataset.caption ?? '',
+    by: a.dataset.by ?? '',
+  }));
+}
+
 export function PhotoOpen({
   photoId,
   caption,
@@ -48,8 +62,24 @@ export function PhotoOpen({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  // The photo on screen: starts as this one, then Previous and Next move it.
+  const [shown, setShown] = useState<Shown>({ id: photoId, caption, by: by ?? '' });
+  const [place, setPlace] = useState<{ at: number; of: number } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLAnchorElement>(null);
+  const touchX = useRef<number | null>(null);
+
+  const step = (dir: -1 | 1) => {
+    const list = photosOnPage();
+    const at = list.findIndex((p) => p.id === shown.id);
+    const next = list[at + dir];
+    if (at < 0 || !next) return;
+    setShown(next);
+    setPlace({ at: at + dir + 1, of: list.length });
+    // Fetch the one after it now, so the next tap is quick.
+    const ahead = list[at + dir * 2];
+    if (ahead) new Image().src = `/api/photos/${ahead.id}`;
+  };
 
   useEffect(() => {
     const box = dialog.current;
@@ -71,16 +101,28 @@ export function PhotoOpen({
     };
   }, [open, photoId]);
 
+  const first = place ? place.at <= 1 : false;
+  const last = place ? place.at >= place.of : false;
+  const navButton =
+    'grid size-12 shrink-0 place-items-center rounded-full bg-white/15 text-2xl font-bold text-white hover:bg-white/25 disabled:opacity-30';
+
   return (
     <>
       <a
         ref={opener}
         href={`/api/photos/${photoId}`}
         className="block"
+        data-photo-open={photoId}
+        data-caption={caption}
+        data-by={by ?? ''}
         aria-label={caption ? `Open the photo: ${caption}` : 'Open the photo'}
         onClick={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey) return;
           event.preventDefault();
+          const list = photosOnPage();
+          const at = list.findIndex((p) => p.id === photoId);
+          setShown({ id: photoId, caption, by: by ?? '' });
+          setPlace(at >= 0 ? { at: at + 1, of: list.length } : null);
           setOpen(true);
         }}
       >
@@ -88,19 +130,35 @@ export function PhotoOpen({
       </a>
       <dialog
         ref={dialog}
-        aria-label={caption || 'Photo'}
+        aria-label={shown.caption || 'Photo'}
         onClose={() => setOpen(false)}
         onClick={(event) => {
           // A tap on the dark area around the photo closes it.
           if (event.target === event.currentTarget) setOpen(false);
         }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowLeft') step(-1);
+          if (event.key === 'ArrowRight') step(1);
+        }}
         className="m-0 h-svh max-h-none w-screen max-w-none bg-black/90 p-0 text-white backdrop:bg-black/80"
       >
         {open ? (
           <div
-            className="flex h-full flex-col items-center justify-center gap-3 p-4"
+            className="flex h-full flex-col items-center gap-3 overflow-y-auto px-4 pb-4 pt-16"
             onClick={(event) => {
               if (event.target === event.currentTarget) setOpen(false);
+            }}
+            // A swipe left or right moves to the next or previous photo.
+            onTouchStart={(event) => {
+              touchX.current = event.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(event) => {
+              const startX = touchX.current;
+              const endX = event.changedTouches[0]?.clientX;
+              touchX.current = null;
+              if (startX === null || endX === undefined) return;
+              if (endX - startX > 60) step(-1);
+              else if (startX - endX > 60) step(1);
             }}
           >
             <button
@@ -112,21 +170,59 @@ export function PhotoOpen({
             >
               ✕
             </button>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`/api/photos/${photoId}`}
-              alt={caption || 'A photo from the event'}
-              className="max-h-[80svh] max-w-full rounded-lg object-contain"
-            />
-            {caption ? <p className="max-w-prose text-center text-base">{caption}</p> : null}
-            {by ? <p className="text-center text-sm text-white/80">Shared by {by}</p> : null}
-            <button
-              type="button"
-              onClick={() => void savePhoto(photoId)}
-              className="min-h-11 rounded-full bg-white px-5 font-semibold text-black hover:bg-white/90"
-            >
-              Save photo
-            </button>
+            {place ? (
+              <p
+                className="absolute left-4 top-6 text-sm tabular-nums text-white/80"
+                aria-live="polite"
+              >
+                {place.at} of {place.of}
+              </p>
+            ) : null}
+            <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                key={shown.id}
+                src={`/api/photos/${shown.id}`}
+                alt={shown.caption || 'A photo from the event'}
+                className="max-h-[62svh] max-w-full rounded-lg object-contain"
+              />
+            </div>
+            {/* The whole caption, however long; it scrolls if it is very long. */}
+            {shown.caption ? (
+              <p className="max-h-[22svh] w-full max-w-prose shrink-0 overflow-y-auto whitespace-pre-line break-words text-center text-base">
+                {shown.caption}
+              </p>
+            ) : null}
+            {shown.by ? (
+              <p className="shrink-0 text-center text-sm text-white/80">Shared by {shown.by}</p>
+            ) : null}
+            <div className="flex w-full max-w-sm shrink-0 items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                disabled={!place || first}
+                className={navButton}
+                aria-label="Previous photo"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                onClick={() => void savePhoto(shown.id)}
+                className="min-h-11 rounded-full bg-white px-5 font-semibold text-black hover:bg-white/90"
+              >
+                Save photo
+              </button>
+              <button
+                type="button"
+                onClick={() => step(1)}
+                disabled={!place || last}
+                className={navButton}
+                aria-label="Next photo"
+              >
+                ›
+              </button>
+            </div>
           </div>
         ) : null}
       </dialog>

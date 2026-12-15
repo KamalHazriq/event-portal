@@ -68,7 +68,8 @@ async function runWall(admin: Page, browser: Browser): Promise<void> {
     screen.locator('[data-layout="grid"]').or(screen.getByText('Share your photos')),
   ).toBeVisible({ timeout: 15_000 });
 
-  const caption = `Wall ${Math.random().toString(36).slice(2, 8)}`;
+  // Longer than the old 120 character cut, so the whole caption has to survive.
+  const caption = `Wall ${Math.random().toString(36).slice(2, 8)} ${'and the room sang along '.repeat(6)}end`;
   const phone = await browser.newPage({ viewport: { width: 375, height: 812 } });
   // The phone has no caption box; send one through the API so this photo can be found.
   const bytes = readFileSync(PHOTO);
@@ -117,6 +118,13 @@ async function runWall(admin: Page, browser: Browser): Promise<void> {
   await second.reload();
   await expect(card2.getByRole('button', { name: /Like this photo, 0 so far/ })).toBeVisible();
   await second.close();
+
+  // The open photo shows the whole caption, and can move on to the next photo.
+  await card.getByRole('link', { name: /^Open the photo/ }).click();
+  const viewer = phone.locator('dialog[open]');
+  await expect(viewer.getByText(caption)).toBeVisible();
+  await expect(viewer.getByRole('button', { name: 'Previous photo' })).toBeDisabled();
+  await viewer.getByRole('button', { name: 'Close the photo' }).click();
 
   await card.getByText(/^Comments \(0\)$/).click();
   const comment = `Great shot ${Math.random().toString(36).slice(2, 6)}`;
