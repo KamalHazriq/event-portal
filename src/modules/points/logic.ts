@@ -32,8 +32,10 @@ export const POINTS = {
   reaction: 0,
   /** A comment on a talk that is shown, every one: serious conversation pays. */
   comment: 8,
-  /** Liking someone else's photo or talk comment. */
-  like: 1,
+  /** Liking someone else's photo. */
+  photoLike: 1,
+  /** Liking someone else's comment on a talk. */
+  commentLike: 1,
   /** A comment under a photo. */
   photoComment: 3,
 } as const;
@@ -47,7 +49,7 @@ export type PointKind = keyof typeof POINTS;
 
 /**
  * Kinds that only count so many times a day. None for now: the organiser
- * chose no limits (15 Dec). Add one here, e.g. { like: 20 }, to bring a
+ * chose no limits (15 Dec). Add one here, e.g. { photoLike: 20 }, to bring a
  * limit back; the points pages then say so by themselves.
  */
 export const DAILY_LIMITS: Partial<Record<PointKind, number>> = {};
@@ -65,7 +67,8 @@ export const POINT_RULES: Partial<Record<PointKind, string>> = {
   question: 'one per talk',
   reaction: 'once per talk',
   comment: 'each comment',
-  like: 'each like',
+  photoLike: 'each like',
+  commentLike: 'each like',
   photoComment: 'each comment',
 };
 
@@ -79,7 +82,8 @@ export const POINT_LABELS: Record<PointKind, string> = {
   question: 'Question asked',
   reaction: 'Reacted during a talk',
   comment: 'Commented on a session',
-  like: 'Liked a photo or a comment',
+  photoLike: 'Liked a photo',
+  commentLike: 'Liked a session comment',
   photoComment: 'Commented on a photo',
 };
 
@@ -136,7 +140,8 @@ function emptyCounts(): Record<PointKind, number> {
     question: 0,
     reaction: 0,
     comment: 0,
-    like: 0,
+    photoLike: 0,
+    commentLike: 0,
     photoComment: 0,
   };
 }
@@ -198,7 +203,11 @@ export function computeScores(sources: ScoreSources): Map<string, Score> {
     // Liking your own photo or comment earns nothing.
     const owner = like.ownerDeviceId ? ownerOf.get(like.ownerDeviceId) : undefined;
     if (like.ownerDeviceId === like.deviceId || owner === liker) continue;
-    add(liker, 'like', `${like.day}|${like.ref}`);
+    add(
+      liker,
+      like.ref.startsWith('photo:') ? 'photoLike' : 'commentLike',
+      `${like.day}|${like.ref}`,
+    );
   }
   for (const c of sources.photoComments ?? []) {
     add(ownerOf.get(c.deviceId), 'photoComment', `${c.day}|${c.id}`);
