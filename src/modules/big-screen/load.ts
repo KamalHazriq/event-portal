@@ -643,9 +643,6 @@ export async function loadScreenView(
         ]);
       const votes = (await Promise.all(polls.map((p) => data.polls.votes(p.id)))).flat();
       const onWall = new Set(photos.map((p) => p.id));
-      const titles = new Map(
-        config.days.flatMap((d) => d.sessions).map((s) => [s.id, s.title] as const),
-      );
       const scores = [...board.scores.values()];
       const numbers = buildEventNumbers({
         timezone: config.event.timezone,
@@ -657,13 +654,8 @@ export async function loadScreenView(
         })),
         photoLikes: photoLikeRows.filter((l) => onWall.has(l.photoId)),
         comments: comments.map((c) => ({
-          id: c.id,
-          text: c.text,
-          name: settings.hideNames ? shortName(c.name) : c.name,
-          likes: c.likes,
           createdAt: c.createdAt,
           onPhoto: isPhotoSession(c.sessionId),
-          sessionTitle: titles.get(c.sessionId),
         })),
         commentLikes: commentLikes.filter((l) => !isPhotoSession(l.sessionId)),
         feedback: feedback.map((f) => ({ at: f.at })),

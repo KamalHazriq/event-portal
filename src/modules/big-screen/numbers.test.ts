@@ -19,23 +19,8 @@ const base: NumbersInput = {
     { photoId: 'p1', at: '2026-12-14T01:40:00Z' },
   ],
   comments: [
-    {
-      id: 'c1',
-      text: 'Great talk',
-      name: 'Ali',
-      likes: 4,
-      createdAt: '2026-12-14T02:00:00Z',
-      onPhoto: false,
-      sessionTitle: 'Keynote',
-    },
-    {
-      id: 'c2',
-      text: 'Nice',
-      name: 'Mei',
-      likes: 9,
-      createdAt: '2026-12-15T13:30:00Z',
-      onPhoto: true,
-    },
+    { createdAt: '2026-12-14T02:00:00Z', onPhoto: false },
+    { createdAt: '2026-12-15T13:30:00Z', onPhoto: true },
   ],
   commentLikes: [{ at: '2026-12-14T02:00:00Z' }],
   feedback: [{ at: '2026-12-15T13:40:00Z' }],
@@ -53,40 +38,44 @@ describe('buildEventNumbers', () => {
     expect(tile('comments')).toBe(1);
     expect(tile('photoComments')).toBe(1);
     expect(tile('polls')).toBe(1);
-    expect(tile('points')).toBe(120);
+    expect(tile('people')).toBe(5);
+    expect(n.points).toEqual({ total: 120, perPerson: 24 });
     expect(n.total).toBe(10);
   });
 
   it('splits by day and hour, leaving out days outside the event', () => {
     const n = buildEventNumbers(base);
     expect(n.pulse.map((d) => d.total)).toEqual([4, 5]);
-    expect(n.peak).toEqual({ label: 'Day 2, 9pm', count: 5 });
   });
 
   it('splits each tile by day', () => {
     const n = buildEventNumbers(base);
     expect(n.tiles.find((t) => t.key === 'photoLikes')?.byDay).toEqual([1, 2]);
-    expect(n.tiles.find((t) => t.key === 'points')?.byDay).toBeUndefined();
+    expect(n.tiles.find((t) => t.key === 'people')?.byDay).toBeUndefined();
   });
 
-  it('picks the busiest talk and the most liked talk comment', () => {
-    const n = buildEventNumbers(base);
-    expect(n.topSession).toEqual({ title: 'Keynote', comments: 1 });
-    // c2 has more likes but sits under a photo, so the talk comment wins.
-    expect(n.topComment).toMatchObject({ text: 'Great talk', likes: 4, sessionTitle: 'Keynote' });
+  it('puts the tiles in the presenting order', () => {
+    expect(buildEventNumbers(base).tiles.map((t) => t.key)).toEqual([
+      'comments',
+      'commentLikes',
+      'feedback',
+      'polls',
+      'photos',
+      'photoComments',
+      'photoLikes',
+      'people',
+    ]);
   });
 
-  it('has no highlights when nothing was liked', () => {
-    const n = buildEventNumbers({ ...base, photoLikes: [], comments: [] });
-    expect(n.topSession).toBeNull();
-    expect(n.topComment).toBeNull();
+  it('has no average when nobody took part', () => {
+    expect(buildEventNumbers({ ...base, people: 0 }).points.perPerson).toBe(0);
   });
 });
 
 describe('clampNumbersStep', () => {
   it('keeps the step in range', () => {
     expect(clampNumbersStep('2')).toBe(2);
-    expect(clampNumbersStep('99')).toBe(3);
+    expect(clampNumbersStep('99')).toBe(2);
     expect(clampNumbersStep(null)).toBe(0);
     expect(clampNumbersStep('x')).toBe(0);
   });

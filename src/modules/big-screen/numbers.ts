@@ -6,13 +6,12 @@
  */
 import { wallClockInZone } from '@/lib/time';
 
-/** The presenter reveals the page in steps: headline, tiles, pulse, highlights. */
-export const NUMBERS_STEPS = 4;
+/** The presenter reveals the page in steps: headline, tiles, then the pulse. */
+export const NUMBERS_STEPS = 3;
 export const NUMBERS_STEP_NAMES = [
   'The headline total',
   'The tiles',
   'The pulse per hour and each day',
-  'The most liked photo and comment',
 ] as const;
 
 export function clampNumbersStep(raw: unknown): number {
@@ -29,15 +28,7 @@ export type NumbersInput = {
   /** Likes on photos that are on the wall. */
   photoLikes: { photoId: string; at: string }[];
   /** Approved comments: talk comments and comments under photos. */
-  comments: {
-    id: string;
-    text: string;
-    name: string;
-    likes: number;
-    createdAt: string;
-    onPhoto: boolean;
-    sessionTitle?: string;
-  }[];
+  comments: { createdAt: string; onPhoto: boolean }[];
   /** Likes on talk comments. */
   commentLikes: { at: string }[];
   feedback: { at: string }[];
@@ -47,15 +38,18 @@ export type NumbersInput = {
   people: number;
 };
 
-/** The theme colour family a tile wears: photos, talks, voice (feedback and polls), points. */
-export type NumbersTone = 'photos' | 'talks' | 'voice' | 'points';
+/**
+ * The theme colour family a tile wears: talks, voice (feedback and polls),
+ * photos, people (orange).
+ */
+export type NumbersTone = 'photos' | 'talks' | 'voice' | 'live';
 
 export type NumbersTile = {
   key: string;
   label: string;
   value: number;
   tone: NumbersTone;
-  /** How many on each event day, in the order of the days. None for points. */
+  /** How many on each event day, in the order of the days. None for people. */
   byDay?: number[];
 };
 
@@ -70,24 +64,16 @@ export type PulseDay = {
 export type EventNumbers = {
   total: number;
   people: number;
+  /** Eight tiles: talks and voice first, then photos and the people taking part. */
   tiles: NumbersTile[];
+  /** The big box: every point earned, and the average per person taking part. */
+  points: { total: number; perPerson: number };
   pulse: PulseDay[];
-  /** The busiest hour: "Day 2, 9pm". Null when nothing happened. */
-  peak: { label: string; count: number } | null;
-  /** The talk with the most comments. */
-  topSession: { title: string; comments: number } | null;
-  topComment: { text: string; name: string; likes: number; sessionTitle?: string } | null;
 };
 
 // The pulse runs from 7am to 11pm each day; earlier or later counts in the edge hour.
 export const FIRST_HOUR = 7;
 export const LAST_HOUR = 23;
-
-function hourLabel(h: number): string {
-  if (h === 0 || h === 24) return '12am';
-  if (h === 12) return '12pm';
-  return h < 12 ? `${h}am` : `${h - 12}pm`;
-}
 
 export function buildEventNumbers(input: NumbersInput): EventNumbers {
   const talkComments = input.comments.filter((c) => !c.onPhoto);
@@ -114,24 +100,6 @@ export function buildEventNumbers(input: NumbersInput): EventNumbers {
   });
   const tiles: NumbersTile[] = [
     tile(
-      'photos',
-      'Photos shared',
-      'photos',
-      input.photos.map((p) => p.createdAt),
-    ),
-    tile(
-      'photoLikes',
-      'Photo likes',
-      'photos',
-      input.photoLikes.map((l) => l.at),
-    ),
-    tile(
-      'photoComments',
-      'Photo comments',
-      'photos',
-      photoComments.map((c) => c.createdAt),
-    ),
-    tile(
       'comments',
       'Session comments',
       'talks',
@@ -151,11 +119,29 @@ export function buildEventNumbers(input: NumbersInput): EventNumbers {
     ),
     tile(
       'polls',
-      'Poll answers',
+      'Polls answered',
       'voice',
       input.pollVotes.map((v) => v.at),
     ),
-    { key: 'points', label: 'Points earned', tone: 'points', value: input.totalPoints },
+    tile(
+      'photos',
+      'Photos shared',
+      'photos',
+      input.photos.map((p) => p.createdAt),
+    ),
+    tile(
+      'photoComments',
+      'Photo comments',
+      'photos',
+      photoComments.map((c) => c.createdAt),
+    ),
+    tile(
+      'photoLikes',
+      'Photo likes',
+      'photos',
+      input.photoLikes.map((l) => l.at),
+    ),
+    { key: 'people', label: 'People taking part', tone: 'live', value: input.people },
   ];
 
   // Every action with its time, for the pulse and the day split.
@@ -187,39 +173,14 @@ export function buildEventNumbers(input: NumbersInput): EventNumbers {
     day.total += 1;
   }
 
-  let peak: EventNumbers['peak'] = null;
-  for (const d of pulse) {
-    d.hours.forEach((count, slot) => {
-      if (count > 0 && (!peak || count > peak.count)) {
-        peak = { label: `${d.label}, ${hourLabel(FIRST_HOUR + slot)}`, count };
-      }
-    });
-  }
-
-  // The talk people commented on most; a tie keeps the first one reached.
-  const perSession = new Map<string, number>();
-  for (const c of talkComments) {
-    if (c.sessionTitle) perSession.set(c.sessionTitle, (perSession.get(c.sessionTitle) ?? 0) + 1);
-  }
-  let topSession: EventNumbers['topSession'] = null;
-  for (const [title, comments] of perSession) {
-    if (!topSession || comments > topSession.comments) topSession = { title, comments };
-  }
-  // Most liked first; equal likes keep the earlier one.
-  let topComment: EventNumbers['topComment'] = null;
-  for (const c of [...talkComments].sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
-    if (c.likes > 0 && (!topComment || c.likes > topComment.likes)) {
-      topComment = { text: c.text, name: c.name, likes: c.likes, sessionTitle: c.sessionTitle };
-    }
-  }
-
   return {
     total: times.length,
     people: input.people,
     tiles,
+    points: {
+      total: input.totalPoints,
+      perPerson: input.people > 0 ? Math.round(input.totalPoints / input.people) : 0,
+    },
     pulse,
-    peak,
-    topSession,
-    topComment,
   };
 }

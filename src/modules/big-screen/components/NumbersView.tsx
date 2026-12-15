@@ -9,11 +9,11 @@ const fmt = (n: number) => n.toLocaleString('en-MY');
 
 /**
  * "D&I Power Summit 2027 in numbers", one page for the projector, dressed
- * as a control-room display in the theme's colours: cyan for photos, blue
- * for talks, green for feedback and polls, gold for points. The presenter
- * steps through it from Stage control: 0 the headline total, 1 the tiles,
- * 2 the pulse of activity per hour, 3 the highlights. Numbers count up as
- * they appear. No photos here: the top photos come next on their own.
+ * as a control-room display in the theme's colours: blue for talks, green
+ * for feedback and polls, cyan for photos, orange for people, gold for the
+ * big points box. The presenter steps through it from Stage control: 0 the
+ * headline total, 1 the tiles, 2 the pulse of activity per hour. Numbers
+ * count up as they appear. No photos here: the top photos come next.
  */
 export function NumbersView({
   title,
@@ -91,39 +91,37 @@ export function NumbersView({
         </p>
       </header>
 
-      <div className="relative grid min-h-0 flex-1 grid-cols-[2.1fr_1fr] gap-[1.4vw]">
-        <div className="flex min-h-0 flex-col gap-[1.8vh]">
-          <ol className="grid grid-cols-4 gap-[0.9vw]">
-            {numbers.tiles.map((t, k) => (
-              <Tile
-                key={t.key}
-                tile={t}
-                days={dayLabels}
-                run={run(1)}
-                fx={fx}
-                delay={run(1) ? k * 90 : 0}
-                people={numbers.people}
-              />
-            ))}
-          </ol>
-          <section
-            className={`hud-panel tone-photos flex min-h-0 flex-1 flex-col px-[1.2vw] py-[1.4vh] ${step >= 2 ? fx : 'invisible'}`}
-            aria-hidden={step < 2}
-          >
-            <h3 className="hud-label text-[clamp(0.75rem,min(1.2vw,2.1vh),1.7rem)]">
-              The pulse · activity per hour
-            </h3>
-            {step >= 2 ? <Pulse days={numbers.pulse} draw={run(2)} /> : null}
-          </section>
-        </div>
+      {/* Four tiles on top (talks, feedback, polls), four below (photos and
+          people), and the big points box on the right across both rows. */}
+      <ol className="relative grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)] grid-rows-2 gap-[0.9vw]">
+        {numbers.tiles.map((t, k) => (
+          <Tile
+            key={t.key}
+            tile={t}
+            days={dayLabels}
+            run={run(1)}
+            fx={fx}
+            delay={run(1) ? k * 90 : 0}
+          />
+        ))}
+        <PointsBox
+          points={numbers.points}
+          people={numbers.people}
+          run={run(1)}
+          fx={fx}
+          delay={run(1) ? numbers.tiles.length * 90 : 0}
+        />
+      </ol>
 
-        <div
-          className={`flex min-h-0 flex-col gap-[1.8vh] ${step >= 3 ? '' : 'invisible'}`}
-          aria-hidden={step < 3}
-        >
-          {step >= 3 ? <Highlights numbers={numbers} fx={fx} /> : null}
-        </div>
-      </div>
+      <section
+        className={`hud-panel tone-photos relative flex min-h-0 flex-1 flex-col px-[1.2vw] py-[1.4vh] ${step >= 2 ? fx : 'invisible'}`}
+        aria-hidden={step < 2}
+      >
+        <h3 className="hud-label text-[clamp(0.75rem,min(1.2vw,2.1vh),1.7rem)]">
+          The pulse · activity per hour
+        </h3>
+        {step >= 2 ? <Pulse days={numbers.pulse} draw={run(2)} /> : null}
+      </section>
     </div>
   );
 }
@@ -146,14 +144,12 @@ function Tile({
   run,
   fx,
   delay,
-  people,
 }: {
   tile: NumbersTile;
   days: string[];
   run: boolean;
   fx: string;
   delay: number;
-  people: number;
 }) {
   const max = Math.max(1, ...(tile.byDay ?? []));
   return (
@@ -187,9 +183,51 @@ function Tile({
         </ol>
       ) : (
         <p className="mt-auto pt-[1vh] text-[clamp(0.6rem,min(0.9vw,1.6vh),1.2rem)] text-ink-soft">
-          {people > 0 ? `across ${fmt(people)} people` : 'across the summit'}
+          earned at least one point
         </p>
       )}
+    </li>
+  );
+}
+
+/** The big gold box: every point earned and the average per person. */
+function PointsBox({
+  points,
+  people,
+  run,
+  fx,
+  delay,
+}: {
+  points: EventNumbers['points'];
+  people: number;
+  run: boolean;
+  fx: string;
+  delay: number;
+}) {
+  return (
+    <li
+      className={`hud-panel hud-tile tone-points col-start-5 row-span-2 row-start-1 flex flex-col justify-center px-[1.4vw] py-[2vh] ${fx}`}
+      style={fx ? { animationDelay: `${delay}ms` } : undefined}
+    >
+      <p className="hud-label flex items-center gap-[0.5vw] text-[clamp(0.75rem,min(1.2vw,2.1vh),1.7rem)]">
+        <span aria-hidden="true" className="hud-dot shrink-0" />
+        Points earned
+      </p>
+      <p className="hud-number mt-[1vh] text-[clamp(2.4rem,min(5.4vw,9.5vh),7.6rem)] font-extrabold leading-none tabular-nums">
+        <CountUp value={points.total} run={run} format={fmt} />
+      </p>
+      {points.perPerson > 0 ? (
+        <p className="mt-[2vh] text-[clamp(0.9rem,min(1.5vw,2.6vh),2.1rem)] leading-snug text-ink-soft">
+          about{' '}
+          <span className="font-extrabold text-ink tabular-nums">
+            <CountUp value={points.perPerson} run={run} format={fmt} />
+          </span>{' '}
+          points per person
+          {people > 0 ? (
+            <span className="block text-[0.8em]">across {fmt(people)} people</span>
+          ) : null}
+        </p>
+      ) : null}
     </li>
   );
 }
@@ -200,11 +238,19 @@ function Pulse({ days, draw }: { days: PulseDay[]; draw: boolean }) {
   const max = Math.max(1, ...points);
   const n = points.length;
   const x = (i: number) => (n <= 1 ? 0 : (i / (n - 1)) * 1000);
-  const y = (v: number) => 190 - (v / max) * 170;
+  // A square root scale: one very busy hour no longer flattens the rest, so
+  // the quieter hours still show their ups and downs. Higher is still busier.
+  const y = (v: number) => 192 - Math.sqrt(v / max) * 152;
   const line = points.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(v).toFixed(1)}`);
   const area = `${line.join(' ')} L1000,200 L0,200 Z`;
   const per = days[0]?.hours.length ?? 1;
-  const peakAt = points.indexOf(Math.max(...points));
+  // Each day's busiest hour, labelled on the line.
+  const dayPeaks = days.map((d, k) => {
+    const top = Math.max(...d.hours);
+    return { at: k * per + d.hours.indexOf(top), count: top };
+  });
+  // Guide lines at round numbers, labelled at the left edge.
+  const guides = guideValues(max);
   const summary = days.map((d) => `${d.label}: ${fmt(d.total)}`).join(', ');
   // Hour marks under each day: 9am, 12pm, 3pm, 6pm, 9pm.
   const ticks = [9, 12, 15, 18, 21].filter((h) => h - FIRST_HOUR < per);
@@ -242,14 +288,14 @@ function Pulse({ days, draw }: { days: PulseDay[]; draw: boolean }) {
               <stop offset="100%" stopColor="var(--c-accent)" stopOpacity="0" />
             </linearGradient>
           </defs>
-          {/* Faint guides at a quarter, half and three quarters of the busiest hour. */}
-          {[0.25, 0.5, 0.75].map((f) => (
+          {/* Faint guides at round numbers. */}
+          {guides.map((g) => (
             <line
-              key={f}
+              key={g}
               x1="0"
               x2="1000"
-              y1={y(max * f)}
-              y2={y(max * f)}
+              y1={y(g)}
+              y2={y(g)}
               className="hud-guide"
               vectorEffect="non-scaling-stroke"
             />
@@ -277,14 +323,35 @@ function Pulse({ days, draw }: { days: PulseDay[]; draw: boolean }) {
             vectorEffect="non-scaling-stroke"
           />
         </svg>
-        {/* The busiest hour, marked with a glowing dot. */}
-        {points[peakAt] ? (
+        {guides.map((g) => (
           <span
+            key={g}
             aria-hidden="true"
-            className="hud-peak"
-            style={{ left: `${x(peakAt) / 10}%`, top: `${y(points[peakAt]!) / 2}%` }}
-          />
-        ) : null}
+            className="absolute left-0 -translate-y-full pb-[0.2vh] text-[clamp(0.55rem,min(0.85vw,1.5vh),1.2rem)] tabular-nums text-ink-soft"
+            style={{ top: `${y(g) / 2}%` }}
+          >
+            {fmt(g)}
+          </span>
+        ))}
+        {/* Each day's busiest hour: a glowing dot and its count. */}
+        {dayPeaks.map((p, k) =>
+          p.count > 0 ? (
+            <span key={days[k]!.id}>
+              <span
+                aria-hidden="true"
+                className="hud-peak"
+                style={{ left: `${x(p.at) / 10}%`, top: `${y(p.count) / 2}%` }}
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -translate-x-1/2 -translate-y-[150%] rounded-md bg-[color-mix(in_srgb,var(--c-surface)_80%,transparent)] px-[0.4vw] text-[clamp(0.7rem,min(1.15vw,2vh),1.6rem)] font-bold tabular-nums text-ink"
+                style={{ left: `${x(p.at) / 10}%`, top: `${y(p.count) / 2}%` }}
+              >
+                {fmt(p.count)}
+              </span>
+            </span>
+          ) : null,
+        )}
       </div>
       <ol
         aria-hidden="true"
@@ -309,62 +376,12 @@ function Pulse({ days, draw }: { days: PulseDay[]; draw: boolean }) {
   );
 }
 
-/** The busiest hour, the most talked-about session and the most liked comment. */
-function Highlights({ numbers, fx }: { numbers: EventNumbers; fx: string }) {
-  const { peak, topSession, topComment } = numbers;
-  const card = 'hud-panel flex flex-col px-[1.2vw] py-[1.6vh]';
-  return (
-    <>
-      {peak ? (
-        <section className={`${card} tone-live ${fx}`}>
-          <h3 className="hud-label text-[clamp(0.7rem,min(1.1vw,1.9vh),1.5rem)]">
-            <span aria-hidden="true" className="hud-dot" /> Busiest hour
-          </h3>
-          <p className="mt-[0.8vh] text-[clamp(1.4rem,min(2.6vw,4.6vh),3.6rem)] font-extrabold leading-tight text-ink">
-            {peak.label}
-          </p>
-          <p className="text-[clamp(0.8rem,min(1.2vw,2.1vh),1.7rem)] text-ink-soft">
-            {fmt(peak.count)} interactions in one hour
-          </p>
-        </section>
-      ) : null}
-      {topSession ? (
-        <section
-          className={`${card} tone-talks ${fx}`}
-          style={fx ? { animationDelay: '200ms' } : undefined}
-        >
-          <h3 className="hud-label text-[clamp(0.7rem,min(1.1vw,1.9vh),1.5rem)]">
-            <span aria-hidden="true" className="hud-dot" /> Most talked-about session
-          </h3>
-          <p className="mt-[0.8vh] line-clamp-2 text-[clamp(1rem,min(1.7vw,2.9vh),2.4rem)] font-bold leading-snug text-ink">
-            {topSession.title}
-          </p>
-          <p className="text-[clamp(0.8rem,min(1.2vw,2.1vh),1.7rem)] text-ink-soft">
-            {fmt(topSession.comments)} comments
-          </p>
-        </section>
-      ) : null}
-      {topComment ? (
-        <blockquote
-          className={`${card} tone-points min-h-0 flex-1 ${fx}`}
-          style={fx ? { animationDelay: '400ms' } : undefined}
-        >
-          <p className="hud-label text-[clamp(0.7rem,min(1.1vw,1.9vh),1.5rem)]">
-            <span aria-hidden="true" className="hud-dot" /> Most liked comment ·{' '}
-            {fmt(topComment.likes)} likes
-          </p>
-          <p className="mt-[1.2vh] line-clamp-5 text-[clamp(1.1rem,min(1.9vw,3.4vh),2.8rem)] font-semibold leading-snug text-ink">
-            “{topComment.text}”
-          </p>
-          <footer className="mt-auto pt-[1vh] text-[clamp(0.7rem,min(1.05vw,1.85vh),1.5rem)] text-ink-soft">
-            {topComment.name}
-            {topComment.sessionTitle ? ` · ${topComment.sessionTitle}` : ''}
-          </footer>
-        </blockquote>
-      ) : null}
-      {!peak && !topSession && !topComment ? (
-        <p className="hud-panel tone-photos p-[1.2vw] text-ink-soft">Nothing to highlight yet.</p>
-      ) : null}
-    </>
-  );
+/** Two or three round numbers under the top of the pulse, for its guide lines. */
+function guideValues(max: number): number[] {
+  if (max < 4) return [];
+  const steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+  const step = steps.find((s) => max / s <= 4) ?? Math.ceil(max / 4);
+  const out: number[] = [];
+  for (let v = step; v < max; v += step) out.push(v);
+  return out;
 }

@@ -62,7 +62,7 @@ test.describe.serial('the shared projector', () => {
       .getByRole('button', { name: /^In numbers/ })
       .first()
       .click();
-    await expect(page.getByText(/Step 1 of 4: The headline total/)).toBeVisible();
+    await expect(page.getByText(/Step 1 of 3: The headline total/)).toBeVisible();
     await page.goto('/screen');
     await expect(page.getByRole('heading', { name: /in numbers$/ })).toBeVisible();
     await expect(
