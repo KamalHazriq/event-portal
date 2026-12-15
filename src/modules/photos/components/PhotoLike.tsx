@@ -2,6 +2,20 @@
 
 import { Icon } from '@/components/icons';
 import { useState } from 'react';
+
+/**
+ * Taps made since this page was opened. Going back to a page can show a copy
+ * kept from a moment ago, so the heart uses the latest tap instead of that copy.
+ */
+const tapped = new Map<string, { on: boolean; count: number; at: number }>();
+/** A cached page is never older than this, so a tap older than it is no longer needed. */
+const REMEMBER_MS = 60_000;
+
+function latest(photoId: string, liked: boolean, likes: number) {
+  const tap = tapped.get(photoId);
+  if (tap && Date.now() - tap.at < REMEMBER_MS) return { on: tap.on, count: tap.count };
+  return { on: liked, count: likes };
+}
 import { buttonClass } from '@/components/ui/classes';
 
 /**
@@ -20,9 +34,17 @@ export function PhotoLike({
   /** Small and dark, to sit on the corner of a photo (Home). */
   overlay?: boolean;
 }) {
-  const [count, setCount] = useState(likes);
-  const [on, setOn] = useState(liked);
+  const [count, setCount] = useState(() => latest(photoId, liked, likes).count);
+  const [on, setOn] = useState(() => latest(photoId, liked, likes).on);
   const [busy, setBusy] = useState(false);
+  // When the page refreshes with new numbers, show them.
+  const [seen, setSeen] = useState({ liked, likes });
+  if (seen.liked !== liked || seen.likes !== likes) {
+    setSeen({ liked, likes });
+    const now = latest(photoId, liked, likes);
+    setOn(now.on);
+    setCount(now.count);
+  }
 
   return (
     <form
@@ -32,9 +54,11 @@ export function PhotoLike({
         event.preventDefault();
         if (busy) return;
         const next = !on;
+        const before = { on, count };
+        const guess = Math.max(0, count + (next ? 1 : -1));
         setBusy(true);
         setOn(next);
-        setCount((n) => Math.max(0, n + (next ? 1 : -1)));
+        setCount(guess);
         try {
           const body = new FormData(event.currentTarget);
           body.set('action', next ? 'like' : 'unlike');
@@ -43,10 +67,15 @@ export function PhotoLike({
             body,
             headers: { Accept: 'application/json' },
           });
-          const json = (await res.json()) as { likes?: number };
-          if (typeof json.likes === 'number') setCount(json.likes);
+          const json = (await res.json().catch(() => ({}))) as { ok?: boolean; likes?: number };
+          if (!res.ok || !json.ok) throw new Error('not saved');
+          const final = typeof json.likes === 'number' ? json.likes : guess;
+          setCount(final);
+          tapped.set(photoId, { on: next, count: final, at: Date.now() });
         } catch {
-          // The tap still counted on this screen; the next refresh will say.
+          // Not saved: put the heart back as it was, so it never shows a like that is not there.
+          setOn(before.on);
+          setCount(before.count);
         } finally {
           setBusy(false);
         }

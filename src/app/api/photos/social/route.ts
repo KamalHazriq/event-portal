@@ -43,9 +43,7 @@ export async function POST(request: Request): Promise<Response> {
   const action = plainText(form.get('action'), 12);
 
   if (action === 'like' || action === 'unlike') {
-    if (!rateLimit(`photo-like:${deviceId}`, LIMITS.commentLike).allowed) {
-      return wantsJson ? Response.json({ ok: false }, { status: 429 }) : back(photoId, 'slow-down');
-    }
+    // No limit on likes (15 Dec): people work through the whole wall.
     const result =
       action === 'like' ? await likePhoto(photoId, deviceId) : await unlikePhoto(photoId, deviceId);
     return wantsJson

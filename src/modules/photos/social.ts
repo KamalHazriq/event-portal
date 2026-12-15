@@ -49,31 +49,54 @@ function carryOverOldLikes(): Promise<void> {
   return carried;
 }
 
-/** One like per phone. Returns false when this phone had already liked it. */
+/**
+ * This phone and every other phone signed in as the same person, so a like
+ * made on one shows (and can be taken back) on the others.
+ */
+async function samePersonDevices(deviceId: string): Promise<string[]> {
+  const data = getData();
+  const owner = await data.players.ownerOf(deviceId).catch(() => null);
+  if (!owner) return [deviceId];
+  const links = await data.players.links().catch(() => []);
+  const ids = new Set([deviceId]);
+  for (const link of links) if (link.attendeeId === owner) ids.add(link.deviceId);
+  return [...ids];
+}
+
+async function likedByAny(deviceIds: string[]): Promise<Set<string>> {
+  const data = getData();
+  const lists = await Promise.all(deviceIds.map((id) => data.photos.likedBy(id)));
+  return new Set(lists.flat());
+}
+
+/** One like per person. Returns false when they had already liked it. */
 export async function likePhoto(
   photoId: string,
   deviceId: string,
 ): Promise<{ counted: boolean; likes: number }> {
   await carryOverOldLikes();
   const data = getData();
-  const counted = await data.photos.like(photoId, deviceId);
+  const devices = await samePersonDevices(deviceId);
+  const already = devices.length > 1 && (await likedByAny(devices)).has(photoId);
+  const counted = already ? false : await data.photos.like(photoId, deviceId);
   const likes = (await data.photos.likeCounts()).get(photoId) ?? 0;
   return { counted, likes };
 }
 
-/** Takes this phone's like back; returns the new count. */
+/** Takes this person's like back, from every phone they use; returns the new count. */
 export async function unlikePhoto(
   photoId: string,
   deviceId: string,
 ): Promise<{ counted: boolean; likes: number }> {
   await carryOverOldLikes();
   const data = getData();
-  const counted = await data.photos.unlike(photoId, deviceId);
+  const devices = await samePersonDevices(deviceId);
+  const results = await Promise.all(devices.map((id) => data.photos.unlike(photoId, id)));
   const likes = (await data.photos.likeCounts()).get(photoId) ?? 0;
-  return { counted, likes };
+  return { counted: results.some(Boolean), likes };
 }
 
-/** Likes per photo, and which of them this phone has liked. */
+/** Likes per photo, and which of them this person has liked (on any of their phones). */
 export async function photoLikes(
   deviceId: string | null,
 ): Promise<{ counts: Map<string, number>; mine: Set<string> }> {
@@ -81,7 +104,7 @@ export async function photoLikes(
   const data = getData();
   const [counts, mine] = await Promise.all([
     data.photos.likeCounts(),
-    deviceId ? data.photos.likedBy(deviceId) : Promise.resolve([]),
+    deviceId ? samePersonDevices(deviceId).then(likedByAny) : Promise.resolve(new Set<string>()),
   ]);
-  return { counts, mine: new Set(mine) };
+  return { counts, mine };
 }

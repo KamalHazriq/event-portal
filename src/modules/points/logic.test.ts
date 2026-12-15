@@ -112,6 +112,9 @@ describe('computeScores', () => {
           ownerDeviceId: 'q',
         })),
         { ref: 'comment:x', deviceId: 'p', day: '2026-12-15', ownerDeviceId: 'q' },
+        // The same photo liked again from their other phone on another day: still one.
+        { ref: 'photo:0', deviceId: 'p2', day: '2026-12-15', ownerDeviceId: 'q' },
+        { ref: 'comment:x', deviceId: 'p2', day: '2026-12-16', ownerDeviceId: 'q' },
         // Their own photo, liked from their other phone: no point.
         { ref: 'photo:own', deviceId: 'p', day: '2026-12-15', ownerDeviceId: 'p2' },
       ],

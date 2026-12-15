@@ -103,6 +103,21 @@ async function runWall(admin: Page, browser: Browser): Promise<void> {
     'aria-pressed',
     'false',
   );
+
+  // Same person on a second phone: a like made there shows here, and can be taken back here.
+  const second = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  await asAttendee(second, 'D10016');
+  await second.goto('/photos');
+  const card2 = second.locator('li', { hasText: caption }).first();
+  await card2.getByRole('button', { name: /Like this photo, 0 so far/ }).click();
+  await expect(card2.getByRole('button', { name: /Liked this photo, 1 so far/ })).toBeVisible();
+  await phone.reload();
+  await card.getByRole('button', { name: /Liked this photo, 1 so far/ }).click();
+  await expect(card.getByRole('button', { name: /Like this photo, 0 so far/ })).toBeVisible();
+  await second.reload();
+  await expect(card2.getByRole('button', { name: /Like this photo, 0 so far/ })).toBeVisible();
+  await second.close();
+
   await card.getByText(/^Comments \(0\)$/).click();
   const comment = `Great shot ${Math.random().toString(36).slice(2, 6)}`;
   await card.getByLabel('Add a comment').fill(comment);
