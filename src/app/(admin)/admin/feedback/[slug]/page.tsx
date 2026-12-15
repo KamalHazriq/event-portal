@@ -1,5 +1,6 @@
 import { BackLink } from '@/components/BackLink';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { getData } from '@/data';
@@ -13,14 +14,29 @@ import {
   tallyBestSessions,
   EVENT_RATINGS,
   EVENT_RECOMMEND,
+  EVENT_TEXTS,
+  SETTING_KEYS,
 } from '@/modules/feedback/logic';
 import { readFormSettings } from '@/modules/feedback/settings';
-import { cardClass } from '@/components/ui/classes';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
 
-type PageProps = { params: Promise<{ slug: string }> };
+type PageProps = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+const PHOTO_MESSAGES: Record<string, string> = {
+  ok: 'Photo saved. It shows on the thank-you screen now.',
+  removed: 'Photo removed.',
+  'no-file': 'Choose a photo first.',
+  'too-big': 'That photo is too big. Keep it under 8 MB.',
+  'wrong-type': 'That is not a photo. Use a JPG, PNG or WebP.',
+  full: 'The file store is full. Remove an old file on Event info first.',
+  'too-many': 'Too many uploads in a short time. Wait a few minutes.',
+};
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -49,7 +65,7 @@ function when(iso: string, timezone: string): string {
   return `${time} on ${date}`;
 }
 
-export default async function FeedbackDetailPage({ params }: PageProps) {
+export default async function FeedbackDetailPage({ params, searchParams }: PageProps) {
   await requireAdmin('/admin/feedback');
 
   const { slug } = await params;
@@ -58,11 +74,14 @@ export default async function FeedbackDetailPage({ params }: PageProps) {
   if (!form) notFound();
 
   const data = getData();
-  const [entries, summary, settings] = await Promise.all([
+  const [entries, summary, settings, thanksPhoto, query] = await Promise.all([
     data.feedback.listByForm(form.id),
     data.feedback.summary(form.id),
     readFormSettings(form.id),
+    data.settings.get(SETTING_KEYS.thanksPhoto),
+    searchParams,
   ]);
+  const photoState = typeof query.photo === 'string' ? query.photo : null;
 
   const widths = ratingBarWidths(summary.ratingCounts);
   const sessionTitles = new Map(
@@ -135,13 +154,26 @@ export default async function FeedbackDetailPage({ params }: PageProps) {
                 </li>
               );
             })}
+            {entries.some((e) => e.answers.recommend) ? (
+              <li className="flex justify-between gap-3 text-ink sm:col-span-2">
+                <span>Would recommend (earlier form)</span>
+                <span className="shrink-0 font-bold">
+                  {EVENT_RECOMMEND.map(
+                    (r) =>
+                      `${r.label.split(',')[0]} ${entries.filter((e) => e.answers.recommend === r.value).length}`,
+                  ).join(' · ')}
+                </span>
+              </li>
+            ) : null}
             <li className="flex justify-between gap-3 text-ink sm:col-span-2">
-              <span>Would recommend</span>
+              <span>Day liked most</span>
               <span className="shrink-0 font-bold">
-                {EVENT_RECOMMEND.map(
-                  (r) =>
-                    `${r.label.split(',')[0]} ${entries.filter((e) => e.answers.recommend === r.value).length}`,
-                ).join(' · ')}
+                {config.days
+                  .map(
+                    (d) =>
+                      `${d.label} ${entries.filter((e) => e.answers.bestDay === d.label).length}`,
+                  )
+                  .join(' · ')}
               </span>
             </li>
           </ul>
@@ -167,6 +199,66 @@ export default async function FeedbackDetailPage({ params }: PageProps) {
         </section>
       ) : null}
 
+      {form.kind === 'event' ? (
+        <section id="thanks-photo" className={cardClass('space-y-3')}>
+          <h2 className="text-lg font-bold text-ink">Thank-you photo</h2>
+          <p className="text-ink-soft">
+            After sending this form, people see a thank-you message. Add a photo of the Secretariat
+            team and it shows under the message.
+          </p>
+          {photoState && PHOTO_MESSAGES[photoState] ? (
+            <p role="status" className="rounded-lg border border-line bg-muted p-3 text-ink">
+              {PHOTO_MESSAGES[photoState]}
+            </p>
+          ) : null}
+          {thanksPhoto ? (
+            // eslint-disable-next-line @next/next/no-img-element -- an uploaded file, served as is
+            <img
+              src={thanksPhoto}
+              alt="The Secretariat team photo on the thank-you screen"
+              className="max-h-64 w-auto rounded-lg border border-line"
+            />
+          ) : null}
+          <form
+            action="/api/uploads"
+            method="post"
+            encType="multipart/form-data"
+            className="flex flex-wrap items-end gap-3"
+          >
+            <input type="hidden" name="for" value="thanks:event" />
+            <label className="block text-ink">
+              <span className="block font-semibold">
+                {thanksPhoto ? 'Replace the photo' : 'Team photo'}
+              </span>
+              <input
+                type="file"
+                name="file"
+                accept="image/jpeg,image/png,image/webp"
+                required
+                className="mt-1 block max-w-full text-sm"
+              />
+            </label>
+            <button type="submit" className={buttonClass('primary', 'md')}>
+              Upload
+            </button>
+          </form>
+          {thanksPhoto ? (
+            <form action="/api/uploads" method="post" encType="multipart/form-data">
+              <input type="hidden" name="for" value="thanks:event" />
+              <input type="hidden" name="intent" value="remove" />
+              <button type="submit" className={buttonClass('secondary', 'sm')}>
+                Remove the photo
+              </button>
+            </form>
+          ) : null}
+          <p className="text-sm text-ink-soft">
+            <Link href="/feedback/event?state=thanks" className="underline">
+              See the thank-you screen
+            </Link>
+          </p>
+        </section>
+      ) : null}
+
       <section>
         <h2 className="mb-2 text-lg font-bold text-ink">What people wrote</h2>
 
@@ -175,7 +267,7 @@ export default async function FeedbackDetailPage({ params }: PageProps) {
         ) : (
           <ul className="space-y-2">
             {newestFirst.map((entry) => {
-              const hasText = entry.answers.comment || entry.answers.improve;
+              const hasText = EVENT_TEXTS.some((q) => entry.answers[q.key]);
               return (
                 <li key={entry.id} className={cardClass('p-3')}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -192,29 +284,14 @@ export default async function FeedbackDetailPage({ params }: PageProps) {
                     </span>
                   </div>
 
-                  {entry.answers.improve ? (
-                    <p className="mt-2 whitespace-pre-line text-ink">
-                      <span className="font-semibold">To improve: </span>
-                      {entry.answers.improve}
-                    </p>
-                  ) : null}
-
-                  {entry.answers.comment ? (
-                    <p className="mt-1 whitespace-pre-line text-ink">{entry.answers.comment}</p>
-                  ) : null}
-
-                  {entry.answers.wentWell ? (
-                    <p className="mt-1 whitespace-pre-line text-ink">
-                      <span className="font-semibold">Went well: </span>
-                      {entry.answers.wentWell}
-                    </p>
-                  ) : null}
-                  {entry.answers.nextTopic ? (
-                    <p className="mt-1 whitespace-pre-line text-ink">
-                      <span className="font-semibold">Next time: </span>
-                      {entry.answers.nextTopic}
-                    </p>
-                  ) : null}
+                  {EVENT_TEXTS.map((q) =>
+                    entry.answers[q.key] ? (
+                      <p key={q.key} className="mt-1 whitespace-pre-line text-ink">
+                        <span className="font-semibold">{q.label} </span>
+                        {entry.answers[q.key]}
+                      </p>
+                    ) : null,
+                  )}
 
                   {!hasText ? (
                     <p className="mt-1 text-sm italic text-ink-soft">Rating only, no comment.</p>

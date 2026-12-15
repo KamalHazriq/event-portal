@@ -189,17 +189,28 @@ describe('validateSubmission', () => {
     if (!result.ok) expect(result.problems).toContain('comment-too-long');
   });
 
+  const fullEvent = {
+    rating: '5',
+    comment: 'Great three days.',
+    improve: 'More breaks.',
+    bestSessionId: 'd1-keynote',
+    name: '',
+    extras: {
+      relevance: '4',
+      organisation: '5',
+      venue: '3',
+      bestDay: 'Day 2',
+      wentWell: 'The talks.',
+      nextTopic: 'AI.',
+      memories: 'Talent night.',
+    },
+  };
+
   it('collects the extra event questions', () => {
     const result = validateSubmission(
       eventForm,
       'optional',
-      {
-        rating: '5',
-        comment: 'Great three days.',
-        improve: 'More breaks.',
-        bestSessionId: 'd1-keynote',
-        name: '',
-      },
+      fullEvent,
       new Set(['d1-keynote', 'd2-strategy']),
     );
 
@@ -209,20 +220,49 @@ describe('validateSubmission', () => {
         comment: 'Great three days.',
         improve: 'More breaks.',
         bestSessionId: 'd1-keynote',
+        relevance: '4',
+        organisation: '5',
+        venue: '3',
+        bestDay: 'Day 2',
+        wentWell: 'The talks.',
+        nextTopic: 'AI.',
+        memories: 'Talent night.',
       });
     }
   });
 
-  it('drops a best session that is not a real session', () => {
+  it('needs every star question, the day and the session; the written ones are optional', () => {
     const result = validateSubmission(
       eventForm,
       'optional',
-      { rating: '4', comment: '', improve: '', bestSessionId: 'made-up', name: '' },
+      {
+        rating: '4',
+        comment: '',
+        improve: '',
+        bestSessionId: 'made-up',
+        name: '',
+        extras: { relevance: '4' },
+      },
       new Set(['d1-keynote']),
     );
 
-    expect(result.ok).toBe(true);
-    if (result.ok) expect(result.value.answers.bestSessionId).toBeUndefined();
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.problems).toEqual(['ratings-missing', 'day-missing', 'session-missing']);
+    }
+
+    const bare = validateSubmission(
+      eventForm,
+      'optional',
+      {
+        ...fullEvent,
+        comment: '',
+        improve: '',
+        extras: { relevance: '1', organisation: '2', venue: '3', bestDay: 'Day 1' },
+      },
+      new Set(['d1-keynote']),
+    );
+    expect(bare.ok).toBe(true);
   });
 
   it('strips control characters out of what people type', () => {

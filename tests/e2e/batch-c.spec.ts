@@ -46,8 +46,9 @@ test('the whole-event form has the extra questions and takes a name from the sig
 }) => {
   await asAttendee(page, 'D10014');
   await page.goto('/feedback/event');
-  await expect(page.getByText('A few more questions')).toBeVisible();
-  await expect(page.getByText('Would you recommend this summit to a colleague?')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Your ratings/ })).toBeVisible();
+  await expect(page.getByText('Share your special memories from the summit')).toBeVisible();
+  await expect(page.getByText('Would you recommend this summit to a colleague?')).toHaveCount(0);
   await expect(page.getByText(/Sent as /)).toBeVisible();
 });
 

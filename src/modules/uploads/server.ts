@@ -34,6 +34,8 @@ export async function attachUpload(
   options: { cutout?: boolean } = {},
 ): Promise<boolean> {
   if (target.kind === 'none') return true;
+  // The thank-you photo is a setting, saved by the upload route itself.
+  if (target.kind === 'thanks') return false;
   return save((overlay) => {
     if (target.kind === 'speaker') {
       const added = overlay.addedSpeakers?.find((s) => s.id === target.id);
