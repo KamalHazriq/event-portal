@@ -186,6 +186,8 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
     ...(config.features.schedule ? [{ href: '/agenda', label: 'Agenda' }] : []),
     ...(config.info ? [{ href: '/info', label: config.info.title }] : []),
     ...(config.features.photoWall ? [{ href: '/photos', label: 'Photos' }] : []),
+    // The session summary posters.
+    { href: '/recap', label: 'Recap (session posters)' },
     ...(config.features.leaderboard
       ? [
           { href: '/leaderboard', label: 'Leaderboard' },
