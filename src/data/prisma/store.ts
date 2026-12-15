@@ -815,7 +815,8 @@ export function createPrismaAdapter(
           data: {
             id,
             deviceId: input.deviceId,
-            caption: plainText(input.caption, 120),
+            // The same limit as the share form (PHOTO_LIMITS.maxCaption); it was 120 before 15 Dec.
+            caption: plainText(input.caption, 500),
             width: input.width,
             height: input.height,
             sizeBytes: input.image.byteLength,
