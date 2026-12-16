@@ -2,6 +2,7 @@
  * Everything a /screen page does, in one place, so /screen and
  * /screen/<view> cannot drift apart.
  */
+import { getData } from '@/data';
 import { sideTvView } from '@/modules/side-tv/logic';
 import { readSideTvSettings } from '@/modules/side-tv/server';
 import { pageNowParam } from '@/lib/test-clock-server';
@@ -16,7 +17,13 @@ import { dispatchDueReminders } from '@/modules/reminders/dispatch';
 import { readNowParam } from '@/modules/schedule/logic';
 
 import { ScreenFrame } from './components/ScreenFrame';
-import { loadScreenReactions, loadScreenView, readScreenSettings } from './load';
+import {
+  loadScreenReactions,
+  loadScreenView,
+  NUMBERS_FROZEN_KEY,
+  readScreenSettings,
+  warmEventNumbers,
+} from './load';
 import { clockFromMinutes, type ScreenView } from './logic';
 import { dispatchDuePolls } from '@/modules/backup/poll-schedule-server';
 import { readPreload } from '@/modules/photos/top-server';
@@ -50,6 +57,14 @@ export async function renderScreen(options: {
   after(() => dispatchDueReminders().catch(() => 0));
   after(() => dispatchDuePolls().catch(() => 0));
   const settings = await readScreenSettings();
+  // Keeps a recent count of the event numbers ready, so the switch to the
+  // numbers screen is quick. Not needed once they are frozen, nor during the podium.
+  if (!options.side && (options.view ?? settings.view) !== 'podium') {
+    after(async () => {
+      const frozen = await getData().settings.get(NUMBERS_FROZEN_KEY);
+      if (!frozen) warmEventNumbers();
+    });
+  }
   // The side TV works out its view from its own settings and the clock; each
   // regular refresh (every few seconds) moves it on when its turn is up.
   const sideView = options.side ? sideTvView(await readSideTvSettings(), Date.now()) : null;

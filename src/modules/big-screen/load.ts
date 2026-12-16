@@ -656,7 +656,7 @@ export async function loadScreenView(
         data.settings.get(NUMBERS_FROZEN_KEY).then(parseFrozenNumbers),
         data.settings.get(SCREEN_KEYS.numbersStep),
       ]);
-      const numbers = frozen ?? (await computeEventNumbers());
+      const numbers = frozen ?? (await eventNumbersSoon());
       return {
         view,
         props: {
@@ -702,6 +702,43 @@ export function parseFrozenNumbers(raw: string | null): EventNumbers | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Counting every photo, like, comment and vote takes a few seconds on the live
+ * database, which made the switch to the numbers screen slow. So a recent count
+ * is kept in memory: the screen shows it at once, and a count older than
+ * NUMBERS_FRESH_MS is redone in the background for the next refresh.
+ */
+const NUMBERS_FRESH_MS = 20_000;
+let numbersCache: { at: number; value: EventNumbers } | null = null;
+let numbersCounting: Promise<EventNumbers> | null = null;
+
+function countNumbersInBackground(): Promise<EventNumbers> {
+  numbersCounting ??= computeEventNumbers()
+    .then((value) => {
+      numbersCache = { at: Date.now(), value };
+      return value;
+    })
+    .finally(() => {
+      numbersCounting = null;
+    });
+  return numbersCounting;
+}
+
+/** The numbers for the screen: a recent count at once, or a new one the first time. */
+export async function eventNumbersSoon(): Promise<EventNumbers> {
+  if (!numbersCache) return countNumbersInBackground();
+  if (Date.now() - numbersCache.at > NUMBERS_FRESH_MS) warmEventNumbers();
+  return numbersCache.value;
+}
+
+/** Starts a count when the kept one is missing or old, so the numbers screen opens at once. */
+export function warmEventNumbers(): void {
+  if (numbersCache && Date.now() - numbersCache.at <= NUMBERS_FRESH_MS) return;
+  countNumbersInBackground().catch((error: unknown) => {
+    console.error('Counting the event numbers failed', error);
+  });
 }
 
 /** "The summit in numbers", counted now. */
