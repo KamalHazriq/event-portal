@@ -6,10 +6,20 @@ import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
 import { getData } from '@/data';
-import { addBonus, removeBonus, saveEarlyCutoffs } from '@/modules/points/actions';
+import {
+  addBonus,
+  giveBulkBonus,
+  prepareBulkBonus,
+  removeBonus,
+  removeBonusBatch,
+  saveEarlyCutoffs,
+} from '@/modules/points/actions';
+import { BulkPicker } from '@/modules/points/components/BulkPicker';
 import {
   BONUS_KEY,
   BONUS_PRESETS,
+  BULK_PENDING_PREFIX,
+  parseBulkPending,
   POINT_RULES,
   MAX_BONUS,
   parseBonus,
@@ -18,7 +28,7 @@ import {
   earns,
   type PointKind,
 } from '@/modules/points/logic';
-import { attendanceRules, loadScoreboard } from '@/modules/points/server';
+import { attendanceRules, loadScoreboard, readFreeze } from '@/modules/points/server';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
@@ -42,12 +52,33 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
 
   const params = await searchParams;
   const data = getData();
-  const [board, attendees, bonusRaw] = await Promise.all([
+  const token = typeof params.token === 'string' ? params.token.replace(/[^a-z0-9]/g, '') : '';
+  const [board, attendees, bonusRaw, freeze, pendingRaw] = await Promise.all([
     loadScoreboard(),
     data.attendees.list(),
     data.settings.get(BONUS_KEY),
+    readFreeze(),
+    params.bulk === 'confirm' && token
+      ? data.settings.get(`${BULK_PENDING_PREFIX}${token}`)
+      : Promise.resolve(null),
   ]);
   const bonuses = parseBonus(bonusRaw).reverse();
+  const pending = parseBulkPending(pendingRaw);
+  const frozen = freeze.frozen;
+  // A bonus given to many at once shows as one row; single ones show alone.
+  const bonusRows: (
+    | { kind: 'one'; entry: (typeof bonuses)[number] }
+    | { kind: 'batch'; batch: string; entries: typeof bonuses }
+  )[] = [];
+  for (const b of bonuses) {
+    if (!b.batch) {
+      bonusRows.push({ kind: 'one', entry: b });
+      continue;
+    }
+    const row = bonusRows.find((r) => r.kind === 'batch' && r.batch === b.batch);
+    if (row && row.kind === 'batch') row.entries.push(b);
+    else bonusRows.push({ kind: 'batch', batch: b.batch, entries: [b] });
+  }
   const rules = await attendanceRules();
   const nameOf = new Map(attendees.map((a) => [a.id, a]));
   const who = typeof params.who === 'string' ? params.who : '';
@@ -70,7 +101,32 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
           ? { good: false, text: 'Pick a person from the list, or type their staff number.' }
           : params.bonus === 'points'
             ? { good: false, text: `Points must be a whole number from 1 to ${MAX_BONUS}.` }
-            : null;
+            : params.bonus === 'frozen'
+              ? {
+                  good: false,
+                  text: 'The points are frozen, so bonuses cannot change. Unfreeze them on Overview first.',
+                }
+              : null;
+  const bulkNotice =
+    params.bulk === 'added'
+      ? { good: true, text: `Gave the points to ${text('n')} people.` }
+      : params.bulk === 'points'
+        ? { good: false, text: `Points must be a whole number from 1 to ${MAX_BONUS}.` }
+        : params.bulk === 'nobody'
+          ? { good: false, text: 'Tick some people, or paste their staff numbers.' }
+          : params.bulk === 'gone'
+            ? {
+                good: false,
+                text: 'That list was already given, or is too old. Nothing new was given.',
+              }
+            : params.bulk === 'frozen'
+              ? {
+                  good: false,
+                  text: 'The points are frozen, so nothing was given. Unfreeze them on Overview first.',
+                }
+              : null;
+  const nameList = (ids: string[]) =>
+    ids.map((id) => nameOf.get(id)?.name ?? 'Someone no longer on the list');
 
   return (
     <div className="space-y-5">
@@ -78,6 +134,26 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
         Where each person&apos;s points come from. They update by themselves; the secretariat are
         left out.
       </AdminPageHeader>
+
+      {frozen ? (
+        <p
+          role="status"
+          className="rounded-lg border-2 border-warning bg-warning/10 p-3 font-semibold text-ink"
+        >
+          The points are frozen (since{' '}
+          {new Date(frozen.at).toLocaleTimeString('en-MY', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+            timeZone: config.event.timezone,
+          })}
+          ). Everything here shows the frozen totals, and bonuses cannot change.{' '}
+          <Link href="/admin#points-freeze" className="text-primary">
+            Unfreeze on Overview
+          </Link>
+          .
+        </p>
+      ) : null}
 
       <section id="bonus" aria-labelledby="bonus-h" className={cardClass('scroll-mt-24')}>
         <h2 id="bonus-h" className="text-lg font-bold text-ink">
@@ -199,30 +275,201 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
           </form>
         )}
 
-        {bonuses.length > 0 ? (
+        {bonusRows.length > 0 ? (
           <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
-            {bonuses.map((b) => (
-              <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
-                <span className="min-w-0 text-sm">
-                  <strong className="text-ink">
-                    {nameOf.get(b.attendeeId)?.name ?? 'Someone no longer on the list'}
-                  </strong>
-                  <span className="ml-2 font-bold tabular-nums text-primary">
-                    {b.points > 0 ? `+${b.points}` : `−${-b.points}`}
+            {bonusRows.map((row) =>
+              row.kind === 'one' ? (
+                <li
+                  key={row.entry.id}
+                  className="flex flex-wrap items-center justify-between gap-2 p-3"
+                >
+                  <span className="min-w-0 text-sm">
+                    <strong className="text-ink">
+                      {nameOf.get(row.entry.attendeeId)?.name ?? 'Someone no longer on the list'}
+                    </strong>
+                    <span className="ml-2 font-bold tabular-nums text-primary">
+                      {row.entry.points > 0 ? `+${row.entry.points}` : `−${-row.entry.points}`}
+                    </span>
+                    {row.entry.reason ? (
+                      <span className="ml-2 text-ink-soft">{row.entry.reason}</span>
+                    ) : null}
+                    <span className="ml-2 text-xs text-ink-soft">by {row.entry.by}</span>
                   </span>
-                  {b.reason ? <span className="ml-2 text-ink-soft">{b.reason}</span> : null}
-                  <span className="ml-2 text-xs text-ink-soft">by {b.by}</span>
-                </span>
-                <form action={removeBonus}>
-                  <input type="hidden" name="id" value={b.id} />
-                  <button type="submit" className={buttonClass('secondary', 'sm')}>
-                    Remove
-                  </button>
-                </form>
-              </li>
-            ))}
+                  <form action={removeBonus}>
+                    <input type="hidden" name="id" value={row.entry.id} />
+                    <button type="submit" className={buttonClass('secondary', 'sm')}>
+                      Remove
+                    </button>
+                  </form>
+                </li>
+              ) : (
+                <li key={row.batch} className="p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="min-w-0 text-sm">
+                      <strong className="text-ink">{row.entries.length} people</strong>
+                      <span className="ml-2 font-bold tabular-nums text-primary">
+                        {row.entries[0]!.points > 0
+                          ? `+${row.entries[0]!.points} each`
+                          : `−${-row.entries[0]!.points} each`}
+                      </span>
+                      {row.entries[0]!.reason ? (
+                        <span className="ml-2 text-ink-soft">{row.entries[0]!.reason}</span>
+                      ) : null}
+                      <span className="ml-2 text-xs text-ink-soft">by {row.entries[0]!.by}</span>
+                    </span>
+                    <form action={removeBonusBatch}>
+                      <input type="hidden" name="batch" value={row.batch} />
+                      <button type="submit" className={buttonClass('secondary', 'sm')}>
+                        Remove all {row.entries.length}
+                      </button>
+                    </form>
+                  </div>
+                  <details className="mt-1">
+                    <summary className="cursor-pointer text-sm font-semibold text-primary">
+                      Who got it
+                    </summary>
+                    <ul className="mt-1 divide-y divide-line">
+                      {row.entries.map((b) => (
+                        <li
+                          key={b.id}
+                          className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm"
+                        >
+                          <span className="text-ink">
+                            {nameOf.get(b.attendeeId)?.name ?? 'Someone no longer on the list'}
+                          </span>
+                          <form action={removeBonus}>
+                            <input type="hidden" name="id" value={b.id} />
+                            <button type="submit" className={buttonClass('secondary', 'sm')}>
+                              Remove
+                            </button>
+                          </form>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </li>
+              ),
+            )}
           </ul>
         ) : null}
+      </section>
+
+      <section id="bulk" aria-labelledby="bulk-h" className={cardClass('scroll-mt-24')}>
+        <h2 id="bulk-h" className="text-lg font-bold text-ink">
+          Bonus for many people at once
+        </h2>
+        <p className="mt-1 text-sm text-ink-soft">
+          Everyone at Morning Wellness, say. Tick people, paste their staff numbers, or both. You
+          see the full list of names before anything is given. Anyone who already has a bonus for
+          the same reason is left out, so nobody gets it twice.
+        </p>
+        {bulkNotice ? (
+          <p
+            role="status"
+            className={`mt-3 rounded-lg border p-3 text-sm font-semibold ${
+              bulkNotice.good ? 'border-success text-success' : 'border-warning text-warning'
+            }`}
+          >
+            {bulkNotice.text}
+          </p>
+        ) : null}
+        {params.bulk === 'confirm' && pending ? (
+          <div role="alert" className="mt-3 rounded-lg border-2 border-primary bg-primary/10 p-4">
+            <p className="text-lg font-bold text-ink">
+              {pending.attendeeIds.length === 0
+                ? 'Nobody new to give points to.'
+                : `${pending.points < 0 ? `Take ${-pending.points} points from` : `Give ${pending.points} points to`} ${pending.attendeeIds.length} ${pending.attendeeIds.length === 1 ? 'person' : 'people'}${pending.reason ? ` for “${pending.reason}”` : ''}?`}
+            </p>
+            {pending.attendeeIds.length > 0 ? (
+              <ol className="mt-2 columns-1 gap-6 text-sm text-ink sm:columns-2 lg:columns-3">
+                {nameList(pending.attendeeIds).map((name, k) => (
+                  <li key={pending.attendeeIds[k]}>{name}</li>
+                ))}
+              </ol>
+            ) : null}
+            {pending.skipped.length > 0 ? (
+              <p className="mt-3 text-sm text-ink">
+                <strong>Left out, already given for this reason ({pending.skipped.length}):</strong>{' '}
+                {pending.skipped.join(', ')}
+              </p>
+            ) : null}
+            {pending.unmatched.length > 0 ? (
+              <p className="mt-3 text-sm font-semibold text-warning">
+                Not found, so left out ({pending.unmatched.length}): {pending.unmatched.join(', ')}.
+                Check the spelling or use their staff number.
+              </p>
+            ) : null}
+            <div className="mt-3 flex flex-wrap gap-2">
+              {pending.attendeeIds.length > 0 ? (
+                <form action={giveBulkBonus}>
+                  <input type="hidden" name="token" value={token} />
+                  <button type="submit" className={buttonClass('primary', 'md')}>
+                    Yes, give the points to {pending.attendeeIds.length}{' '}
+                    {pending.attendeeIds.length === 1 ? 'person' : 'people'}
+                  </button>
+                </form>
+              ) : null}
+              <Link href="/admin/points#bulk" className={buttonClass('secondary', 'md')}>
+                Cancel
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <form action={prepareBulkBonus} className="mt-3 space-y-4">
+            <BulkPicker
+              people={[...attendees]
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map((a) => ({
+                  id: a.id,
+                  name: a.name,
+                  staffNo: a.staffNo,
+                  department: shortDepartment(config, a.department),
+                }))}
+            />
+            <label className="block text-sm font-semibold text-ink">
+              Or paste staff numbers or names (one per line, or from a sheet)
+              <textarea
+                name="pasted"
+                rows={4}
+                className={fieldClass('mt-1 block w-full py-2 font-mono')}
+                placeholder={'10012345\n10012346\nAisyah Rahman'}
+              />
+            </label>
+            <div className="grid gap-3 md:grid-cols-[10rem_2fr_auto] md:items-end">
+              <label className="block text-sm font-semibold text-ink">
+                Points each
+                <input
+                  name="points"
+                  type="number"
+                  required
+                  min={-MAX_BONUS}
+                  max={MAX_BONUS}
+                  step={1}
+                  defaultValue={10}
+                  className={fieldClass('mt-1 block w-full py-2')}
+                />
+              </label>
+              <label className="block text-sm font-semibold text-ink">
+                Why
+                <input
+                  name="reason"
+                  required
+                  maxLength={120}
+                  list="bulk-reasons"
+                  placeholder="Morning Wellness"
+                  className={fieldClass('mt-1 block w-full py-2')}
+                />
+                <datalist id="bulk-reasons">
+                  <option value="Morning Wellness" />
+                  <option value="Group activity" />
+                </datalist>
+              </label>
+              <button type="submit" className={buttonClass('primary', 'lg')}>
+                Check the list
+              </button>
+            </div>
+          </form>
+        )}
       </section>
 
       <section id="attendance" aria-labelledby="attendance-h" className={cardClass('scroll-mt-24')}>

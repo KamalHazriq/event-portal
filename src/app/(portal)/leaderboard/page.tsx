@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { AutoRefresh } from '@/components/AutoRefresh';
 import { getEventConfig } from '@/lib/config';
 import { standingOf } from '@/modules/points/logic';
-import { currentPlayer, loadScoreboard } from '@/modules/points/server';
+import { currentPlayer, loadScoreboard, readFreeze } from '@/modules/points/server';
 import { buttonClass } from '@/components/ui/classes';
 import { PageHero } from '@/components/PageHero';
 import { CountUp } from '@/modules/look/CountUp';
@@ -25,15 +25,65 @@ export default async function LeaderboardPage() {
 
   // The shared copy (a few seconds old at most): every phone here refreshes
   // every 20 seconds, and each fresh count is a dozen database reads.
-  const [board, me] = await Promise.all([loadScoreboard({ shared: true }), currentPlayer()]);
+  const [board, me, freeze] = await Promise.all([
+    loadScoreboard({ shared: true }),
+    currentPlayer(),
+    readFreeze(),
+  ]);
   const standing = standingOf(board.people, me?.id);
 
   return (
     <div className="space-y-6">
       <AutoRefresh intervalMs={20_000} />
       <PageHero title="Leaderboard" icon="crown" />
-      <MyStanding name={me?.name ?? null} standing={standing} />
+      {freeze.locked ? (
+        <Locked
+          name={me?.name ?? null}
+          points={me ? (board.scores.get(me.id)?.total ?? 0) : null}
+        />
+      ) : (
+        <>
+          {board.frozenAt ? (
+            <p
+              role="status"
+              className="rounded-lg border border-line bg-surface p-3 text-center font-semibold text-ink"
+            >
+              These are the final points.
+            </p>
+          ) : null}
+          <MyStanding name={me?.name ?? null} standing={standing} />
+        </>
+      )}
     </div>
+  );
+}
+
+/**
+ * Before the podium: the points are final and each place stays a secret, so
+ * nobody can work out the winners from their phone.
+ */
+function Locked({ name, points }: { name: string | null; points: number | null }) {
+  return (
+    <section
+      aria-label="Your points"
+      className="rounded-2xl border-2 border-[#E2A93B] bg-[#E2A93B]/10 p-5 text-center sm:p-8"
+    >
+      <p aria-hidden="true" className="text-5xl">
+        🔒
+      </p>
+      <p className="mt-2 text-xl font-bold text-ink sm:text-2xl">The points are final</p>
+      <p className="mt-2 text-base text-ink">
+        The leaderboard is locked. The winners are revealed on stage.
+      </p>
+      {name && points !== null ? (
+        <>
+          <p className="mt-5 text-sm font-semibold text-ink-soft">{name}, your points</p>
+          <p className="mt-1 font-display text-6xl font-extrabold leading-none tabular-nums text-ink">
+            {points}
+          </p>
+        </>
+      ) : null}
+    </section>
   );
 }
 

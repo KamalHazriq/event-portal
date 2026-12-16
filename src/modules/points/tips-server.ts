@@ -16,7 +16,7 @@ import {
 } from '@/lib/time';
 import { readFormSettings } from '@/modules/feedback/settings';
 
-import { earlyInstantFor, loadScoreboard } from './server';
+import { earlyInstantFor, loadScoreboard, readFreeze } from './server';
 import { pointsTips, type Tip } from './tips';
 
 export async function tipsFor(me: Attendee | null, now: EventNow): Promise<Tip[]> {
@@ -26,14 +26,21 @@ export async function tipsFor(me: Attendee | null, now: EventNow): Promise<Tip[]
   const tz = config.event.timezone;
   const today = config.days.find((d) => d.date === now.date) ?? null;
 
-  const [board, links] = await Promise.all([
+  const [board, links, freeze] = await Promise.all([
     loadScoreboard({ shared: true }).catch(() => null),
     data.players.links().catch(() => []),
+    readFreeze().catch(() => ({ locked: false })),
   ]);
+  // Frozen: nothing earns points any more, so no tips about earning them.
+  if (board?.frozenAt) return [];
   const myDevices = new Set(links.filter((l) => l.attendeeId === me.id).map((l) => l.deviceId));
 
   const row = board?.people.find((p) => p.attendeeId === me.id) ?? null;
-  const rank = row ? { rank: row.rank, of: board?.people.length ?? 0, points: row.points } : null;
+  // A locked leaderboard keeps each place a secret until the podium.
+  const rank =
+    row && !freeze.locked
+      ? { rank: row.rank, of: board?.people.length ?? 0, points: row.points }
+      : null;
   if (!today) return pointsTips({ rank, toRate: [], photosToday: null, earlyBy: null });
 
   // Talks today that have ended, ask for feedback, are open, and are not rated yet.

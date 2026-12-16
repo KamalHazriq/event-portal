@@ -445,6 +445,8 @@ export type BonusEntry = {
   reason: string;
   by: string;
   at: string;
+  /** Set when given to many people at once, so the whole group can be taken back. */
+  batch?: string;
 };
 
 export function parseBonus(raw: string | null): BonusEntry[] {
@@ -472,6 +474,144 @@ export function parseBonus(raw: string | null): BonusEntry[] {
 export function parseBonusPoints(value: unknown): number | null {
   const n = Number(value);
   return Number.isInteger(n) && n !== 0 && Math.abs(n) <= MAX_BONUS ? n : null;
+}
+
+/* -------------------------------------------------- bonus for many people */
+
+/** A bonus for many people, waiting for "Yes, give the points". Kept per token. */
+export const BULK_PENDING_PREFIX = 'points.bonus.pending.';
+
+export type BulkPending = {
+  attendeeIds: string[];
+  points: number;
+  reason: string;
+  /** What was typed but matched nobody, to show before confirming. */
+  unmatched: string[];
+  /** People left out because they already have a bonus for this same reason. */
+  skipped: string[];
+  by: string;
+  at: string;
+};
+
+export function parseBulkPending(raw: string | null): BulkPending | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as BulkPending;
+    if (!Array.isArray(v.attendeeIds) || !Number.isFinite(v.points)) return null;
+    return {
+      attendeeIds: v.attendeeIds.filter((id) => typeof id === 'string'),
+      points: v.points,
+      reason: typeof v.reason === 'string' ? v.reason : '',
+      unmatched: Array.isArray(v.unmatched) ? v.unmatched.map(String) : [],
+      skipped: Array.isArray(v.skipped) ? v.skipped.map(String) : [],
+      by: typeof v.by === 'string' ? v.by : '',
+      at: typeof v.at === 'string' ? v.at : '',
+    };
+  } catch {
+    return null;
+  }
+}
+
+type BulkPerson = { id: string; name: string; staffNo: string };
+
+const squash = (text: string) => text.toLowerCase().replace(/\s+/g, ' ').trim();
+const staffKey = (text: string) => text.toLowerCase().replace(/\s+/g, '');
+
+/**
+ * Who a bonus for many people goes to: the people ticked, plus everyone
+ * pasted (staff numbers or names, one per line or split by commas or tabs;
+ * "Name (STAFFNO)" works too). Each person once, in list order. Pasted text
+ * that matches nobody, or a name shared by two people, is reported, not
+ * guessed. With a reason, anyone who already has a bonus for that same
+ * reason is left out, so pressing twice never pays twice.
+ */
+export function resolveBulkPeople(input: {
+  ticked: string[];
+  pasted: string;
+  reason: string;
+  people: BulkPerson[];
+  bonuses: BonusEntry[];
+}): { ids: string[]; unmatched: string[]; skipped: string[] } {
+  const byId = new Map(input.people.map((p) => [p.id, p]));
+  const byStaff = new Map(input.people.map((p) => [staffKey(p.staffNo), p]));
+  const byName = new Map<string, BulkPerson[]>();
+  for (const p of input.people) {
+    const key = squash(p.name);
+    byName.set(key, [...(byName.get(key) ?? []), p]);
+  }
+
+  const chosen = new Set<string>();
+  for (const id of input.ticked) if (byId.has(id)) chosen.add(id);
+
+  const unmatched: string[] = [];
+  const tokens = input.pasted
+    .split(/[\n\r,;\t]+/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+  for (const token of tokens) {
+    const inBrackets = /\(([^()]+)\)\s*$/.exec(token)?.[1];
+    const person =
+      (inBrackets ? byStaff.get(staffKey(inBrackets)) : undefined) ??
+      byStaff.get(staffKey(token)) ??
+      (byName.get(squash(token))?.length === 1 ? byName.get(squash(token))![0] : undefined);
+    if (person) chosen.add(person.id);
+    else unmatched.push(token);
+  }
+
+  const reason = squash(input.reason);
+  const already = new Set(
+    reason
+      ? input.bonuses.filter((b) => squash(b.reason ?? '') === reason).map((b) => b.attendeeId)
+      : [],
+  );
+  const ids: string[] = [];
+  const skipped: string[] = [];
+  for (const p of input.people) {
+    if (!chosen.has(p.id)) continue;
+    if (already.has(p.id)) skipped.push(p.name);
+    else ids.push(p.id);
+  }
+  return { ids, unmatched: [...new Set(unmatched)], skipped };
+}
+
+/* ------------------------------------------------------ freeze the points */
+
+/**
+ * Frozen points: everyone's score at the moment the secretariat froze them.
+ * While this is set, every page, the projector and the podium show these
+ * totals, and nothing done afterwards counts.
+ */
+export const FREEZE_KEY = 'points.frozen';
+/** "1" while attendees cannot see their place (before the podium reveal). */
+export const LOCK_KEY = 'points.leaderboardLocked';
+
+export type FrozenPoints = { at: string; by: string; scores: Score[] };
+
+export function parseFrozen(raw: string | null): FrozenPoints | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as FrozenPoints;
+    if (!v || typeof v.at !== 'string' || !Array.isArray(v.scores)) return null;
+    const scores = v.scores.filter(
+      (s): s is Score =>
+        typeof s === 'object' &&
+        s !== null &&
+        typeof s.attendeeId === 'string' &&
+        Number.isFinite(s.total),
+    );
+    return {
+      at: v.at,
+      by: typeof v.by === 'string' ? v.by : '',
+      scores: scores.map((s) => ({
+        attendeeId: s.attendeeId,
+        total: s.total,
+        bonus: Number.isFinite(s.bonus) ? s.bonus : 0,
+        counts: { ...emptyCounts(), ...(s.counts ?? {}) },
+      })),
+    };
+  } catch {
+    return null;
+  }
 }
 
 /* --------------------------------------------------------- early arrival */

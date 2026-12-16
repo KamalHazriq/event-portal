@@ -7,8 +7,26 @@ import { getData } from '@/data';
 import { requireAdminApi } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { recordActivity } from '@/modules/admins/record';
-import { BONUS_KEY, EARLY_KEY, EARLY_VALUE, parseBonus, parseBonusPoints } from './logic';
-import { cleanStaffNumber, findByStaffNumber, forgetScoreboard } from './server';
+import {
+  BONUS_KEY,
+  BULK_PENDING_PREFIX,
+  EARLY_KEY,
+  EARLY_VALUE,
+  FREEZE_KEY,
+  LOCK_KEY,
+  parseBonus,
+  parseBonusPoints,
+  parseBulkPending,
+  parseFrozen,
+  resolveBulkPeople,
+  type BulkPending,
+} from './logic';
+import {
+  cleanStaffNumber,
+  computeLiveScoreboard,
+  findByStaffNumber,
+  forgetScoreboard,
+} from './server';
 import { plainText } from '@/lib/text';
 import {
   currentDeviceId,
@@ -96,6 +114,8 @@ async function assertAdmin(): Promise<string> {
 export async function addBonus(formData: FormData): Promise<void> {
   const operator = await assertAdmin();
   const data = getData();
+  // While frozen a bonus would not count, so it is not taken at all.
+  if (await isFrozen()) redirect('/admin/points?bonus=frozen#bonus');
   const typed = plainText(String(formData.get('person') ?? ''), 160);
   const staffNo = (/\(([^()]+)\)\s*$/.exec(typed)?.[1] ?? typed).replace(/\s+/g, '');
   const person = staffNo ? await data.attendees.findByStaffNo(staffNo) : null;
@@ -140,10 +160,167 @@ export async function addBonus(formData: FormData): Promise<void> {
   redirect(`/admin/points?bonus=added&who=${encodeURIComponent(person.name)}#bonus`);
 }
 
+async function isFrozen(): Promise<boolean> {
+  return parseFrozen(await getData().settings.get(FREEZE_KEY)) !== null;
+}
+
+/**
+ * A bonus for many people at once (everyone at Morning Wellness, say): step
+ * one. Works out who is meant and keeps that for a moment, then the page
+ * asks "Give 10 points to 45 people?" with the names. Nothing is given yet.
+ */
+export async function prepareBulkBonus(formData: FormData): Promise<void> {
+  const operator = await assertAdmin();
+  const data = getData();
+  if (await isFrozen()) redirect('/admin/points?bulk=frozen#bulk');
+  const points = parseBonusPoints(formData.get('points'));
+  if (points === null) redirect('/admin/points?bulk=points#bulk');
+  const reason = plainText(String(formData.get('reason') ?? ''), 120);
+  const [people, bonusRaw] = await Promise.all([
+    data.attendees.list(),
+    data.settings.get(BONUS_KEY),
+  ]);
+  const { ids, unmatched, skipped } = resolveBulkPeople({
+    ticked: formData.getAll('ids').map(String),
+    pasted: String(formData.get('pasted') ?? '').slice(0, 20_000),
+    reason,
+    people,
+    bonuses: parseBonus(bonusRaw),
+  });
+  if (ids.length === 0 && skipped.length === 0 && unmatched.length === 0)
+    redirect('/admin/points?bulk=nobody#bulk');
+
+  const token = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const pending: BulkPending = {
+    attendeeIds: ids,
+    points,
+    reason,
+    unmatched: unmatched.slice(0, 50),
+    skipped,
+    by: operator,
+    at: new Date().toISOString(),
+  };
+  await data.settings.set(`${BULK_PENDING_PREFIX}${token}`, JSON.stringify(pending));
+  redirect(`/admin/points?bulk=confirm&token=${token}#bulk`);
+}
+
+/**
+ * Step two: gives the points to everyone kept in step one. A token is used
+ * once only, so a double tap or a reloaded page never pays twice.
+ */
+export async function giveBulkBonus(formData: FormData): Promise<void> {
+  const operator = await assertAdmin();
+  const data = getData();
+  const token = String(formData.get('token') ?? '').replace(/[^a-z0-9]/g, '');
+  const key = `${BULK_PENDING_PREFIX}${token}`;
+  const pending = token ? parseBulkPending(await data.settings.get(key)) : null;
+  if (!pending) redirect('/admin/points?bulk=gone#bulk');
+  if (await isFrozen()) redirect('/admin/points?bulk=frozen#bulk');
+  // Only the first press gets through: the claim decides between two taps.
+  if (!(await data.settings.claim(`${key}.done`, operator)))
+    redirect('/admin/points?bulk=gone#bulk');
+  await data.settings.remove(key);
+
+  const at = new Date().toISOString();
+  const batch = `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const entries = parseBonus(await data.settings.get(BONUS_KEY));
+  pending.attendeeIds.forEach((attendeeId, k) => {
+    entries.push({
+      id: `${batch}-${k}`,
+      attendeeId,
+      points: pending.points,
+      reason: pending.reason,
+      by: operator,
+      at,
+      batch,
+    });
+  });
+  await data.settings.set(BONUS_KEY, JSON.stringify(entries));
+  await recordActivity(
+    `Gave ${pending.points} bonus points to ${pending.attendeeIds.length} people` +
+      (pending.reason ? ` for "${pending.reason}"` : ''),
+    operator,
+  );
+  forgetScoreboard();
+  revalidatePath('/', 'layout');
+  redirect(`/admin/points?bulk=added&n=${pending.attendeeIds.length}#bulk`);
+}
+
+/** Takes back every bonus given in one go. */
+export async function removeBonusBatch(formData: FormData): Promise<void> {
+  const operator = await assertAdmin();
+  const data = getData();
+  if (await isFrozen()) redirect('/admin/points?bonus=frozen#bonus');
+  const batch = String(formData.get('batch') ?? '');
+  const entries = parseBonus(await data.settings.get(BONUS_KEY));
+  const gone = entries.filter((e) => batch && e.batch === batch);
+  await data.settings.set(BONUS_KEY, JSON.stringify(entries.filter((e) => !gone.includes(e))));
+  if (gone.length > 0)
+    await recordActivity(`Took back a bonus from ${gone.length} people`, operator);
+  forgetScoreboard();
+  revalidatePath('/', 'layout');
+  redirect('/admin/points?bonus=removed#bonus');
+}
+
+/* ---------------------------------------------------- freeze and lock */
+
+/**
+ * Freezes the points: keeps everyone's score as it is this moment. From now
+ * on the leaderboard, My points, the projector and the podium all show these
+ * totals, and nothing done afterwards counts. Also hides each attendee's
+ * place, so nobody can work out the winners before the reveal. Freezing
+ * again while frozen changes nothing.
+ */
+export async function freezePoints(): Promise<void> {
+  const operator = await assertAdmin();
+  const data = getData();
+  if (!(await isFrozen())) {
+    const live = await computeLiveScoreboard();
+    await data.settings.set(
+      FREEZE_KEY,
+      JSON.stringify({
+        at: new Date().toISOString(),
+        by: operator,
+        scores: [...live.scores.values()],
+      }),
+    );
+    await recordActivity('Froze the points and locked the leaderboard', operator);
+  }
+  await data.settings.set(LOCK_KEY, '1');
+  forgetScoreboard();
+  revalidatePath('/', 'layout');
+  redirect('/admin?points=frozen#points-freeze');
+}
+
+/** Points count live again, including anything done while they were frozen. */
+export async function unfreezePoints(): Promise<void> {
+  const operator = await assertAdmin();
+  const data = getData();
+  await data.settings.remove(FREEZE_KEY);
+  await data.settings.remove(LOCK_KEY);
+  await recordActivity('Unfroze the points', operator);
+  forgetScoreboard();
+  revalidatePath('/', 'layout');
+  redirect('/admin?points=live#points-freeze');
+}
+
+/** Shows or hides each attendee's place, without changing the frozen points. */
+export async function setLeaderboardLock(formData: FormData): Promise<void> {
+  const operator = await assertAdmin();
+  const data = getData();
+  const lock = formData.get('lock') === 'on';
+  if (lock) await data.settings.set(LOCK_KEY, '1');
+  else await data.settings.remove(LOCK_KEY);
+  await recordActivity(lock ? 'Locked the leaderboard' : 'Showed the leaderboard again', operator);
+  revalidatePath('/', 'layout');
+  redirect(`/admin?points=${lock ? 'locked' : 'shown'}#points-freeze`);
+}
+
 /** Takes one bonus back. */
 export async function removeBonus(formData: FormData): Promise<void> {
   const operator = await assertAdmin();
   const data = getData();
+  if (await isFrozen()) redirect('/admin/points?bonus=frozen#bonus');
   const id = String(formData.get('id') ?? '');
   const entries = parseBonus(await data.settings.get(BONUS_KEY));
   const gone = entries.find((e) => e.id === id);

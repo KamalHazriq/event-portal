@@ -18,6 +18,8 @@ import { closeFinalFeedback, openFinalFeedback } from '@/modules/feedback/admin-
 import { EVENT_FORM_ID, FINAL_OPENED_KEY } from '@/modules/feedback/logic';
 import { readFormSettings } from '@/modules/feedback/settings';
 import { setFeedbackTarget } from '@/modules/big-screen/actions';
+import { freezePoints, setLeaderboardLock, unfreezePoints } from '@/modules/points/actions';
+import { readFreeze } from '@/modules/points/server';
 import { getEventConfig } from '@/lib/config';
 import { departmentsWithoutShortName } from '@/lib/departments';
 import { isPlaceholderUrl, looksUnconfirmed } from '@/lib/placeholder';
@@ -170,6 +172,8 @@ export default async function AdminHomePage() {
         answers: summaries.find((s) => s.formId === EVENT_FORM_ID)?.responses ?? 0,
       }
     : null;
+  // Freeze the points and lock the leaderboard, before the podium reveal.
+  const freeze = config.features.leaderboard ? await readFreeze() : null;
   const missingShort =
     config.departments.length > 0
       ? departmentsWithoutShortName(config, await data.attendees.departments().catch(() => []))
@@ -514,6 +518,82 @@ export default async function AdminHomePage() {
                   </label>
                   <button type="submit" className={buttonClass('primary', 'md')}>
                     Yes, open it now
+                  </button>
+                </form>
+              </details>
+            </>
+          )}
+        </section>
+      ) : null}
+
+      {freeze ? (
+        <section
+          id="points-freeze"
+          aria-labelledby="points-freeze-h"
+          className={cardClass(`scroll-mt-24 p-5 ${freeze.frozen ? 'border-[#E2A93B]' : ''}`)}
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="points-freeze-h" className="font-bold text-ink">
+              Points and leaderboard
+            </h2>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                freeze.frozen ? 'bg-[#E2A93B] text-canvas' : 'bg-success text-canvas'
+              }`}
+            >
+              {freeze.frozen ? 'Frozen' : 'Counting live'}
+            </span>
+          </div>
+          {freeze.frozen ? (
+            <>
+              <p className="mt-1 text-sm text-ink-soft">
+                Frozen at {localClock(freeze.frozen.at, config.event.timezone)} by{' '}
+                {freeze.frozen.by}. Nothing done since counts. The projector, the podium and My
+                points show the frozen totals.{' '}
+                {freeze.locked
+                  ? 'The leaderboard is locked: attendees see their points but not their place.'
+                  : 'The leaderboard is shown: attendees see their final place.'}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <form action={setLeaderboardLock}>
+                  <input type="hidden" name="lock" value={freeze.locked ? 'off' : 'on'} />
+                  <button type="submit" className={buttonClass('primary', 'md')}>
+                    {freeze.locked ? 'Show the final leaderboard' : 'Lock the leaderboard again'}
+                  </button>
+                </form>
+                <details>
+                  <summary className={buttonClass('secondary', 'md', 'cursor-pointer list-none')}>
+                    Unfreeze…
+                  </summary>
+                  <form action={unfreezePoints} className="mt-2 space-y-2">
+                    <p className="max-w-md text-sm text-ink-soft">
+                      Points count live again, including anything people did while frozen.
+                    </p>
+                    <button type="submit" className={buttonClass('secondary', 'md')}>
+                      Yes, unfreeze the points
+                    </button>
+                  </form>
+                </details>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="mt-1 text-sm text-ink-soft">
+                Before the podium: freeze everyone&apos;s points as they are now and hide each
+                attendee&apos;s place, so the winners stay a surprise.
+              </p>
+              {/* Two steps, so it is never pressed by accident. */}
+              <details className="mt-3">
+                <summary className={buttonClass('primary', 'md', 'cursor-pointer list-none')}>
+                  Freeze points and lock the leaderboard…
+                </summary>
+                <form action={freezePoints} className="mt-3 space-y-2">
+                  <p className="max-w-md text-sm text-ink-soft">
+                    Give any last bonus points first: once frozen, bonuses cannot change. You can
+                    unfreeze later if needed.
+                  </p>
+                  <button type="submit" className={buttonClass('primary', 'md')}>
+                    Yes, freeze the points now
                   </button>
                 </form>
               </details>

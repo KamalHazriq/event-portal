@@ -6,7 +6,7 @@ import { getEventConfig } from '@/lib/config';
 import { shortDepartment } from '@/lib/departments';
 import { joinLeaderboard, leaveLeaderboard } from '@/modules/points/actions';
 import { earns, POINT_LABELS, POINT_RULES, POINTS, type PointKind } from '@/modules/points/logic';
-import { currentPlayer, loadScoreboard } from '@/modules/points/server';
+import { currentPlayer, loadScoreboard, readFreeze } from '@/modules/points/server';
 import { AlertsOptIn } from '@/modules/announce/components/AlertsOptIn';
 import { InstallApp } from '@/components/InstallApp';
 import { FormPending } from '@/components/FormPending';
@@ -62,6 +62,8 @@ export default async function MyPointsPage({
   // Fresh right after joining or acting (the page says what happened), so the
   // new points show; otherwise the shared copy, a few seconds old at most.
   const board = me ? await loadScoreboard({ shared: !state }) : null;
+  // Before the podium the place stays a secret (Overview → Points and leaderboard).
+  const { locked } = await readFreeze();
   const score = me ? board?.scores.get(me.id) : undefined;
   const row = me ? board?.people.find((p) => p.attendeeId === me.id) : undefined;
 
@@ -121,9 +123,10 @@ export default async function MyPointsPage({
                 points
                 {me.isSecretariat
                   ? ', secretariat are not ranked'
-                  : row
+                  : row && !locked
                     ? `, number ${row.rank} of ${board?.people.length ?? 0}`
                     : ''}
+                {board?.frozenAt ? ' (final)' : ''}
               </p>
             </div>
           </div>

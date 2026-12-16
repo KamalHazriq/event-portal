@@ -17,6 +17,10 @@ import {
   leaderboardView,
   standingOf,
   type PersonRow,
+  parseBulkPending,
+  parseFrozen,
+  resolveBulkPeople,
+  type BonusEntry,
 } from './logic';
 
 const empty: ScoreSources = {
@@ -424,5 +428,100 @@ describe('the main contributor line', () => {
       points: 42 * POINTS.photo,
     });
     expect(mainContributor({ joined: 1 })).toBeNull();
+  });
+});
+
+describe('bonus for many people', () => {
+  const people = [
+    { id: 'a1', name: 'Aisyah Rahman', staffNo: 'D10001' },
+    { id: 'a2', name: 'Ben Lim', staffNo: 'D10002' },
+    { id: 'a3', name: 'Chong Wei', staffNo: 'D10003' },
+    { id: 'a4', name: 'Chong Wei', staffNo: 'D10004' },
+    { id: 'a5', name: 'Devi Nair', staffNo: '10012345' },
+  ];
+  const none: BonusEntry[] = [];
+
+  it('takes ticked people and pasted staff numbers, names and "Name (STAFFNO)"', () => {
+    const out = resolveBulkPeople({
+      ticked: ['a2'],
+      pasted: 'd10001\nDevi  nair\nBen Lim (D10002)\n 10012345 ',
+      reason: '',
+      people,
+      bonuses: none,
+    });
+    expect(out.ids).toEqual(['a1', 'a2', 'a5']);
+    expect(out.unmatched).toEqual([]);
+    expect(out.skipped).toEqual([]);
+  });
+
+  it('splits on commas, semicolons and tabs (a pasted sheet row)', () => {
+    const out = resolveBulkPeople({
+      ticked: [],
+      pasted: 'Aisyah Rahman\tD10001, D10002; D10003',
+      reason: '',
+      people,
+      bonuses: none,
+    });
+    expect(out.ids).toEqual(['a1', 'a2', 'a3']);
+  });
+
+  it('reports what matches nobody, and never guesses between two people of one name', () => {
+    const out = resolveBulkPeople({
+      ticked: ['nobody'],
+      pasted: 'Chong Wei\nX999\nX999',
+      reason: '',
+      people,
+      bonuses: none,
+    });
+    expect(out.ids).toEqual([]);
+    expect(out.unmatched).toEqual(['Chong Wei', 'X999']);
+  });
+
+  it('leaves out anyone who already has a bonus for the same reason', () => {
+    const given: BonusEntry[] = [
+      { id: 'b1', attendeeId: 'a1', points: 10, reason: 'Morning  Wellness', by: 'x', at: '' },
+      { id: 'b2', attendeeId: 'a2', points: 10, reason: 'Helped', by: 'x', at: '' },
+    ];
+    const out = resolveBulkPeople({
+      ticked: ['a1', 'a2'],
+      pasted: '',
+      reason: 'morning wellness',
+      people,
+      bonuses: given,
+    });
+    expect(out.ids).toEqual(['a2']);
+    expect(out.skipped).toEqual(['Aisyah Rahman']);
+  });
+
+  it('reads a waiting bonus back, and rejects junk', () => {
+    const raw = JSON.stringify({
+      attendeeIds: ['a1'],
+      points: 10,
+      reason: 'Morning Wellness',
+      unmatched: ['X'],
+      skipped: [],
+      by: 'desk',
+      at: '2026-12-16T00:00:00Z',
+    });
+    expect(parseBulkPending(raw)?.attendeeIds).toEqual(['a1']);
+    expect(parseBulkPending('nonsense')).toBeNull();
+    expect(parseBulkPending(null)).toBeNull();
+  });
+});
+
+describe('frozen points', () => {
+  it('reads a snapshot back with every count filled in', () => {
+    const raw = JSON.stringify({
+      at: '2026-12-16T07:00:00Z',
+      by: 'desk',
+      scores: [{ attendeeId: 'a1', total: 40, bonus: 10, counts: { photo: 2 } }, { bad: true }],
+    });
+    const frozen = parseFrozen(raw);
+    expect(frozen?.scores).toHaveLength(1);
+    expect(frozen?.scores[0]!.total).toBe(40);
+    expect(frozen?.scores[0]!.counts.photo).toBe(2);
+    expect(frozen?.scores[0]!.counts.feedback).toBe(0);
+    expect(parseFrozen('{}')).toBeNull();
+    expect(parseFrozen(null)).toBeNull();
   });
 });

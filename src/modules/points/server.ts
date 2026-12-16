@@ -13,6 +13,10 @@ import { currentDeviceId } from '@/modules/backup/server';
 import {
   BONUS_KEY,
   EARLY_KEY,
+  FREEZE_KEY,
+  LOCK_KEY,
+  parseFrozen,
+  type FrozenPoints,
   earlyLocalDateTime,
   parseEarlyCutoffs,
   computeScores,
@@ -26,6 +30,8 @@ import {
 export type Scoreboard = {
   scores: Map<string, Score>;
   people: PersonRow[];
+  /** When the points were frozen (ISO time), or null while they count live. */
+  frozenAt: string | null;
 };
 
 // The projector, the podium and the admin page all ask for this every few
@@ -43,12 +49,31 @@ export async function loadScoreboard(options: { shared?: boolean } = {}): Promis
   // Only the projector and the admin controls share a recent copy. Anything a
   // person has just done (joining, checking in) reads fresh.
   if (options.shared && kept && Date.now() - kept.at < SCOREBOARD_TTL_MS) return kept.value;
-  const value = await computeScoreboard();
+  const frozen = parseFrozen(await getData().settings.get(FREEZE_KEY));
+  const value = frozen ? await frozenScoreboard(frozen) : await computeLiveScoreboard();
   kept = { at: Date.now(), value };
   return value;
 }
 
-async function computeScoreboard(): Promise<Scoreboard> {
+/** The frozen totals, ranked with today's names (a name fixed after freezing shows fixed). */
+async function frozenScoreboard(frozen: FrozenPoints): Promise<Scoreboard> {
+  const scores = new Map(frozen.scores.map((s) => [s.attendeeId, s]));
+  const attendees = await getData().attendees.list();
+  return { scores, people: rankPeople(scores, attendees), frozenAt: frozen.at };
+}
+
+/** Whether the points are frozen, and whether attendees may see their place. */
+export async function readFreeze(): Promise<{ frozen: FrozenPoints | null; locked: boolean }> {
+  const data = getData();
+  const [frozen, locked] = await Promise.all([
+    data.settings.get(FREEZE_KEY),
+    data.settings.get(LOCK_KEY),
+  ]);
+  return { frozen: parseFrozen(frozen), locked: locked === '1' };
+}
+
+/** Counts everything as it stands now, ignoring any freeze. For freezing itself. */
+export async function computeLiveScoreboard(): Promise<Scoreboard> {
   const config = getEventConfig();
   const data = getData();
 
@@ -145,6 +170,7 @@ async function computeScoreboard(): Promise<Scoreboard> {
   return {
     scores,
     people: rankPeople(scores, attendees),
+    frozenAt: null,
   };
 }
 
