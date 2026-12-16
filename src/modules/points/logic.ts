@@ -427,7 +427,7 @@ export function findByName<T extends { name: string }>(people: T[], typed: strin
 
 /** Where the by-hand bonus points are kept (a settings row holding a list). */
 export const BONUS_KEY = 'points.bonus';
-export const MAX_BONUS = 50;
+export const MAX_BONUS = 100;
 
 /** The suggested amounts on Admin → Points, with when each fits. */
 export const BONUS_PRESETS: { points: number; use: string }[] = [

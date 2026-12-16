@@ -235,7 +235,9 @@ describe('bonus points', () => {
     expect(parseBonusPoints('10')).toBe(10);
     expect(parseBonusPoints('0')).toBeNull();
     expect(parseBonusPoints('-5')).toBe(-5);
-    expect(parseBonusPoints('-51')).toBeNull();
+    expect(parseBonusPoints('100')).toBe(100);
+    expect(parseBonusPoints('-100')).toBe(-100);
+    expect(parseBonusPoints('-101')).toBeNull();
     expect(parseBonusPoints('101')).toBeNull();
     expect(parseBonusPoints('2.5')).toBeNull();
   });

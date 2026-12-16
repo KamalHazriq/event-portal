@@ -81,6 +81,28 @@ export function BulkPicker({
       <p aria-live="polite" className="text-sm font-semibold text-ink">
         {ticked.size} ticked
       </p>
+      {/* Everyone ticked so far, whatever the search shows, so a cleared search loses nobody. */}
+      {ticked.size > 0 ? (
+        <ul aria-label="Ticked people" className="flex flex-wrap gap-2">
+          {people
+            .filter((p) => ticked.has(p.id))
+            .map((p) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  onClick={() => toggle(p.id, false)}
+                  aria-label={`Untick ${p.name}`}
+                  className="flex min-h-11 items-center gap-2 rounded-full border border-primary bg-primary/10 px-3 text-sm font-semibold text-ink"
+                >
+                  {p.name}
+                  <span aria-hidden="true" className="text-ink-soft">
+                    ×
+                  </span>
+                </button>
+              </li>
+            ))}
+        </ul>
+      ) : null}
       <ul className="max-h-80 divide-y divide-line overflow-y-auto rounded-lg border border-line">
         {people.map((p) => (
           // Hidden by the search, but still in the form, so its tick is kept.
