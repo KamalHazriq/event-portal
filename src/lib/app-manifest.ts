@@ -16,12 +16,16 @@ export function appManifest(options: {
   display: 'standalone' | 'fullscreen';
   /** Icon file names without the size, like d-icon or d-icon-admin. */
   icon?: string;
+  /** Where the home screen icon opens, if not `path` itself. */
+  startUrl?: string;
+  /** Pages that stay inside the app, if not just `path`. */
+  scope?: string;
 }): NextResponse {
   const result = tryLoadEventConfig();
   const base = {
     id: options.path,
-    start_url: options.path,
-    scope: options.path,
+    start_url: options.startUrl ?? options.path,
+    scope: options.scope ?? options.path,
     display: options.display,
   };
   const headers = { 'Content-Type': 'application/manifest+json' };

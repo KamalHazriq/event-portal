@@ -148,6 +148,7 @@ describe('the event pass gate', () => {
       '/_next/static/chunk.js',
       '/favicon.ico',
       '/admin/app.webmanifest',
+      '/reveal/app.webmanifest',
     ]) {
       expect(isOpenPath(path)).toBe(true);
       expect((await proxy(request(path))).headers.get('x-middleware-next')).toBe('1');

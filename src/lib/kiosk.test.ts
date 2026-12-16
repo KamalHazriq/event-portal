@@ -34,6 +34,7 @@ describe('needsAdmin', () => {
       '/admin/sign-in',
       '/admin/app.webmanifest',
       '/screen/app.webmanifest',
+      '/reveal/app.webmanifest',
       '/',
       '/agenda',
     ]) {

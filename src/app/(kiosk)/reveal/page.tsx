@@ -18,7 +18,11 @@ import { loadScoreboard } from '@/modules/points/server';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Reveal the champions' };
+// Its own home screen app, so the saved icon opens the reveal, not the kiosk.
+export const metadata: Metadata = {
+  title: 'Reveal the champions',
+  manifest: '/reveal/app.webmanifest',
+};
 
 /**
  * The VIP's button for the podium reveal, on an iPad signed in to the

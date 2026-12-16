@@ -33,6 +33,7 @@ export function isOpenPath(pathname: string): boolean {
     pathname === '/admin/app.webmanifest' ||
     pathname === '/screen/app.webmanifest' ||
     pathname === '/kiosk/app.webmanifest' ||
+    pathname === '/reveal/app.webmanifest' ||
     pathname === '/robots.txt' ||
     // The alerts service worker: fixed code, no event data in it.
     pathname === '/sw.js' ||
