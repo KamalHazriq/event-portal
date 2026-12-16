@@ -57,7 +57,9 @@ export async function renderScreen(options: {
     loadScreenView(sideView ?? options.view ?? settings.view, now, settings),
     loadScreenReactions(),
     // The projector loads the most liked photos ahead, once the likes are frozen.
-    options.side || !config.features.photoWall
+    // Paused while the podium is on: its drum rolls and reveals come first on
+    // the venue Wi-Fi. The loading carries on once the podium is done.
+    options.side || !config.features.photoWall || (options.view ?? settings.view) === 'podium'
       ? Promise.resolve([])
       : readPreload().catch(() => []),
   ]);

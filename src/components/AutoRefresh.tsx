@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
+import { serverReachable } from '@/lib/reachable';
+
 /**
  * Re-renders the page on a timer so the "happening now" highlight keeps up
  * with the clock.
@@ -26,9 +28,16 @@ export function AutoRefresh({
   useEffect(() => {
     if (!enabled) return;
 
-    const tick = () => {
+    let checking = false;
+    const tick = async () => {
       // No point refreshing a page nobody is looking at.
-      if (document.visibilityState === 'visible') router.refresh();
+      if (document.visibilityState !== 'visible' || checking) return;
+      checking = true;
+      // Only when the server answers: a failed update would leave the browser
+      // on its "no connection" page (see serverReachable).
+      const reachable = await serverReachable();
+      checking = false;
+      if (reachable) router.refresh();
     };
 
     const timer = window.setInterval(tick, intervalMs);

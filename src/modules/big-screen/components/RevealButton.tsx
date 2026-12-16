@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
 import { playRevealChime, startRiser, unlockSound } from '@/modules/lucky-draw/sound';
+import { serverReachable } from '@/lib/reachable';
 
 import { podiumControl } from '../actions';
 import type { PodiumStageKind } from '../logic';
@@ -40,6 +41,7 @@ export function RevealButton({ kind, label, step }: { kind: Kind; label: string;
   const router = useRouter();
   const [holding, setHolding] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
   // The rising hum while the button is held.
   const hum = useRef<(() => void) | null>(null);
@@ -65,7 +67,13 @@ export function RevealButton({ kind, label, step }: { kind: Kind; label: string;
   // Follow Stage control: if someone presses there, this page catches up.
   useEffect(() => {
     if (holding || busy) return;
-    const t = window.setInterval(() => router.refresh(), 4000);
+    // Only when the server answers, so a Wi-Fi drop never leaves the iPad on
+    // the browser's "no connection" page.
+    const t = window.setInterval(() => {
+      void serverReachable().then((ok) => {
+        if (ok) router.refresh();
+      });
+    }, 4000);
     return () => window.clearInterval(t);
   }, [holding, busy, router]);
 
@@ -83,12 +91,21 @@ export function RevealButton({ kind, label, step }: { kind: Kind; label: string;
     setBusy(true);
     const form = new FormData();
     form.set('action', kind === 'open' ? 'open' : 'next');
+    setFailed(false);
     startTransition(async () => {
-      await podiumControl(form);
+      // A dropped connection must never show an error page on stage: say so
+      // quietly instead, and the VIP can hold again.
+      try {
+        await podiumControl(form);
+      } catch {
+        setFailed(true);
+      }
     });
     window.setTimeout(() => {
       setBusy(false);
-      router.refresh();
+      void serverReachable().then((ok) => {
+        if (ok) router.refresh();
+      });
     }, SETTLE_MS[kind]);
   };
 
@@ -153,7 +170,11 @@ export function RevealButton({ kind, label, step }: { kind: Kind; label: string;
       <div aria-live="polite">
         <p className="text-3xl font-bold text-ink sm:text-4xl">{off ? 'Revealing…' : label}</p>
         <p className="mt-2 text-lg text-ink-soft">
-          {off ? 'Watch the big screen' : 'Press and hold the button'}
+          {off
+            ? 'Watch the big screen'
+            : failed
+              ? 'That did not go through. Please hold the button again.'
+              : 'Press and hold the button'}
         </p>
       </div>
     </div>
