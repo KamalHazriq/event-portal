@@ -51,7 +51,7 @@ export default async function LeaderboardPage() {
               These are the final points.
             </p>
           ) : null}
-          <MyStanding name={me?.name ?? null} standing={standing} />
+          <MyStanding name={me?.name ?? null} standing={standing} final={Boolean(board.frozenAt)} />
         </>
       )}
     </div>
@@ -91,9 +91,12 @@ function Locked({ name, points }: { name: string | null; points: number | null }
 function MyStanding({
   name,
   standing,
+  final = false,
 }: {
   name: string | null;
   standing: ReturnType<typeof standingOf>;
+  /** The points are frozen: the wording says how it ended, not "keep going". */
+  final?: boolean;
 }) {
   if (!name) {
     return (
@@ -128,11 +131,18 @@ function MyStanding({
           <p className="mt-2 text-base text-ink">
             {standing.ahead ? (
               <>
-                You are <b className="tabular-nums">{standing.ahead.gap}</b>{' '}
+                You {final ? 'finished' : 'are'}{' '}
+                <b className="tabular-nums">{standing.ahead.gap}</b>{' '}
                 {standing.ahead.gap === 1 ? 'point' : 'points'} behind <b>{standing.ahead.name}</b>
               </>
             ) : standing.tied ? (
-              'You share first place. One more point puts you ahead.'
+              final ? (
+                'You share first place. Congratulations!'
+              ) : (
+                'You share first place. One more point puts you ahead.'
+              )
+            ) : final ? (
+              'You are the champion. Congratulations!'
             ) : (
               'You are in the lead. Keep going!'
             )}
@@ -140,7 +150,9 @@ function MyStanding({
         </>
       ) : (
         <p className="mt-4 text-base text-ink">
-          Not on the board yet: earn your first points below.
+          {final
+            ? 'No points this time. Thank you for coming!'
+            : 'Not on the board yet: earn your first points below.'}
         </p>
       )}
       <Link href="/me" className={buttonClass('secondary', 'md', 'mt-5')}>

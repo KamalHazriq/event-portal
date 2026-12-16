@@ -20,6 +20,9 @@ function buzz(pattern: number | number[]): void {
   }
 }
 
+/** How long the button must be held. The ring's fill animation lasts the same. */
+const HOLD_MS = 1500;
+
 const SETTLE_MS: Record<Kind, number> = {
   open: 1500,
   rest: 2500,
@@ -44,7 +47,20 @@ export function RevealButton({ kind, label, step }: { kind: Kind; label: string;
     hum.current?.();
     hum.current = null;
   };
-  useEffect(() => stopHum, []);
+  // The hold is timed here, not by the ring's animation: a device set to
+  // reduce motion shortens animations, and a quick tap must never reveal.
+  const timer = useRef<number | null>(null);
+  const clearTimer = () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = null;
+  };
+  useEffect(
+    () => () => {
+      stopHum();
+      clearTimer();
+    },
+    [],
+  );
 
   // Follow Stage control: if someone presses there, this page catches up.
   useEffect(() => {
@@ -54,8 +70,14 @@ export function RevealButton({ kind, label, step }: { kind: Kind; label: string;
   }, [holding, busy, router]);
 
   const fire = () => {
+    clearTimer();
     stopHum();
-    playRevealChime();
+    // Sound and buzz are extras: nothing they do can stop the reveal.
+    try {
+      playRevealChime();
+    } catch {
+      // No sound.
+    }
     buzz([80, 60, 160]);
     setHolding(false);
     setBusy(true);
@@ -72,15 +94,21 @@ export function RevealButton({ kind, label, step }: { kind: Kind; label: string;
 
   const off = busy || pending;
   const start = () => {
-    if (off) return;
-    // The press itself turns the sound on (browsers need a touch first).
-    unlockSound();
-    stopHum();
-    hum.current = startRiser(1.5);
-    buzz(20);
+    if (off || timer.current !== null) return;
     setHolding(true);
+    timer.current = window.setTimeout(fire, HOLD_MS);
+    // The press itself turns the sound on (browsers need a touch first).
+    try {
+      unlockSound();
+      stopHum();
+      hum.current = startRiser(HOLD_MS / 1000);
+    } catch {
+      // No sound.
+    }
+    buzz(20);
   };
   const stop = () => {
+    clearTimer();
     stopHum();
     setHolding(false);
   };
@@ -117,18 +145,9 @@ export function RevealButton({ kind, label, step }: { kind: Kind; label: string;
             {kind === 'gold' ? '👑' : kind === 'open' ? '✦' : kind === 'rest' ? '★' : '🏅'}
           </span>
         </span>
-        <svg aria-hidden="true" viewBox="0 0 100 100" className="reveal-ring">
+        <svg aria-hidden="true" viewBox="0 0 100 100" className="reveal-ring keep-motion">
           <circle cx="50" cy="50" r="47" className="reveal-ring-track" />
-          <circle
-            cx="50"
-            cy="50"
-            r="47"
-            pathLength={100}
-            className="reveal-ring-fill"
-            onAnimationEnd={() => {
-              if (holding) fire();
-            }}
-          />
+          <circle cx="50" cy="50" r="47" pathLength={100} className="reveal-ring-fill" />
         </svg>
       </button>
       <div aria-live="polite">

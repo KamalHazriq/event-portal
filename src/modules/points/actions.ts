@@ -7,6 +7,7 @@ import { getData } from '@/data';
 import { requireAdminApi } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { recordActivity } from '@/modules/admins/record';
+import { SCREEN_KEYS } from '@/modules/big-screen/logic';
 import {
   BONUS_KEY,
   BULK_PENDING_PREFIX,
@@ -285,6 +286,12 @@ export async function freezePoints(): Promise<void> {
         scores: [...live.scores.values()],
       }),
     );
+    // A rehearsal may have left the podium part way or fully revealed: start it
+    // again from nothing, so the VIP's button opens on the first stage. Not while
+    // the podium is on the projector, so nothing on screen jumps.
+    if ((await data.settings.get(SCREEN_KEYS.view)) !== 'podium') {
+      await data.settings.set(SCREEN_KEYS.podiumStep, '0');
+    }
     await recordActivity('Froze the points and locked the leaderboard', operator);
   }
   // The photo likes freeze too, so the most liked photos stay as they are, and

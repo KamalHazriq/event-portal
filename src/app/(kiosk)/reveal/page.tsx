@@ -6,6 +6,7 @@ import { getEventConfig } from '@/lib/config';
 import { getData } from '@/data';
 import { RevealButton } from '@/modules/big-screen/components/RevealButton';
 import { FullScreenButton } from '@/modules/big-screen/components/FullScreenButton';
+import { AutoRefresh } from '@/components/AutoRefresh';
 import {
   clampPodiumStep,
   parsePodiumSize,
@@ -51,6 +52,10 @@ export default async function RevealPage() {
     >
       <h1 className="sr-only">Reveal the champions</h1>
       <FullScreenButton />
+      {/* With no button on screen (nothing to reveal yet, or all done), keep
+          checking, so the iPad picks up a freeze or a "Start again" by itself.
+          The button does its own checking while it is shown. */}
+      {kind === null || groups.length === 0 ? <AutoRefresh intervalMs={4000} /> : null}
       {groups.length === 0 ? (
         <p className="text-xl text-ink-soft">
           Nobody has points yet, so there is nothing to reveal.
