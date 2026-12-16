@@ -2,7 +2,7 @@ import { getData } from '@/data';
 import { getEventConfig } from '@/lib/config';
 import { buildAgenda } from '@/modules/schedule/logic';
 
-import { looksLikeImage, recapDays, type RecapDay } from './logic';
+import { looksLikeImage, postersOf, recapDays, type RecapDay } from './logic';
 
 /** The address an upload is served at: /files/<id>. */
 const UPLOAD_PATH = /^\/files\/([^/?#]+)/;
@@ -10,7 +10,7 @@ const UPLOAD_PATH = /^\/files\/([^/?#]+)/;
 /** Days with session summary posters that are pictures (PDF posters are left out). */
 export async function loadRecap(): Promise<RecapDay[]> {
   const agenda = buildAgenda(getEventConfig());
-  const hasUploads = agenda.sessions.some((s) => s.posterUrl && UPLOAD_PATH.test(s.posterUrl));
+  const hasUploads = agenda.sessions.some((s) => postersOf(s).some((p) => UPLOAD_PATH.test(p.url)));
   const types = new Map<string, string>();
   if (hasUploads) {
     for (const upload of await getData().uploads.list()) types.set(upload.id, upload.mime);

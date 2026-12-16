@@ -5,6 +5,8 @@ import { FormPending } from '@/components/FormPending';
 import { pageNowParam } from '@/lib/test-clock-server';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+
+import { postersOf } from '@/modules/recap/logic';
 import { notFound } from 'next/navigation';
 
 import { getEventConfig } from '@/lib/config';
@@ -133,17 +135,18 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
           <span aria-hidden="true">↗</span>
         </a>
       ) : null}
-      {session.posterUrl ? (
+      {postersOf(session).map((poster) => (
         <a
-          href={session.posterUrl}
+          key={poster.url}
+          href={poster.url}
           target="_blank"
           rel="noopener noreferrer"
           className={buttonClass('secondary', 'md', 'btn-ghost gap-2')}
         >
-          View the summary poster
+          {poster.label ? `Poster: ${poster.label}` : 'View the summary poster'}
           <span aria-hidden="true">↗</span>
         </a>
-      ) : null}
+      ))}
     </>
   );
 

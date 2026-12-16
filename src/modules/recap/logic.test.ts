@@ -4,7 +4,7 @@ import { EventConfigSchema } from '@/lib/event-schema';
 import { loadFileConfig } from '@/lib/config';
 import { buildAgenda } from '@/modules/schedule/logic';
 
-import { latestRecapDay, looksLikeImage, recapDays } from './logic';
+import { latestRecapDay, looksLikeImage, postersOf, recapDays } from './logic';
 
 describe('recap', () => {
   const base = loadFileConfig();
@@ -32,7 +32,51 @@ describe('recap', () => {
     const days = recapDays(buildAgenda(config), isImage);
     expect(days).toHaveLength(1);
     expect(days[0]!.dayId).toBe(config.days[0]!.id);
-    expect(days[0]!.sessions.map((s) => s.posterUrl)).toEqual(['/files/poster-a']);
+    expect(days[0]!.sessions.map((s) => s.posters.map((p) => p.url))).toEqual([
+      ['/files/poster-a'],
+    ]);
+  });
+
+  it('lists the main poster, then the named extra ones', () => {
+    expect(
+      postersOf({
+        posterUrl: '/files/a',
+        posterLabel: 'Group A: Data for all',
+        morePosters: [
+          { url: '/files/b', label: 'Group B: Safer apps' },
+          { url: '', label: 'skipped' },
+        ],
+      }),
+    ).toEqual([
+      { url: '/files/a', label: 'Group A: Data for all' },
+      { url: '/files/b', label: 'Group B: Safer apps' },
+    ]);
+    expect(postersOf({ morePosters: [{ url: '/files/c', label: '' }] })).toEqual([
+      { url: '/files/c', label: '' },
+    ]);
+    expect(postersOf({})).toEqual([]);
+  });
+
+  it('shows every picture poster of a session, leaving PDFs out', () => {
+    const many = EventConfigSchema.parse({
+      ...config,
+      days: config.days.map((day, d) => ({
+        ...day,
+        sessions: day.sessions.map((s, i) =>
+          d === 0 && i === 0
+            ? {
+                ...s,
+                morePosters: [
+                  { url: 'https://example.com/g-b.png', label: 'Group B' },
+                  { url: '/files/handout-pdf', label: 'Group C notes' },
+                ],
+              }
+            : s,
+        ),
+      })),
+    });
+    const days = recapDays(buildAgenda(many), isImage);
+    expect(days[0]!.sessions[0]!.posters.map((p) => p.label)).toEqual(['', 'Group B']);
   });
 
   it('points Home at the latest day that has started', () => {

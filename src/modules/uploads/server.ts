@@ -30,8 +30,11 @@ export async function attachUpload(
   target: UploadTarget,
   url: string,
   title: string,
-  /** For a speaker photo: whether its background is removed (see SpeakerPhotoInput). */
-  options: { cutout?: boolean } = {},
+  /**
+   * For a speaker photo: whether its background is removed (see SpeakerPhotoInput).
+   * For a poster: the name typed for it, such as "Group A: Data for all".
+   */
+  options: { cutout?: boolean; label?: string } = {},
 ): Promise<boolean> {
   if (target.kind === 'none') return true;
   // The thank-you photo is a setting, saved by the upload route itself.
@@ -52,19 +55,45 @@ export async function attachUpload(
       };
       return true;
     }
+    if (target.kind === 'poster') {
+      // One more poster for the session, after the ones it has.
+      const extra = { url, label: options.label ?? '' };
+      const added = overlay.addedSessions?.find((a) => a.session.id === target.id);
+      if (added) {
+        added.session = {
+          ...added.session,
+          morePosters: [...(added.session.morePosters ?? []), extra],
+        };
+        return true;
+      }
+      const inFile = getEventConfig()
+        .days.flatMap((d) => d.sessions)
+        .find((s) => s.id === target.id);
+      if (!inFile) return false;
+      const patch = overlay.sessions?.[target.id];
+      const current = patch?.morePosters ?? inFile.morePosters ?? [];
+      overlay.sessions = {
+        ...overlay.sessions,
+        [target.id]: { ...patch, morePosters: [...current, extra] },
+      };
+      return true;
+    }
     if (target.kind === 'session' || target.kind === 'slides') {
       // A poster, or the slides behind the session's "Open the slides" button.
       const field = target.kind === 'slides' ? 'slidesUrl' : 'posterUrl';
       const added = overlay.addedSessions?.find((a) => a.session.id === target.id);
+      // A poster's typed name goes with it; an empty one leaves the name as it was.
+      const named =
+        target.kind === 'session' && options.label ? { posterLabel: options.label } : {};
       if (added) {
-        added.session = { ...added.session, [field]: url };
+        added.session = { ...added.session, [field]: url, ...named };
         return true;
       }
       const inFile = getEventConfig().days.some((d) => d.sessions.some((s) => s.id === target.id));
       if (!inFile) return false;
       overlay.sessions = {
         ...overlay.sessions,
-        [target.id]: { ...overlay.sessions?.[target.id], [field]: url },
+        [target.id]: { ...overlay.sessions?.[target.id], [field]: url, ...named },
       };
       return true;
     }
@@ -89,6 +118,16 @@ export async function detachUpload(url: string): Promise<void> {
     const config = getEventConfig();
     for (const day of config.days) {
       for (const session of day.sessions) {
+        if (session.morePosters?.some((p) => p.url === url)) {
+          const kept = session.morePosters.filter((p) => p.url !== url);
+          const added = overlay.addedSessions?.find((a) => a.session.id === session.id);
+          if (added) added.session.morePosters = kept;
+          else
+            overlay.sessions = {
+              ...overlay.sessions,
+              [session.id]: { ...overlay.sessions?.[session.id], morePosters: kept },
+            };
+        }
         for (const field of ['posterUrl', 'slidesUrl'] as const) {
           if (session[field] !== url) continue;
           const added = overlay.addedSessions?.find((a) => a.session.id === session.id);

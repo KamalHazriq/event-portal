@@ -46,11 +46,15 @@ export default async function RecapPage() {
               </span>
             </h2>
             <PosterGrid
-              posters={day.sessions.map((session) => ({
-                id: session.id,
-                title: session.title,
-                src: session.posterUrl!,
-              }))}
+              posters={day.sessions.flatMap(({ session, posters }) =>
+                posters.map((poster, k) => ({
+                  id: `${session.id}-${k}`,
+                  // A named poster (such as one group's) shows its name, then the session.
+                  title: poster.label || session.title,
+                  subtitle: poster.label ? session.title : undefined,
+                  src: poster.url,
+                })),
+              )}
             />
           </section>
         ))

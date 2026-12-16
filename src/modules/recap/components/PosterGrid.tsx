@@ -5,7 +5,13 @@ import { createPortal } from 'react-dom';
 
 import { Icon } from '@/components/icons';
 
-export type RecapPoster = { id: string; title: string; src: string };
+export type RecapPoster = {
+  id: string;
+  title: string;
+  /** The session, under a poster that has a name of its own (such as "Group A"). */
+  subtitle?: string;
+  src: string;
+};
 
 const ROUND =
   'grid size-11 shrink-0 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25';
@@ -41,6 +47,11 @@ export function PosterGrid({ posters }: { posters: RecapPoster[] }) {
               <span className="relative z-10 -mt-4 flex min-h-[4.5rem] w-[92%] grow items-center justify-center rounded-xl border border-[#E2A93B]/60 bg-surface px-2 py-1.5 shadow-md">
                 <span className="text-[0.8rem] font-bold leading-snug text-ink sm:text-sm">
                   {poster.title}
+                  {poster.subtitle ? (
+                    <span className="mt-0.5 block text-[0.7rem] font-normal text-ink-soft sm:text-xs">
+                      {poster.subtitle}
+                    </span>
+                  ) : null}
                 </span>
               </span>
               <span className="sr-only">: open the poster</span>
@@ -179,6 +190,9 @@ function PosterViewer({
       <div className="flex items-center gap-2 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] text-white">
         <h2 id="poster-title" className="min-w-0 grow text-sm font-bold leading-snug">
           {poster.title}
+          {poster.subtitle ? (
+            <span className="block text-xs font-normal text-white/70">{poster.subtitle}</span>
+          ) : null}
         </h2>
         <button type="button" onClick={close} aria-label="Close" autoFocus className={ROUND}>
           <Icon name="close" className="size-6" />

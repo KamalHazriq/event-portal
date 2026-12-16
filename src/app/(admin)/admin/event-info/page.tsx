@@ -19,6 +19,7 @@ import { buttonClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { getData } from '@/data';
 import { formatBytes, uploadUrl } from '@/modules/uploads/logic';
+import { postersOf } from '@/modules/recap/logic';
 import { setSplash, setStyle, setTextSize } from '@/modules/look/actions';
 import { readSplashOn, readStyle, readTextSize } from '@/modules/look/server';
 import { TEXT_SIZES, type TextSize } from '@/lib/look';
@@ -519,6 +520,10 @@ export default async function EventInfoEditorPage({
                     placeholder="Keynote summary"
                     className={input}
                   />
+                  <span className="mt-1 block text-xs font-normal text-ink-soft">
+                    For a poster, this is its name on the Recap page, such as &ldquo;Group A: Data
+                    for all&rdquo;. Leave it empty to show the session title.
+                  </span>
                 </label>
               </div>
               <label className={label}>
@@ -540,6 +545,26 @@ export default async function EventInfoEditorPage({
                           <option key={x.id} value={`session:${x.id}`}>
                             {d.label} · {x.title}
                             {x.posterUrl ? ' (replaces its poster)' : ''}
+                          </option>
+                        )),
+                    )}
+                  </optgroup>
+                  <optgroup label="One more poster for a session (such as one per group)">
+                    {config.days.flatMap((d) =>
+                      d.sessions
+                        .filter(
+                          (x) =>
+                            !x.hidden &&
+                            x.type !== 'meal' &&
+                            x.type !== 'break' &&
+                            x.type !== 'logistics',
+                        )
+                        .map((x) => (
+                          <option key={x.id} value={`poster:${x.id}`}>
+                            {d.label} · {x.title}
+                            {postersOf(x).length > 0
+                              ? ` (has ${postersOf(x).length}, adds one more)`
+                              : ''}
                           </option>
                         )),
                     )}
@@ -584,7 +609,11 @@ export default async function EventInfoEditorPage({
                     const url = uploadUrl(u.id);
                     const usedBy = [
                       ...config.days.flatMap((d) =>
-                        d.sessions.filter((x) => x.posterUrl === url).map((x) => x.title),
+                        d.sessions
+                          .filter(
+                            (x) => x.posterUrl === url || x.morePosters?.some((p) => p.url === url),
+                          )
+                          .map((x) => x.title),
                       ),
                       ...resources
                         .filter((x) => x.url === url || x.files.some((f) => f.url === url))

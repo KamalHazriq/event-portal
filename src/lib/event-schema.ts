@@ -222,6 +222,24 @@ export const SessionSchema = z
       .regex(/^(https:\/\/|\/files\/)/, 'must start with https:// or be an uploaded file')
       .max(600)
       .optional(),
+    /** A name for that poster, such as "Group A: Data for all". Empty: the session title. */
+    posterLabel: z.string().max(120).optional(),
+    /**
+     * More summary posters for the same session, each with its own name: one
+     * per group when several groups present in one session.
+     */
+    morePosters: z
+      .array(
+        z.object({
+          url: z
+            .string()
+            .regex(/^(https:\/\/|\/files\/)/, 'must start with https:// or be an uploaded file')
+            .max(600),
+          label: z.string().max(120).default(''),
+        }),
+      )
+      .max(12)
+      .optional(),
     /** Set true to keep a session in the file but off the public agenda. */
     hidden: z.boolean().default(false),
   })

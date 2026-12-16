@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+
+import { postersOf } from '@/modules/recap/logic';
 import { notFound } from 'next/navigation';
 
 import { getEventConfig } from '@/lib/config';
@@ -25,7 +27,7 @@ export default function ResourcesPage() {
   if (!config.features.resources) notFound();
   // Posters and slides put on a session, in agenda order.
   const fromSessions = config.days.flatMap((d) =>
-    d.sessions.filter((x) => !x.hidden && (x.posterUrl || x.slidesUrl)),
+    d.sessions.filter((x) => !x.hidden && (postersOf(x).length > 0 || x.slidesUrl)),
   );
 
   return (
@@ -144,16 +146,18 @@ export default function ResourcesPage() {
                 >
                   {x.title}
                 </Link>
-                {x.posterUrl ? (
+                {postersOf(x).map((poster, k, all) => (
                   <a
-                    href={x.posterUrl}
+                    key={poster.url}
+                    href={poster.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={buttonClass('secondary', 'sm')}
                   >
-                    Poster<span className="sr-only"> for {x.title}</span>
+                    {poster.label || (all.length > 1 ? `Poster ${k + 1}` : 'Poster')}
+                    <span className="sr-only"> for {x.title}</span>
                   </a>
-                ) : null}
+                ))}
                 {x.slidesUrl ? (
                   <a
                     href={x.slidesUrl}

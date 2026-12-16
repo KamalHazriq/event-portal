@@ -42,6 +42,8 @@ export type SessionPatch = Partial<
     | 'slidesUrl'
     | 'slidesLabel'
     | 'posterUrl'
+    | 'posterLabel'
+    | 'morePosters'
   >
 >;
 
@@ -93,9 +95,17 @@ const KNOWN_KEYS = [
 /** Reads the stored text. Anything that is not an object of known keys is dropped. */
 /** An empty slides link or label in a session edit means "removed". */
 function withoutEmptyLinks<
-  T extends { slidesUrl?: string; slidesLabel?: string; posterUrl?: string },
+  T extends {
+    slidesUrl?: string;
+    slidesLabel?: string;
+    posterUrl?: string;
+    posterLabel?: string;
+    morePosters?: unknown[];
+  },
 >(session: T): T {
   const out = { ...session };
+  if (out.posterLabel === '') delete out.posterLabel;
+  if (out.morePosters?.length === 0) delete out.morePosters;
   if (out.slidesUrl === '') delete out.slidesUrl;
   if (out.slidesLabel === '') delete out.slidesLabel;
   if (out.posterUrl === '') delete out.posterUrl;

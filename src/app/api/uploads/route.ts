@@ -229,7 +229,8 @@ export async function POST(request: Request): Promise<Response> {
   if (!kind) return back({ up: 'wrong-type' });
 
   const id = newId();
-  const title = plainText(form.get('title'), 160) || plainText(file.name, 160);
+  const typed = plainText(form.get('title'), 160);
+  const title = typed || plainText(file.name, 160);
   await data.uploads.add({
     id,
     name: safeFileName(file.name, kind.extension),
@@ -240,7 +241,10 @@ export async function POST(request: Request): Promise<Response> {
     byOperator: operator,
   });
 
-  const attached = await attachUpload(target, uploadUrl(id), title);
+  // A poster's typed title becomes its name on the Recap page (such as "Group A: …").
+  const attached = await attachUpload(target, uploadUrl(id), title, {
+    label: typed ? typed.slice(0, 120) : undefined,
+  });
   await recordActivity(`Uploaded the file "${title}"`, operator);
   return back({ up: attached ? 'ok' : 'stored', id });
 }

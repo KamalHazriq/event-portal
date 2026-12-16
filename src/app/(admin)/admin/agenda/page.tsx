@@ -347,6 +347,57 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
                             (PDF or image): it is added here for you. Empty removes it.
                           </span>
                         </label>
+                        <label className={label}>
+                          Poster name (optional)
+                          <input
+                            name="posterLabel"
+                            maxLength={120}
+                            defaultValue={s.posterLabel ?? ''}
+                            placeholder="Group A: their title"
+                            className={input}
+                          />
+                          <span className="mt-1 block text-xs font-normal text-ink-soft">
+                            Shown on the Recap page. Empty shows the session title.
+                          </span>
+                        </label>
+                        {/* More posters: one per group when several groups present. */}
+                        <fieldset className="space-y-2">
+                          <legend className="text-sm font-semibold text-ink">
+                            More posters for this session
+                          </legend>
+                          {(s.morePosters ?? []).map((p, k) => (
+                            <div key={`${p.url}-${k}`} className="grid gap-2 sm:grid-cols-2">
+                              <label className={label}>
+                                Poster {k + 2} name
+                                <input
+                                  name="morePosterLabel"
+                                  maxLength={120}
+                                  defaultValue={p.label}
+                                  placeholder={`Group ${String.fromCharCode(66 + k)}: their title`}
+                                  className={input}
+                                />
+                              </label>
+                              <label className={label}>
+                                Poster {k + 2} link
+                                <input
+                                  name="morePosterUrl"
+                                  maxLength={600}
+                                  defaultValue={p.url}
+                                  className={input}
+                                />
+                              </label>
+                            </div>
+                          ))}
+                          <p className="text-xs text-ink-soft">
+                            <Link
+                              href={`/admin/event-info?tab=resources&for=${encodeURIComponent(`poster:${s.id}`)}#upload`}
+                              className="font-semibold text-primary"
+                            >
+                              Upload one more poster
+                            </Link>{' '}
+                            (a picture): its title becomes its name. Empty link removes a poster.
+                          </p>
+                        </fieldset>
 
                         <SpeakerPicker
                           options={config.speakers.map((p) => ({

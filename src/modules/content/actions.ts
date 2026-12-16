@@ -337,6 +337,16 @@ function posterLink(value: FormDataEntryValue | null): string | undefined {
   return /^(https:\/\/[^\s]+|\/files\/[A-Za-z0-9_-]+)$/.test(url) ? url : undefined;
 }
 
+/** The extra posters from the form, in order: a row with no valid link is dropped. */
+function morePosters(formData: FormData): { url: string; label: string }[] {
+  const urls = formData.getAll('morePosterUrl');
+  const labels = formData.getAll('morePosterLabel');
+  return urls.flatMap((u, k) => {
+    const url = posterLink(u);
+    return url ? [{ url, label: plainText(labels[k] ?? '', 120) }] : [];
+  });
+}
+
 export async function saveSession(formData: FormData): Promise<void> {
   const { operator, overlay } = await begin();
   const id = plainText(formData.get('id'), 64);
@@ -358,9 +368,12 @@ export async function saveSession(formData: FormData): Promise<void> {
     slidesUrl: slidesLink(formData.get('slidesUrl')),
     slidesLabel: plainText(formData.get('slidesLabel'), 40),
     posterUrl: posterLink(formData.get('posterUrl')),
+    posterLabel: plainText(formData.get('posterLabel'), 120),
+    morePosters: morePosters(formData),
   };
   if (!patch.slidesUrl) delete patch.slidesUrl;
   if (!patch.posterUrl) delete patch.posterUrl;
+  // An empty name or list is kept as empty, so it also clears one from the event file.
   const clearPoster = !posterLink(formData.get('posterUrl'));
   if (!patch.slidesLabel) delete patch.slidesLabel;
   const clearLabel = !plainText(formData.get('slidesLabel'), 40);
@@ -397,6 +410,8 @@ export async function saveSession(formData: FormData): Promise<void> {
     if (clearSlides) delete added.session.slidesUrl;
     if (clearLabel) delete added.session.slidesLabel;
     if (clearPoster) delete added.session.posterUrl;
+    if (!added.session.posterLabel) delete added.session.posterLabel;
+    if (added.session.morePosters?.length === 0) delete added.session.morePosters;
   } else if (getEventConfig().days.some((d) => d.sessions.some((s) => s.id === id))) {
     const merged: SessionPatch = { ...overlay.sessions?.[id], ...patch };
     // An empty value, not a missing one: the event file may have a link of

@@ -38,6 +38,7 @@ describe('uploads', () => {
 
   it('reads where to attach it', () => {
     expect(parseTarget('session:keynote-1')).toEqual({ kind: 'session', id: 'keynote-1' });
+    expect(parseTarget('poster:keynote-1')).toEqual({ kind: 'poster', id: 'keynote-1' });
     expect(parseTarget('resource:posters')).toEqual({ kind: 'resource', id: 'posters' });
     expect(parseTarget('file:posters:3')).toEqual({ kind: 'file', id: 'posters', index: 3 });
     expect(parseTarget('speaker:sp-cdio')).toEqual({ kind: 'speaker', id: 'sp-cdio' });
