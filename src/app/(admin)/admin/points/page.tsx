@@ -276,81 +276,88 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
         )}
 
         {bonusRows.length > 0 ? (
-          <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
-            {bonusRows.map((row) =>
-              row.kind === 'one' ? (
-                <li
-                  key={row.entry.id}
-                  className="flex flex-wrap items-center justify-between gap-2 p-3"
-                >
-                  <span className="min-w-0 text-sm">
-                    <strong className="text-ink">
-                      {nameOf.get(row.entry.attendeeId)?.name ?? 'Someone no longer on the list'}
-                    </strong>
-                    <span className="ml-2 font-bold tabular-nums text-primary">
-                      {row.entry.points > 0 ? `+${row.entry.points}` : `−${-row.entry.points}`}
-                    </span>
-                    {row.entry.reason ? (
-                      <span className="ml-2 text-ink-soft">{row.entry.reason}</span>
-                    ) : null}
-                    <span className="ml-2 text-xs text-ink-soft">by {row.entry.by}</span>
-                  </span>
-                  <form action={removeBonus}>
-                    <input type="hidden" name="id" value={row.entry.id} />
-                    <button type="submit" className={buttonClass('secondary', 'sm')}>
-                      Remove
-                    </button>
-                  </form>
-                </li>
-              ) : (
-                <li key={row.batch} className="p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+          // Folded away so the page stays short; a big group is one line inside.
+          <details id="bonus-list" className="mt-4">
+            <summary className="min-h-11 cursor-pointer py-2.5 font-semibold text-primary">
+              Bonuses given so far (
+              {bonusRows.reduce((n, row) => n + (row.kind === 'one' ? 1 : row.entries.length), 0)})
+            </summary>
+            <ul className="mt-2 divide-y divide-line rounded-lg border border-line">
+              {bonusRows.map((row) =>
+                row.kind === 'one' ? (
+                  <li
+                    key={row.entry.id}
+                    className="flex flex-wrap items-center justify-between gap-2 p-3"
+                  >
                     <span className="min-w-0 text-sm">
-                      <strong className="text-ink">{row.entries.length} people</strong>
+                      <strong className="text-ink">
+                        {nameOf.get(row.entry.attendeeId)?.name ?? 'Someone no longer on the list'}
+                      </strong>
                       <span className="ml-2 font-bold tabular-nums text-primary">
-                        {row.entries[0]!.points > 0
-                          ? `+${row.entries[0]!.points} each`
-                          : `−${-row.entries[0]!.points} each`}
+                        {row.entry.points > 0 ? `+${row.entry.points}` : `−${-row.entry.points}`}
                       </span>
-                      {row.entries[0]!.reason ? (
-                        <span className="ml-2 text-ink-soft">{row.entries[0]!.reason}</span>
+                      {row.entry.reason ? (
+                        <span className="ml-2 text-ink-soft">{row.entry.reason}</span>
                       ) : null}
-                      <span className="ml-2 text-xs text-ink-soft">by {row.entries[0]!.by}</span>
+                      <span className="ml-2 text-xs text-ink-soft">by {row.entry.by}</span>
                     </span>
-                    <form action={removeBonusBatch}>
-                      <input type="hidden" name="batch" value={row.batch} />
+                    <form action={removeBonus}>
+                      <input type="hidden" name="id" value={row.entry.id} />
                       <button type="submit" className={buttonClass('secondary', 'sm')}>
-                        Remove all {row.entries.length}
+                        Remove
                       </button>
                     </form>
-                  </div>
-                  <details className="mt-1">
-                    <summary className="cursor-pointer text-sm font-semibold text-primary">
-                      Who got it
-                    </summary>
-                    <ul className="mt-1 divide-y divide-line">
-                      {row.entries.map((b) => (
-                        <li
-                          key={b.id}
-                          className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm"
-                        >
-                          <span className="text-ink">
-                            {nameOf.get(b.attendeeId)?.name ?? 'Someone no longer on the list'}
-                          </span>
-                          <form action={removeBonus}>
-                            <input type="hidden" name="id" value={b.id} />
-                            <button type="submit" className={buttonClass('secondary', 'sm')}>
-                              Remove
-                            </button>
-                          </form>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                </li>
-              ),
-            )}
-          </ul>
+                  </li>
+                ) : (
+                  <li key={row.batch} className="p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="min-w-0 text-sm">
+                        <strong className="text-ink">{row.entries.length} people</strong>
+                        <span className="ml-2 font-bold tabular-nums text-primary">
+                          {row.entries[0]!.points > 0
+                            ? `+${row.entries[0]!.points} each`
+                            : `−${-row.entries[0]!.points} each`}
+                        </span>
+                        {row.entries[0]!.reason ? (
+                          <span className="ml-2 text-ink-soft">{row.entries[0]!.reason}</span>
+                        ) : null}
+                        <span className="ml-2 text-xs text-ink-soft">by {row.entries[0]!.by}</span>
+                      </span>
+                      <form action={removeBonusBatch}>
+                        <input type="hidden" name="batch" value={row.batch} />
+                        <button type="submit" className={buttonClass('secondary', 'sm')}>
+                          Remove all {row.entries.length}
+                        </button>
+                      </form>
+                    </div>
+                    <details className="mt-1">
+                      <summary className="cursor-pointer text-sm font-semibold text-primary">
+                        Who got it
+                      </summary>
+                      <ul className="mt-1 divide-y divide-line">
+                        {row.entries.map((b) => (
+                          <li
+                            key={b.id}
+                            className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm"
+                          >
+                            <span className="text-ink">
+                              {nameOf.get(b.attendeeId)?.name ?? 'Someone no longer on the list'}
+                            </span>
+                            <form action={removeBonus}>
+                              <input type="hidden" name="id" value={b.id} />
+                              <button type="submit" className={buttonClass('secondary', 'sm')}>
+                                Remove
+                              </button>
+                            </form>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  </li>
+                ),
+              )}
+            </ul>
+          </details>
         ) : null}
       </section>
 

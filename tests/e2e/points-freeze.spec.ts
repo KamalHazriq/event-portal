@@ -44,7 +44,8 @@ test.describe.serial('bonus for many people, then freezing the points', () => {
     await ask.getByRole('button', { name: 'Yes, give the points to 2 people' }).click();
     await expect(bulk(page).getByRole('status')).toContainText('Gave the points to 2 people.');
 
-    // One row for the group.
+    // One row for the group, in the list folded away until opened.
+    await page.locator('#bonus-list > summary').click();
     const row = page.locator('#bonus li').filter({ hasText: REASON }).first();
     await expect(row).toContainText('2 people');
     await expect(row).toContainText('+7 each');
@@ -58,6 +59,7 @@ test.describe.serial('bonus for many people, then freezing the points', () => {
     await again.getByRole('link', { name: 'Cancel' }).click();
 
     // Take the whole group back in one go.
+    await page.locator('#bonus-list > summary').click();
     await page
       .locator('#bonus li')
       .filter({ hasText: REASON })
