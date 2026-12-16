@@ -5,6 +5,7 @@ import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { getData } from '@/data';
 import { RevealButton } from '@/modules/big-screen/components/RevealButton';
+import { FullScreenButton } from '@/modules/big-screen/components/FullScreenButton';
 import {
   clampPodiumStep,
   parsePodiumSize,
@@ -49,6 +50,7 @@ export default async function RevealPage() {
       className="relative flex min-h-svh flex-col items-center justify-center gap-8 overflow-hidden px-4 py-10 text-center"
     >
       <h1 className="sr-only">Reveal the champions</h1>
+      <FullScreenButton />
       {groups.length === 0 ? (
         <p className="text-xl text-ink-soft">
           Nobody has points yet, so there is nothing to reveal.

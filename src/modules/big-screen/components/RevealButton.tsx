@@ -1,7 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
+
+import { playRevealChime, startRiser, unlockSound } from '@/modules/lucky-draw/sound';
 
 import { podiumControl } from '../actions';
 import type { PodiumStageKind } from '../logic';
@@ -9,6 +11,15 @@ import type { PodiumStageKind } from '../logic';
 type Kind = Exclude<PodiumStageKind, 'done'> | 'open';
 
 // How long the projector takes over each stage (drum roll and all) before the next press.
+/** A buzz where the device has one (Android phones and tablets; iPads have no vibration). */
+function buzz(pattern: number | number[]): void {
+  try {
+    navigator.vibrate?.(pattern);
+  } catch {
+    // No vibration here.
+  }
+}
+
 const SETTLE_MS: Record<Kind, number> = {
   open: 1500,
   rest: 2500,
@@ -27,6 +38,13 @@ export function RevealButton({ kind, label, step }: { kind: Kind; label: string;
   const [holding, setHolding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pending, startTransition] = useTransition();
+  // The rising hum while the button is held.
+  const hum = useRef<(() => void) | null>(null);
+  const stopHum = () => {
+    hum.current?.();
+    hum.current = null;
+  };
+  useEffect(() => stopHum, []);
 
   // Follow Stage control: if someone presses there, this page catches up.
   useEffect(() => {
@@ -36,6 +54,9 @@ export function RevealButton({ kind, label, step }: { kind: Kind; label: string;
   }, [holding, busy, router]);
 
   const fire = () => {
+    stopHum();
+    playRevealChime();
+    buzz([80, 60, 160]);
     setHolding(false);
     setBusy(true);
     const form = new FormData();
@@ -51,9 +72,18 @@ export function RevealButton({ kind, label, step }: { kind: Kind; label: string;
 
   const off = busy || pending;
   const start = () => {
-    if (!off) setHolding(true);
+    if (off) return;
+    // The press itself turns the sound on (browsers need a touch first).
+    unlockSound();
+    stopHum();
+    hum.current = startRiser(1.5);
+    buzz(20);
+    setHolding(true);
   };
-  const stop = () => setHolding(false);
+  const stop = () => {
+    stopHum();
+    setHolding(false);
+  };
 
   return (
     <div className="flex flex-col items-center gap-6" key={step}>

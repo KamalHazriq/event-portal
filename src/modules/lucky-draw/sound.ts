@@ -219,3 +219,42 @@ export function playImpact(big = false): void {
 export function playPing(rank: number): void {
   tone(660 + (10 - Math.min(rank, 10)) * 40, 0, 0.18, 0.05, 'triangle');
 }
+
+/* ------------------------------------------------------ the VIP reveal button */
+
+/**
+ * A soft rising hum while the reveal button is held, climbing until the ring
+ * is full. Returns a function that stops it (let go early, or the ring filled).
+ */
+export function startRiser(seconds: number): () => void {
+  // Not waiting for "running": on the very first press the sound is still
+  // starting up, and the hum simply begins as soon as it is ready.
+  if (!context || context.state === 'closed') return () => undefined;
+  const ctx = context;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(220, now);
+  osc.frequency.exponentialRampToValueAtTime(880, now + seconds);
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.05, now + 0.08);
+  gain.gain.linearRampToValueAtTime(0.09, now + seconds);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(now);
+  let stopped = false;
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    const t = ctx.currentTime;
+    gain.gain.cancelScheduledValues(t);
+    gain.gain.setValueAtTime(gain.gain.value, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    osc.stop(t + 0.15);
+  };
+}
+
+/** The ring filled: a short bright chime. The projector does the big fanfare. */
+export function playRevealChime(): void {
+  [880, 1318.5].forEach((freq, i) => tone(freq, i * 0.09, 0.45, 0.1, 'sine'));
+}
