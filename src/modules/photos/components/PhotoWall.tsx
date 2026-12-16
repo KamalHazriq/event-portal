@@ -73,13 +73,18 @@ export function PhotoWall({
       return;
     }
     const known = seen.current;
+    // The Top list is a ranking, not the wall: a photo climbing into it is not new.
+    if (layout === 'top') {
+      for (const s of slides) known.add(s.id);
+      return;
+    }
     // Oldest of the new ones first, so a burst plays in the order it was sent.
     const fresh = slides.filter((s) => !known.has(s.id)).reverse();
     if (fresh.length === 0) return;
     for (const s of fresh) known.add(s.id);
     // A big burst: the newest dozen pop up, the rest simply join the wall.
     setQueue((q) => [...q, ...fresh].slice(-NEW_PHOTO_QUEUE));
-  }, [slides]);
+  }, [slides, layout]);
 
   // A new photo is loaded and decoded in the background first, and only then pops up, so
   // the room never watches a photo load. One that cannot load is skipped.

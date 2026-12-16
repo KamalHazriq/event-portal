@@ -548,8 +548,8 @@ export default async function AdminHomePage() {
             <>
               <p className="mt-1 text-sm text-ink-soft">
                 Frozen at {localClock(freeze.frozen.at, config.event.timezone)} by{' '}
-                {freeze.frozen.by}. Nothing done since counts. The projector, the podium and My
-                points show the frozen totals.{' '}
+                {freeze.frozen.by}. Nothing done since counts. The podium, My points, the numbers
+                screen and the most liked photos all show what it was then.{' '}
                 {freeze.locked
                   ? 'The leaderboard is locked: attendees see their points but not their place.'
                   : 'The leaderboard is shown: attendees see their final place.'}

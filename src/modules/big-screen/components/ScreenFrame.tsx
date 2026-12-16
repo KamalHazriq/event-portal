@@ -12,6 +12,7 @@ import { SoundUnlock } from '@/modules/lucky-draw/components/SoundUnlock';
 
 import { ViewTransition } from './ViewTransition';
 import { PhotoPreloader } from './PhotoPreloader';
+import { ScreenWatcher } from './ScreenWatcher';
 import {
   ArrivalsView,
   CommentsView,
@@ -40,6 +41,7 @@ export function ScreenFrame({
   clock,
   testMode,
   preload = [],
+  version = null,
 }: {
   payload: ScreenPayload;
   /** Recent taps from phones, floating up over the view. */
@@ -55,12 +57,16 @@ export function ScreenFrame({
   testMode: boolean;
   /** Photos to load ahead in the background (the most liked, once the points are frozen). */
   preload?: string[];
+  /** Fingerprint of Stage control's choices: a change redraws the screen at once. */
+  version?: string | null;
 }) {
+  const watcher = version ? <ScreenWatcher version={version} /> : null;
   // Handed over to slides: nothing at all, so the deck on top has a clean black screen.
   if (payload.view === 'slides') {
     return (
       <main id="main" className="relative h-svh w-full bg-black">
         <AutoRefresh intervalMs={30_000} />
+        {watcher}
         <span className="sr-only">Handed over to slides. The portal is waiting behind.</span>
       </main>
     );
@@ -73,6 +79,7 @@ export function ScreenFrame({
     >
       <AutoRefresh intervalMs={payload.view === 'podium' ? 1_500 : SCREEN_POLL_MS} />
       <SoundUnlock />
+      {watcher}
       {preload.length > 0 ? <PhotoPreloader ids={preload} /> : null}
       {/* Welcome has its own visible title; every other view gets one for screen readers. */}
       {payload.view !== 'welcome' ? (

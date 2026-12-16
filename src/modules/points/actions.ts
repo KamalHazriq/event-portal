@@ -8,6 +8,7 @@ import { requireAdminApi } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { recordActivity } from '@/modules/admins/record';
 import { SCREEN_KEYS } from '@/modules/big-screen/logic';
+import { computeEventNumbers, NUMBERS_FROZEN_KEY } from '@/modules/big-screen/load';
 import {
   BONUS_KEY,
   BULK_PENDING_PREFIX,
@@ -294,9 +295,15 @@ export async function freezePoints(): Promise<void> {
     }
     await recordActivity('Froze the points and locked the leaderboard', operator);
   }
+  forgetScoreboard();
   // The photo likes freeze too, so the most liked photos stay as they are, and
   // the projector starts loading those photos ahead of the reveal.
   await freezePhotoLikes();
+  // And "the summit in numbers", counted now with the frozen points, so the
+  // figures stand still while they are presented.
+  if (!(await data.settings.get(NUMBERS_FROZEN_KEY))) {
+    await data.settings.set(NUMBERS_FROZEN_KEY, JSON.stringify(await computeEventNumbers()));
+  }
   await data.settings.set(LOCK_KEY, '1');
   forgetScoreboard();
   revalidatePath('/', 'layout');
@@ -310,6 +317,7 @@ export async function unfreezePoints(): Promise<void> {
   await data.settings.remove(FREEZE_KEY);
   await data.settings.remove(LOCK_KEY);
   await unfreezePhotoLikes();
+  await data.settings.remove(NUMBERS_FROZEN_KEY);
   await recordActivity('Unfroze the points', operator);
   forgetScoreboard();
   revalidatePath('/', 'layout');

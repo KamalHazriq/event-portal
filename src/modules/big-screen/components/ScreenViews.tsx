@@ -483,7 +483,10 @@ export function PhotosView({
     </div>
   );
   return (
+    // A new layout, day or Leaders choice starts the wall afresh: what it shows
+    // then is not "new", so only photos sent after that pop up.
     <PhotoWall
+      key={`${layout}|${dayLabel ?? ''}|${byLabel ?? ''}`}
       slides={slides}
       layout={layout}
       empty={empty}

@@ -86,7 +86,7 @@ import type {
 import type { ComponentProps } from 'react';
 import type { PodiumView } from './components/PodiumView';
 import type { NumbersView } from './components/NumbersView';
-import { buildEventNumbers, clampNumbersStep } from './numbers';
+import { buildEventNumbers, clampNumbersStep, type EventNumbers } from './numbers';
 import { isPhotoSession } from '@/modules/photos/social';
 import type { LoopView } from './components/LoopView';
 import {
@@ -650,39 +650,13 @@ export async function loadScreenView(
 
     case 'numbers': {
       const data = getData();
-      const [photos, photoLikeRows, comments, commentLikes, feedback, polls, board, stepRaw] =
-        await Promise.all([
-          config.features.photoWall ? data.photos.list('approved') : Promise.resolve([]),
-          config.features.photoWall ? data.photos.allLikes() : Promise.resolve([]),
-          config.features.comments ? data.comments.listApproved() : Promise.resolve([]),
-          config.features.comments ? data.comments.allLikes() : Promise.resolve([]),
-          config.features.feedback ? data.feedback.listAll() : Promise.resolve([]),
-          config.features.polls ? data.polls.list() : Promise.resolve([]),
-          loadScoreboard({ shared: true }),
-          data.settings.get(SCREEN_KEYS.numbersStep),
-        ]);
-      const votes = (await Promise.all(polls.map((p) => data.polls.votes(p.id)))).flat();
-      const onWall = new Set(photos.map((p) => p.id));
-      const scores = [...board.scores.values()];
-      const numbers = buildEventNumbers({
-        timezone: config.event.timezone,
-        days: config.days.map((d) => ({ id: d.id, label: d.label, date: d.date })),
-        photos: photos.map((p) => ({
-          id: p.id,
-          caption: p.caption,
-          createdAt: p.createdAt,
-        })),
-        photoLikes: photoLikeRows.filter((l) => onWall.has(l.photoId)),
-        comments: comments.map((c) => ({
-          createdAt: c.createdAt,
-          onPhoto: isPhotoSession(c.sessionId),
-        })),
-        commentLikes: commentLikes.filter((l) => !isPhotoSession(l.sessionId)),
-        feedback: feedback.map((f) => ({ at: f.at })),
-        pollVotes: votes.map((v) => ({ at: v.at })),
-        totalPoints: scores.reduce((sum, s) => sum + s.total, 0),
-        people: scores.filter((s) => s.total > 0).length,
-      });
+      // Once the points are frozen, the numbers are the ones saved then: nothing
+      // moves while they are presented.
+      const [frozen, stepRaw] = await Promise.all([
+        data.settings.get(NUMBERS_FROZEN_KEY).then(parseFrozenNumbers),
+        data.settings.get(SCREEN_KEYS.numbersStep),
+      ]);
+      const numbers = frozen ?? (await computeEventNumbers());
       return {
         view,
         props: {
@@ -712,4 +686,59 @@ export async function loadScreenView(
 function contributorText(counts: Score['counts'] | undefined): string | undefined {
   const main = counts ? mainContributor(counts) : null;
   return main ? `${main.label}: ${main.count} (+${main.points})` : undefined;
+}
+
+/** Settings key: the event numbers saved when the points were frozen. */
+export const NUMBERS_FROZEN_KEY = 'bigscreen.numbers.frozen';
+
+/** The numbers saved at the freeze, or null (also when the saved copy is unreadable). */
+export function parseFrozenNumbers(raw: string | null): EventNumbers | null {
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as EventNumbers;
+    return value && Array.isArray(value.tiles) && Array.isArray(value.pulse) && value.points
+      ? value
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** "The summit in numbers", counted now. */
+export async function computeEventNumbers(): Promise<EventNumbers> {
+  const config = getEventConfig();
+  const data = getData();
+  const [photos, photoLikeRows, comments, commentLikes, feedback, polls, board] = await Promise.all(
+    [
+      config.features.photoWall ? data.photos.list('approved') : Promise.resolve([]),
+      config.features.photoWall ? data.photos.allLikes() : Promise.resolve([]),
+      config.features.comments ? data.comments.listApproved() : Promise.resolve([]),
+      config.features.comments ? data.comments.allLikes() : Promise.resolve([]),
+      config.features.feedback ? data.feedback.listAll() : Promise.resolve([]),
+      config.features.polls ? data.polls.list() : Promise.resolve([]),
+      loadScoreboard({ shared: true }),
+    ],
+  );
+  const votes = (await Promise.all(polls.map((p) => data.polls.votes(p.id)))).flat();
+  const onWall = new Set(photos.map((p) => p.id));
+  const scores = [...board.scores.values()];
+  return buildEventNumbers({
+    timezone: config.event.timezone,
+    days: config.days.map((d) => ({ id: d.id, label: d.label, date: d.date })),
+    photos: photos.map((p) => ({
+      id: p.id,
+      caption: p.caption,
+      createdAt: p.createdAt,
+    })),
+    photoLikes: photoLikeRows.filter((l) => onWall.has(l.photoId)),
+    comments: comments.map((c) => ({
+      createdAt: c.createdAt,
+      onPhoto: isPhotoSession(c.sessionId),
+    })),
+    commentLikes: commentLikes.filter((l) => !isPhotoSession(l.sessionId)),
+    feedback: feedback.map((f) => ({ at: f.at })),
+    pollVotes: votes.map((v) => ({ at: v.at })),
+    totalPoints: scores.reduce((sum, s) => sum + s.total, 0),
+    people: scores.filter((s) => s.total > 0).length,
+  });
 }
