@@ -191,7 +191,93 @@ export const PHOTO_KEYS = {
   names: 'photos.names',
   /** How many the "Top" layout shows: 3, 5 or 10. */
   topCount: 'photos.topCount',
+  /** Whose photos the "Top" layout ranks: "all", or "leaders" for the chosen leaders only. */
+  topScope: 'photos.topScope',
+  /** The chosen leaders (heads, chiefs and others), as a JSON list of attendee ids. */
+  leaders: 'photos.leaders',
+  /** What the big screen calls them: "Top 5 Most Liked Photos by <this>". */
+  leadersTitle: 'photos.leadersTitle',
+  /** Like counts saved when the points were frozen: JSON { photoId: likes }. */
+  frozenLikes: 'photos.frozenLikes',
+  /** Photo ids the projector loads ahead, so the most liked photos show at once. */
+  preload: 'photos.preload',
 } as const;
+
+export const TOP_SCOPES = ['all', 'leaders'] as const;
+export type TopScope = (typeof TOP_SCOPES)[number];
+
+export function resolveTopScope(stored: string | null): TopScope {
+  return stored === 'leaders' ? 'leaders' : 'all';
+}
+
+export const DEFAULT_LEADERS_TITLE = 'Our Leaders';
+export const MAX_LEADERS = 200;
+
+/** What the big screen calls the leaders; the default when nothing was typed. */
+export function resolveLeadersTitle(stored: string | null): string {
+  const title = (stored ?? '').trim();
+  return title || DEFAULT_LEADERS_TITLE;
+}
+
+/** A stored JSON list of ids: only non-empty strings, no repeats. Anything else is an empty list. */
+export function parseIdList(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!Array.isArray(value)) return [];
+    return [...new Set(value.filter((v): v is string => typeof v === 'string' && v.length > 0))];
+  } catch {
+    return [];
+  }
+}
+
+/** Like counts saved at the freeze, or null when the likes are not frozen. */
+export function parseFrozenLikes(raw: string | null | undefined): Map<string, number> | null {
+  if (!raw) return null;
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+    const counts = new Map<string, number>();
+    for (const [id, n] of Object.entries(value as Record<string, unknown>)) {
+      if (typeof n === 'number' && Number.isFinite(n) && n > 0) counts.set(id, Math.floor(n));
+    }
+    return counts;
+  } catch {
+    return null;
+  }
+}
+
+/** Like counts as stored at the freeze: only photos with at least one like. */
+export function serialiseLikes(counts: Map<string, number>): string {
+  const out: Record<string, number> = {};
+  for (const [id, n] of counts) if (n > 0) out[id] = n;
+  return JSON.stringify(out);
+}
+
+/**
+ * Every photo the "Most liked photos" buttons could put on the big screen:
+ * the top 10 of every day and of all days, for everyone and for the leaders.
+ * Most liked first, no repeats. The projector loads these ahead.
+ */
+export function photosToPreload<T extends { id: string; deviceId: string; day: string }>(
+  photos: T[],
+  counts: Map<string, number>,
+  days: string[],
+  leaderDevices: Set<string>,
+  count = 10,
+): string[] {
+  const ranked = (list: T[]) =>
+    topPhotos(
+      list.map((p) => ({ id: p.id, likes: counts.get(p.id) ?? 0 })),
+      count,
+    ).map((p) => p.id);
+  const ids: string[] = [];
+  for (const group of [photos, photos.filter((p) => leaderDevices.has(p.deviceId))]) {
+    ids.push(...ranked(group));
+    for (const day of days) ids.push(...ranked(group.filter((p) => p.day === day)));
+  }
+  return [...new Set(ids)];
+}
 
 /** The choices for the "Top" layout on Stage control. */
 export const TOP_COUNTS = [3, 5, 10] as const;

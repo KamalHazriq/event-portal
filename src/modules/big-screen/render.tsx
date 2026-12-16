@@ -19,6 +19,7 @@ import { ScreenFrame } from './components/ScreenFrame';
 import { loadScreenReactions, loadScreenView, readScreenSettings } from './load';
 import { clockFromMinutes, type ScreenView } from './logic';
 import { dispatchDuePolls } from '@/modules/backup/poll-schedule-server';
+import { readPreload } from '@/modules/photos/top-server';
 
 export async function renderScreen(options: {
   /** A fixed view, or null to follow whatever the MC picked. */
@@ -52,9 +53,13 @@ export async function renderScreen(options: {
   // regular refresh (every few seconds) moves it on when its turn is up.
   const sideView = options.side ? sideTvView(await readSideTvSettings(), Date.now()) : null;
   // Announcements stay on phones: the projector is left as a calm screen.
-  const [payload, reactions] = await Promise.all([
+  const [payload, reactions, preload] = await Promise.all([
     loadScreenView(sideView ?? options.view ?? settings.view, now, settings),
     loadScreenReactions(),
+    // The projector loads the most liked photos ahead, once the likes are frozen.
+    options.side || !config.features.photoWall
+      ? Promise.resolve([])
+      : readPreload().catch(() => []),
   ]);
 
   return (
@@ -73,6 +78,7 @@ export async function renderScreen(options: {
       }
       clock={clockFromMinutes(now.minutes)}
       testMode={now.isOverride}
+      preload={preload}
     />
   );
 }

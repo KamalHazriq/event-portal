@@ -4,7 +4,14 @@ import { useMemo, useState } from 'react';
 
 import { fieldClass } from '@/components/ui/classes';
 
-type Person = { id: string; name: string; staffNo: string; department: string };
+type Person = {
+  id: string;
+  name: string;
+  staffNo: string;
+  department: string;
+  /** Job title, when the list has one: searchable, so "Head" or "Chief" finds the heads. */
+  title?: string;
+};
 
 /**
  * Everyone as a tick list, for a bonus to many people: a search box narrows
@@ -12,9 +19,16 @@ type Person = { id: string; name: string; staffNo: string; department: string };
  * ticked. The ticks are plain checkboxes named "ids", so the form sends them
  * as they are, also when a search hides some of them.
  */
-export function BulkPicker({ people }: { people: Person[] }) {
+export function BulkPicker({
+  people,
+  initial = [],
+}: {
+  people: Person[];
+  /** Ticked when the page opens, such as the leaders already chosen. */
+  initial?: string[];
+}) {
   const [query, setQuery] = useState('');
-  const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const [ticked, setTicked] = useState<Set<string>>(() => new Set(initial));
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return people;
@@ -22,7 +36,8 @@ export function BulkPicker({ people }: { people: Person[] }) {
       (p) =>
         p.name.toLowerCase().includes(q) ||
         p.staffNo.toLowerCase().includes(q) ||
-        p.department.toLowerCase().includes(q),
+        p.department.toLowerCase().includes(q) ||
+        (p.title ?? '').toLowerCase().includes(q),
     );
   }, [people, query]);
   const shownIds = new Set(shown.map((p) => p.id));
@@ -44,7 +59,7 @@ export function BulkPicker({ people }: { people: Person[] }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Name, staff number or department"
+            placeholder="Name, staff number, department or job title"
             className={fieldClass('mt-1 block w-full py-2')}
           />
         </label>
@@ -84,6 +99,7 @@ export function BulkPicker({ people }: { people: Person[] }) {
                 <span className="block text-xs text-ink-soft">
                   {p.staffNo}
                   {p.department ? ` · ${p.department}` : ''}
+                  {p.title ? ` · ${p.title}` : ''}
                 </span>
               </span>
             </label>

@@ -448,13 +448,22 @@ export function PhotosView({
   shareUrl,
   layout,
   dayLabel,
+  byLabel,
 }: {
   slides: { id: string; caption: string; by?: string }[];
   shareUrl: string;
   layout: PhotoLayout;
   dayLabel?: string;
+  /** "Our Leaders": the Top layout shows only the chosen leaders' photos. */
+  byLabel?: string;
 }) {
-  const empty = (
+  const empty = byLabel ? (
+    <div className="screen-fade grid h-full place-items-center text-center">
+      <p className="text-[clamp(1.6rem,3.4vw,4.8rem)] font-bold text-ink">
+        No liked photos from {byLabel} yet
+      </p>
+    </div>
+  ) : (
     <div className="screen-fade grid h-full items-center gap-[4vw] md:grid-cols-[1fr_auto]">
       <div>
         <p className="text-[clamp(2.5rem,6vw,9rem)] font-bold leading-[1.05] text-ink">
@@ -473,7 +482,15 @@ export function PhotosView({
       </div>
     </div>
   );
-  return <PhotoWall slides={slides} layout={layout} empty={empty} dayLabel={dayLabel} />;
+  return (
+    <PhotoWall
+      slides={slides}
+      layout={layout}
+      empty={empty}
+      dayLabel={dayLabel}
+      byLabel={byLabel}
+    />
+  );
 }
 
 /* -------------------------------------------------------------- questions */

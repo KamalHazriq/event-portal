@@ -28,6 +28,7 @@ import {
   forgetScoreboard,
 } from './server';
 import { plainText } from '@/lib/text';
+import { freezePhotoLikes, unfreezePhotoLikes } from '@/modules/photos/top-server';
 import {
   currentDeviceId,
   deviceIdFor,
@@ -286,6 +287,9 @@ export async function freezePoints(): Promise<void> {
     );
     await recordActivity('Froze the points and locked the leaderboard', operator);
   }
+  // The photo likes freeze too, so the most liked photos stay as they are, and
+  // the projector starts loading those photos ahead of the reveal.
+  await freezePhotoLikes();
   await data.settings.set(LOCK_KEY, '1');
   forgetScoreboard();
   revalidatePath('/', 'layout');
@@ -298,6 +302,7 @@ export async function unfreezePoints(): Promise<void> {
   const data = getData();
   await data.settings.remove(FREEZE_KEY);
   await data.settings.remove(LOCK_KEY);
+  await unfreezePhotoLikes();
   await recordActivity('Unfroze the points', operator);
   forgetScoreboard();
   revalidatePath('/', 'layout');

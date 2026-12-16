@@ -15,6 +15,8 @@ import {
   LAYOUT_COUNT,
   topPhotos,
   resolveTopCount,
+  resolveTopScope,
+  resolveLeadersTitle,
   PHOTO_KEYS,
   photoDayOf,
   photoDayOptions,
@@ -35,6 +37,7 @@ import type { EventConfig } from '@/lib/event-schema';
 import { formatClock, formatShortDate, wallClockInZone, type EventNow } from '@/lib/time';
 import { photoLikes } from '@/modules/photos/social';
 import { posterNames } from '@/modules/photos/posters';
+import { leaderDevices, readFrozenLikes } from '@/modules/photos/top-server';
 import {
   minutesLeftInSession,
   resolveSurprise,
@@ -354,32 +357,48 @@ export async function loadScreenView(
 
     case 'photos': {
       if (!config.features.photoWall) return loadScreenView('welcome', now, settings);
-      const [allApproved, layoutSetting, daySetting, likes, posters, topSetting] =
-        await Promise.all([
-          data.photos.list('approved'),
-          data.settings.get(PHOTO_KEYS.layout),
-          data.settings.get(PHOTO_KEYS.day),
-          photoLikes(null).catch(() => ({
-            counts: new Map<string, number>(),
-            mine: new Set<string>(),
-          })),
-          posterNames().catch(() => new Map<string, string>()),
-          data.settings.get(PHOTO_KEYS.topCount),
-        ]);
+      const [
+        allApproved,
+        layoutSetting,
+        daySetting,
+        liveLikes,
+        posters,
+        topSetting,
+        scopeSetting,
+        frozenLikes,
+        leadersTitle,
+      ] = await Promise.all([
+        data.photos.list('approved'),
+        data.settings.get(PHOTO_KEYS.layout),
+        data.settings.get(PHOTO_KEYS.day),
+        photoLikes(null).catch(() => ({
+          counts: new Map<string, number>(),
+          mine: new Set<string>(),
+        })),
+        posterNames().catch(() => new Map<string, string>()),
+        data.settings.get(PHOTO_KEYS.topCount),
+        data.settings.get(PHOTO_KEYS.topScope),
+        readFrozenLikes().catch(() => null),
+        data.settings.get(PHOTO_KEYS.leadersTitle),
+      ]);
       const layout = resolvePhotoLayout(layoutSetting);
+      // The Top layout ranks by the likes kept at the points freeze, when frozen.
+      const likeCounts = layout === 'top' && frozenLikes ? frozenLikes : liveLikes.counts;
+      // "Leaders only": photos sent from a phone a chosen leader signed in on.
+      const leadersOnly = layout === 'top' && resolveTopScope(scopeSetting) === 'leaders';
+      const fromLeaders = leadersOnly ? await leaderDevices().catch(() => new Set<string>()) : null;
       // One day's photos, by the day each was taken in the event's time zone.
       // Day 0 is everything sent before the first event day.
       const day = resolvePhotoDay(daySetting, config.days);
-      const approved =
-        day === 'all'
-          ? allApproved
-          : allApproved.filter(
-              (p) =>
-                photoDayOf(
-                  wallClockInZone(config.event.timezone, new Date(p.createdAt)).date,
-                  config.days,
-                ) === day,
-            );
+      const approved = allApproved.filter(
+        (p) =>
+          (!fromLeaders || fromLeaders.has(p.deviceId)) &&
+          (day === 'all' ||
+            photoDayOf(
+              wallClockInZone(config.event.timezone, new Date(p.createdAt)).date,
+              config.days,
+            ) === day),
+      );
       return {
         view,
         props: {
@@ -388,9 +407,10 @@ export async function loadScreenView(
             day === 'all'
               ? 'Overall'
               : (photoDayOptions(config.days).find((d) => d.id === day)?.label ?? undefined),
+          byLabel: leadersOnly ? resolveLeadersTitle(leadersTitle) : undefined,
           slides: (layout === 'top'
             ? topPhotos(
-                approved.map((p) => ({ p, likes: likes.counts.get(p.id) ?? 0 })),
+                approved.map((p) => ({ p, likes: likeCounts.get(p.id) ?? 0 })),
                 resolveTopCount(topSetting),
               ).map((t) => t.p)
             : approved.slice(0, LAYOUT_COUNT[layout])
@@ -399,7 +419,7 @@ export async function loadScreenView(
             caption: p.caption,
             width: p.width,
             height: p.height,
-            likes: likes.counts.get(p.id) ?? 0,
+            likes: likeCounts.get(p.id) ?? 0,
             by: posters.get(p.deviceId),
           })),
           shareUrl: passLink(`${config.event.portalUrl.replace(/\/$/, '')}/photos`),

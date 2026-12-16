@@ -11,6 +11,7 @@ import { ReactionOverlay } from './ReactionOverlay';
 import { SoundUnlock } from '@/modules/lucky-draw/components/SoundUnlock';
 
 import { ViewTransition } from './ViewTransition';
+import { PhotoPreloader } from './PhotoPreloader';
 import {
   ArrivalsView,
   CommentsView,
@@ -38,6 +39,7 @@ export function ScreenFrame({
   orgLogo = null,
   clock,
   testMode,
+  preload = [],
 }: {
   payload: ScreenPayload;
   /** Recent taps from phones, floating up over the view. */
@@ -51,6 +53,8 @@ export function ScreenFrame({
   orgLogo?: { src: string; alt: string } | null;
   clock: string;
   testMode: boolean;
+  /** Photos to load ahead in the background (the most liked, once the points are frozen). */
+  preload?: string[];
 }) {
   // Handed over to slides: nothing at all, so the deck on top has a clean black screen.
   if (payload.view === 'slides') {
@@ -69,6 +73,7 @@ export function ScreenFrame({
     >
       <AutoRefresh intervalMs={payload.view === 'podium' ? 1_500 : SCREEN_POLL_MS} />
       <SoundUnlock />
+      {preload.length > 0 ? <PhotoPreloader ids={preload} /> : null}
       {/* Welcome has its own visible title; every other view gets one for screen readers. */}
       {payload.view !== 'welcome' ? (
         <h1 className="sr-only">Big screen: {SCREEN_VIEW_INFO[payload.view].title}</h1>

@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 
 import { getData } from '@/data';
 import { requireAdminApi } from '@/lib/admin-guard';
@@ -13,7 +14,10 @@ import {
   resolvePhotoDay,
   resolvePhotoLayout,
   resolveTopCount,
+  resolveTopScope,
+  MAX_LEADERS,
 } from '@/modules/photos/logic';
+import { refreshPhotoPreload } from './top-server';
 import { forgetImages } from './image-cache';
 import { recordActivity } from '@/modules/admins/record';
 
@@ -90,6 +94,8 @@ export async function setPhotoLayout(formData: FormData): Promise<void> {
   const operator = await assertAdmin();
   const layout = resolvePhotoLayout(String(formData.get('layout') ?? ''));
   await getData().settings.set(PHOTO_KEYS.layout, layout);
+  // A layout picked here shows everyone's photos; "Leaders only" is a Stage control choice.
+  await getData().settings.set(PHOTO_KEYS.topScope, 'all');
   await recordActivity(`Set the photo wall to ${PHOTO_LAYOUT_INFO[layout].title}`, operator);
   revalidatePath('/admin/big-screen');
   done();
@@ -128,14 +134,40 @@ export async function showTopPhotos(formData: FormData): Promise<void> {
   );
   const settings = getData().settings;
   const count = resolveTopCount(String(formData.get('count') ?? ''));
+  const scope = resolveTopScope(String(formData.get('scope') ?? ''));
   await settings.set(PHOTO_KEYS.topCount, String(count));
+  await settings.set(PHOTO_KEYS.topScope, scope);
   await settings.set(PHOTO_KEYS.day, day);
   await settings.set(PHOTO_KEYS.layout, 'top');
   await settings.set(SCREEN_KEYS.view, 'photos');
   await recordActivity(
-    `Put the top ${count} photos of ${day === 'all' ? 'all days' : day} on the big screen`,
+    `Put the top ${count} photos${scope === 'leaders' ? ' by the leaders' : ''} of ${day === 'all' ? 'all days' : day} on the big screen`,
     operator,
   );
   revalidatePath('/admin/big-screen');
   done();
+}
+
+/**
+ * The leaders whose photos "Leaders only" ranks (heads, chiefs and anyone
+ * else ticked), and what the big screen calls them.
+ */
+export async function saveLeaders(formData: FormData): Promise<void> {
+  const operator = await assertAdmin();
+  const data = getData();
+  const known = new Set((await data.attendees.list()).map((a) => a.id));
+  const ids = [...new Set(formData.getAll('ids').map((v) => String(v)))]
+    .filter((id) => known.has(id))
+    .slice(0, MAX_LEADERS);
+  const title = plainText(String(formData.get('title') ?? ''))
+    .trim()
+    .slice(0, 60);
+  await data.settings.set(PHOTO_KEYS.leaders, JSON.stringify(ids));
+  if (title) await data.settings.set(PHOTO_KEYS.leadersTitle, title);
+  else await data.settings.remove(PHOTO_KEYS.leadersTitle);
+  // Once the likes are frozen, the projector also loads the leaders' top photos ahead.
+  await refreshPhotoPreload();
+  await recordActivity(`Chose ${ids.length} leaders for the most liked photos`, operator);
+  revalidatePath('/admin/big-screen');
+  redirect(`/admin/photos/leaders?saved=${ids.length}`);
 }

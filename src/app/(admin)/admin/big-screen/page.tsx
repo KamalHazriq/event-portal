@@ -29,6 +29,7 @@ import {
   setPhotoNames,
   showTopPhotos,
 } from '@/modules/photos/actions';
+import { readFrozenLikes, readPreload } from '@/modules/photos/top-server';
 import {
   PHOTO_KEYS,
   PHOTO_LAYOUT_INFO,
@@ -37,6 +38,9 @@ import {
   PHOTO_DAY_BEFORE,
   photoNamesShown,
   resolveTopCount,
+  resolveTopScope,
+  resolveLeadersTitle,
+  parseIdList,
   TOP_COUNTS,
   resolvePhotoDay,
   resolvePhotoLayout,
@@ -151,6 +155,19 @@ export default async function BigScreenControlPage({
   const photoDay = resolvePhotoDay(await getData().settings.get(PHOTO_KEYS.day), config.days);
   const photoNames = photoNamesShown(await getData().settings.get(PHOTO_KEYS.names));
   const topCount = resolveTopCount(await getData().settings.get(PHOTO_KEYS.topCount));
+  const [topScopeRaw, leadersRaw, leadersTitleRaw, likesFrozen, preloadIds] = config.features
+    .photoWall
+    ? await Promise.all([
+        getData().settings.get(PHOTO_KEYS.topScope),
+        getData().settings.get(PHOTO_KEYS.leaders),
+        getData().settings.get(PHOTO_KEYS.leadersTitle),
+        readFrozenLikes().catch(() => null),
+        readPreload().catch(() => []),
+      ])
+    : [null, null, null, null, []];
+  const topScope = resolveTopScope(topScopeRaw);
+  const leaderCount = parseIdList(leadersRaw).length;
+  const leadersTitle = resolveLeadersTitle(leadersTitleRaw);
   const [chosenRaw, commentLayoutRaw, approvalRaw] = await Promise.all([
     getData().settings.get(COMMENT_KEYS.screenSession),
     getData().settings.get(COMMENT_KEYS.screenLayout),
@@ -572,8 +589,17 @@ export default async function BigScreenControlPage({
             Pick how many, then the day: its most liked photos go on the big screen, first place in
             the middle.
             {settings.view === 'photos' && photoLayout === 'top' ? (
-              <strong className="text-ink"> On screen now: Top {topCount}.</strong>
+              <strong className="text-ink">
+                {' '}
+                On screen now: Top {topCount}
+                {topScope === 'leaders' ? ` by ${leadersTitle}` : ''}.
+              </strong>
             ) : null}
+          </p>
+          <p className="mt-2 text-sm text-ink-soft">
+            {likesFrozen
+              ? `Likes are frozen with the points, so this ranking stays put. The projector is loading these ${preloadIds.length} photos ahead, so the reveal shows them at once.`
+              : 'Tip: freeze the points on Overview before the reveal. The likes freeze too, and the projector loads the top photos ahead.'}
           </p>
           <form action={showTopPhotos} className="mt-3 space-y-3">
             <fieldset>
@@ -595,6 +621,39 @@ export default async function BigScreenControlPage({
                   </label>
                 ))}
               </div>
+            </fieldset>
+            <fieldset>
+              <legend className="text-sm font-semibold text-ink">Whose photos</legend>
+              <div className="mt-1 flex flex-wrap gap-2">
+                {(
+                  [
+                    ['all', 'Everyone'],
+                    ['leaders', `Leaders only (${leaderCount})`],
+                  ] as const
+                ).map(([value, label]) => (
+                  <label
+                    key={value}
+                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 has-[:checked]:border-primary has-[:checked]:bg-primary/10"
+                  >
+                    <input
+                      type="radio"
+                      name="scope"
+                      value={value}
+                      defaultChecked={value === topScope}
+                      className="size-4 accent-[var(--c-primary)]"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-1 text-sm">
+                <Link href="/admin/photos/leaders" className="font-semibold text-primary">
+                  Choose the leaders
+                </Link>{' '}
+                <span className="text-ink-soft">
+                  (heads, chiefs and others; shown as “by {leadersTitle}”)
+                </span>
+              </p>
             </fieldset>
             <div className="flex flex-wrap gap-2">
               {photoDayOptions(config.days)

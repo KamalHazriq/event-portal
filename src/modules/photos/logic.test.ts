@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  parseFrozenLikes,
+  parseIdList,
+  photosToPreload,
+  resolveLeadersTitle,
+  resolveTopScope,
+  serialiseLikes,
   newPhotoMs,
   checkUpload,
   fitWithin,
@@ -242,5 +248,68 @@ describe('resolveTopCount', () => {
     expect(resolveTopCount('10')).toBe(10);
     expect(resolveTopCount('7')).toBe(3);
     expect(resolveTopCount(null)).toBe(3);
+  });
+});
+
+describe('leaders and frozen likes', () => {
+  it('reads the scope, defaulting to everyone', () => {
+    expect(resolveTopScope('leaders')).toBe('leaders');
+    expect(resolveTopScope('all')).toBe('all');
+    expect(resolveTopScope(null)).toBe('all');
+    expect(resolveTopScope('nonsense')).toBe('all');
+  });
+
+  it('uses a default title when none was typed', () => {
+    expect(resolveLeadersTitle(null)).toBe('Our Leaders');
+    expect(resolveLeadersTitle('  ')).toBe('Our Leaders');
+    expect(resolveLeadersTitle(' HODs ')).toBe('HODs');
+  });
+
+  it('reads a stored id list safely', () => {
+    expect(parseIdList('["a","b","a",3,""]')).toEqual(['a', 'b']);
+    expect(parseIdList('{"a":1}')).toEqual([]);
+    expect(parseIdList('not json')).toEqual([]);
+    expect(parseIdList(null)).toEqual([]);
+  });
+
+  it('keeps frozen like counts through a save and read', () => {
+    const counts = new Map([
+      ['p1', 4],
+      ['p2', 0],
+      ['p3', 12],
+    ]);
+    const back = parseFrozenLikes(serialiseLikes(counts));
+    expect(back).toEqual(
+      new Map([
+        ['p1', 4],
+        ['p3', 12],
+      ]),
+    );
+    expect(parseFrozenLikes(null)).toBeNull();
+    expect(parseFrozenLikes('[1,2]')).toBeNull();
+    expect(parseFrozenLikes('broken')).toBeNull();
+    // An empty freeze (no likes yet) is still a freeze.
+    expect(parseFrozenLikes('{}')).toEqual(new Map());
+  });
+
+  it('preloads the top photos of every day and of the leaders, once each', () => {
+    const photos = [
+      { id: 'a', deviceId: 'd1', day: 'd1' },
+      { id: 'b', deviceId: 'd2', day: 'd1' },
+      { id: 'c', deviceId: 'lead', day: 'd2' },
+      { id: 'd', deviceId: 'd2', day: 'd2' },
+      { id: 'e', deviceId: 'lead', day: 'd2' },
+    ];
+    const counts = new Map([
+      ['a', 9],
+      ['b', 1],
+      ['c', 3],
+      ['d', 5],
+      // e has no likes, so it is never in a Top list.
+    ]);
+    const ids = photosToPreload(photos, counts, ['d1', 'd2'], new Set(['lead']), 2);
+    // All days top 2: a, d. Day 1: a, b. Day 2: d, c. Leaders: c.
+    expect(ids).toEqual(['a', 'd', 'b', 'c']);
+    expect(ids).not.toContain('e');
   });
 });

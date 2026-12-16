@@ -91,6 +91,10 @@ test.describe.serial('bonus for many people, then freezing the points', () => {
     await prepareMorningWellness(page);
     await expect(bulk(page).getByRole('status')).toContainText('nothing was given');
 
+    // The photo likes freeze with the points; Stage control says so.
+    await page.goto('/admin/big-screen');
+    await expect(page.getByText(/Likes are frozen with the points/)).toBeVisible();
+
     // An attendee sees their points but not their place.
     const phone = await browser.newContext();
     const attendee = await phone.newPage();
@@ -111,5 +115,54 @@ test.describe.serial('bonus for many people, then freezing the points', () => {
     await card.getByText('Unfreeze…').click();
     await card.getByRole('button', { name: 'Yes, unfreeze the points' }).click();
     await expect(card.getByText('Counting live')).toBeVisible();
+    await page.goto('/admin/big-screen');
+    await expect(page.getByText(/Tip: freeze the points on Overview/)).toBeVisible();
+  });
+
+  test('the leaders get their own most liked photos on the big screen', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/photos/leaders');
+    await page.getByLabel('What the big screen calls them').fill('HODs and Chiefs');
+    await page.getByLabel('Find people').fill('D10040');
+    await page.getByRole('button', { name: 'Tick all shown' }).click();
+    await page.getByRole('button', { name: 'Save the leaders' }).click();
+    await expect(page.getByRole('status')).toContainText('Saved: 1 leader.');
+    await expect(page.getByRole('heading', { name: 'Chosen now (1)' })).toBeVisible();
+    // Kept ticked when the page opens again.
+    await expect(page.getByText('1 ticked')).toBeVisible();
+
+    // Stage control: Leaders only, all days.
+    await page.goto('/admin/big-screen');
+    const card = page.locator('section', { has: page.locator('#top-photos-h') });
+    await card.getByLabel('Leaders only (1)').check();
+    await card.getByRole('button', { name: 'Show all days' }).click();
+    await expect(card).toContainText('On screen now: Top');
+    await expect(card).toContainText('by HODs and Chiefs');
+
+    // This leader shared no liked photos, and the screen says so by name.
+    const screen = await page.context().newPage();
+    await screen.goto('/screen');
+    await expect(
+      screen
+        .getByText('No liked photos from HODs and Chiefs yet')
+        .or(screen.getByRole('heading', { name: /Most Liked Photos? by HODs and Chiefs/ })),
+    ).toBeVisible({ timeout: 15_000 });
+    await screen.close();
+
+    // Put things back: nobody chosen, everyone's photos, the welcome view.
+    await page.goto('/admin/photos/leaders');
+    await page.getByRole('button', { name: 'Untick all' }).click();
+    await page.getByLabel('What the big screen calls them').fill('');
+    await page.getByRole('button', { name: 'Save the leaders' }).click();
+    await expect(page.getByRole('status')).toContainText('Saved: 0 leaders.');
+    await page.goto('/admin/big-screen');
+    await card.getByLabel('Everyone').check();
+    await card.getByRole('button', { name: 'Show all days' }).click();
+    await expect(card).not.toContainText('by HODs and Chiefs');
+    await page
+      .locator('form', { has: page.locator('input[name="view"][value="welcome"]') })
+      .first()
+      .getByRole('button')
+      .click();
   });
 });
