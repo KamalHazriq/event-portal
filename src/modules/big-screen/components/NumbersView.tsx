@@ -1,11 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 
 import { FIRST_HOUR, type EventNumbers, type NumbersTile, type PulseDay } from '../numbers';
 import { CountUp } from './CountUp';
 
 const fmt = (n: number) => n.toLocaleString('en-MY');
+
+/**
+ * Font size for a big number that must stay inside its box: the usual size,
+ * made smaller when the number has many digits. 100cqw is the width of the
+ * nearest box marked `@container`; a bold digit is about 0.62 of the size wide.
+ */
+function fitNumber(n: number, size: string): CSSProperties {
+  const chars = Math.max(1, fmt(n).length);
+  return { fontSize: `min(${size}, calc(100cqw / ${(chars * 0.62).toFixed(2)}))` };
+}
 
 /**
  * "D&I Power Summit 2027 in numbers", one page for the projector, dressed
@@ -157,14 +167,17 @@ function Tile({
   const max = Math.max(1, ...tile.byDay);
   return (
     <li
-      className={`hud-panel hud-tile tone-${tile.tone} ${span} flex flex-col px-[1vw] py-[1.4vh] ${fx}`}
+      className={`hud-panel hud-tile tone-${tile.tone} ${span} @container flex flex-col px-[1vw] py-[1.4vh] ${fx}`}
       style={fx ? { animationDelay: `${delay}ms` } : undefined}
     >
       <p className="hud-label flex items-center gap-[0.5vw] text-[clamp(0.6rem,min(0.9vw,1.6vh),1.3rem)] tracking-[0.04em]">
         <span aria-hidden="true" className="hud-dot shrink-0" />
         <span className="truncate">{tile.label}</span>
       </p>
-      <p className="mt-[0.8vh] text-[clamp(1.6rem,min(3.2vw,5.6vh),4.6rem)] font-extrabold leading-none tabular-nums text-ink">
+      <p
+        className="mt-[0.8vh] font-extrabold leading-none whitespace-nowrap tabular-nums text-ink"
+        style={fitNumber(tile.value, 'clamp(1.6rem,min(3.2vw,5.6vh),4.6rem)')}
+      >
         <CountUp value={tile.value} run={run} format={fmt} />
       </p>
       {/* Each day's share, as small bars: the tallest day fills the space. */}
@@ -203,14 +216,17 @@ function PointsBox({
 }) {
   return (
     <li
-      className={`hud-panel hud-tile tone-points col-start-13 row-span-2 row-start-1 flex flex-col justify-center px-[1.4vw] py-[2vh] ${fx}`}
+      className={`hud-panel hud-tile tone-points @container col-start-13 row-span-2 row-start-1 flex flex-col justify-center px-[1.4vw] py-[2vh] ${fx}`}
       style={fx ? { animationDelay: `${delay}ms` } : undefined}
     >
       <p className="hud-label flex items-center gap-[0.5vw] text-[clamp(0.75rem,min(1.2vw,2.1vh),1.7rem)]">
         <span aria-hidden="true" className="hud-dot shrink-0" />
         Points earned
       </p>
-      <p className="hud-number mt-[1vh] text-[clamp(2.4rem,min(5.4vw,9.5vh),7.6rem)] font-extrabold leading-none tabular-nums">
+      <p
+        className="hud-number mt-[1vh] font-extrabold leading-none whitespace-nowrap tabular-nums"
+        style={fitNumber(points.total, 'clamp(2.4rem,min(5.4vw,9.5vh),7.6rem)')}
+      >
         <CountUp value={points.total} run={run} format={fmt} />
       </p>
       {points.perPerson > 0 ? (
