@@ -121,6 +121,7 @@ export async function setPhotoNames(formData: FormData): Promise<void> {
   await getData().settings.set(PHOTO_KEYS.names, on ? 'on' : 'off');
   await recordActivity(on ? 'Showed photo names' : 'Hid photo names', operator);
   revalidatePath('/admin/big-screen');
+  revalidatePath('/admin/photos');
   revalidatePath('/photos');
   done();
 }

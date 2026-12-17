@@ -9,16 +9,16 @@ import { getData } from '@/data';
 import { photosInHighQuality } from '@/modules/photos/quality';
 import { getEventConfig } from '@/lib/config';
 import { DEVICE_COOKIE, readDeviceId } from '@/lib/device';
-import Link from 'next/link';
 import { currentPlayer } from '@/modules/points/server';
 import { PhotoLike } from '@/modules/photos/components/PhotoLike';
 import { isPhotoSession, PHOTO_SESSION_PREFIX, photoLikes } from '@/modules/photos/social';
 import { COMMENT_MESSAGES } from '@/modules/talk/logic';
 import { PhotoComments } from '@/modules/photos/components/PhotoComments';
+import { PhotoDays } from '@/modules/photos/components/PhotoDays';
+import { PhotoSave } from '@/modules/photos/components/PhotoSave';
 import { posterNames } from '@/modules/photos/posters';
 import { PhotoUploader } from '@/modules/photos/components/PhotoUploader';
 import { moderationOn, PHOTO_KEYS } from '@/modules/photos/logic';
-import { Icon } from '@/components/icons';
 import { PageHero } from '@/components/PageHero';
 import { LoadedImg } from '@/components/LoadedImg';
 
@@ -77,8 +77,6 @@ export default async function PhotosPage({
       .filter((f) => f.key !== '0' || f.count > 0),
   ];
   const chosen = filters.some((f) => f.key === dayParam) ? dayParam : 'all';
-  const shown =
-    chosen === 'all' ? onTheWall : onTheWall.filter((p) => String(photoDay.get(p.id)) === chosen);
   const commentsByPhoto = new Map<string, typeof allComments>();
   for (const c of allComments) {
     if (!isPhotoSession(c.sessionId)) continue;
@@ -108,121 +106,87 @@ export default async function PhotosPage({
       />
 
       <section aria-labelledby="wall" className="space-y-3 pt-4">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="wall" className="text-lg font-bold text-ink">
-            On the wall
-          </h2>
-          <span className="text-sm tabular-nums text-ink-soft">
-            {shown.length} {shown.length === 1 ? 'photo' : 'photos'}
-          </span>
-        </div>
-        {onTheWall.length > 0 ? (
-          <nav aria-label="Photos by day" className="-mx-1 flex flex-wrap gap-2 px-1">
-            {filters.map((f) => (
-              <Link
-                key={f.key}
-                href={f.key === 'all' ? '/photos#wall' : `/photos?day=${f.key}#wall`}
-                scroll={false}
-                aria-current={chosen === f.key ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold no-underline ${
-                  chosen === f.key
-                    ? 'border-primary bg-primary text-on-primary'
-                    : 'border-line bg-surface text-ink hover:border-primary'
-                }`}
-              >
-                {f.label}
-                <span className="tabular-nums opacity-80">{f.count}</span>
-              </Link>
-            ))}
-          </nav>
-        ) : null}
-        {shown.length === 0 && onTheWall.length > 0 ? (
-          <p className="rounded-xl border border-dashed border-line p-6 text-center text-ink-soft">
-            No photos from that day.
-          </p>
-        ) : onTheWall.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-line p-6 text-center text-ink-soft">
-            No photos yet. Be the first to share one.
-          </p>
+        {onTheWall.length === 0 ? (
+          <>
+            <h2 id="wall" className="text-lg font-bold text-ink">
+              On the wall
+            </h2>
+            <p className="rounded-xl border border-dashed border-line p-6 text-center text-ink-soft">
+              No photos yet. Be the first to share one.
+            </p>
+          </>
         ) : (
-          // Two across on a phone, so a busy wall is not one long column. A card whose
-          // comments are open takes the whole row (photo-card in globals.css).
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {shown.map((photo) => {
-              const comments = commentsByPhoto.get(photo.id) ?? [];
-              return (
-                <li
-                  key={photo.id}
-                  id={`photo-${photo.id}`}
-                  className="photo-card scroll-mt-20 overflow-hidden rounded-lg border border-line bg-surface"
-                >
-                  <PhotoOpen
-                    photoId={photo.id}
-                    caption={photo.caption}
-                    by={posters.get(photo.deviceId)}
+          <PhotoDays filters={filters} initial={chosen}>
+            {/* Two across on a phone, so a busy wall is not one long column. */}
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {onTheWall.map((photo) => {
+                const comments = commentsByPhoto.get(photo.id) ?? [];
+                return (
+                  <li
+                    key={photo.id}
+                    id={`photo-${photo.id}`}
+                    data-day={photoDay.get(photo.id)}
+                    className="photo-card flex scroll-mt-20 flex-col overflow-hidden rounded-lg border border-line bg-surface"
                   >
-                    <LoadedImg
-                      src={`/api/photos/${photo.id}?size=thumb`}
-                      alt={photo.caption || 'A photo from the event'}
-                      loading="lazy"
-                      className="aspect-[4/3] h-auto w-full object-cover"
-                    />
-                  </PhotoOpen>
-                  <div className="space-y-2 p-2.5 sm:p-3">
-                    <p className="line-clamp-2 text-sm text-ink">{photo.caption || ' '}</p>
-                    {/* When it was shared: the event day and the time there. */}
-                    <p className="text-xs text-ink-soft">
-                      {posters.get(photo.deviceId) ? (
-                        <span className="font-semibold text-ink">
-                          {posters.get(photo.deviceId)} ·{' '}
-                        </span>
-                      ) : null}
-                      <time dateTime={photo.createdAt}>{sharedWhen(photo.createdAt)}</time>
-                    </p>
-                    {/* One row like Instagram's: like, comments, and save at the end. On the
-                        narrowest phones Save is left to the open photo, so the row fits. */}
-                    <div className="-mx-1 flex items-center">
-                      <PhotoLike
-                        plain
-                        photoId={photo.id}
-                        likes={likes.counts.get(photo.id) ?? 0}
-                        liked={likes.mine.has(photo.id)}
+                    <PhotoOpen
+                      photoId={photo.id}
+                      caption={photo.caption}
+                      by={posters.get(photo.deviceId)}
+                    >
+                      <LoadedImg
+                        src={`/api/photos/${photo.id}?size=thumb`}
+                        alt={photo.caption || 'A photo from the event'}
+                        loading="lazy"
+                        className="aspect-[4/3] h-auto w-full object-cover"
                       />
-                      {config.features.comments ? (
-                        <PhotoComments
+                    </PhotoOpen>
+                    {/* A column, so every card's buttons sit on the same line. */}
+                    <div className="flex flex-1 flex-col gap-2 p-2.5 sm:p-3">
+                      <p className="line-clamp-2 text-sm text-ink">{photo.caption || ' '}</p>
+                      {/* When it was shared: the event day and the time there. */}
+                      <p className="text-xs text-ink-soft">
+                        {posters.get(photo.deviceId) ? (
+                          <span className="font-semibold text-ink">
+                            {posters.get(photo.deviceId)} ·{' '}
+                          </span>
+                        ) : null}
+                        <time dateTime={photo.createdAt}>{sharedWhen(photo.createdAt)}</time>
+                      </p>
+                      {/* One row like Instagram's: like, comments, save, side by side. On the
+                        narrowest phones Save is left to the open photo, so the row fits. */}
+                      <div className="-mx-1 mt-auto flex items-center gap-1">
+                        <PhotoLike
+                          plain
                           photoId={photo.id}
-                          caption={photo.caption}
-                          by={posters.get(photo.deviceId)}
-                          canComment={Boolean(me)}
-                          startOpen={openId === photo.id}
-                          notice={openId === photo.id ? notice : undefined}
-                          comments={[...comments]
-                            .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-                            .map((c) => ({
-                              id: c.id,
-                              text: c.text,
-                              name: c.name,
-                              when: sharedWhen(c.createdAt),
-                            }))}
+                          likes={likes.counts.get(photo.id) ?? 0}
+                          liked={likes.mine.has(photo.id)}
                         />
-                      ) : null}
-                      <a
-                        href={`/api/photos/${photo.id}?download=1`}
-                        download
-                        aria-label={
-                          photo.caption ? `Save the photo: ${photo.caption}` : 'Save the photo'
-                        }
-                        title="Save the photo"
-                        className="pressable ml-auto hidden size-10 shrink-0 place-items-center min-[360px]:inline-grid rounded-full text-ink hover:bg-canvas"
-                      >
-                        <Icon name="download" className="size-5" />
-                      </a>
+                        {config.features.comments ? (
+                          <PhotoComments
+                            photoId={photo.id}
+                            caption={photo.caption}
+                            by={posters.get(photo.deviceId)}
+                            canComment={Boolean(me)}
+                            startOpen={openId === photo.id}
+                            notice={openId === photo.id ? notice : undefined}
+                            comments={[...comments]
+                              .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+                              .map((c) => ({
+                                id: c.id,
+                                text: c.text,
+                                name: c.name,
+                                when: sharedWhen(c.createdAt),
+                              }))}
+                          />
+                        ) : null}
+                        <PhotoSave photoId={photo.id} caption={photo.caption} />
+                      </div>
                     </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          </PhotoDays>
         )}
       </section>
 

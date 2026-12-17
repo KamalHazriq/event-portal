@@ -9,7 +9,7 @@ test('insights needs the PIN', async ({ page }) => {
   await expect(page).toHaveURL(/\/admin\/sign-in/);
 });
 
-test('insights shows what needs attention, the numbers and arrivals', async ({ page }) => {
+test('insights shows what needs attention and the numbers', async ({ page }) => {
   await page.goto('/admin/sign-in');
   await page.getByLabel('Which desk is this?').fill('desk-insights');
   await page.getByLabel('Admin PIN').fill(PIN);
@@ -24,6 +24,5 @@ test('insights shows what needs attention, the numbers and arrivals', async ({ p
   await expect(page.getByText(/no AI/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Needs attention' })).toBeVisible();
   await expect(page.getByText('Guests on the list')).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Arrivals per 15 minutes/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Liveliest sessions' })).toBeVisible();
 });

@@ -79,6 +79,20 @@
  * little under the finger, and a pill that fills in on hover. */
 /* A photo's comments (PhotoComments): a sheet from the bottom on a phone,
  * the photo with its comments beside it on a wider screen. */
+/* Photo wall day chips (PhotoDays.tsx): hide the photos of the other days. */
+.photo-days[data-show='0'] li[data-day]:not([data-day='0']),
+.photo-days[data-show='1'] li[data-day]:not([data-day='1']),
+.photo-days[data-show='2'] li[data-day]:not([data-day='2']),
+.photo-days[data-show='3'] li[data-day]:not([data-day='3']),
+.photo-days[data-show='4'] li[data-day]:not([data-day='4']),
+.photo-days[data-show='5'] li[data-day]:not([data-day='5']),
+.photo-days[data-show='6'] li[data-day]:not([data-day='6']),
+.photo-days[data-show='7'] li[data-day]:not([data-day='7']),
+.photo-days[data-show='8'] li[data-day]:not([data-day='8']),
+.photo-days[data-show='9'] li[data-day]:not([data-day='9']) {
+  display: none;
+}
+
 .photo-sheet {
   margin: 0;
   padding: 0;

@@ -147,4 +147,11 @@ async function runWall(admin: Page, browser: Browser): Promise<void> {
     'aria-current',
     'page',
   );
+  // A day chip changes the wall on the page itself and keeps the day in the address.
+  const dayOne = phone.getByRole('link', { name: /^Day 1 \d+$/ });
+  await dayOne.click();
+  await expect(dayOne).toHaveAttribute('aria-current', 'page');
+  await expect(phone).toHaveURL(/[?&]day=1/);
+  await phone.getByRole('link', { name: /^All \d+$/ }).click();
+  await expect(card).toBeVisible();
 }

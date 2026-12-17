@@ -9,6 +9,8 @@ import { localDateTime } from '@/modules/reports/logic';
 import { slidoHighlights } from '@/modules/reports/slido';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { DownloadAllParts } from '@/modules/photos/components/DownloadAllParts';
+import { PHOTOS_PER_ZIP, zipParts } from '@/modules/photos/logic';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +37,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
   const params = await searchParams;
 
   const config = getEventConfig();
-  const imports = await getData().imports.list('slido');
+  const [imports, approved] = await Promise.all([
+    getData().imports.list('slido'),
+    config.features.photoWall ? getData().photos.list('approved') : Promise.resolve([]),
+  ]);
+  const approvedPhotos = approved.length;
+  const photoParts = zipParts(approvedPhotos);
   const highlights = slidoHighlights(imports);
   const message = slidoMessage(one(params.slido), one(params.kept), one(params.skipped));
 
@@ -55,14 +62,41 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
           <Link href="/admin/reports/summary" className={buttonClass('secondary', 'md')}>
             Summary for PDF
           </Link>
-          {config.features.photoWall ? (
-            // A download, not a page: it has to be a plain link.
-            // eslint-disable-next-line @next/next/no-html-link-for-pages
-            <a href="/api/photos/zip" className={buttonClass('secondary', 'md')}>
-              Download approved photos
-            </a>
-          ) : null}
         </div>
+        {config.features.photoWall && approvedPhotos > 0 ? (
+          <div className="mt-4 border-t border-line pt-3">
+            <h3 className="font-bold text-ink">Approved photos ({approvedPhotos})</h3>
+            {photoParts.length > 0 ? (
+              <>
+                {/* One big zip of every photo is often cut off on the way, so it comes
+                    in small parts, saved one after another (with retries). */}
+                <p className="mt-1 text-sm text-ink-soft">
+                  In {photoParts.length} small zips of {PHOTOS_PER_ZIP} photos, so a slow connection
+                  cannot cut it off. On Chrome or Edge you choose a folder first.
+                </p>
+                <DownloadAllParts
+                  parts={photoParts.map((p) => ({
+                    href: `/api/photos/zip?part=${p.part}`,
+                    name: `photos-part-${p.part}.zip`,
+                  }))}
+                />
+              </>
+            ) : (
+              // A download, not a page: it has to be a plain link.
+              // eslint-disable-next-line @next/next/no-html-link-for-pages
+              <a href="/api/photos/zip" className={`mt-2 ${buttonClass('secondary', 'md')}`}>
+                Download approved photos
+              </a>
+            )}
+            <p className="mt-2 text-sm text-ink-soft">
+              One day only, or one part at a time:{' '}
+              <Link href="/admin/photos?status=approved" className="font-semibold text-primary">
+                Photo wall page
+              </Link>
+              .
+            </p>
+          </div>
+        ) : null}
         <p className="mt-3 text-sm text-ink-soft">
           <span className="font-semibold text-ink">End of day backup:</span> download the Excel file
           (and the photos) at the end of each event day and keep a copy outside the portal. It is

@@ -17,6 +17,7 @@ import {
   setPhotoDay,
   setPhotoLayout,
   setPhotoModeration,
+  setPhotoNames,
   showSlideshow,
 } from '@/modules/photos/actions';
 import {
@@ -26,6 +27,7 @@ import {
   PHOTO_LAYOUTS,
   photoDayOf,
   photoDayOptions,
+  photoNamesShown,
   resolvePhotoDay,
   resolvePhotoLayout,
   zipParts,
@@ -58,16 +60,25 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
   const status: PhotoStatus = raw === 'approved' || raw === 'rejected' ? raw : 'pending';
 
   const data = getData();
-  const [everyPhoto, moderationSetting, layoutSetting, daySetting, screenView, links, people] =
-    await Promise.all([
-      data.photos.list(),
-      data.settings.get(PHOTO_KEYS.moderation),
-      data.settings.get(PHOTO_KEYS.layout),
-      data.settings.get(PHOTO_KEYS.day),
-      data.settings.get(SCREEN_KEYS.view),
-      data.players.links(),
-      data.attendees.list(),
-    ]);
+  const [
+    everyPhoto,
+    moderationSetting,
+    layoutSetting,
+    daySetting,
+    screenView,
+    links,
+    people,
+    namesSetting,
+  ] = await Promise.all([
+    data.photos.list(),
+    data.settings.get(PHOTO_KEYS.moderation),
+    data.settings.get(PHOTO_KEYS.layout),
+    data.settings.get(PHOTO_KEYS.day),
+    data.settings.get(SCREEN_KEYS.view),
+    data.players.links(),
+    data.attendees.list(),
+    data.settings.get(PHOTO_KEYS.names),
+  ]);
   // Who sent each photo: the person that phone signed in as on My points, if any.
   const nameOf = new Map(people.map((p) => [p.id, p.name]));
   const senderOf = new Map(links.map((l) => [l.deviceId, nameOf.get(l.attendeeId) ?? '']));
@@ -88,6 +99,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
   const dayLabel = dayOptions.find((o) => o.id === day)?.label ?? 'All days';
   const dayQuery = day === 'all' ? '' : `&day=${day}`;
   const moderated = moderationOn(moderationSetting);
+  const photoNames = photoNamesShown(namesSetting);
   const layout = resolvePhotoLayout(layoutSetting);
   const counts = Object.fromEntries(
     TABS.map((t) => [t.id, all.filter((p) => p.status === t.id).length]),
@@ -127,6 +139,24 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
         </p>
         <button type="submit" className={buttonClass('secondary', 'md')}>
           {moderated ? 'Turn approval off' : 'Turn approval on'}
+        </button>
+      </form>
+
+      <form
+        action={setPhotoNames}
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4"
+      >
+        <input type="hidden" name="names" value={photoNames ? 'off' : 'on'} />
+        <p className="text-ink">
+          <span className="font-bold">Names of who shared: {photoNames ? 'shown' : 'hidden'}.</span>{' '}
+          <span className="text-ink-soft">
+            {photoNames
+              ? 'Everyone sees them on the wall, the open photo and the big screen.'
+              : 'Only this page shows them. Show them on phones and the big screen too.'}
+          </span>
+        </p>
+        <button type="submit" className={buttonClass('secondary', 'md')}>
+          {photoNames ? 'Hide the names' : 'Show the names'}
         </button>
       </form>
 

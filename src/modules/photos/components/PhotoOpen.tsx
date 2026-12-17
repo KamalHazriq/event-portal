@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from 'react';
  * Save photo uses the phone's own share sheet (Save Image on an iPhone), so
  * saving never leaves the app. Where that is not offered, it downloads.
  */
-async function savePhoto(photoId: string): Promise<void> {
+export async function savePhoto(photoId: string): Promise<void> {
   const url = `/api/photos/${photoId}`;
   try {
     const blob = await (await fetch(url)).blob();
@@ -42,11 +42,14 @@ type Shown = { id: string; caption: string; by: string };
  * itself. That way each thumbnail does not have to carry the whole list.
  */
 function photosOnPage(): Shown[] {
-  return [...document.querySelectorAll<HTMLAnchorElement>('a[data-photo-open]')].map((a) => ({
-    id: a.dataset.photoOpen ?? '',
-    caption: a.dataset.caption ?? '',
-    by: a.dataset.by ?? '',
-  }));
+  // Only the ones on screen: the day filter hides the rest.
+  return [...document.querySelectorAll<HTMLAnchorElement>('a[data-photo-open]')]
+    .filter((a) => a.getClientRects().length > 0)
+    .map((a) => ({
+      id: a.dataset.photoOpen ?? '',
+      caption: a.dataset.caption ?? '',
+      by: a.dataset.by ?? '',
+    }));
 }
 
 export function PhotoOpen({
