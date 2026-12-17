@@ -29,6 +29,14 @@ const SHEETS = [
   ['Best session votes', 'From the final event form'],
   ['Lucky draw', 'Every winner, in draw order, once the draw has been used'],
   ['Questions, Poll results', "From the portal's own Q&A and polls, if backup mode was used"],
+  ['Comments', 'Every session and photo comment, with its likes'],
+  ['In numbers, Activity per hour', 'The summit in numbers per day, and how busy each hour was'],
+  ['Points', 'Everyone with points now, and what earned them'],
+  ['Final standings', 'The leaderboard as saved at the closing freeze'],
+  [
+    'Photos, Photo comments',
+    'Most liked first. The file name (photo-012.jpg) is the same in the photos zip',
+  ],
   ['Slido sheets', 'The polls and questions from the Slido export, once uploaded'],
 ] as const;
 

@@ -25,6 +25,8 @@ import { EVENT_FORM_ID, feedbackForms, tallyBestSessions } from '@/modules/feedb
 import { POLL_KIND_LABEL, tallyPoll } from '@/modules/polls/logic';
 import { QUESTION_STATUS_LABEL } from '@/modules/qa/logic';
 
+import { buildExtraSheets, type ExtraInput } from './extra-sheets';
+
 export type ReportInput = {
   config: EventConfig;
   attendees: Attendee[];
@@ -47,6 +49,8 @@ export type ReportInput = {
   photos?: { approved: number; total: number };
   /** When the report was made, as an instant. */
   generatedAt: Date;
+  /** Points, final standings, every photo and the summit in numbers. */
+  extra?: ExtraInput;
 };
 
 const METHOD_LABEL: Record<CheckIn['method'], string> = {
@@ -522,6 +526,8 @@ export function buildReportWorkbook(input: ReportInput): SheetInput[] {
       ],
     });
   }
+
+  if (input.extra) sheets.push(...buildExtraSheets(input.extra));
 
   for (const sheet of imports) {
     sheets.push({

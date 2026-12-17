@@ -13,6 +13,7 @@ import {
   resolvePhotoDay,
   resolveZipPart,
   zipName,
+  zipOrder,
 } from '@/modules/photos/logic';
 import { wallClockInZone } from '@/lib/time';
 import { localDateTime } from '@/modules/reports/logic';
@@ -34,17 +35,19 @@ export async function GET(request: Request): Promise<Response> {
     auth.session.operator,
   );
   const data = getData();
-  // Oldest first, so the numbering follows the event.
-  const approved = (await data.photos.list('approved'))
-    .reverse()
-    .filter(
-      (p) =>
-        day === 'all' ||
-        photoDayOf(
-          wallClockInZone(config.event.timezone, new Date(p.createdAt)).date,
-          config.days,
-        ) === day,
-    );
+  // Oldest first, so the numbering follows the event. Every download, a day or
+  // a part, keeps the same number per photo, so photo-012.jpg is always the
+  // same photo, and matches the Photos sheet of the Excel report.
+  const everyApproved = zipOrder(await data.photos.list('approved'));
+  const numberOf = new Map(everyApproved.map((p, i) => [p.id, i]));
+  const approved = everyApproved.filter(
+    (p) =>
+      day === 'all' ||
+      photoDayOf(
+        wallClockInZone(config.event.timezone, new Date(p.createdAt)).date,
+        config.days,
+      ) === day,
+  );
 
   const first = part === null ? 0 : (part - 1) * PHOTOS_PER_ZIP;
   const chosen = part === null ? approved : approved.slice(first, first + PHOTOS_PER_ZIP);
@@ -52,8 +55,8 @@ export async function GET(request: Request): Promise<Response> {
   // One photo at a time, read from the database only as the zip is sent.
   async function* entries(): AsyncGenerator<ZipEntry> {
     const captions = ['file,caption,sent'];
-    for (const [n, photo] of chosen.entries()) {
-      const i = first + n;
+    for (const photo of chosen) {
+      const i = numberOf.get(photo.id) ?? 0;
       const found = await data.photos.image(photo.id, 'full');
       if (!found) continue;
       // A leading = + - or @ would run as a formula when the CSV opens in Excel.

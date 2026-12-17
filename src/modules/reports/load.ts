@@ -5,7 +5,14 @@ import { POLL_VOTER_PREFIX } from '@/modules/polls/logic';
 import { getData } from '@/data';
 import { getEventConfig } from '@/lib/config';
 
-import type { ReportInput } from './logic';
+import { computeEventNumbers } from '@/modules/big-screen/load';
+import { isPhotoSession, PHOTO_SESSION_PREFIX, photoLikes } from '@/modules/photos/social';
+import { computeLiveScoreboard, finalScoreboard, readFinal } from '@/modules/points/server';
+import { wallClockInZone } from '@/lib/time';
+import { zipName, zipOrder } from '@/modules/photos/logic';
+
+import type { ExtraInput } from './extra-sheets';
+import { localDateTime, type ReportInput } from './logic';
 
 export async function loadReportInput(generatedAt = new Date()): Promise<ReportInput> {
   const config = getEventConfig();
@@ -43,11 +50,15 @@ export async function loadReportInput(generatedAt = new Date()): Promise<ReportI
     pollList.map(async (poll) => ({ poll, votes: await data.polls.votes(poll.id) })),
   );
 
+  const comments = await data.comments.listAll();
+  const extra = await loadExtra(attendees, photos, comments);
+
   return {
     config,
+    extra,
     questions: questionLists.flat(),
     polls: pollsWithVotes,
-    comments: await data.comments.listAll(),
+    comments,
     pollVoters,
     attendees,
     // listByDay carries the person too; the report only needs the check in.
@@ -61,5 +72,114 @@ export async function loadReportInput(generatedAt = new Date()): Promise<ReportI
       total: photos.length,
     },
     generatedAt,
+  };
+}
+
+type Loaded = Awaited<ReturnType<ReturnType<typeof getData>['attendees']['list']>>;
+type Photos = Awaited<ReturnType<ReturnType<typeof getData>['photos']['list']>>;
+type Comments = Awaited<ReturnType<ReturnType<typeof getData>['comments']['listAll']>>;
+
+/** Points, the final standings, every photo and the summit in numbers. */
+async function loadExtra(
+  attendees: Loaded,
+  photos: Photos,
+  comments: Comments,
+): Promise<ExtraInput> {
+  const config = getEventConfig();
+  const tz = config.event.timezone;
+  const data = getData();
+  const [board, final, likes, links, numbers] = await Promise.all([
+    computeLiveScoreboard(),
+    readFinal(),
+    config.features.photoWall ? photoLikes(null) : Promise.resolve(null),
+    data.players.links(),
+    computeEventNumbers(),
+  ]);
+  const people = new Map(attendees.map((a) => [a.id, a]));
+
+  const points = board.people.map((row) => {
+    const score = board.scores.get(row.attendeeId);
+    return {
+      rank: row.rank,
+      name: row.name,
+      department: row.department,
+      secretariat: Boolean(people.get(row.attendeeId)?.isSecretariat),
+      total: row.points,
+      bonus: score?.bonus ?? 0,
+      counts: score?.counts ?? {},
+    };
+  });
+
+  const finalStandings = final.final
+    ? {
+        at: localDateTime(final.final.at, tz),
+        rows: (await finalScoreboard(final.final)).people.map((r) => ({
+          rank: r.rank,
+          name: r.name,
+          department: r.department,
+          total: r.points,
+        })),
+      }
+    : undefined;
+
+  // The secretariat sees who shared every photo, whatever the wall shows.
+  const sharer = new Map<string, string>();
+  for (const link of links) {
+    const name = people.get(link.attendeeId)?.name;
+    if (name) sharer.set(link.deviceId, name);
+  }
+  const commentsOn = new Map<string, number>();
+  for (const c of comments) {
+    if (!isPhotoSession(c.sessionId) || c.status !== 'approved') continue;
+    const id = c.sessionId.slice(PHOTO_SESSION_PREFIX.length);
+    commentsOn.set(id, (commentsOn.get(id) ?? 0) + 1);
+  }
+  const first = config.days[0]?.date ?? '';
+  const dayLabel = (iso: string) => {
+    const date = wallClockInZone(tz, new Date(iso)).date;
+    const day = config.days.find((d) => d.date === date);
+    if (day) return day.label;
+    return date < first ? 'Before the event' : 'After the event';
+  };
+  // The same numbering as the photos zip: approved photos, oldest first.
+  const approvedOldest = zipOrder(photos);
+  const fileOf = new Map(approvedOldest.map((p, i) => [p.id, zipName(i)]));
+  const photoById = new Map(photos.map((p) => [p.id, p]));
+  const photoRows = [...photos]
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .map((p) => ({
+      file: fileOf.get(p.id) ?? '',
+      sharedAt: localDateTime(p.createdAt, tz),
+      day: dayLabel(p.createdAt),
+      by: sharer.get(p.deviceId) ?? '',
+      caption: p.caption,
+      status: p.status,
+      likes: likes?.counts.get(p.id) ?? 0,
+      comments: commentsOn.get(p.id) ?? 0,
+    }));
+
+  const photoComments = comments
+    .filter((c) => isPhotoSession(c.sessionId))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .map((c) => {
+      const id = c.sessionId.slice(PHOTO_SESSION_PREFIX.length);
+      return {
+        file: fileOf.get(id) ?? '',
+        caption: photoById.get(id)?.caption ?? '',
+        name: c.name,
+        text: c.text,
+        likes: c.likes,
+        status: c.status,
+        postedAt: localDateTime(c.createdAt, tz),
+      };
+    });
+
+  return {
+    points,
+    finalStandings,
+    photoRows,
+    photoComments,
+    numbers,
+    dayLabels: config.days.map((d) => d.label),
   };
 }

@@ -174,6 +174,18 @@ export function resolveZipPart(value: string | null): number | null {
   return Number.isInteger(n) && n >= 1 ? n : null;
 }
 
+/**
+ * Approved photos in zip order: oldest first, then by id, so the zip and the
+ * Excel report always give each photo the same number.
+ */
+export function zipOrder<T extends { id: string; createdAt: string; status: string }>(
+  photos: T[],
+): T[] {
+  return photos
+    .filter((p) => p.status === 'approved')
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+}
+
 export function zipName(index: number): string {
   return `photo-${String(index + 1).padStart(3, '0')}.jpg`;
 }
