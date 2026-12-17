@@ -31,6 +31,7 @@ import {
 import { attendanceRules, loadScoreboard, readFreeze } from '@/modules/points/server';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { isPhotoSession, photoLikes } from '@/modules/photos/social';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,16 +54,61 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
   const params = await searchParams;
   const data = getData();
   const token = typeof params.token === 'string' ? params.token.replace(/[^a-z0-9]/g, '') : '';
-  const [board, attendees, bonusRaw, freeze, pendingRaw] = await Promise.all([
-    loadScoreboard(),
-    data.attendees.list(),
-    data.settings.get(BONUS_KEY),
-    readFreeze(),
-    params.bulk === 'confirm' && token
-      ? data.settings.get(`${BULK_PENDING_PREFIX}${token}`)
-      : Promise.resolve(null),
-  ]);
+  const [board, attendees, bonusRaw, freeze, pendingRaw, liked, approvedPhotos, comments, links] =
+    await Promise.all([
+      loadScoreboard(),
+      data.attendees.list(),
+      data.settings.get(BONUS_KEY),
+      readFreeze(),
+      params.bulk === 'confirm' && token
+        ? data.settings.get(`${BULK_PENDING_PREFIX}${token}`)
+        : Promise.resolve(null),
+      config.features.photoWall ? photoLikes(null) : Promise.resolve(null),
+      config.features.photoWall ? data.photos.list('approved') : Promise.resolve([]),
+      config.features.comments ? data.comments.listApproved() : Promise.resolve([]),
+      data.players.links(),
+    ]);
   const bonuses = parseBonus(bonusRaw).reverse();
+
+  // Sort the table by any column: ?sort=total, bonus or a way of earning.
+  const sortKey =
+    typeof params.sort === 'string' &&
+    (params.sort === 'bonus' || (KINDS as string[]).includes(params.sort))
+      ? (params.sort as 'bonus' | PointKind)
+      : 'total';
+  const valueOf = (attendeeId: string, total: number, key: typeof sortKey) => {
+    if (key === 'total') return total;
+    const score = board.scores.get(attendeeId);
+    return key === 'bonus' ? (score?.bonus ?? 0) : (score?.counts[key] ?? 0);
+  };
+  const sortedPeople =
+    sortKey === 'total'
+      ? board.people
+      : [...board.people].sort(
+          (a, b) =>
+            valueOf(b.attendeeId, b.points, sortKey) - valueOf(a.attendeeId, a.points, sortKey) ||
+            a.rank - b.rank,
+        );
+
+  // Who did the most of each, for the summary above the table.
+  const mostOf = KINDS.map((kind) => {
+    let best: { name: string; count: number } | null = null;
+    for (const row of board.people) {
+      const count = board.scores.get(row.attendeeId)?.counts[kind] ?? 0;
+      if (count > 0 && (!best || count > best.count)) best = { name: row.name, count };
+    }
+    return { kind, best };
+  }).filter((m) => m.best);
+  const personName = new Map(attendees.map((a) => [a.id, a.name]));
+  const sharerOf = new Map(links.map((l) => [l.deviceId, personName.get(l.attendeeId) ?? '']));
+  const topPhoto = liked
+    ? approvedPhotos
+        .map((p) => ({ photo: p, likes: liked.counts.get(p.id) ?? 0 }))
+        .sort((a, b) => b.likes - a.likes)[0]
+    : undefined;
+  const topComment = comments
+    .filter((c) => !isPhotoSession(c.sessionId))
+    .sort((a, b) => b.likes - a.likes)[0];
   const pending = parseBulkPending(pendingRaw);
   const frozen = freeze.frozen;
   // A bonus given to many at once shows as one row; single ones show alone.
@@ -554,6 +600,54 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
         </ul>
       </section>
 
+      {mostOf.length > 0 ||
+      (topPhoto && topPhoto.likes > 0) ||
+      (topComment && topComment.likes > 0) ? (
+        <section className={cardClass()} aria-labelledby="most-h">
+          <h2 id="most-h" className="text-sm font-bold uppercase tracking-wide text-ink-soft">
+            Most in each
+          </h2>
+          <ul className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {mostOf.map(({ kind, best }) => (
+              <li key={kind} className="min-w-0">
+                <span className="block text-ink-soft">{POINT_LABELS[kind]}</span>
+                <span className="font-semibold text-ink">{best!.name}</span>{' '}
+                <span className="tabular-nums text-ink-soft">({best!.count})</span>
+              </li>
+            ))}
+            {topPhoto && topPhoto.likes > 0 ? (
+              <li className="min-w-0">
+                <span className="block text-ink-soft">Most liked photo</span>
+                <a
+                  href={`/api/photos/${topPhoto.photo.id}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="font-semibold text-primary"
+                >
+                  {topPhoto.photo.caption || 'Open the photo'}
+                </a>{' '}
+                <span className="tabular-nums text-ink-soft">
+                  ({topPhoto.likes} likes
+                  {sharerOf.get(topPhoto.photo.deviceId)
+                    ? `, by ${sharerOf.get(topPhoto.photo.deviceId)}`
+                    : ''}
+                  )
+                </span>
+              </li>
+            ) : null}
+            {topComment && topComment.likes > 0 ? (
+              <li className="min-w-0">
+                <span className="block text-ink-soft">Most liked session comment</span>
+                <span className="text-ink">“{topComment.text}”</span>{' '}
+                <span className="tabular-nums text-ink-soft">
+                  ({topComment.likes} likes{topComment.name ? `, by ${topComment.name}` : ''})
+                </span>
+              </li>
+            ) : null}
+          </ul>
+        </section>
+      ) : null}
+
       {board.people.length === 0 ? (
         <p className={cardClass('text-ink-soft')}>Nobody has points yet.</p>
       ) : (
@@ -569,21 +663,35 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
                 <th className="px-3 py-2 font-semibold">#</th>
                 <th className="px-3 py-2 font-semibold">Name</th>
                 <th className="px-3 py-2 font-semibold">Dept</th>
-                <th className="px-3 py-2 text-right font-semibold">Total</th>
-                <th className="px-2 py-2 text-right font-semibold">Bonus</th>
-                {KINDS.map((kind) => (
+                {(
+                  [
+                    ['total', 'Total'],
+                    ['bonus', 'Bonus'],
+                    ...KINDS.map((kind) => [kind, POINT_LABELS[kind]] as const),
+                  ] as const
+                ).map(([key, label]) => (
                   <th
-                    key={kind}
+                    key={key}
                     className="px-2 py-2 text-right font-semibold"
-                    title={POINT_LABELS[kind]}
+                    aria-sort={sortKey === key ? 'descending' : undefined}
                   >
-                    {POINT_LABELS[kind]}
+                    {/* Press a heading to put the most of that first. */}
+                    <Link
+                      href={key === 'total' ? '/admin/points' : `/admin/points?sort=${key}`}
+                      scroll={false}
+                      className={`inline-flex items-center gap-1 no-underline hover:text-ink ${
+                        sortKey === key ? 'text-ink' : 'text-ink-soft'
+                      }`}
+                    >
+                      {label}
+                      {sortKey === key ? <span aria-hidden="true">↓</span> : null}
+                    </Link>
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {board.people.map((row) => {
+              {sortedPeople.map((row) => {
                 const score = board.scores.get(row.attendeeId);
                 return (
                   <tr key={row.attendeeId} className="border-t border-line bg-surface">

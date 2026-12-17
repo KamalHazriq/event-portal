@@ -50,6 +50,14 @@ test.describe.serial('bonus for many people, then freezing the points', () => {
     await expect(row).toContainText('2 people');
     await expect(row).toContainText('+7 each');
 
+    // The table sorts by any column: the most bonus first.
+    await page.getByRole('link', { name: 'Bonus' }).click();
+    await expect(page).toHaveURL(/sort=bonus/);
+    await expect(page.getByRole('columnheader', { name: /Bonus/ })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    );
+
     // The same people for the same reason again: nobody new, both left out.
     await prepareMorningWellness(page);
     const again = bulk(page).getByRole('alert');

@@ -154,4 +154,8 @@ async function runWall(admin: Page, browser: Browser): Promise<void> {
   await expect(phone).toHaveURL(/[?&]day=1/);
   await phone.getByRole('link', { name: /^All \d+$/ }).click();
   await expect(card).toBeVisible();
+  // The sort changes the order on the page and keeps it in the address.
+  await phone.getByLabel('Sort').selectOption('liked');
+  await expect(phone).toHaveURL(/[?&]sort=liked/);
+  await expect(card).toBeVisible();
 }

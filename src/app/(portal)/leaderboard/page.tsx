@@ -107,7 +107,7 @@ function FullList({ rows, meId }: { rows: PersonRow[]; meId: string | null }) {
                 mine ? 'bg-primary/15' : ''
               }`}
             >
-              <span className="w-9 shrink-0 text-right font-bold tabular-nums text-ink-soft">
+              <span className="w-9 shrink-0 text-center font-bold tabular-nums text-ink-soft">
                 {medal(row.rank) ? (
                   <span role="img" aria-label={`Place ${row.rank}`}>
                     {medal(row.rank)}

@@ -7,6 +7,8 @@ import { Icon } from '@/components/icons';
 import { buttonClass, fieldClass } from '@/components/ui/classes';
 import { COMMENT_MESSAGES, MAX_COMMENT } from '@/modules/talk/logic';
 
+import { cardsInView } from './wall-order';
+
 export type SheetComment = { id: string; text: string; name: string; when: string };
 
 /** Two letters for the round badge beside each comment. */
@@ -16,6 +18,19 @@ function initials(name: string): string {
     .split(/\s+/)
     .filter(Boolean);
   return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || '?';
+}
+
+/**
+ * Set while Previous or Next hands the window from one photo to the next, so
+ * the history step is passed on instead of taken back and added again.
+ */
+let handingOver = false;
+
+/** The comment buttons of the photos on screen, in the order they are shown. */
+function openersInView(): HTMLAnchorElement[] {
+  return cardsInView()
+    .map((card) => card.querySelector<HTMLAnchorElement>('a[data-comments-open]'))
+    .filter((a): a is HTMLAnchorElement => a !== null);
 }
 
 /**
@@ -71,12 +86,19 @@ export function PhotoComments({
     const back = opener.current;
     box.showModal();
     list.current?.scrollTo({ top: list.current.scrollHeight });
-    // One history step, so the phone's back button closes the sheet.
-    window.history.pushState({ photoComments: photoId }, '');
+    // One history step, so the phone's back button closes the sheet. Coming
+    // from Previous or Next, it takes over the step that is already there.
+    if (handingOver) {
+      handingOver = false;
+      window.history.replaceState({ photoComments: photoId }, '');
+    } else {
+      window.history.pushState({ photoComments: photoId }, '');
+    }
     const onBack = () => setOpen(false);
     window.addEventListener('popstate', onBack);
     return () => {
       window.removeEventListener('popstate', onBack);
+      if (handingOver) return;
       if (window.history.state?.photoComments === photoId) window.history.back();
       back?.focus();
     };
@@ -85,6 +107,17 @@ export function PhotoComments({
   const close = () => {
     setOpen(false);
     setDrag(0);
+  };
+
+  // Previous and Next: the comments of the photo before or after this one.
+  const [place, setPlace] = useState<{ at: number; of: number } | null>(null);
+  const step = (dir: -1 | 1) => {
+    const all = openersInView();
+    const target = all[all.findIndex((a) => a.dataset.commentsOpen === photoId) + dir];
+    if (!target) return;
+    handingOver = true;
+    setOpen(false);
+    target.click();
   };
 
   // Drag the top of the sheet down to close it, like a phone's own sheets.
@@ -111,12 +144,18 @@ export function PhotoComments({
       <a
         ref={opener}
         href={`/photos?open=${encodeURIComponent(photoId)}#photo-${photoId}`}
+        data-comments-open={photoId}
         aria-haspopup="dialog"
         aria-label={`Comments, ${count}. Open the comments`}
         onClick={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey) return;
           event.preventDefault();
           setMessage(undefined);
+          const all = openersInView();
+          setPlace({
+            at: all.findIndex((a) => a.dataset.commentsOpen === photoId),
+            of: all.length,
+          });
           setOpen(true);
         }}
         className="pressable inline-flex min-h-11 items-center gap-1 rounded-full px-1.5 text-sm font-semibold text-ink no-underline hover:bg-canvas"
@@ -132,6 +171,12 @@ export function PhotoComments({
         onClick={(event) => {
           // A tap on the dimmed page around the sheet closes it.
           if (event.target === event.currentTarget) close();
+        }}
+        onKeyDown={(event) => {
+          // Arrow keys step through the photos, unless typing a comment.
+          if (event.target instanceof HTMLInputElement) return;
+          if (event.key === 'ArrowLeft') step(-1);
+          if (event.key === 'ArrowRight') step(1);
         }}
         className="photo-sheet"
         style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}
@@ -151,6 +196,27 @@ export function PhotoComments({
                   <h2 id={`comments-h-${photoId}`} className="text-base font-bold text-ink">
                     Comments
                   </h2>
+                  {/* On a laptop, move to the photo before or after without closing. */}
+                  <span className="ml-auto hidden items-center gap-1 sm:inline-flex">
+                    <button
+                      type="button"
+                      onClick={() => step(-1)}
+                      disabled={!place || place.at <= 0}
+                      aria-label="Previous photo"
+                      className="grid size-11 place-items-center rounded-full text-2xl text-ink-soft hover:bg-canvas disabled:opacity-30"
+                    >
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => step(1)}
+                      disabled={!place || place.at < 0 || place.at >= place.of - 1}
+                      aria-label="Next photo"
+                      className="grid size-11 place-items-center rounded-full text-2xl text-ink-soft hover:bg-canvas disabled:opacity-30"
+                    >
+                      ›
+                    </button>
+                  </span>
                   <button
                     type="button"
                     onClick={close}

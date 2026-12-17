@@ -116,7 +116,11 @@ export default async function PhotosPage({
             </p>
           </>
         ) : (
-          <PhotoDays filters={filters} initial={chosen}>
+          <PhotoDays
+            filters={filters}
+            initial={chosen}
+            initialSort={typeof query.sort === 'string' ? query.sort : 'recent'}
+          >
             {/* Two across on a phone, so a busy wall is not one long column. */}
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {onTheWall.map((photo) => {
@@ -126,6 +130,10 @@ export default async function PhotosPage({
                     key={photo.id}
                     id={`photo-${photo.id}`}
                     data-day={photoDay.get(photo.id)}
+                    data-photo-card=""
+                    data-time={Date.parse(photo.createdAt)}
+                    data-likes={likes.counts.get(photo.id) ?? 0}
+                    data-comments={comments.length}
                     className="photo-card flex scroll-mt-20 flex-col overflow-hidden rounded-lg border border-line bg-surface"
                   >
                     <PhotoOpen

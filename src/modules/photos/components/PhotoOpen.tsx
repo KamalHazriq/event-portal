@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { cardsInView } from './wall-order';
+
 /**
  * A photo thumbnail that opens the full photo over the page, not in a new tab.
  *
@@ -42,9 +44,10 @@ type Shown = { id: string; caption: string; by: string };
  * itself. That way each thumbnail does not have to carry the whole list.
  */
 function photosOnPage(): Shown[] {
-  // Only the ones on screen: the day filter hides the rest.
-  return [...document.querySelectorAll<HTMLAnchorElement>('a[data-photo-open]')]
-    .filter((a) => a.getClientRects().length > 0)
+  // Only the ones on screen (the day filter hides the rest), in the chosen sort.
+  return cardsInView()
+    .map((card) => card.querySelector<HTMLAnchorElement>('a[data-photo-open]'))
+    .filter((a): a is HTMLAnchorElement => a !== null)
     .map((a) => ({
       id: a.dataset.photoOpen ?? '',
       caption: a.dataset.caption ?? '',
