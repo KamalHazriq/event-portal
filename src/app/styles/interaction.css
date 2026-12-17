@@ -1052,3 +1052,31 @@ summary:not(.list-none):hover::after {
   -webkit-background-clip: text;
   filter: none;
 }
+
+/* Home "in numbers": one bar per event day, on the tile's own scale. */
+.home-day-track {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+}
+.home-day-bar {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--tone);
+}
+/* The short facts under the total. */
+.home-fact {
+  border: 1px solid color-mix(in srgb, var(--c-text) 18%, transparent);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  color: var(--color-ink-soft);
+}
+.home-fact b {
+  color: var(--c-text);
+}
