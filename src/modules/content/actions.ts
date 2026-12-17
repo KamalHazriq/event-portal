@@ -497,6 +497,27 @@ export async function saveSpeaker(formData: FormData): Promise<void> {
   });
 }
 
+/** One press: a mystery speaker's name, photo and bio show everywhere. */
+export async function revealSpeaker(formData: FormData): Promise<void> {
+  const { operator, overlay } = await begin();
+  const id = plainText(formData.get('id'), 64);
+  const added = overlay.addedSpeakers?.find((s) => s.id === id);
+  const speaker = getEventConfig().speakers.find((s) => s.id === id);
+  if (added) added.mystery = false;
+  else if (speaker) {
+    overlay.speakers = { ...overlay.speakers, [id]: { ...overlay.speakers?.[id], mystery: false } };
+  } else {
+    back(AGENDA_PATH, { error: 'That speaker no longer exists.' }, 'speakers');
+  }
+  await commit(
+    overlay,
+    AGENDA_PATH,
+    `Revealed the mystery speaker "${added?.name ?? speaker?.name ?? id}"`,
+    operator,
+    'speakers',
+  );
+}
+
 export async function addSpeaker(formData: FormData): Promise<void> {
   const { operator, overlay } = await begin();
   const name = plainText(formData.get('name'), 120);

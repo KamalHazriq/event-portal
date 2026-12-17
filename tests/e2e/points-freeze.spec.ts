@@ -121,6 +121,43 @@ test.describe.serial('bonus for many people, then freezing the points', () => {
     await expect(page.getByText(/Tip: freeze the points on Overview/)).toBeVisible();
   });
 
+  test('the final standings stay after unfreezing, and everyone can see them', async ({
+    page,
+    browser,
+  }) => {
+    await signIn(page);
+    await page.goto('/admin');
+    const final = page.locator('#final-leaderboard');
+    // The freeze before was kept as the final standings.
+    await expect(final).toContainText('Saved as at');
+    await expect(final.getByText('Hidden', { exact: true })).toBeVisible();
+
+    // Rebuilt for the last freeze (the time is filled in), then shown.
+    await final.getByText('Rebuild them for another time…').click();
+    await expect(final.getByLabel('Count everything done up to (event time)')).not.toHaveValue('');
+    await final.getByRole('button', { name: 'Save as the final leaderboard' }).click();
+    await expect(final).toContainText('Saved as at');
+    await final.getByRole('button', { name: 'Show the final leaderboard to everyone' }).click();
+    await expect(final.getByText('Shown to everyone')).toBeVisible();
+
+    // Everyone sees the full list, with live points a tab away.
+    const phone = await browser.newContext();
+    const attendee = await phone.newPage();
+    await asAttendee(attendee, 'D10040');
+    await attendee.goto('/leaderboard');
+    await expect(
+      attendee.getByText('The final standings, as revealed at the closing.'),
+    ).toBeVisible();
+    await expect(attendee.getByRole('heading', { name: /^Everyone \(\d+\)$/ })).toBeVisible();
+    await attendee.getByRole('link', { name: 'Live points' }).click();
+    await expect(attendee.getByText(/Points still count after the event/)).toBeVisible();
+    await phone.close();
+
+    // Hidden again, for the tests that follow.
+    await final.getByRole('button', { name: 'Hide the final leaderboard' }).click();
+    await expect(final.getByText('Hidden', { exact: true })).toBeVisible();
+  });
+
   test('the leaders get their own most liked photos on the big screen', async ({ page }) => {
     await signIn(page);
     await page.goto('/admin/photos/leaders');

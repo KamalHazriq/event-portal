@@ -574,9 +574,10 @@ export function createPrismaAdapter(
     },
 
     async listSenders() {
-      return prisma.feedback.findMany({
-        select: { formId: true, deviceId: true, attendeeId: true },
+      const rows = await prisma.feedback.findMany({
+        select: { formId: true, deviceId: true, attendeeId: true, at: true },
       });
+      return rows.map((r) => ({ ...r, at: r.at.toISOString() }));
     },
 
     async summary(formId) {

@@ -52,6 +52,7 @@ import { readFormSettings } from '@/modules/feedback/settings';
 
 import { CountUp } from './CountUp';
 import { FeedbackPrompt } from './FeedbackPrompt';
+import { HomeNumbers } from './HomeNumbers';
 
 import { HomePhotos } from './HomePhotos';
 import { SetupBar } from './SetupBar';
@@ -186,17 +187,6 @@ export async function RuledHome({
               title: ended.title,
               label: 'Rate this talk',
               icon: 'star' as const,
-            },
-          ]
-        : []),
-      ...(eventFeedbackOpen
-        ? [
-            {
-              href: eventFeedbackHref,
-              kicker: 'Feedback is open',
-              title: 'How was the summit?',
-              label: 'Give feedback',
-              icon: 'thumb' as const,
             },
           ]
         : []),
@@ -574,6 +564,9 @@ export async function RuledHome({
         </div>
       </section>
 
+      {/* After the event: what everyone did together, under "That is a wrap". */}
+      {nowAndNext.afterEventEnds ? <HomeNumbers eventName={event.shortName} /> : null}
+
       {/* 3. Actions while open, then the way to Venue info. */}
       {actions.map((a) => (
         <Link
@@ -602,6 +595,17 @@ export async function RuledHome({
       {/* 4. Who's here, after the agenda and anything open now (see whoFirst). Venue
           info is left out: people know the venue by now, and it is in the menu. */}
       {whoFirst ? null : whoHere}
+      {/* After the event the agenda panel is gone (it says "That is a wrap"), so
+          the full agenda gets its own way in, to look back. */}
+      {nowAndNext.afterEventEnds ? (
+        <ShortcutCard
+          href="/agenda"
+          title="Agenda"
+          text="Look back at every session"
+          icon="calendar"
+          blue={bandStyle}
+        />
+      ) : null}
       {config.days.some((d) => d.sessions.some((s) => !s.hidden && s.speakerIds.length > 0)) ? (
         <ShortcutCard
           // Opens at today's speakers; earlier days stay above.
@@ -612,43 +616,48 @@ export async function RuledHome({
           blue={bandStyle}
         />
       ) : null}
-      <Suspense fallback={null}>
-        <WeatherCard config={config} now={now} />
-      </Suspense>
+      {/* The weather and the app set up only matter while the event is on. */}
+      {nowAndNext.afterEventEnds ? null : (
+        <Suspense fallback={null}>
+          <WeatherCard config={config} now={now} />
+        </Suspense>
+      )}
 
       {/* 4. Get the app and alerts. The alerts card always shows while alerts are off,
           so nobody misses the talk reminders; installing folds away once the event starts. */}
-      <SetupBar>
-        <div className="mt-6 lg:hidden">
-          <AlertsOptIn />
-        </div>
-        <details
-          open={beforeEvent}
-          className="group mt-6 rounded-2xl border border-line bg-surface lg:hidden"
-        >
-          <summary className="flex cursor-pointer list-none items-center gap-3 p-4 font-semibold text-ink">
-            <span
-              aria-hidden="true"
-              className="grid size-9 place-items-center rounded-full bg-primary/15 text-primary"
-            >
-              <Icon name="bell" className="size-5" />
-            </span>
-            <span className="grow">
-              <span className="block">Install the app</span>
-              <span className="block text-sm font-normal text-ink-soft">
-                Open the portal from your home screen, like an app.
-              </span>
-            </span>
-            <Icon
-              name="arrow"
-              className="size-5 shrink-0 rotate-90 text-ink-soft transition group-open:-rotate-90"
-            />
-          </summary>
-          <div className="px-3 pb-3">
-            <InstallApp className="h-full" />
+      {nowAndNext.afterEventEnds ? null : (
+        <SetupBar>
+          <div className="mt-6 lg:hidden">
+            <AlertsOptIn />
           </div>
-        </details>
-      </SetupBar>
+          <details
+            open={beforeEvent}
+            className="group mt-6 rounded-2xl border border-line bg-surface lg:hidden"
+          >
+            <summary className="flex cursor-pointer list-none items-center gap-3 p-4 font-semibold text-ink">
+              <span
+                aria-hidden="true"
+                className="grid size-9 place-items-center rounded-full bg-primary/15 text-primary"
+              >
+                <Icon name="bell" className="size-5" />
+              </span>
+              <span className="grow">
+                <span className="block">Install the app</span>
+                <span className="block text-sm font-normal text-ink-soft">
+                  Open the portal from your home screen, like an app.
+                </span>
+              </span>
+              <Icon
+                name="arrow"
+                className="size-5 shrink-0 rotate-90 text-ink-soft transition group-open:-rotate-90"
+              />
+            </summary>
+            <div className="px-3 pb-3">
+              <InstallApp className="h-full" />
+            </div>
+          </details>
+        </SetupBar>
+      )}
 
       {notice ? <div className="mt-6">{notice}</div> : null}
 

@@ -614,6 +614,30 @@ export function parseFrozen(raw: string | null): FrozenPoints | null {
   }
 }
 
+/**
+ * The final standings, as revealed at the closing: a copy of the freeze that
+ * stays after unfreezing, so the points can count live again while everyone
+ * can still see how it ended. Same shape as the freeze.
+ */
+export const FINAL_KEY = 'points.final';
+/** "1" while the leaderboard page shows the final standings to everyone. */
+export const FINAL_SHOWN_KEY = 'points.finalShown';
+
+/**
+ * A time typed in the event's time zone, "YYYY-MM-DDTHH:MM" with optional
+ * ":SS", as an instant. Null when it is not a time.
+ */
+export function localSecondsToInstant(
+  value: string,
+  toInstant: (minute: string) => Date | null,
+): Date | null {
+  const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(?::(\d{2}))?$/.exec(value.trim());
+  if (!match) return null;
+  const minute = toInstant(match[1] as string);
+  if (!minute) return null;
+  return new Date(minute.getTime() + Number(match[2] ?? 0) * 1000);
+}
+
 /* --------------------------------------------------------- early arrival */
 
 /** Per day, the time before which arriving counts as early: {"day-1":"09:30"}. */

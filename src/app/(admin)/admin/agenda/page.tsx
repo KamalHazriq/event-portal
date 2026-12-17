@@ -13,6 +13,7 @@ import {
   deleteSession,
   deleteSpeaker,
   saveSession,
+  revealSpeaker,
   saveSpeaker,
 } from '@/modules/content/actions';
 import { sessionTypeLabel } from '@/modules/schedule/logic';
@@ -560,6 +561,31 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
             </button>
           </form>
         </details>
+
+        {/* One press reveals a mystery speaker, without opening their form. */}
+        {config.speakers.some((p) => p.mystery) ? (
+          <div className="mt-3 rounded-xl border border-[#E2A93B] bg-[#E2A93B]/10 p-4">
+            <p className="font-semibold text-ink">Mystery speakers</p>
+            <p className="text-sm text-ink-soft">
+              Reveal shows their name, photo and bio everywhere at once.
+            </p>
+            <ul className="mt-2 space-y-2">
+              {config.speakers
+                .filter((p) => p.mystery)
+                .map((p) => (
+                  <li key={p.id} className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-ink">{p.name}</span>
+                    <form action={revealSpeaker}>
+                      <input type="hidden" name="id" value={p.id} />
+                      <button type="submit" className={primaryButton}>
+                        Reveal {p.name}
+                      </button>
+                    </form>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ) : null}
 
         <ul className="mt-3 space-y-2">
           {config.speakers.map((p) => {

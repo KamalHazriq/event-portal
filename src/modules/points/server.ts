@@ -13,6 +13,8 @@ import { currentDeviceId } from '@/modules/backup/server';
 import {
   BONUS_KEY,
   EARLY_KEY,
+  FINAL_KEY,
+  FINAL_SHOWN_KEY,
   FREEZE_KEY,
   LOCK_KEY,
   parseFrozen,
@@ -72,10 +74,38 @@ export async function readFreeze(): Promise<{ frozen: FrozenPoints | null; locke
   return { frozen: parseFrozen(frozen), locked: locked === '1' };
 }
 
-/** Counts everything as it stands now, ignoring any freeze. For freezing itself. */
-export async function computeLiveScoreboard(): Promise<Scoreboard> {
+/** The saved final standings, and whether everyone may see them now. */
+export async function readFinal(): Promise<{ final: FrozenPoints | null; shown: boolean }> {
+  const data = getData();
+  const [final, shown] = await Promise.all([
+    data.settings.get(FINAL_KEY),
+    data.settings.get(FINAL_SHOWN_KEY),
+  ]);
+  return { final: parseFrozen(final), shown: shown === '1' };
+}
+
+/** The final standings ranked, with today's names. */
+export async function finalScoreboard(final: FrozenPoints): Promise<Scoreboard> {
+  return frozenScoreboard(final);
+}
+
+/** When the points were last frozen, from the secretariat's log, or null. */
+export async function lastFreezeAt(): Promise<string | null> {
+  const entries = await getData().activity.recent(5000);
+  return entries.find((e) => e.action.startsWith('Froze the points'))?.at ?? null;
+}
+
+/**
+ * Counts everything as it stands now, ignoring any freeze. For freezing itself.
+ * With `asOf`, counts only what was done by then: used to rebuild the
+ * standings at the moment of a freeze that was later undone. Likes on talk
+ * comments carry no time, so they all count; anything removed since is gone.
+ */
+export async function computeLiveScoreboard(options: { asOf?: Date } = {}): Promise<Scoreboard> {
   const config = getEventConfig();
   const data = getData();
+  const cutoff = options.asOf?.getTime() ?? Infinity;
+  const by = (iso: string | undefined) => !iso || new Date(iso).getTime() <= cutoff;
 
   const qaSessions = config.days.flatMap((d) => d.sessions).filter((s) => s.qaEnabled);
   const [attendees, links, checkInsByDay, feedback, polls, photos, questionLists] =
@@ -115,24 +145,34 @@ export async function computeLiveScoreboard(): Promise<Scoreboard> {
   }
 
   const scores = computeScores({
-    links,
-    checkIns: checkInsByDay.flat().map((c) => ({
-      attendeeId: c.attendeeId,
-      dayId: c.dayId,
-      at: c.at,
-    })),
+    links: links.filter((l) => by(l.linkedAt)),
+    checkIns: checkInsByDay
+      .flat()
+      .filter((c) => by(c.at))
+      .map((c) => ({
+        attendeeId: c.attendeeId,
+        dayId: c.dayId,
+        at: c.at,
+      })),
     dayStarts,
-    feedback: feedback.map((f) => ({
-      formId: f.formId,
-      deviceId: f.deviceId,
-      attendeeId: f.attendeeId,
-    })),
-    pollVotes: voteLists.flat().map((v) => ({ pollId: v.pollId, deviceId: v.deviceId })),
-    photos: photos.map((p) => ({
-      id: p.id,
-      deviceId: p.deviceId,
-      day: wallClockInZone(config.event.timezone, new Date(p.createdAt)).date,
-    })),
+    feedback: feedback
+      .filter((f) => by(f.at))
+      .map((f) => ({
+        formId: f.formId,
+        deviceId: f.deviceId,
+        attendeeId: f.attendeeId,
+      })),
+    pollVotes: voteLists
+      .flat()
+      .filter((v) => by(v.at))
+      .map((v) => ({ pollId: v.pollId, deviceId: v.deviceId })),
+    photos: photos
+      .filter((p) => by(p.createdAt))
+      .map((p) => ({
+        id: p.id,
+        deviceId: p.deviceId,
+        day: wallClockInZone(config.event.timezone, new Date(p.createdAt)).date,
+      })),
     questions: questionLists
       .flat()
       .filter((q) => q.status !== 'hidden')
@@ -140,11 +180,11 @@ export async function computeLiveScoreboard(): Promise<Scoreboard> {
     reactions,
     // Comments on talks only: a comment under a photo is not a talk comment.
     comments: comments
-      .filter((c) => !isPhotoSession(c.sessionId))
+      .filter((c) => !isPhotoSession(c.sessionId) && by(c.createdAt))
       .map((c) => ({ id: c.id, deviceId: c.deviceId, sessionId: c.sessionId })),
     likes: [
       ...photoLikes
-        .filter((l) => photoOwner.has(l.photoId))
+        .filter((l) => photoOwner.has(l.photoId) && by(l.at))
         .map((l) => ({
           ref: `photo:${l.photoId}`,
           deviceId: l.deviceId,
@@ -162,9 +202,9 @@ export async function computeLiveScoreboard(): Promise<Scoreboard> {
         })),
     ],
     photoComments: comments
-      .filter((c) => isPhotoSession(c.sessionId))
+      .filter((c) => isPhotoSession(c.sessionId) && by(c.createdAt))
       .map((c) => ({ id: c.id, deviceId: c.deviceId, day: dayOf(c.createdAt) })),
-    bonus: parseBonus(bonusRaw),
+    bonus: parseBonus(bonusRaw).filter((b) => by(b.at)),
   });
 
   return {

@@ -1,5 +1,4 @@
 import { ConnectionBanner } from '@/components/ConnectionBanner';
-import { EventEndedBanner } from '@/components/EventEndedBanner';
 import { OfflineSupport } from '@/components/OfflineSupport';
 import { NotOnHome } from '@/components/NotOnHome';
 import { AlertsPrompt } from '@/modules/announce/components/AlertsPrompt';
@@ -40,7 +39,6 @@ export default async function PortalLayout({ children }: { children: React.React
       >
         {/* Room below a banner: the home hero pulls up 2rem (3rem wide) under the header, so this adds that back plus a 1.5rem gap. */}
         <div className="portal-banners mb-14 w-full !max-w-none empty:hidden lg:mb-[4.5rem]">
-          <EventEndedBanner />
           {/* Home shows it as a slim bar under its hero instead. */}
           <NotOnHome>
             <AnnouncementBanner />

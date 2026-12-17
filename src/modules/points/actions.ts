@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { getData } from '@/data';
 import { requireAdminApi } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
+import { localDateTimeToInstant } from '@/lib/time';
 import { recordActivity } from '@/modules/admins/record';
 import { SCREEN_KEYS } from '@/modules/big-screen/logic';
 import { computeEventNumbers, NUMBERS_FROZEN_KEY } from '@/modules/big-screen/load';
@@ -14,8 +15,11 @@ import {
   BULK_PENDING_PREFIX,
   EARLY_KEY,
   EARLY_VALUE,
+  FINAL_KEY,
+  FINAL_SHOWN_KEY,
   FREEZE_KEY,
   LOCK_KEY,
+  localSecondsToInstant,
   parseBonus,
   parseBonusPoints,
   parseBulkPending,
@@ -279,14 +283,14 @@ export async function freezePoints(): Promise<void> {
   const data = getData();
   if (!(await isFrozen())) {
     const live = await computeLiveScoreboard();
-    await data.settings.set(
-      FREEZE_KEY,
-      JSON.stringify({
-        at: new Date().toISOString(),
-        by: operator,
-        scores: [...live.scores.values()],
-      }),
-    );
+    const snapshot = JSON.stringify({
+      at: new Date().toISOString(),
+      by: operator,
+      scores: [...live.scores.values()],
+    });
+    await data.settings.set(FREEZE_KEY, snapshot);
+    // Kept as the final standings too: they stay after unfreezing.
+    await data.settings.set(FINAL_KEY, snapshot);
     // A rehearsal may have left the podium part way or fully revealed: start it
     // again from nothing, so the VIP's button opens on the first stage. Not while
     // the podium is on the projector, so nothing on screen jumps.
@@ -322,6 +326,43 @@ export async function unfreezePoints(): Promise<void> {
   forgetScoreboard();
   revalidatePath('/', 'layout');
   redirect('/admin?points=live#points-freeze');
+}
+
+/**
+ * Rebuilds the final standings as they were at a moment (normally the last
+ * freeze, which was later undone) and saves them. Shows nothing new to
+ * attendees: that is the switch below.
+ */
+export async function saveFinalStandings(formData: FormData): Promise<void> {
+  const operator = await assertAdmin();
+  const config = getEventConfig();
+  const at = localSecondsToInstant(String(formData.get('at') ?? ''), (minute) =>
+    localDateTimeToInstant(minute, config.event.timezone),
+  );
+  if (!at) redirect('/admin?final=bad-time#final-leaderboard');
+  const board = await computeLiveScoreboard({ asOf: at });
+  await getData().settings.set(
+    FINAL_KEY,
+    JSON.stringify({ at: at.toISOString(), by: operator, scores: [...board.scores.values()] }),
+  );
+  await recordActivity('Saved the final leaderboard', operator);
+  revalidatePath('/', 'layout');
+  redirect('/admin?final=saved#final-leaderboard');
+}
+
+/** Shows the final standings to everyone on the leaderboard page, or hides them. */
+export async function setFinalShown(formData: FormData): Promise<void> {
+  const operator = await assertAdmin();
+  const data = getData();
+  const show = formData.get('show') === 'on';
+  if (show) await data.settings.set(FINAL_SHOWN_KEY, '1');
+  else await data.settings.remove(FINAL_SHOWN_KEY);
+  await recordActivity(
+    show ? 'Showed the final leaderboard to everyone' : 'Hid the final leaderboard',
+    operator,
+  );
+  revalidatePath('/', 'layout');
+  redirect(`/admin?final=${show ? 'shown' : 'hidden'}#final-leaderboard`);
 }
 
 /** Shows or hides each attendee's place, without changing the frozen points. */

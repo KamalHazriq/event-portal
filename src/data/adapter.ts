@@ -147,7 +147,7 @@ export interface FeedbackRepository {
   listByForm(formId: string): Promise<FeedbackEntry[]>;
   listAll(): Promise<FeedbackEntry[]>;
   /** Who sent which form, without the answers: all the points need. */
-  listSenders(): Promise<Pick<FeedbackEntry, 'formId' | 'deviceId' | 'attendeeId'>[]>;
+  listSenders(): Promise<Pick<FeedbackEntry, 'formId' | 'deviceId' | 'attendeeId' | 'at'>[]>;
   summary(formId: string): Promise<FeedbackSummary>;
   /** Every form that has at least one response, for the admin overview. */
   summaries(): Promise<FeedbackSummary[]>;

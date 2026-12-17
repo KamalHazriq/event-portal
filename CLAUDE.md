@@ -129,6 +129,16 @@ the same sqlite variables plus
 
 ## Recent work (newest first)
 
+- After the event (17 Dec): Home shows hero, recaps, "That is a wrap", the
+  summit in numbers (`src/modules/look/HomeNumbers.tsx`), Who's here, then
+  an Agenda card; no "has ended" bar on every page and no blue feedback card
+  (the feedback pop up stays). Overview → Final leaderboard keeps the
+  standings as revealed (`points.final`, saved at each freeze and kept after
+  unfreezing, or rebuilt for a time with `computeLiveScoreboard({ asOf })`)
+  and a switch (`points.finalShown`) shows the full list to everyone, with a
+  Live points tab. Agenda (Secretariat) has a one-press Reveal for mystery
+  speakers. The projector keeps a recent count of the numbers in memory
+  (`eventNumbersSoon`).
 - Points (15 Dec): feedback 10, every session comment 8 (no limit per
   talk), poll 5, photo 5, photo comment 3, like 1, check in 10; on time,
   questions and reactions are 0 and left off every list (`earns()`).

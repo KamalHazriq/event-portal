@@ -20,6 +20,7 @@ import { readFormSettings } from '@/modules/feedback/settings';
 import { setFeedbackTarget } from '@/modules/big-screen/actions';
 import { freezePoints, setLeaderboardLock, unfreezePoints } from '@/modules/points/actions';
 import { readFreeze } from '@/modules/points/server';
+import { FinalLeaderboardCard } from '@/modules/points/components/FinalLeaderboardCard';
 import { getEventConfig } from '@/lib/config';
 import { departmentsWithoutShortName } from '@/lib/departments';
 import { isPlaceholderUrl, looksUnconfirmed } from '@/lib/placeholder';
@@ -601,6 +602,7 @@ export default async function AdminHomePage() {
           )}
         </section>
       ) : null}
+      {freeze ? <FinalLeaderboardCard /> : null}
 
       <section
         aria-label="At a glance"

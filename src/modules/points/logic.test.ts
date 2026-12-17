@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  localSecondsToInstant,
   filterBoard,
   mainContributor,
   pageOf,
@@ -525,5 +526,22 @@ describe('frozen points', () => {
     expect(frozen?.scores[0]!.counts.feedback).toBe(0);
     expect(parseFrozen('{}')).toBeNull();
     expect(parseFrozen(null)).toBeNull();
+  });
+});
+
+describe('localSecondsToInstant', () => {
+  const utc = (minute: string) => new Date(`${minute}:00Z`);
+  it('reads a time with or without seconds', () => {
+    expect(localSecondsToInstant('2026-12-16T15:42', utc)?.toISOString()).toBe(
+      '2026-12-16T15:42:00.000Z',
+    );
+    expect(localSecondsToInstant('2026-12-16T15:42:37', utc)?.toISOString()).toBe(
+      '2026-12-16T15:42:37.000Z',
+    );
+  });
+  it('turns down anything else', () => {
+    expect(localSecondsToInstant('', utc)).toBeNull();
+    expect(localSecondsToInstant('yesterday', utc)).toBeNull();
+    expect(localSecondsToInstant('2026-12-16T15:42', () => null)).toBeNull();
   });
 });
