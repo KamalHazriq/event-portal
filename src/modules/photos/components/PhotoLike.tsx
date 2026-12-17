@@ -27,12 +27,15 @@ export function PhotoLike({
   likes,
   liked,
   overlay = false,
+  plain = false,
 }: {
   photoId: string;
   likes: number;
   liked: boolean;
   /** Small and dark, to sit on the corner of a photo (Home). */
   overlay?: boolean;
+  /** No border, like Instagram's row under a photo (the photo wall cards). */
+  plain?: boolean;
 }) {
   const [count, setCount] = useState(() => latest(photoId, liked, likes).count);
   const [on, setOn] = useState(() => latest(photoId, liked, likes).on);
@@ -89,16 +92,18 @@ export function PhotoLike({
         aria-pressed={on}
         aria-label={`${on ? 'Liked' : 'Like'} this photo, ${count} so far`}
         className={
-          overlay
-            ? `pressable inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/60 px-3 text-sm font-semibold text-white ${on ? 'text-rose-300' : ''}`
-            : buttonClass(
-                'secondary',
-                'sm',
-                `gap-1.5 rounded-full ${on ? 'border-primary text-primary' : ''}`,
-              )
+          plain
+            ? `pressable inline-flex min-h-11 items-center gap-1 rounded-full px-1.5 text-sm font-semibold hover:bg-canvas ${on ? 'text-primary' : 'text-ink'}`
+            : overlay
+              ? `pressable inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/60 px-3 text-sm font-semibold text-white ${on ? 'text-rose-300' : ''}`
+              : buttonClass(
+                  'secondary',
+                  'sm',
+                  `gap-1.5 rounded-full ${on ? 'border-primary text-primary' : ''}`,
+                )
         }
       >
-        <Icon name="heart" filled={on} className="size-4" />
+        <Icon name="heart" filled={on} className={plain ? 'size-5' : 'size-4'} />
         <span className="tabular-nums">{count}</span>
       </button>
     </form>

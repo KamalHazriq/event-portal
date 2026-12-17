@@ -25,70 +25,35 @@ export const metadata: Metadata = { title: 'Leaderboard' };
  * above you. Everyone sees only this, the secretariat too. The full list is
  * on the Secretariat's Points page and on the big screen.
  */
-export default async function LeaderboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function LeaderboardPage() {
   const config = getEventConfig();
   if (!config.features.leaderboard) notFound();
 
   // The shared copy (a few seconds old at most): every phone here refreshes
   // every 20 seconds, and each fresh count is a dozen database reads.
-  const [board, me, freeze, final, params] = await Promise.all([
+  const [board, me, freeze, final] = await Promise.all([
     loadScoreboard({ shared: true }),
     currentPlayer(),
     readFreeze(),
     readFinal(),
-    searchParams,
   ]);
 
-  // After the closing: the standings as revealed, for everyone, with a tab
-  // for the live points that keep counting.
+  // After the closing: the standings as revealed, the full list for everyone.
   if (final.shown && final.final) {
     const finalBoard = await finalScoreboard(final.final);
-    const live = params.view === 'live';
+    const mine = me ? standingOf(finalBoard.people, me.id) : null;
     return (
       <div className="space-y-6">
-        <AutoRefresh intervalMs={20_000} />
+        <AutoRefresh intervalMs={60_000} />
         <PageHero title="Leaderboard" icon="crown" />
-        <nav aria-label="Which points" className="flex gap-2">
-          <Link
-            href="/leaderboard"
-            aria-current={live ? undefined : 'page'}
-            className={buttonClass(live ? 'secondary' : 'primary', 'md')}
-          >
-            Final standings
-          </Link>
-          <Link
-            href="/leaderboard?view=live"
-            aria-current={live ? 'page' : undefined}
-            className={buttonClass(live ? 'primary' : 'secondary', 'md')}
-          >
-            Live points
-          </Link>
-        </nav>
-        {live ? (
-          <>
-            <p className="text-sm text-ink-soft">
-              Points still count after the event, for fun. The final standings do not change.
-            </p>
-            <MyStanding name={me?.name ?? null} standing={standingOf(board.people, me?.id)} />
-          </>
-        ) : (
-          <>
-            <p
-              role="status"
-              className="rounded-lg border border-line bg-surface p-3 text-center font-semibold text-ink"
-            >
-              The final standings, as revealed at the closing.
-            </p>
-            {me ? (
-              <MyStanding name={me.name} standing={standingOf(finalBoard.people, me.id)} final />
-            ) : null}
-            <FullList rows={finalBoard.people} meId={me?.id ?? null} />
-          </>
-        )}
+        <p
+          role="status"
+          className="rounded-lg border border-line bg-surface p-3 text-center font-semibold text-ink"
+        >
+          The final standings, as revealed at the closing.
+        </p>
+        {me ? <MyStanding name={me.name} standing={mine} final jumpToMe={mine !== null} /> : null}
+        <FullList rows={finalBoard.people} meId={me?.id ?? null} />
       </div>
     );
   }
@@ -136,8 +101,9 @@ function FullList({ rows, meId }: { rows: PersonRow[]; meId: string | null }) {
           return (
             <li
               key={row.attendeeId}
+              id={mine ? 'me-row' : undefined}
               aria-current={mine ? 'true' : undefined}
-              className={`flex items-center gap-3 border-t border-line px-4 py-2.5 first:border-t-0 ${
+              className={`flex scroll-mt-24 items-center gap-3 border-t border-line px-4 py-2.5 first:border-t-0 ${
                 mine ? 'bg-primary/15' : ''
               }`}
             >
@@ -202,11 +168,14 @@ function MyStanding({
   name,
   standing,
   final = false,
+  jumpToMe = false,
 }: {
   name: string | null;
   standing: ReturnType<typeof standingOf>;
   /** The points are frozen: the wording says how it ended, not "keep going". */
   final?: boolean;
+  /** Offer a way down to this person's row in the full list below. */
+  jumpToMe?: boolean;
 }) {
   if (!name) {
     return (
@@ -265,9 +234,16 @@ function MyStanding({
             : 'Not on the board yet: earn your first points below.'}
         </p>
       )}
-      <Link href="/me" className={buttonClass('secondary', 'md', 'mt-5')}>
-        How my points add up
-      </Link>
+      <div className="mt-5 flex flex-wrap justify-center gap-2">
+        {jumpToMe ? (
+          <a href="#me-row" className={buttonClass('primary', 'md')}>
+            Find me in the list
+          </a>
+        ) : null}
+        <Link href="/me" className={buttonClass('secondary', 'md')}>
+          How my points add up
+        </Link>
+      </div>
     </section>
   );
 }

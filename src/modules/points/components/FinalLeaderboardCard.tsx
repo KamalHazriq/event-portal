@@ -59,7 +59,7 @@ export async function FinalLeaderboardCard() {
       </div>
       <p className="mt-1 text-sm text-ink-soft">
         The standings as they were revealed, kept apart from the live points. When shown, the
-        Leaderboard page lists everyone&apos;s final points, with a tab for the live points.
+        Leaderboard page lists everyone&apos;s final points.
       </p>
 
       {final ? (

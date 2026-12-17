@@ -130,13 +130,16 @@ the same sqlite variables plus
 ## Recent work (newest first)
 
 - After the event (17 Dec): Home shows hero, recaps, "That is a wrap", the
-  summit in numbers (`src/modules/look/HomeNumbers.tsx`), Who's here, then
-  an Agenda card; no "has ended" bar on every page and no blue feedback card
+  summit in numbers (`src/modules/look/HomeNumbers.tsx`, the projector's
+  look in a blue band), Who's here,
+  then the rest; colours alternate blue, dark, blue, dark. No "has ended" bar on every page and no blue feedback card
   (the feedback pop up stays). Overview → Final leaderboard keeps the
   standings as revealed (`points.final`, saved at each freeze and kept after
   unfreezing, or rebuilt for a time with `computeLiveScoreboard({ asOf })`)
-  and a switch (`points.finalShown`) shows the full list to everyone, with a
-  Live points tab. Agenda (Secretariat) has a one-press Reveal for mystery
+  and a switch (`points.finalShown`) shows the full list to everyone, with
+  "Find me in the list". Photo wall: day chips (All, Day 0 to 3) and
+  Instagram-style comments (`PhotoComments.tsx`: a bottom sheet on phones,
+  photo and comments side by side on laptops; posts with fetch, JSON reply). Agenda (Secretariat) has a one-press Reveal for mystery
   speakers. The projector keeps a recent count of the numbers in memory
   (`eventNumbersSoon`).
 - Points (15 Dec): feedback 10, every session comment 8 (no limit per

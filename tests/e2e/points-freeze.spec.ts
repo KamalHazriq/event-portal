@@ -140,7 +140,7 @@ test.describe.serial('bonus for many people, then freezing the points', () => {
     await final.getByRole('button', { name: 'Show the final leaderboard to everyone' }).click();
     await expect(final.getByText('Shown to everyone')).toBeVisible();
 
-    // Everyone sees the full list, with live points a tab away.
+    // Everyone sees the full list.
     const phone = await browser.newContext();
     const attendee = await phone.newPage();
     await asAttendee(attendee, 'D10040');
@@ -149,8 +149,12 @@ test.describe.serial('bonus for many people, then freezing the points', () => {
       attendee.getByText('The final standings, as revealed at the closing.'),
     ).toBeVisible();
     await expect(attendee.getByRole('heading', { name: /^Everyone \(\d+\)$/ })).toBeVisible();
-    await attendee.getByRole('link', { name: 'Live points' }).click();
-    await expect(attendee.getByText(/Points still count after the event/)).toBeVisible();
+    // A way straight down to this person's own row.
+    const jump = attendee.getByRole('link', { name: 'Find me in the list' });
+    if (await jump.count()) {
+      await jump.click();
+      await expect(attendee.locator('#me-row')).toBeInViewport();
+    }
     await phone.close();
 
     // Hidden again, for the tests that follow.

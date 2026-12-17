@@ -203,8 +203,10 @@ export async function RuledHome({
     backgroundColor: branding.brand.navy,
     backgroundImage: `radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 60%, transparent) 0%, transparent 65%)`,
   };
-  // The agenda takes the blue band, so it does not look plain.
-  const agendaBlue = true;
+  // The agenda takes the blue band, so it does not look plain. After the
+  // event "That is a wrap" sits on the page colour instead, and the numbers
+  // under it take the band: blue, dark, blue, dark down the page.
+  const agendaBlue = !nowAndNext.afterEventEnds;
   // Who's here: the numbers, then the departments, in a blue band edge to edge.
   // Under the bars, beside "Show all": each bar opens that department's names.
   const tapHint = (
@@ -565,7 +567,9 @@ export async function RuledHome({
       </section>
 
       {/* After the event: what everyone did together, under "That is a wrap". */}
-      {nowAndNext.afterEventEnds ? <HomeNumbers eventName={event.shortName} /> : null}
+      {nowAndNext.afterEventEnds ? (
+        <HomeNumbers eventName={event.shortName} bandStyle={bandStyle} />
+      ) : null}
 
       {/* 3. Actions while open, then the way to Venue info. */}
       {actions.map((a) => (
@@ -595,17 +599,6 @@ export async function RuledHome({
       {/* 4. Who's here, after the agenda and anything open now (see whoFirst). Venue
           info is left out: people know the venue by now, and it is in the menu. */}
       {whoFirst ? null : whoHere}
-      {/* After the event the agenda panel is gone (it says "That is a wrap"), so
-          the full agenda gets its own way in, to look back. */}
-      {nowAndNext.afterEventEnds ? (
-        <ShortcutCard
-          href="/agenda"
-          title="Agenda"
-          text="Look back at every session"
-          icon="calendar"
-          blue={bandStyle}
-        />
-      ) : null}
       {config.days.some((d) => d.sessions.some((s) => !s.hidden && s.speakerIds.length > 0)) ? (
         <ShortcutCard
           // Opens at today's speakers; earlier days stay above.

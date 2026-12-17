@@ -52,26 +52,40 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   if (action === 'comment') {
-    if (!config.features.comments) return back(photoId, 'closed');
+    // The comment sheet sends with fetch and asks for JSON; without the script
+    // the form posts and the page comes back with the sheet open.
+    const reply = (
+      state: string,
+      comment: { id: string; text: string; name: string; createdAt: string } | null = null,
+    ) =>
+      wantsJson
+        ? Response.json({ ok: state === 'live' || state === 'posted', state, comment })
+        : back(photoId, state);
+    if (!config.features.comments) return reply('closed');
     if (!rateLimit(`photo-comment:${deviceId}`, LIMITS.comment).allowed) {
-      return back(photoId, 'slow-down');
+      return reply('slow-down');
     }
     const ownerId = await data.players.ownerOf(deviceId);
     const owner = ownerId ? await data.attendees.get(ownerId) : null;
-    if (!owner) return back(photoId, 'who');
+    if (!owner) return reply('who');
     const text = multilineText(form.get('text'), MAX_COMMENT + 1).replace(/\s*\n\s*/g, ' ');
     const sessionId = photoSessionId(photoId);
     const checked = validateComment({ text });
-    if (!checked.ok) return back(photoId, checked.problem);
+    if (!checked.ok) return reply(checked.problem);
     const waits = commentsNeedApproval(await data.settings.get(COMMENT_KEYS.approval));
-    await data.comments.add({
+    const added = await data.comments.add({
       sessionId,
       text: text.trim(),
       status: waits ? 'pending' : 'approved',
       name: owner.name.slice(0, MAX_COMMENT_NAME),
       deviceId,
     });
-    return back(photoId, waits ? 'posted' : 'live');
+    return reply(
+      waits ? 'posted' : 'live',
+      waits
+        ? null
+        : { id: added.id, text: added.text, name: added.name, createdAt: added.createdAt },
+    );
   }
 
   return Response.json({ ok: false }, { status: 400 });

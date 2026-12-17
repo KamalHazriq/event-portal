@@ -126,9 +126,25 @@ async function runWall(admin: Page, browser: Browser): Promise<void> {
   await expect(viewer.getByRole('button', { name: 'Previous photo' })).toBeDisabled();
   await viewer.getByRole('button', { name: 'Close the photo' }).click();
 
-  await card.getByText(/^Comments \(0\)$/).click();
+  // Comments open in a sheet over the page, the caption pinned at the top.
+  await card.getByRole('link', { name: 'Comments, 0. Open the comments' }).click();
+  const sheet = phone.locator('dialog[open]');
+  await expect(sheet.getByRole('heading', { name: 'Comments' })).toBeVisible();
+  await expect(sheet.getByText(caption)).toBeVisible();
   const comment = `Great shot ${Math.random().toString(36).slice(2, 6)}`;
-  await card.getByLabel('Add a comment').fill(comment);
-  await card.getByRole('button', { name: 'Post comment' }).click();
-  await expect(phone.getByText(comment)).toBeVisible();
+  await sheet.getByLabel('Add a comment').fill(comment);
+  await sheet.getByRole('button', { name: 'Post', exact: true }).click();
+  await expect(sheet.getByText(comment)).toBeVisible();
+  await sheet.getByRole('button', { name: 'Close the comments' }).click();
+  await expect(phone.locator('dialog[open]')).toHaveCount(0);
+  // It stays after a reload, and the count on the card goes up.
+  await phone.reload();
+  await expect(card.getByRole('link', { name: 'Comments, 1. Open the comments' })).toBeVisible();
+
+  // The day chips: this photo was shared on the pretend day, so All and that day list it.
+  await expect(phone.getByRole('navigation', { name: 'Photos by day' })).toBeVisible();
+  await expect(phone.getByRole('link', { name: /^All \d+$/ })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
 }

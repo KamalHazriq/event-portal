@@ -1014,3 +1014,41 @@ summary:not(.list-none):hover::after {
     animation: none;
   }
 }
+
+/* -- The same look on Home after the event: sizes in rem, not screen units,
+ *    so the panels sit well on a phone. */
+.home-hud .hud-panel {
+  border-radius: 1rem;
+  backdrop-filter: none;
+  box-shadow: inset 0 0 1.25rem color-mix(in srgb, var(--tone) 10%, transparent);
+}
+.home-hud .hud-panel::before,
+.home-hud .hud-panel::after {
+  width: 0.9rem;
+  height: 0.9rem;
+  filter: none;
+}
+.home-hud .hud-panel::before {
+  border-top-left-radius: 1rem;
+}
+.home-hud .hud-panel::after {
+  border-bottom-right-radius: 1rem;
+}
+.home-hud .hud-bar-track {
+  height: 1.5rem;
+  border-radius: 0.25rem;
+}
+.home-hud .hud-bar {
+  border-radius: 0.25rem;
+  box-shadow: none;
+}
+.home-hud .hud-dot {
+  box-shadow: none;
+}
+.home-hud .hud-number {
+  /* White into cyan only: the blue end would be too faint on the navy band. */
+  background: linear-gradient(100deg, var(--c-text) 30%, var(--c-accent) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  filter: none;
+}
