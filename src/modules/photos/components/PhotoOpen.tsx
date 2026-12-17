@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { Icon } from '@/components/icons';
+
 import { cardsInView } from './wall-order';
 
 /**
@@ -55,6 +57,80 @@ function photosOnPage(): Shown[] {
     }));
 }
 
+type Social = { liked: boolean; likes: number; comments: number | null };
+
+/** The photo's card on the wall, with its own heart and comments buttons. */
+function cardOf(photoId: string): HTMLElement | null {
+  return document.getElementById(`photo-${photoId}`);
+}
+
+function readSocial(photoId: string): Social | null {
+  const card = cardOf(photoId);
+  const heart = card?.querySelector<HTMLButtonElement>('form button[aria-pressed]');
+  if (!card || !heart) return null;
+  const talk = card.querySelector<HTMLAnchorElement>('a[data-comments-open]');
+  return {
+    liked: heart.getAttribute('aria-pressed') === 'true',
+    likes: Number(heart.textContent?.replace(/\D/g, '') || 0),
+    comments: talk ? Number(talk.textContent?.replace(/\D/g, '') || 0) : null,
+  };
+}
+
+/**
+ * Like and comments under the open photo, like Instagram. They press the
+ * buttons on the photo's own card, so the count, the points and the comment
+ * sheet are the same ones; the comments slide up over the photo.
+ */
+function ViewerSocial({ photoId }: { photoId: string }) {
+  const [social, setSocial] = useState<Social | null>(null);
+  useEffect(() => {
+    const card = cardOf(photoId);
+    const read = () => setSocial(readSocial(photoId));
+    // The first read waits a frame, then every change on the card is followed.
+    const frame = requestAnimationFrame(read);
+    if (!card) return () => cancelAnimationFrame(frame);
+    const watch = new MutationObserver(read);
+    watch.observe(card, { subtree: true, attributes: true, childList: true, characterData: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+    };
+  }, [photoId]);
+  if (!social) return null;
+  const button =
+    'inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-base font-semibold text-white hover:bg-white/15';
+  return (
+    <div className="flex shrink-0 items-center justify-center gap-2">
+      <button
+        type="button"
+        aria-pressed={social.liked}
+        aria-label={`${social.liked ? 'Liked' : 'Like'} this photo, ${social.likes} so far`}
+        onClick={() =>
+          cardOf(photoId)?.querySelector<HTMLButtonElement>('form button[aria-pressed]')?.click()
+        }
+        className={`${button} ${social.liked ? 'text-rose-300' : ''}`}
+      >
+        <Icon name="heart" filled={social.liked} className="size-6" />
+        <span className="tabular-nums">{social.likes}</span>
+      </button>
+      {social.comments !== null ? (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-label={`Comments, ${social.comments}. Open the comments`}
+          onClick={() =>
+            cardOf(photoId)?.querySelector<HTMLAnchorElement>('a[data-comments-open]')?.click()
+          }
+          className={button}
+        >
+          <Icon name="message" className="size-6" />
+          <span className="tabular-nums">{social.comments}</span>
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 export function PhotoOpen({
   photoId,
   caption,
@@ -98,7 +174,11 @@ export function PhotoOpen({
     box.showModal();
     // One history step, so the phone's back button closes the photo.
     window.history.pushState({ photoOpen: photoId }, '');
-    const onBack = () => setOpen(false);
+    // Back closes the photo, unless it only closed the comments opened over it.
+    const onBack = () => {
+      if (window.history.state?.photoOpen === photoId) return;
+      setOpen(false);
+    };
     window.addEventListener('popstate', onBack);
     return () => {
       window.removeEventListener('popstate', onBack);
@@ -202,6 +282,7 @@ export function PhotoOpen({
             {shown.by ? (
               <p className="shrink-0 text-center text-sm text-white/80">Shared by {shown.by}</p>
             ) : null}
+            <ViewerSocial key={shown.id} photoId={shown.id} />
             <div className="flex w-full max-w-sm shrink-0 items-center justify-between gap-3">
               <button
                 type="button"

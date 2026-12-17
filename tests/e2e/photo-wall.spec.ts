@@ -141,6 +141,16 @@ async function runWall(admin: Page, browser: Browser): Promise<void> {
   await phone.reload();
   await expect(card.getByRole('link', { name: 'Comments, 1. Open the comments' })).toBeVisible();
 
+  // The open photo has the same comments button, and the comments slide up over it.
+  await card.locator('a[data-photo-open]').click();
+  const photoView = phone.locator('dialog[open]');
+  await photoView.getByRole('button', { name: 'Comments, 1. Open the comments' }).click();
+  await expect(phone.locator('dialog[open]')).toHaveCount(2);
+  await phone.getByRole('button', { name: 'Close the comments' }).click();
+  await expect(phone.locator('dialog[open]')).toHaveCount(1);
+  await phone.getByRole('button', { name: 'Close the photo' }).click();
+  await expect(phone.locator('dialog[open]')).toHaveCount(0);
+
   // The day chips: this photo was shared on the pretend day, so All and that day list it.
   await expect(phone.getByRole('navigation', { name: 'Photos by day' })).toBeVisible();
   await expect(phone.getByRole('link', { name: /^All \d+$/ })).toHaveAttribute(
