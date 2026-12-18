@@ -14,7 +14,11 @@ type FolderHandle = {
     options: { create: boolean },
   ): Promise<{ createWritable(): Promise<Writable> }>;
 };
-type FolderPicker = (options: { mode: 'readwrite' }) => Promise<FolderHandle>;
+type FolderPicker = (options: {
+  mode: 'readwrite';
+  id?: string;
+  startIn?: string;
+}) => Promise<FolderHandle>;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -58,6 +62,7 @@ export function DownloadAllParts({ parts }: { parts: Part[] }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [failed, setFailed] = useState<{ part: Part; reason: string }[]>([]);
+  const [noFolder, setNoFolder] = useState(false);
 
   async function saveToFolder(folder: FolderHandle, part: Part) {
     await withRetries(async () => {
@@ -85,20 +90,28 @@ export function DownloadAllParts({ parts }: { parts: Part[] }) {
     await wait(2000);
   }
 
-  async function run(list: Part[]) {
+  async function run(list: Part[], useFolder = true) {
     const picker = (window as unknown as { showDirectoryPicker?: FolderPicker })
       .showDirectoryPicker;
     let folder: FolderHandle | null = null;
-    if (picker) {
+    if (picker && useFolder) {
+      setNoFolder(false);
+      setStatus('Choose a folder for the photos in the window that opened…');
       try {
-        folder = await picker({ mode: 'readwrite' });
+        folder = await picker({ mode: 'readwrite', id: 'event-photos', startIn: 'downloads' });
       } catch (error) {
-        // Cancelled the folder window: nothing to do. Any other problem
-        // (the browser does not allow it here): save as normal downloads.
-        if (error instanceof DOMException && error.name === 'AbortError') return;
+        // No folder: the window was closed, or Chrome refused the folder
+        // (it will not use Downloads, Desktop or Documents themselves).
+        // Say so, and offer normal downloads instead of doing nothing.
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          setStatus(null);
+          setNoFolder(true);
+          return;
+        }
         folder = null;
       }
     }
+    setNoFolder(false);
     setBusy(true);
     setFailed([]);
     const missed: { part: Part; reason: string }[] = [];
@@ -120,7 +133,7 @@ export function DownloadAllParts({ parts }: { parts: Part[] }) {
       missed.length === 0
         ? folder
           ? `Done: all ${list.length} parts are in the folder you chose.`
-          : `Done: ${list.length} parts sent to Downloads. If some are missing, allow "multiple downloads" for this site, or use Chrome or Edge on a laptop.`
+          : `Done: ${list.length} parts sent to Downloads. If some are missing, Chrome may have asked to "download multiple files": choose Allow, then press the button again.`
         : `${saved} of ${list.length} saved.`,
     );
     setBusy(false);
@@ -148,8 +161,26 @@ export function DownloadAllParts({ parts }: { parts: Part[] }) {
         ) : null}
       </div>
       <p className="mt-1 text-xs text-ink-soft">
-        On Chrome or Edge you choose a folder once, and every part is saved into it.
+        On Chrome or Edge you choose a folder once, and every part is saved into it. Make a new
+        folder first (for example &quot;Summit photos&quot; inside Downloads): Chrome will not save
+        into Downloads, Desktop or Documents themselves.
       </p>
+      {noFolder && !busy ? (
+        <div role="alert" className="mt-2 rounded-xl border border-warning bg-warning/10 p-3">
+          <p className="text-sm text-ink">
+            No folder was chosen, so nothing was saved. If Chrome said the folder &quot;contains
+            system files&quot;, press the button again and use <strong>New folder</strong> in that
+            window, then choose the new folder.
+          </p>
+          <button
+            type="button"
+            onClick={() => void run(parts, false)}
+            className={buttonClass('secondary', 'sm', 'mt-2')}
+          >
+            Save as normal downloads instead
+          </button>
+        </div>
+      ) : null}
       <p role="status" aria-live="polite" className="mt-1 min-h-5 text-sm text-ink-soft">
         {status}
       </p>

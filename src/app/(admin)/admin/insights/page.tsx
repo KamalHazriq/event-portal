@@ -6,7 +6,8 @@ import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { formatClock, formatShortDate, resolveEventNow } from '@/lib/time';
 import { checkInDays } from '@/modules/check-in/logic';
-import { loadInsightsInput } from '@/modules/insights/load';
+import { loadInsightsInput, loadUsage } from '@/modules/insights/load';
+import { rankByRating } from '@/modules/insights/usage';
 import {
   buildAlerts,
   engagementBySession,
@@ -33,6 +34,7 @@ export default async function InsightsPage() {
   const tz = config.event.timezone;
   const now = resolveEventNow({ timezone: tz });
   const input = await loadInsightsInput(config, now);
+  const usage = await loadUsage(config, input);
 
   const phase = eventPhase(config, now);
   const alerts = buildAlerts(input);
@@ -42,7 +44,9 @@ export default async function InsightsPage() {
   const cameAny = new Set(
     input.checkIns.filter((c) => guestIds.has(c.attendeeId)).map((c) => c.attendeeId),
   ).size;
-  const sessions = engagementBySession(input)
+  const engagement = engagementBySession(input);
+  const ranked = rankByRating(engagement);
+  const sessions = engagement
     .filter((s) => s.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 10);
@@ -170,6 +174,114 @@ export default async function InsightsPage() {
         </ul>
       </section>
 
+      <section aria-labelledby="usage">
+        <h2 id="usage" className="mb-1 text-lg font-bold text-ink">
+          Usage at a glance
+        </h2>
+        <p className="mb-2 text-sm text-ink-soft">
+          Guests only. &quot;Took part&quot; means they did at least one thing in the app: feedback,
+          a comment, a poll, a photo or a like.
+        </p>
+        <ul className="grid gap-2 sm:grid-cols-3">
+          {[
+            { label: 'On the guest list', value: usage.guests, of: null },
+            { label: 'Signed in on a phone', value: usage.signedIn, of: usage.guests },
+            { label: 'Took part in the app', value: usage.tookPart, of: usage.guests },
+          ].map((s) => (
+            <li key={s.label} className={cardClass()}>
+              <p className="text-3xl font-bold tabular-nums leading-none text-ink">
+                {s.value}
+                {s.of ? (
+                  <span className="text-lg font-normal text-ink-soft">
+                    {' '}
+                    ({percentOf(s.value, s.of)}%)
+                  </span>
+                ) : null}
+              </p>
+              <p className="mt-1 text-sm text-ink-soft">{s.label}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-3 grid gap-3 lg:grid-cols-2">
+          <div className={cardClass()}>
+            <h3 className="font-semibold text-ink">What guests used</h3>
+            <p className="text-xs text-ink-soft">People who did each at least once</p>
+            <ul className="mt-3 space-y-3">
+              {usage.features.map((f) => (
+                <ShareBar key={f.kind} label={f.label} value={f.people} of={usage.guests} />
+              ))}
+            </ul>
+          </div>
+          <div className={cardClass()}>
+            <h3 className="font-semibold text-ink">Active in the app each day</h3>
+            <p className="text-xs text-ink-soft">Guests who did at least one thing that day</p>
+            <ul className="mt-3 space-y-3">
+              {usage.perDay.map((d) => (
+                <ShareBar
+                  key={d.id}
+                  label={`${d.label}, ${formatShortDate(d.date, tz)}`}
+                  value={d.people}
+                  of={usage.guests}
+                />
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="ranked">
+        <h2 id="ranked" className="mb-1 text-lg font-bold text-ink">
+          Sessions ranked by rating
+        </h2>
+        <p className="mb-2 text-sm text-ink-soft">
+          Best first. Sessions with fewer than 3 ratings come last, since one or two ratings say
+          little.
+        </p>
+        {ranked.length === 0 ? (
+          <p className={cardClass('text-ink-soft')}>No ratings yet.</p>
+        ) : (
+          <div
+            role="region"
+            aria-labelledby="ranked"
+            tabIndex={0}
+            className="relative overflow-x-auto rounded-xl border border-line bg-surface"
+          >
+            <table className="w-full min-w-[34rem] text-left text-sm tabular-nums">
+              <thead className="text-ink-soft">
+                <tr>
+                  <th className="p-3 text-center font-semibold">#</th>
+                  <th className="p-3 font-semibold">Session</th>
+                  <th className="p-3 text-right font-semibold">Average</th>
+                  <th className="p-3 text-right font-semibold">Ratings</th>
+                  <th className="p-3 text-right font-semibold">Comments</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ranked.map((s, i) => (
+                  <tr key={s.sessionId} className="border-t border-line text-ink">
+                    <td className="p-3 text-center text-ink-soft">{i + 1}</td>
+                    <td className="p-3">
+                      <span className="font-semibold">{s.title}</span>
+                      <span className="block text-ink-soft">
+                        {s.dayLabel}, {formatClock(s.start)}
+                      </span>
+                    </td>
+                    <td className="p-3 text-right font-semibold">{s.average.toFixed(1)} ★</td>
+                    <td className="p-3 text-right">
+                      {s.ratings}
+                      {s.ratings < 3 ? (
+                        <span className="block text-xs text-ink-soft">few</span>
+                      ) : null}
+                    </td>
+                    <td className="p-3 text-right">{s.comments}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       <section aria-labelledby="sessions">
         <h2 id="sessions" className="mb-2 text-lg font-bold text-ink">
           Liveliest sessions
@@ -215,5 +327,28 @@ export default async function InsightsPage() {
         )}
       </section>
     </div>
+  );
+}
+
+function percentOf(value: number, of: number): number {
+  return of > 0 ? Math.round((value / of) * 100) : 0;
+}
+
+/** One labelled bar: how many of the guests, as a number and a share. */
+function ShareBar({ label, value, of }: { label: string; value: number; of: number }) {
+  const percent = percentOf(value, of);
+  return (
+    <li>
+      <p className="flex items-baseline justify-between gap-2 text-sm">
+        <span className="text-ink">{label}</span>
+        <span className="shrink-0 tabular-nums text-ink">
+          <span className="font-bold">{value}</span>{' '}
+          <span className="text-ink-soft">({percent}%)</span>
+        </span>
+      </p>
+      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+        <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+      </div>
+    </li>
   );
 }

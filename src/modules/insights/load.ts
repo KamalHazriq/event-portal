@@ -3,8 +3,10 @@ import { getData } from '@/data';
 import type { EventConfig } from '@/lib/event-schema';
 import type { EventNow } from '@/lib/time';
 import { moderationOn, PHOTO_KEYS } from '@/modules/photos/logic';
+import { computeLiveScoreboard } from '@/modules/points/server';
 
 import type { InsightsInput } from './logic';
+import { usageAtAGlance, type Usage, type UsageEvent } from './usage';
 
 export async function loadInsightsInput(
   config: EventConfig,
@@ -46,4 +48,34 @@ export async function loadInsightsInput(
     alertPhones,
     now,
   };
+}
+
+/** Reads what "Usage at a glance" needs, on top of the Insights input. Server only. */
+export async function loadUsage(config: EventConfig, input: InsightsInput): Promise<Usage> {
+  const data = getData();
+  const [board, polls, photoLikes, commentLikes] = await Promise.all([
+    computeLiveScoreboard(),
+    config.features.polls ? data.polls.list() : Promise.resolve([]),
+    config.features.photoWall ? data.photos.allLikes() : Promise.resolve([]),
+    config.features.comments ? data.comments.allLikes() : Promise.resolve([]),
+  ]);
+  const votes = (await Promise.all(polls.map((p) => data.polls.votes(p.id)))).flat();
+  const events: UsageEvent[] = [
+    ...input.feedback.map((f) => ({ deviceId: f.deviceId, attendeeId: f.attendeeId, at: f.at })),
+    ...votes,
+    ...input.photos.map((p) => ({ deviceId: p.deviceId, at: p.createdAt })),
+    ...input.comments
+      .filter((c) => c.status !== 'hidden')
+      .map((c) => ({ deviceId: c.deviceId, at: c.createdAt })),
+    ...photoLikes,
+    ...commentLikes,
+  ];
+  return usageAtAGlance({
+    attendees: input.attendees,
+    links: input.links,
+    counts: new Map([...board.scores].map(([id, s]) => [id, s.counts])),
+    events,
+    days: config.days,
+    timezone: config.event.timezone,
+  });
 }
