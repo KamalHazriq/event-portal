@@ -15,6 +15,8 @@ import {
 import { buttonClass } from '@/components/ui/classes';
 import { PageHero } from '@/components/PageHero';
 import { CountUp } from '@/modules/look/CountUp';
+import { initials } from '@/lib/text';
+import { shortDepartment } from '@/lib/departments';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,6 +54,10 @@ export default async function LeaderboardPage() {
         >
           The final standings, as revealed at the closing.
         </p>
+        <Podium
+          rows={finalBoard.people.slice(0, 3)}
+          departmentOf={(d) => shortDepartment(config, d)}
+        />
         {me ? <MyStanding name={me.name} standing={mine} final jumpToMe={mine !== null} /> : null}
         <FullList rows={finalBoard.people} meId={me?.id ?? null} />
       </div>
@@ -83,6 +89,79 @@ export default async function LeaderboardPage() {
         </>
       )}
     </div>
+  );
+}
+
+/** The look of each place on the podium: gold, silver, bronze. */
+const PLACES = {
+  1: { medal: '🥇', ring: 'border-[#E2A93B]', block: 'h-24 bg-[#E2A93B]/25 border-[#E2A93B]/60' },
+  2: { medal: '🥈', ring: 'border-[#C0C7D1]', block: 'h-16 bg-[#C0C7D1]/20 border-[#C0C7D1]/50' },
+  3: { medal: '🥉', ring: 'border-[#C98A4B]', block: 'h-12 bg-[#C98A4B]/20 border-[#C98A4B]/50' },
+} as const;
+
+/**
+ * The top three as a podium: second on the left, first in the middle and
+ * highest, third on the right. A tie shares the same medal.
+ */
+function Podium({
+  rows,
+  departmentOf,
+}: {
+  rows: PersonRow[];
+  departmentOf: (department: string) => string;
+}) {
+  if (rows.length === 0) return null;
+  // In place order for screen readers; CSS order puts the winner in the middle.
+  const spot = [2, 1, 3];
+  return (
+    <section aria-labelledby="podium-h" className="rounded-2xl border border-line bg-surface p-4">
+      <h2 id="podium-h" className="text-center text-lg font-bold text-ink">
+        Top 3
+      </h2>
+      <ol className="mt-4 grid grid-cols-3 items-end gap-2">
+        {rows.map((row, i) => {
+          const place = PLACES[Math.min(row.rank, 3) as 1 | 2 | 3];
+          return (
+            <li
+              key={row.attendeeId}
+              className="flex min-w-0 flex-col items-center text-center"
+              style={{ order: spot[i] }}
+              aria-label={`Place ${row.rank}: ${row.name}, ${row.points} points`}
+            >
+              <span
+                aria-hidden="true"
+                className={`relative grid size-14 place-items-center rounded-full border-2 bg-primary/15 text-base font-bold text-ink sm:size-16 ${place.ring}`}
+              >
+                {initials(row.name)}
+                <span className="absolute -bottom-2 -right-1 text-xl leading-none">
+                  {place.medal}
+                </span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="mt-3 line-clamp-2 text-sm font-semibold leading-tight text-ink"
+              >
+                {row.name}
+              </span>
+              {row.department ? (
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 block max-w-full truncate text-xs text-ink-soft"
+                >
+                  {departmentOf(row.department)}
+                </span>
+              ) : null}
+              <span
+                aria-hidden="true"
+                className={`mt-2 flex w-full items-start justify-center rounded-t-lg border border-b-0 pt-2 font-display text-lg font-extrabold tabular-nums text-ink ${place.block}`}
+              >
+                {row.points.toLocaleString('en-GB')}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 

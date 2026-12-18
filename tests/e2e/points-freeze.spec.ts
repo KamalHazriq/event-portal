@@ -157,6 +157,9 @@ test.describe.serial('bonus for many people, then freezing the points', () => {
       attendee.getByText('The final standings, as revealed at the closing.'),
     ).toBeVisible();
     await expect(attendee.getByRole('heading', { name: /^Everyone \(\d+\)$/ })).toBeVisible();
+    // A podium for the top three, first place listed first.
+    await expect(attendee.getByRole('heading', { name: 'Top 3' })).toBeVisible();
+    await expect(attendee.getByRole('listitem', { name: /^Place 1: / })).toBeVisible();
     // A way straight down to this person's own row.
     const jump = attendee.getByRole('link', { name: 'Find me in the list' });
     if (await jump.count()) {

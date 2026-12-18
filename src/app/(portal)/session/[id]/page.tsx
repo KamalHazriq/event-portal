@@ -31,6 +31,7 @@ import { SlidoButton } from '@/modules/schedule/components/SlidoButton';
 import { StatusBadge } from '@/modules/schedule/components/StatusBadge';
 import {
   buildAgenda,
+  findNowAndNext,
   formatMinutesUntil,
   nowLinkSuffix,
   readNowParam,
@@ -40,6 +41,7 @@ import { speakerPhoto } from '@/modules/schedule/speakers';
 import { buttonClass, capsLabelClass, cardClass } from '@/components/ui/classes';
 import { PageHero } from '@/components/PageHero';
 import { Icon } from '@/components/icons';
+import { HowItWent } from '@/modules/feedback/components/HowItWent';
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -233,6 +235,17 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
       </section>
     ) : null;
 
+  // After the whole event: how the room rated it and the best liked comments.
+  const eventOver = findNowAndNext(agenda, now).afterEventEnds;
+  const wentSummary =
+    eventOver && interactive && config.features.feedback && session.feedbackEnabled
+      ? await data.feedback.summary(session.id).catch(() => null)
+      : null;
+  const howItWent =
+    eventOver && interactive ? (
+      <HowItWent summary={wentSummary} comments={config.features.comments ? comments : []} />
+    ) : null;
+
   return (
     <article className="space-y-5">
       <AutoRefresh enabled={!now.isOverride} />
@@ -280,6 +293,7 @@ export default async function SessionPage({ params, searchParams }: PageProps) {
         ) : null}
       </PageHero>
       {status === 'past' ? feedback : null}
+      {howItWent}
       <DevTimeNotice now={now} timezone={config.event.timezone} />
 
       {session.image ? (
