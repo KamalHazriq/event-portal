@@ -73,4 +73,36 @@ describe('zip order', () => {
       'b:photo-002.jpg',
     ]);
   });
+
+  it('lists every like with its time, or says the time was not recorded', () => {
+    const sheets = buildExtraSheets({
+      likes: [
+        {
+          at: '2026-12-14 10:05',
+          day: 'Day 1',
+          kind: 'Photo',
+          what: 'photo-001.jpg',
+          where: 'Hello',
+          by: 'Aina',
+          owner: 'Ben',
+          commentPostedAt: '',
+        },
+        {
+          at: '',
+          day: 'Day 1',
+          kind: 'Comment',
+          what: 'Great talk',
+          where: 'Opening',
+          by: 'Ben',
+          owner: 'Aina',
+          commentPostedAt: '2026-12-14 11:00',
+        },
+      ],
+    });
+    expect(sheets.map((s) => s.name)).toEqual(['Likes']);
+    const rows = sheets[0]!.rows;
+    expect(rows[1]?.slice(0, 3)).toEqual(['2026-12-14 10:05', 'Day 1', 'Photo']);
+    expect(rows[2]?.[0]).toBe('Not recorded');
+    expect(rows[2]?.at(-1)).toBe('2026-12-14 11:00');
+  });
 });

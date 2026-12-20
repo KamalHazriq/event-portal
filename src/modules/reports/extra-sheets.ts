@@ -29,6 +29,21 @@ export type PhotoRow = {
   comments: number;
 };
 
+export type LikeRow = {
+  /** Local date and time of the like; empty when it was not recorded. */
+  at: string;
+  day: string;
+  kind: 'Photo' | 'Comment';
+  /** The photo's file in the zip, or the comment's words. */
+  what: string;
+  /** The talk for a comment, the caption for a photo. */
+  where: string;
+  by: string;
+  owner: string;
+  /** When the comment was posted (comment likes only). */
+  commentPostedAt: string;
+};
+
 export type ExtraInput = {
   /** Everyone with points now, best first. */
   points?: PointsRow[];
@@ -48,6 +63,11 @@ export type ExtraInput = {
     status: string;
     postedAt: string;
   }[];
+  /**
+   * Every like, oldest first. A photo like keeps the time it was given. A
+   * like on a comment was stored without a time, so `at` is empty there.
+   */
+  likes?: LikeRow[];
   numbers?: EventNumbers;
   /** Event day labels, in order, for the per-day columns. */
   dayLabels?: string[];
@@ -171,6 +191,38 @@ export function buildExtraSheets(input: ExtraInput): SheetInput[] {
           c.status,
           c.postedAt,
         ]),
+      ],
+    });
+  }
+
+  if (input.likes && input.likes.length > 0) {
+    sheets.push({
+      name: 'Likes',
+      rows: [
+        [
+          'Liked at',
+          'Day',
+          'Liked',
+          'Photo file or comment',
+          'Caption or talk',
+          'Liked by',
+          'Belongs to',
+          'Comment posted',
+        ],
+        ...input.likes.map((l): CellValue[] => [
+          l.at || 'Not recorded',
+          l.day,
+          l.kind,
+          l.what,
+          l.where,
+          l.by,
+          l.owner,
+          l.commentPostedAt,
+        ]),
+        [],
+        [
+          'Photo likes keep the time they were given. Likes on comments were saved without a time, so the comment time is shown instead.',
+        ],
       ],
     });
   }

@@ -88,12 +88,14 @@ async function loadExtra(
   const config = getEventConfig();
   const tz = config.event.timezone;
   const data = getData();
-  const [board, final, likes, links, numbers] = await Promise.all([
+  const [board, final, likes, links, numbers, photoLikeRows, commentLikeRows] = await Promise.all([
     computeLiveScoreboard(),
     readFinal(),
     config.features.photoWall ? photoLikes(null) : Promise.resolve(null),
     data.players.links(),
     computeEventNumbers(),
+    config.features.photoWall ? data.photos.allLikes() : Promise.resolve([]),
+    config.features.comments ? data.comments.allLikes() : Promise.resolve([]),
   ]);
   const people = new Map(attendees.map((a) => [a.id, a]));
 
@@ -174,11 +176,52 @@ async function loadExtra(
       };
     });
 
+  // Every like, one row each, so the race and the busiest minute can be rebuilt.
+  const commentById = new Map(comments.map((c) => [c.id, c]));
+  const sessionTitle = new Map(config.days.flatMap((d) => d.sessions).map((s) => [s.id, s.title]));
+  const likeRows = [
+    ...photoLikeRows.map((l) => {
+      const photo = photoById.get(l.photoId);
+      return {
+        sortAt: l.at,
+        at: localDateTime(l.at, tz),
+        day: dayLabel(l.at),
+        kind: 'Photo' as const,
+        what: fileOf.get(l.photoId) ?? '(photo not on the wall)',
+        where: photo?.caption ?? '',
+        by: sharer.get(l.deviceId) ?? '',
+        owner: photo ? (sharer.get(photo.deviceId) ?? '') : '',
+        commentPostedAt: '',
+      };
+    }),
+    ...commentLikeRows.map((l) => {
+      const comment = commentById.get(l.commentId);
+      const where = isPhotoSession(l.sessionId)
+        ? `Photo ${fileOf.get(l.sessionId.slice(PHOTO_SESSION_PREFIX.length)) ?? ''}`.trim()
+        : (sessionTitle.get(l.sessionId) ?? l.sessionId);
+      return {
+        // The comment's own time, only to keep the rows in a sensible order.
+        sortAt: l.at,
+        at: '',
+        day: dayLabel(l.at),
+        kind: 'Comment' as const,
+        what: comment?.text ?? '',
+        where,
+        by: sharer.get(l.deviceId) ?? '',
+        owner: sharer.get(l.ownerDeviceId) ?? comment?.name ?? '',
+        commentPostedAt: localDateTime(l.at, tz),
+      };
+    }),
+  ]
+    .sort((a, b) => a.sortAt.localeCompare(b.sortAt))
+    .map(({ sortAt: _sortAt, ...row }) => row);
+
   return {
     points,
     finalStandings,
     photoRows,
     photoComments,
+    likes: likeRows,
     numbers,
     dayLabels: config.days.map((d) => d.label),
   };
