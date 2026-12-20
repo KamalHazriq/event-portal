@@ -60,7 +60,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'inverse';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BUTTON_BASE =
-  'btn inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-center no-underline disabled:cursor-not-allowed disabled:opacity-50';
+  'btn inline-flex max-w-full items-center justify-center gap-2 text-balance break-words rounded-lg text-center no-underline disabled:cursor-not-allowed disabled:opacity-50';
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
   // Every size is at least 44 px high: the desk and Stage control are used fast.

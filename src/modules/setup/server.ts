@@ -26,3 +26,12 @@ export async function readPending(): Promise<PendingSetup | null> {
     return null;
   }
 }
+
+/**
+ * Whether this portal may be replaced by a new event. Off unless the
+ * deployment sets ALLOW_EVENT_SETUP=true, so the live summit portal stays as
+ * it is and each new event runs on a portal of its own.
+ */
+export function setupAllowed(): boolean {
+  return process.env.ALLOW_EVENT_SETUP === 'true';
+}

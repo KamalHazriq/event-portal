@@ -29,4 +29,6 @@ test('insights shows what needs attention and the numbers', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Usage at a glance' })).toBeVisible();
   await expect(page.getByText('Took part in the app')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sessions ranked by rating' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Reliability' })).toBeVisible();
+  await expect(page.getByText('Talk reminders sent by themselves')).toBeVisible();
 });

@@ -4,6 +4,7 @@ import type { EventConfig } from '@/lib/event-schema';
 import type { EventNow } from '@/lib/time';
 import { moderationOn, PHOTO_KEYS } from '@/modules/photos/logic';
 import { computeLiveScoreboard } from '@/modules/points/server';
+import { readErrorLog } from '@/modules/errors/server';
 
 import type { InsightsInput } from './logic';
 import { usageAtAGlance, type Usage, type UsageEvent } from './usage';
@@ -78,4 +79,29 @@ export async function loadUsage(config: EventConfig, input: InsightsInput): Prom
     days: config.days,
     timezone: config.event.timezone,
   });
+}
+
+export type Reliability = {
+  talkReminders: number;
+  feedbackNudges: number;
+  alertPhones: number;
+  /** Server errors in the kept log (the latest kinds only), counting repeats. */
+  serverErrors: number;
+};
+
+/** The numbers that show how dependable the portal was. Server only. */
+export async function loadReliability(): Promise<Reliability> {
+  const data = getData();
+  const [talk, nudges, alertPhones, errors] = await Promise.all([
+    data.settings.getAll({ prefix: 'announce.talkSoon.sent.' }),
+    data.settings.getAll({ prefix: 'announce.nudged.' }),
+    data.push.count().catch(() => 0),
+    readErrorLog(),
+  ]);
+  return {
+    talkReminders: talk.length,
+    feedbackNudges: nudges.length,
+    alertPhones,
+    serverErrors: errors.reduce((n, e) => n + e.count, 0),
+  };
 }

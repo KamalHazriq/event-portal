@@ -14,9 +14,35 @@ config change rather than a code change.
    and paste the tables it gives back into the matching sheets.
 3. **Upload** the file. A preview shows the days and sessions, and lists
    problems by sheet and row ("Agenda, row 12: ends before it starts").
-4. **Confirm.** The new event replaces the old one's details, agenda,
-   speakers and resources for everyone. Participants are added or updated
-   by staff number. **Undo the setup** goes back to the event file.
+4. **Confirm** (only on a portal that allows it, see below). The new event
+   replaces that portal's details, agenda, speakers and resources.
+   Participants are added or updated by staff number. **Undo the setup**
+   goes back to the event file.
+
+## A new event on its own portal (the summit stays live)
+
+The organiser wants each event kept (20 Dec 2026): powersummit.my keeps the
+D&I Power Summit 2026 as it is, and a new event runs on a portal of its own.
+Confirm on Set up an event is therefore **locked** unless the deployment
+sets `ALLOW_EVENT_SETUP=true`. powersummit.my does not set it, so there the
+page only previews a file.
+
+For each new event, a developer:
+
+1. Makes a new database: a new Neon project (or a new database in the
+   current project). Never reuse the summit's.
+2. Makes a second Firebase App Hosting backend from the same repository
+   (for example `portal-townhall`), with its own `apphosting.<name>.yaml`
+   for the settings that differ: `DATABASE_URL` and `DATABASE_URL_UNPOOLED`
+   (as secrets), `ALLOW_EVENT_SETUP=true`, a new admin PIN and event code
+   (as secrets).
+3. Gives it its own address, for example `townhall.powersummit.my`.
+4. Runs `npx prisma db push` once against the new database.
+
+Then the organiser signs in there and uses Set up an event: download the
+empty file, fill it in, upload, confirm. The summit portal and its data are
+not touched. Each extra portal adds its own hosting and database cost;
+`minInstances: 0` keeps an idle one cheap.
 
 Afterwards: speaker photos and slides on Agenda, Know before you go on
 Event info, the logo and colours in `config/event.json` (code).
@@ -29,7 +55,8 @@ type them, and Excel's own date numbers.
 
 ## Starting a new event: the reset (a plan, not built yet)
 
-Set up an event does **not** clear the last event's activity: photos,
+Not needed while each event has its own portal (above). On a portal that
+is reused, Set up an event does **not** clear the last event's activity: photos,
 comments, feedback, poll answers, points, check-ins and alerts stay in the
 database. The organiser asked (20 Dec 2026) for the reset to stay a plan
 until it is agreed. When built, it should go in this order:

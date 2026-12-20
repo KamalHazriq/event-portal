@@ -91,7 +91,7 @@ test('a new event goes in from the Excel file, and undo brings the old one back'
   await page.getByRole('button', { name: 'Upload and preview' }).click();
   await expect(page.getByText('File read. Check the preview below, then confirm.')).toBeVisible();
   await expect(page.getByText('Setup Test Town Hall', { exact: true })).toBeVisible();
-  await expect(page.getByText(/1 days, 2 sessions, 1 speakers, 0 participants/)).toBeVisible();
+  await expect(page.getByText(/1 day, 2 sessions, 1 speaker, 0 participants/)).toBeVisible();
 
   await page.getByLabel(/I have downloaded the report and photos/).check();
   await page.getByRole('button', { name: 'Confirm: use this event' }).click();

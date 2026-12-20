@@ -231,7 +231,9 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
                         <span className="font-mono text-sm font-semibold tabular-nums text-ink-soft">
                           {formatTimeRange(s.start, s.end)}
                         </span>
-                        <span className="min-w-0 flex-1 font-semibold text-ink">{s.title}</span>
+                        <span className="min-w-[12rem] flex-1 font-semibold text-ink">
+                          {s.title}
+                        </span>
                         {s.slidesUrl ? <Badge>Slides</Badge> : null}
                         {s.hidden ? <Badge tone="warn">Hidden</Badge> : null}
                         {isAdded ? <Badge>Added</Badge> : edited ? <Badge>Edited</Badge> : null}
@@ -598,7 +600,7 @@ export default async function AgendaEditorPage({ searchParams }: { searchParams:
                   className="rounded-xl border border-line bg-surface"
                 >
                   <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
-                    <span className="min-w-0 flex-1 font-semibold text-ink">
+                    <span className="min-w-[12rem] flex-1 font-semibold text-ink">
                       {p.name}
                       {p.title ? (
                         <span className="font-normal text-ink-soft">, {p.title}</span>

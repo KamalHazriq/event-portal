@@ -6,7 +6,7 @@ import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { formatClock, formatShortDate, resolveEventNow } from '@/lib/time';
 import { checkInDays } from '@/modules/check-in/logic';
-import { loadInsightsInput, loadUsage } from '@/modules/insights/load';
+import { loadInsightsInput, loadReliability, loadUsage } from '@/modules/insights/load';
 import { rankByRating } from '@/modules/insights/usage';
 import {
   buildAlerts,
@@ -34,7 +34,7 @@ export default async function InsightsPage() {
   const tz = config.event.timezone;
   const now = resolveEventNow({ timezone: tz });
   const input = await loadInsightsInput(config, now);
-  const usage = await loadUsage(config, input);
+  const [usage, reliability] = await Promise.all([loadUsage(config, input), loadReliability()]);
 
   const phase = eventPhase(config, now);
   const alerts = buildAlerts(input);
@@ -227,6 +227,29 @@ export default async function InsightsPage() {
             </ul>
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="reliability">
+        <h2 id="reliability" className="mb-1 text-lg font-bold text-ink">
+          Reliability
+        </h2>
+        <p className="mb-2 text-sm text-ink-soft">
+          What ran by itself. Server errors count what the portal kept (the latest kinds, and only
+          since the log was last cleared on the Overview page); Google Cloud keeps every one.
+        </p>
+        <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {[
+            { label: 'Talk reminders sent by themselves', value: reliability.talkReminders },
+            { label: 'Feedback reminders sent', value: reliability.feedbackNudges },
+            { label: 'Phones with alerts on', value: reliability.alertPhones },
+            { label: 'Server errors kept in the log', value: reliability.serverErrors },
+          ].map((s) => (
+            <li key={s.label} className={cardClass('p-3')}>
+              <p className="text-3xl font-bold tabular-nums leading-none text-ink">{s.value}</p>
+              <p className="mt-1 text-sm text-ink-soft">{s.label}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="ranked">

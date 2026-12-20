@@ -13,7 +13,7 @@ import { localDateTime } from '@/modules/reports/logic';
 import { cancelSetup, confirmSetup, undoSetup } from '@/modules/setup/actions';
 import { CopyPrompt } from '@/modules/setup/components/CopyPrompt';
 import { AI_PROMPT, type SetupProblem } from '@/modules/setup/logic';
-import { readPending } from '@/modules/setup/server';
+import { readPending, setupAllowed } from '@/modules/setup/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +22,9 @@ export const metadata: Metadata = { title: 'Set up an event' };
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : null);
+
+/** "1 day", "3 days". */
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 const MESSAGES: Record<string, { text: string; good: boolean }> = {
   read: { text: 'File read. Check the preview below, then confirm.', good: true },
@@ -36,6 +39,10 @@ const MESSAGES: Record<string, { text: string; good: boolean }> = {
   cancelled: { text: 'The uploaded file was dropped. Nothing changed.', good: true },
   nothing: { text: 'Nothing to do: upload a file without problems first.', good: false },
   undone: { text: 'Back to the event file’s own agenda.', good: true },
+  locked: {
+    text: 'This portal keeps its event: set up the new one on its own portal.',
+    good: false,
+  },
 };
 
 function ProblemList({
@@ -209,7 +216,13 @@ export default async function SetupPage({ searchParams }: { searchParams: Search
                   ['Venue', pending.setup.event.venue],
                   [
                     'In the file',
-                    `${pending.setup.days.length} days, ${sessions} sessions, ${pending.setup.speakers.length} speakers, ${pending.participants.length} participants, ${pending.setup.resources.length} resources`,
+                    [
+                      count(pending.setup.days.length, 'day'),
+                      count(sessions, 'session'),
+                      count(pending.setup.speakers.length, 'speaker'),
+                      count(pending.participants.length, 'participant'),
+                      count(pending.setup.resources.length, 'resource'),
+                    ].join(', '),
                   ],
                 ].map(([label, value]) => (
                   <div key={label} className="rounded-xl border border-line bg-canvas p-3">
@@ -240,30 +253,43 @@ export default async function SetupPage({ searchParams }: { searchParams: Search
                   </ul>
                 </details>
               ))}
-              <div className="rounded-xl border border-warning bg-warning/10 p-3">
-                <p className="text-sm text-ink">
-                  <strong>This replaces the current event for everyone</strong>: the agenda,
-                  speakers, resources and event details. Participants in the file are added or
-                  updated by staff number; nobody is removed. Photos, comments, feedback and points
-                  from the last event are not cleared, so download the{' '}
-                  <Link href="/admin/reports" className="font-semibold text-primary underline">
-                    report and photos
-                  </Link>{' '}
-                  first.
-                </p>
-                <form action={confirmSetup} className="mt-3 space-y-3">
-                  <FormPending label="Setting up" />
-                  <label className="flex items-start gap-2 text-sm text-ink">
-                    <input type="checkbox" name="backedUp" required className="mt-1 size-4" />I have
-                    downloaded the report and photos of the last event, or there is nothing to keep.
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    <button type="submit" className={buttonClass('primary', 'lg')}>
-                      Confirm: use this event
-                    </button>
-                  </div>
-                </form>
-              </div>
+              {setupAllowed() ? (
+                <div className="rounded-xl border border-warning bg-warning/10 p-3">
+                  <p className="text-sm text-ink">
+                    <strong>This replaces the current event for everyone</strong>: the agenda,
+                    speakers, resources and event details. Participants in the file are added or
+                    updated by staff number; nobody is removed. Photos, comments, feedback and
+                    points from the last event are not cleared, so download the{' '}
+                    <Link href="/admin/reports" className="font-semibold text-primary underline">
+                      report and photos
+                    </Link>{' '}
+                    first.
+                  </p>
+                  <form action={confirmSetup} className="mt-3 space-y-3">
+                    <FormPending label="Setting up" />
+                    <label className="flex items-start gap-2 text-sm text-ink">
+                      <input type="checkbox" name="backedUp" required className="mt-1 size-4" />I
+                      have downloaded the report and photos of the last event, or there is nothing
+                      to keep.
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="submit" className={buttonClass('primary', 'lg')}>
+                        Confirm: use this event
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              ) : (
+                <div className="rounded-xl border border-line bg-canvas p-3">
+                  <p className="text-sm text-ink">
+                    <strong>This portal keeps {config.event.name} as it is</strong>, so a new event
+                    cannot replace it here. The file above checks out: a new event gets its own
+                    portal (a copy of this one, with its own address and database), and you upload
+                    this same file there. See &quot;A new event on its own portal&quot; in
+                    docs/REUSING.md.
+                  </p>
+                </div>
+              )}
             </>
           ) : null}
           <form action={cancelSetup}>

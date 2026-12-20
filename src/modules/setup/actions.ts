@@ -18,7 +18,7 @@ import { canonicalDepartment } from '@/lib/departments';
 import { recordActivity } from '@/modules/admins/record';
 import { applySecretariatList } from '@/modules/attendees/secretariat';
 
-import { PENDING_KEY, readPending } from './server';
+import { PENDING_KEY, readPending, setupAllowed } from './server';
 
 const PATH = '/admin/setup';
 
@@ -53,6 +53,7 @@ function withoutAgendaEdits(overlay: ConfigOverlay): ConfigOverlay {
 /** Puts the previewed setup in: the new event, and the participants list. */
 export async function confirmSetup(): Promise<void> {
   const operator = await begin();
+  if (!setupAllowed()) back('locked');
   const pending = await readPending();
   if (!pending?.setup || pending.errors.length > 0) back('nothing');
 

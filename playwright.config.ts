@@ -104,6 +104,8 @@ export default defineConfig({
           EVENT_CONFIG_PATH: 'config/event.test.json',
           ALLOW_TIME_OVERRIDE: 'true',
           CRON_SECRET: 'e2e-cron-secret',
+          // Lets the Set up an event test put a new event in (off on the live portal).
+          ALLOW_EVENT_SETUP: 'true',
           // The tests seed and reset data, so they run on local SQLite unless
           // a run asks for Postgres. Next does not override names already
           // set, so a .env.local pointing at Neon cannot leak in.
