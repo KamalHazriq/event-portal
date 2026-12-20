@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { DownloadAllParts } from '@/modules/photos/components/DownloadAllParts';
+import { SavePhotosToFolder } from '@/modules/photos/components/SavePhotosToFolder';
 import { notFound } from 'next/navigation';
 
 import { AutoRefresh } from '@/components/AutoRefresh';
@@ -30,10 +31,11 @@ import {
   photoNamesShown,
   resolvePhotoDay,
   resolvePhotoLayout,
+  folderPhotos,
   zipParts,
 } from '@/modules/photos/logic';
 import { wallClockInZone } from '@/lib/time';
-import { localClock } from '@/modules/reports/logic';
+import { localClock, localDateTime } from '@/modules/reports/logic';
 import { SCREEN_KEYS } from '@/modules/big-screen/logic';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
@@ -178,6 +180,15 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
             {day === 'all' ? counts.approved : (dayCounts.get(day) ?? 0)})
           </a>
         </div>
+        {(day === 'all' ? (counts.approved ?? 0) : (dayCounts.get(day) ?? 0)) > 0 ? (
+          <SavePhotosToFolder
+            photos={folderPhotos(
+              everyPhoto,
+              (at) => localDateTime(at, config.event.timezone),
+              (p) => day === 'all' || dayOf(p.createdAt) === day,
+            )}
+          />
+        ) : null}
         {zipParts(day === 'all' ? (counts.approved ?? 0) : (dayCounts.get(day) ?? 0)).length > 0 ? (
           // Big downloads can be cut off on the way; parts of 8 photos always come through.
           <div className="mt-3">

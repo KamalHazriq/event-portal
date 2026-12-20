@@ -16,6 +16,7 @@
 import { applyPlan, findPlan } from './agenda-plan';
 import {
   EventConfigSchema,
+  type Day,
   type EventConfig,
   type EventInfo,
   type Resource,
@@ -75,6 +76,25 @@ export type ConfigOverlay = {
   departments?: Departments;
   /** The agenda plan switched on from Live control (see agenda-plan.ts). */
   agendaPlan?: string;
+  /**
+   * A whole new event from the setup Excel (Secretariat → Set up an event):
+   * it takes the place of the file's event details, days, speakers and
+   * resources. The other edits above then apply on top of it.
+   */
+  setup?: EventSetup;
+};
+
+export type EventSetup = {
+  event: Pick<
+    EventInfo,
+    'name' | 'shortName' | 'tagline' | 'startDate' | 'endDate' | 'venue' | 'city'
+  >;
+  days: Day[];
+  speakers: Speaker[];
+  resources: Resource[];
+  /** When it was put in, and by which desk. */
+  appliedAt?: string;
+  appliedBy?: string;
 };
 
 const KNOWN_KEYS = [
@@ -90,6 +110,7 @@ const KNOWN_KEYS = [
   'resources',
   'departments',
   'agendaPlan',
+  'setup',
 ] as const;
 
 /** Reads the stored text. Anything that is not an object of known keys is dropped. */
@@ -167,7 +188,21 @@ export function repeats(fileSession: Session, added: Session): boolean {
 }
 
 /** Lays the overlay over the file's config. Not yet checked: see mergeConfig. */
-export function applyOverlay(base: EventConfig, overlay: ConfigOverlay): EventConfig {
+export function applyOverlay(file: EventConfig, overlay: ConfigOverlay): EventConfig {
+  // A setup from the Excel replaces the file's event, days, speakers and
+  // resources. The file's agenda plans belong to its own agenda, so they go.
+  const base: EventConfig = overlay.setup
+    ? {
+        ...file,
+        event: { ...file.event, ...overlay.setup.event },
+        days: overlay.setup.days,
+        speakers: overlay.setup.speakers,
+        resources: overlay.setup.resources,
+        agendaPlans: [],
+        // The countdown pointed at a moment of the old event.
+        surprise: undefined,
+      }
+    : file;
   const addedByDay = new Map<string, Session[]>();
   for (const added of overlay.addedSessions ?? []) {
     const fileDay = base.days.find((d) => d.id === added.dayId);

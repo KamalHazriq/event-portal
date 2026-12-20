@@ -10,7 +10,8 @@ import { slidoHighlights } from '@/modules/reports/slido';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { DownloadAllParts } from '@/modules/photos/components/DownloadAllParts';
-import { PHOTOS_PER_ZIP, zipParts } from '@/modules/photos/logic';
+import { folderPhotos, PHOTOS_PER_ZIP, zipParts } from '@/modules/photos/logic';
+import { SavePhotosToFolder } from '@/modules/photos/components/SavePhotosToFolder';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,28 +75,36 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
         {config.features.photoWall && approvedPhotos > 0 ? (
           <div className="mt-4 border-t border-line pt-3">
             <h3 className="font-bold text-ink">Approved photos ({approvedPhotos})</h3>
-            {photoParts.length > 0 ? (
-              <>
-                {/* One big zip of every photo is often cut off on the way, so it comes
+            <SavePhotosToFolder
+              photos={folderPhotos(approved, (at) => localDateTime(at, config.event.timezone))}
+            />
+            <details className="mt-3">
+              <summary className="cursor-pointer text-sm font-semibold text-primary">
+                Other ways: zip files (any browser)
+              </summary>
+              {photoParts.length > 0 ? (
+                <>
+                  {/* One big zip of every photo is often cut off on the way, so it comes
                     in small parts, saved one after another (with retries). */}
-                <p className="mt-1 text-sm text-ink-soft">
-                  In {photoParts.length} small zips of {PHOTOS_PER_ZIP} photos, so a slow connection
-                  cannot cut it off. On Chrome or Edge you choose a folder first.
-                </p>
-                <DownloadAllParts
-                  parts={photoParts.map((p) => ({
-                    href: `/api/photos/zip?part=${p.part}`,
-                    name: `photos-part-${p.part}.zip`,
-                  }))}
-                />
-              </>
-            ) : (
-              // A download, not a page: it has to be a plain link.
-              // eslint-disable-next-line @next/next/no-html-link-for-pages
-              <a href="/api/photos/zip" className={`mt-2 ${buttonClass('secondary', 'md')}`}>
-                Download approved photos
-              </a>
-            )}
+                  <p className="mt-1 text-sm text-ink-soft">
+                    In {photoParts.length} small zips of {PHOTOS_PER_ZIP} photos, so a slow
+                    connection cannot cut it off.
+                  </p>
+                  <DownloadAllParts
+                    parts={photoParts.map((p) => ({
+                      href: `/api/photos/zip?part=${p.part}`,
+                      name: `photos-part-${p.part}.zip`,
+                    }))}
+                  />
+                </>
+              ) : (
+                // A download, not a page: it has to be a plain link.
+                // eslint-disable-next-line @next/next/no-html-link-for-pages
+                <a href="/api/photos/zip" className={`mt-2 ${buttonClass('secondary', 'md')}`}>
+                  Download approved photos
+                </a>
+              )}
+            </details>
             <p className="mt-2 text-sm text-ink-soft">
               One day only, or one part at a time:{' '}
               <Link href="/admin/photos?status=approved" className="font-semibold text-primary">

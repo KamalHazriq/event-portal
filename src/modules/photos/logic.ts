@@ -190,6 +190,29 @@ export function zipName(index: number): string {
   return `photo-${String(index + 1).padStart(3, '0')}.jpg`;
 }
 
+/**
+ * Every approved photo with its file name (photo-001.jpg, numbered as in the
+ * zips and the report), for saving into a folder. `keep` narrows it (one
+ * day) without changing anyone's number.
+ */
+export function folderPhotos<
+  T extends { id: string; createdAt: string; status: string; caption: string },
+>(
+  photos: T[],
+  sentLabel: (createdAt: string) => string,
+  keep: (photo: T) => boolean = () => true,
+): { id: string; name: string; caption: string; sent: string }[] {
+  return zipOrder(photos)
+    .map((p, i) => ({ photo: p, name: zipName(i) }))
+    .filter(({ photo }) => keep(photo))
+    .map(({ photo, name }) => ({
+      id: photo.id,
+      name,
+      caption: photo.caption,
+      sent: sentLabel(photo.createdAt),
+    }));
+}
+
 /* ---------------------------------------------------- the wall's settings */
 
 export const PHOTO_KEYS = {

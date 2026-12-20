@@ -33,6 +33,8 @@ const KEYWORDS: Record<string, string> = {
   '/admin/qa': 'questions backup slido',
   '/admin/polls': 'vote backup slido',
   '/admin/reports': 'excel pdf summary download export slido import',
+  '/admin/setup':
+    'new event next event reuse template excel agenda speakers participants import ai prompt',
   '/admin/admins': 'desk sign out reset clear everything log activity',
 };
 

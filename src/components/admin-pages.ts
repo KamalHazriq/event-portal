@@ -181,6 +181,13 @@ export const ADMIN_GROUPS: AdminGroup[] = [
         icon: 'chart',
       },
       {
+        href: '/admin/setup',
+        label: 'Set up an event',
+        title: 'Set up an event',
+        description: 'The next event from one Excel file: agenda, speakers, people.',
+        icon: 'folder',
+      },
+      {
         href: '/admin/admins',
         label: 'Admins',
         title: 'Admins',
