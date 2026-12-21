@@ -17,11 +17,11 @@ export const MAX_FACES_PER_PHOTO = 40;
 
 /**
  * Below SURE the face is almost certainly the same person; up to MAYBE it
- * might be. The model's own advice is 0.6; these are a little stricter, so
- * look-alikes show less often.
+ * might be. 0.6 is the model's own advice; SURE is stricter, so look-alikes
+ * only show under "Might be you".
  */
 export const SURE = 0.45;
-export const MAYBE = 0.55;
+export const MAYBE = 0.6;
 
 export type Descriptor = number[];
 

@@ -19,7 +19,7 @@ does not set it, so nothing changes there.
    The selfie never leaves the phone, and nothing from the search is stored.
 3. **Matching.** The portal compares the numbers with every stored face.
    Close (distance up to 0.45) shows under "Photos of you"; a little further
-   (up to 0.55) under "Might be you". Change `SURE` and `MAYBE` in
+   (up to 0.6) under "Might be you". Change `SURE` and `MAYBE` in
    `src/modules/faces/logic.ts` after testing with real people.
 
 The model is the open-source `@vladmandic/face-api` (MIT licence). Its files

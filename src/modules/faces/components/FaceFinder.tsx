@@ -13,7 +13,7 @@ type Found = { id: string; caption: string; by: string; sure: boolean };
 type State =
   | { step: 'start' }
   | { step: 'working'; text: string }
-  | { step: 'done'; photos: Found[] }
+  | { step: 'done'; photos: Found[]; read: number; total: number }
   | { step: 'problem'; text: string };
 
 /**
@@ -58,9 +58,14 @@ export function FaceFinder() {
         setState({ step: 'problem', text: 'Too many searches. Wait a few minutes and try again.' });
         return;
       }
-      const body = (await response.json()) as { ok: boolean; photos?: Found[] };
+      const body = (await response.json()) as {
+        ok: boolean;
+        photos?: Found[];
+        read?: number;
+        total?: number;
+      };
       if (!body.ok || !body.photos) throw new Error('search failed');
-      setState({ step: 'done', photos: body.photos });
+      setState({ step: 'done', photos: body.photos, read: body.read ?? 0, total: body.total ?? 0 });
     } catch {
       setState({
         step: 'problem',
@@ -156,7 +161,7 @@ export function FaceFinder() {
                 ? state.text
                 : state.step === 'problem'
                   ? state.text
-                  : foundText(sure.length, maybe.length)}
+                  : foundText(sure.length, maybe.length, state.read, state.total)}
             </p>
           </div>
         ) : null}
@@ -170,7 +175,13 @@ export function FaceFinder() {
 
 const photos = (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`;
 
-function foundText(sure: number, maybe: number): string {
+function foundText(sure: number, maybe: number, read: number, total: number): string {
+  if (sure === 0 && maybe === 0 && read === 0) {
+    return 'The photos have not been read for faces yet. Try again later.';
+  }
+  if (sure === 0 && maybe === 0 && read < total) {
+    return `No match yet. Only ${read} of ${total} photos have been read for faces so far; try again later.`;
+  }
   if (sure === 0 && maybe === 0) {
     return 'No photos with your face yet. Try another selfie, or check back after more photos are shared.';
   }

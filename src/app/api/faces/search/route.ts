@@ -34,6 +34,10 @@ export async function POST(request: Request): Promise<Response> {
   );
   return Response.json({
     ok: true,
+    // How many wall photos have been read for faces, so the phone can say
+    // when the secretariat has not read them yet.
+    read: [...index.keys()].filter((id) => onWall.has(id)).length,
+    total: onWall.size,
     photos: matches.map((m) => {
       const p = onWall.get(m.photoId)!;
       return { id: p.id, caption: p.caption, by: posters.get(p.deviceId) ?? '', sure: m.sure };
