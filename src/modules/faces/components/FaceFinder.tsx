@@ -34,12 +34,12 @@ export function FaceFinder() {
     setPreview(URL.createObjectURL(file));
     try {
       setState({ step: 'working', text: 'Getting the face reader ready…' });
-      await loadFaceModel('tiny');
+      await loadFaceModel('ssd');
       setState({ step: 'working', text: 'Looking for your face…' });
-      const picture = await pictureFrom(file, 1024);
-      let faces = await findFaces(picture, 'tiny');
+      const picture = await pictureFrom(file, 1600);
+      let faces = await findFaces(picture, 'ssd');
       // A very close selfie: try again with room round the face.
-      if (!faces.length) faces = await findFaces(withBorder(picture), 'tiny');
+      if (!faces.length) faces = await findFaces(withBorder(picture), 'ssd');
       const mine = faces[0];
       if (!mine) {
         setState({

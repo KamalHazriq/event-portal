@@ -5,7 +5,7 @@
  */
 import { getData } from '@/data';
 
-import { FACE_PREFIX, parseFaces, type Descriptor } from './logic';
+import { FACE_PREFIX, OLD_FACE_PREFIXES, parseFaces, type Descriptor } from './logic';
 
 export function faceSearchAllowed(): boolean {
   return process.env.ALLOW_FACE_SEARCH === 'true';
@@ -52,5 +52,14 @@ export async function deleteAllFaces(): Promise<number> {
   const data = getData();
   const rows = await data.settings.getAll({ prefix: FACE_PREFIX });
   for (const r of rows) await data.settings.remove(r.key);
+  await clearOldFaces();
   return rows.length;
+}
+
+/** Clears faces kept by an earlier way of reading; the photos are read again. */
+export async function clearOldFaces(): Promise<void> {
+  const data = getData();
+  for (const prefix of OLD_FACE_PREFIXES) {
+    for (const r of await data.settings.getAll({ prefix })) await data.settings.remove(r.key);
+  }
 }

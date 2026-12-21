@@ -15,8 +15,15 @@ import { after } from 'next/server';
 
 import { getData } from '@/data';
 
-import { encodeFaces, FACE_PREFIX, shrinkRgb, type Descriptor } from './logic';
-import { faceSearchAllowed, faceStatus } from './server';
+import {
+  encodeFaces,
+  FACE_PREFIX,
+  MIN_FACE_PIXELS,
+  MIN_FACE_SCORE,
+  shrinkRgb,
+  type Descriptor,
+} from './logic';
+import { clearOldFaces, faceSearchAllowed, faceStatus } from './server';
 
 type Tf = typeof import('@tensorflow/tfjs');
 type FaceApi = typeof import('@vladmandic/face-api');
@@ -69,11 +76,13 @@ async function facesIn(jpegBytes: Uint8Array): Promise<Descriptor[]> {
     const found = await faceapi
       .detectAllFaces(
         tensor as unknown as Parameters<FaceApi['detectAllFaces']>[0],
-        new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 }),
+        new faceapi.SsdMobilenetv1Options({ minConfidence: MIN_FACE_SCORE }),
       )
       .withFaceLandmarks()
       .withFaceDescriptors();
-    return found.map((f) => Array.from(f.descriptor));
+    return found
+      .filter((f) => f.detection.box.width >= MIN_FACE_PIXELS)
+      .map((f) => Array.from(f.descriptor));
   } finally {
     tensor.dispose();
   }
@@ -91,6 +100,7 @@ let running: Promise<ReadResult> | null = null;
 export function readNewFaces({ max = 10, budgetMs = 20_000 } = {}): Promise<ReadResult> {
   running ??= (async () => {
     const started = Date.now();
+    await clearOldFaces();
     const { todo } = await faceStatus();
     const data = getData();
     let read = 0;

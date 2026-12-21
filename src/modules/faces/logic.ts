@@ -7,8 +7,22 @@
  * only these numbers, and a selfie's numbers are never stored at all.
  */
 
-/** One settings row per photo: the faces found in it. */
-export const FACE_PREFIX = 'faces.photo.';
+/**
+ * One settings row per photo: the faces found in it. The "v2" rows skip
+ * faces too small to read well (22 Dec); rows from the first reading, under
+ * OLD_FACE_PREFIXES, are cleared and the photos read again by themselves.
+ */
+export const FACE_PREFIX = 'faces.v2.';
+export const OLD_FACE_PREFIXES = ['faces.photo.'] as const;
+
+/**
+ * Faces narrower than this many pixels (in the picture as read, at most
+ * 1600 pixels across) are skipped: the back rows of a group shot are too
+ * small for the model to tell people apart, and they matched almost anyone.
+ */
+export const MIN_FACE_PIXELS = 60;
+/** How sure the face finder must be that it is a face at all. */
+export const MIN_FACE_SCORE = 0.7;
 
 export const DESCRIPTOR_LENGTH = 128;
 
@@ -17,11 +31,11 @@ export const MAX_FACES_PER_PHOTO = 40;
 
 /**
  * Below SURE the face is almost certainly the same person; up to MAYBE it
- * might be. 0.6 is the model's own advice; SURE is stricter, so look-alikes
- * only show under "Might be you".
+ * might be. The model's own advice is 0.6, but among about 70 colleagues
+ * that let look-alikes through (21 Dec), so both are much stricter.
  */
-export const SURE = 0.45;
-export const MAYBE = 0.6;
+export const SURE = 0.42;
+export const MAYBE = 0.48;
 
 export type Descriptor = number[];
 

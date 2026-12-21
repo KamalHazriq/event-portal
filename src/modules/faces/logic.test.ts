@@ -36,7 +36,8 @@ describe('face search', () => {
       ['a', [face(1), near(me, 0.3)]],
       ['b', [near(me, 0.1), near(me, 0.2)]],
       ['c', [face(2)]],
-      ['d', [near(me, 0.5)]],
+      ['d', [near(me, 0.45)]],
+      ['e', [near(me, 0.55)]],
     ]);
     expect(matches.map((m) => m.photoId)).toEqual(['b', 'a', 'd']);
     expect(matches.map((m) => m.sure)).toEqual([true, true, false]);
