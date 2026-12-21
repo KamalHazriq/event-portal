@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { encodeFaces, isDescriptor, matchPhotos, parseFaces, type Descriptor } from './logic';
+import {
+  encodeFaces,
+  isDescriptor,
+  matchPhotos,
+  parseFaces,
+  shrinkRgb,
+  type Descriptor,
+} from './logic';
 
 const face = (seed: number): Descriptor =>
   Array.from({ length: 128 }, (_, i) => Math.sin(seed * 31 + i) * 0.1);
@@ -37,5 +44,16 @@ describe('face search', () => {
 
   it('finds nothing in an empty index', () => {
     expect(matchPhotos(face(1), [])).toEqual([]);
+  });
+
+  it('shrinks a big picture by averaging, and leaves a small one alone', () => {
+    // 4 x 2 pixels: left half black, right half white.
+    const rgb = new Uint8Array(4 * 2 * 3);
+    for (let y = 0; y < 2; y++)
+      for (let x = 2; x < 4; x++) rgb.fill(255, (y * 4 + x) * 3, (y * 4 + x) * 3 + 3);
+    const small = shrinkRgb(rgb, 4, 2, 2);
+    expect([small.width, small.height]).toEqual([2, 1]);
+    expect([...small.rgb]).toEqual([0, 0, 0, 255, 255, 255]);
+    expect(shrinkRgb(rgb, 4, 2, 10).rgb).toBe(rgb);
   });
 });

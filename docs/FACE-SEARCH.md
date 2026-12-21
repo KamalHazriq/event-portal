@@ -7,12 +7,16 @@ does not set it, so nothing changes there.
 
 ## How it works
 
-1. **Reading the photos.** In the Secretariat, More → Face search → "Read faces
-   in new photos". The face model runs in that browser (a laptop is quickest:
-   about 5 seconds a photo). For each photo it finds every face and keeps 128
-   numbers per face in the database (`faces.photo.<id>` settings rows, about
-   1 KB a face). No picture of a face is kept. Press it again after new
-   photos are shared; it only reads the new ones.
+1. **Reading the photos (by itself).** The server reads the faces in each
+   photo with the same open-source model, about a second a photo
+   (`src/modules/faces/reader.ts`). It starts after a photo goes on the wall,
+   and whenever someone opens the photo wall (at most every 5 minutes per
+   phone) it reads up to 10 photos not read yet, newest first, so older
+   photos catch up too. For each face it keeps 128 numbers in the database
+   (`faces.photo.<id>` settings rows, about 1 KB a face); no picture of a
+   face is kept. Secretariat → More → Face search shows how many are read
+   and can read the rest at once. Reading uses about 300 MB of the server's
+   1 GB memory while it runs.
 2. **Searching.** Photo wall → "Find photos of me". The person ticks that they
    agree, then takes a selfie (or chooses a photo of themselves). Their phone
    finds the face and makes its 128 numbers; only those numbers are sent.
@@ -22,9 +26,11 @@ does not set it, so nothing changes there.
    (up to 0.6) under "Might be you". Change `SURE` and `MAYBE` in
    `src/modules/faces/logic.ts` after testing with real people.
 
-The model is the open-source `@vladmandic/face-api` (MIT licence). Its files
-are copied into `public/models/face` at build time (`npm run face:models`) and
-served by the portal itself. A phone downloads about 7 MB the first time.
+The model is the open-source `@vladmandic/face-api` (MIT licence), run on the
+server with TensorFlow's WebAssembly engine (`@tensorflow/tfjs-backend-wasm`)
+and `jpeg-js`. For the selfie, its files are copied into `public/models/face`
+at build time (`npm run face:models`) and served by the portal itself; a phone
+downloads about 7 MB the first time.
 There is no running cost.
 
 ## Try it on a test copy
@@ -37,7 +43,8 @@ export DATABASE_URL=file:./e2e.db DATABASE_URL_UNPOOLED=file:./e2e.db DATA_ADAPT
 npx prisma db push && npm run db:seed && npm run build && npx next start -p 3200
 ```
 
-Share some photos with faces, approve them, read the faces in, then search.
+Share some photos with faces, approve them, open the photo wall (which starts
+the reading), then search.
 The camera only opens on `https://` or `localhost`.
 
 ## Before using it with real people

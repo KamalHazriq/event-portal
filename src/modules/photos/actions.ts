@@ -18,6 +18,7 @@ import {
   MAX_LEADERS,
 } from '@/modules/photos/logic';
 import { refreshPhotoPreload } from './top-server';
+import { readFacesSoon } from '@/modules/faces/reader';
 import { forgetImages } from './image-cache';
 import { recordActivity } from '@/modules/admins/record';
 
@@ -48,6 +49,7 @@ export async function reviewPhoto(formData: FormData): Promise<void> {
     await recordActivity('Deleted a photo', operator);
   } else if (decision === 'approved' || decision === 'rejected' || decision === 'pending') {
     await data.photos.setStatus([id], decision, operator);
+    if (decision === 'approved') readFacesSoon();
     await recordActivity(
       decision === 'approved' ? 'Approved a photo' : 'Rejected a photo',
       operator,
@@ -66,6 +68,7 @@ export async function approveAllWaiting(): Promise<void> {
     operator,
   );
   await recordActivity(`Approved ${waiting.length} waiting photos`, operator);
+  readFacesSoon();
   done();
 }
 

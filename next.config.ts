@@ -6,6 +6,14 @@ import type { NextConfig } from 'next';
  */
 const projectRoot = import.meta.dirname;
 
+/** What the server's face reader loads from disk (src/modules/faces/reader.ts). */
+const FACE_READER_FILES = [
+  './node_modules/@vladmandic/face-api/model/ssd_mobilenetv1_model*',
+  './node_modules/@vladmandic/face-api/model/face_landmark_68_model*',
+  './node_modules/@vladmandic/face-api/model/face_recognition_model*',
+  './node_modules/@tensorflow/tfjs-backend-wasm/dist/*.wasm',
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
@@ -93,7 +101,20 @@ const nextConfig: NextConfig = {
 
   outputFileTracingIncludes: {
     '/**': ['./config/**'],
+    // Face search reads photos on the server: the model files and the
+    // WebAssembly engine are read from disk, so copy them into the build.
+    '/api/faces/**': FACE_READER_FILES,
+    '/api/photos': FACE_READER_FILES,
+    '/admin/**': FACE_READER_FILES,
   },
+  // Loaded at run time from node_modules, not bundled: they load their own
+  // WebAssembly and model files by path.
+  serverExternalPackages: [
+    '@tensorflow/tfjs',
+    '@tensorflow/tfjs-backend-wasm',
+    '@vladmandic/face-api',
+    'jpeg-js',
+  ],
 };
 
 export default nextConfig;

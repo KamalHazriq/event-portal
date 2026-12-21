@@ -60,8 +60,9 @@ test('keeps faces only for the secretariat, finds the photo, and deletes every f
   await card.getByRole('button', { name: 'Approve' }).click();
   await expect(admin.locator('li', { hasText: caption })).toHaveCount(0);
 
+  // Approving starts reading on the server; the test then saves its own faces.
   const status = await (await admin.request.get('/api/faces/index')).json();
-  expect(status.todo).toContain(photoId);
+  expect(status.photos).toBeGreaterThan(0);
   const saved = await admin.request.post('/api/faces/index', {
     data: { photoId, faces: [face(1), face(2)] },
   });

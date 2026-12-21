@@ -4,14 +4,12 @@ import { useRef, useState } from 'react';
 
 import { buttonClass } from '@/components/ui/classes';
 
-import { findFaces, loadFaceModel, pictureFrom } from '../model';
-
 type Status = { photos: number; read: number; faces: number; todo: string[] };
 
 /**
- * Reads the faces in every wall photo not read yet. The face model runs in
- * this browser (a laptop is quickest); each photo's face numbers are sent to
- * the portal one at a time. Safe to stop and start again.
+ * Reads the faces in every wall photo not read yet, on the server, a batch
+ * at a time. New photos are read by themselves too; this is for catching
+ * up at once. Safe to stop and start again.
  */
 export function FaceIndexer({ initial }: { initial: Status }) {
   const [status, setStatus] = useState(initial);
@@ -28,30 +26,23 @@ export function FaceIndexer({ initial }: { initial: Status }) {
   async function run() {
     setRunning(true);
     stop.current = false;
+    let done = 0;
+    let faces = 0;
     try {
-      setMessage('Getting the face reader ready (about 13 MB, once)…');
-      await loadFaceModel('ssd');
-      const { todo } = await refresh();
-      let done = 0;
-      let faces = 0;
-      for (const id of todo) {
+      for (;;) {
         if (stop.current) break;
-        setMessage(`Reading photo ${done + 1} of ${todo.length}…`);
-        const blob = await (await fetch(`/api/photos/${id}`)).blob();
-        const found = await findFaces(await pictureFrom(blob, 1600), 'ssd');
-        const response = await fetch('/api/faces/index', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ photoId: id, faces: found.map((f) => f.descriptor) }),
-        });
-        if (!response.ok) throw new Error(`save failed: ${response.status}`);
-        done++;
-        faces += found.length;
-        setStatus((s) => ({ ...s, read: s.read + 1, faces: s.faces + found.length }));
+        setMessage(done ? `Read ${done} photos so far…` : 'Reading photos on the server…');
+        const response = await fetch('/api/faces/read', { method: 'POST' });
+        if (!response.ok) throw new Error(`read failed: ${response.status}`);
+        const result = (await response.json()) as { read: number; faces: number; left: number };
+        done += result.read;
+        faces += result.faces;
+        setStatus((s) => ({ ...s, read: s.read + result.read, faces: s.faces + result.faces }));
+        if (result.left <= 0 || result.read === 0) break;
       }
       setMessage(
         stop.current
-          ? `Stopped after ${done} photos. Press the button again to carry on.`
+          ? `Stopped after ${done} photos. They keep being read by themselves.`
           : `Done: ${done} photos read, ${faces} faces found.`,
       );
     } catch {
@@ -104,7 +95,7 @@ export function FaceIndexer({ initial }: { initial: Status }) {
             disabled={left === 0}
             onClick={() => void run()}
           >
-            {left === 0 ? 'Every photo is read' : `Read faces in ${left} new photos`}
+            {left === 0 ? 'Every photo is read' : `Read the ${left} photos left now`}
           </button>
         )}
         <button

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 
 import { PageHero } from '@/components/PageHero';
 import { getEventConfig } from '@/lib/config';
+import { FaceAutoRead } from '@/modules/faces/components/FaceAutoRead';
 import { FaceFinder } from '@/modules/faces/components/FaceFinder';
 import { faceSearchAllowed } from '@/modules/faces/server';
 
@@ -22,6 +23,7 @@ export default function FindPhotosPage() {
           Back to the photo wall
         </Link>
       </p>
+      <FaceAutoRead />
       <FaceFinder />
     </div>
   );

@@ -82,3 +82,47 @@ export function matchPhotos(
   }
   return matches.sort((a, b) => a.distance - b.distance);
 }
+
+/**
+ * A decoded RGB picture made smaller, so its longest side is at most
+ * maxSide. Each new pixel is the average of the block it covers. A picture
+ * already small enough comes back as it is.
+ */
+export function shrinkRgb(
+  rgb: Uint8Array,
+  width: number,
+  height: number,
+  maxSide: number,
+): { rgb: Uint8Array; width: number; height: number } {
+  const scale = maxSide / Math.max(width, height);
+  if (scale >= 1) return { rgb, width, height };
+  const w = Math.max(1, Math.round(width * scale));
+  const h = Math.max(1, Math.round(height * scale));
+  const out = new Uint8Array(w * h * 3);
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.floor((y * height) / h);
+    const y1 = Math.max(y0 + 1, Math.floor(((y + 1) * height) / h));
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.floor((x * width) / w);
+      const x1 = Math.max(x0 + 1, Math.floor(((x + 1) * width) / w));
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      for (let yy = y0; yy < y1; yy++) {
+        let i = (yy * width + x0) * 3;
+        for (let xx = x0; xx < x1; xx++) {
+          r += rgb[i]!;
+          g += rgb[i + 1]!;
+          b += rgb[i + 2]!;
+          i += 3;
+        }
+      }
+      const n = (y1 - y0) * (x1 - x0);
+      const o = (y * w + x) * 3;
+      out[o] = Math.round(r / n);
+      out[o + 1] = Math.round(g / n);
+      out[o + 2] = Math.round(b / n);
+    }
+  }
+  return { rgb: out, width: w, height: h };
+}

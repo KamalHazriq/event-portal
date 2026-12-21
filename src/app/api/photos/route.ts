@@ -3,6 +3,7 @@
  * Every photo waits for an organiser's approval before it is shown anywhere.
  */
 import { cookies } from 'next/headers';
+import { readFacesSoon } from '@/modules/faces/reader';
 import { after } from 'next/server';
 
 import { getData } from '@/data';
@@ -88,5 +89,6 @@ export async function POST(request: Request): Promise<Response> {
   if (!existing) store.set(DEVICE_COOKIE, deviceId, deviceCookieOptions);
   // Tell the team's phones something is waiting (after this answer is sent).
   if (!approved) after(() => notifyTeamWaiting('photo').catch(() => undefined));
+  else readFacesSoon();
   return Response.json({ ok: true, sent: alreadySent + 1, approved });
 }

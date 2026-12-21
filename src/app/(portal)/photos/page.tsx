@@ -23,6 +23,7 @@ import { PageHero } from '@/components/PageHero';
 import { LoadedImg } from '@/components/LoadedImg';
 import { buttonClass } from '@/components/ui/classes';
 import { faceSearchAllowed } from '@/modules/faces/server';
+import { FaceAutoRead } from '@/modules/faces/components/FaceAutoRead';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
@@ -108,6 +109,7 @@ export default async function PhotosPage({
         highQuality={photosInHighQuality()}
       />
 
+      {faceSearchAllowed() && onTheWall.length > 0 ? <FaceAutoRead /> : null}
       {faceSearchAllowed() && onTheWall.length > 0 ? (
         <p>
           <Link href="/photos/find" prefetch={false} className={buttonClass('secondary')}>
