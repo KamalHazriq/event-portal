@@ -31,6 +31,11 @@ env:
   - variable: DB_LIMIT_MB
     value: '5120'
     availability: [RUNTIME]
+  # Face search on the photo wall: "Find photos of me" (docs/FACE-SEARCH.md).
+  # Set to 'false' to switch it off again.
+  - variable: ALLOW_FACE_SEARCH
+    value: 'true'
+    availability: [RUNTIME]
   - variable: PG_POOL_MAX
     value: '10'
     availability: [RUNTIME]
