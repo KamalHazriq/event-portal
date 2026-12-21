@@ -3,11 +3,13 @@
  * so the browser loads them from the portal itself (office web filters block
  * many outside sites). Runs before every build; the copies are not committed.
  */
-const fs = require('node:fs');
-const path = require('node:path');
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const from = path.join(__dirname, '..', 'node_modules', '@vladmandic', 'face-api', 'model');
-const to = path.join(__dirname, '..', 'public', 'models', 'face');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const from = path.join(root, 'node_modules', '@vladmandic', 'face-api', 'model');
+const to = path.join(root, 'public', 'models', 'face');
 const models = [
   'tiny_face_detector_model',
   'ssd_mobilenetv1_model',

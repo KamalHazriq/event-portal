@@ -5,8 +5,8 @@
   "description": "Reusable mobile-first web portal for live corporate events. First use: D&I Power Summit 2026.",
   "scripts": {
     "dev": "next dev",
-    "build": "npm run db:generate && node scripts/copy-face-models.cjs && next build",
-    "face:models": "node scripts/copy-face-models.cjs",
+    "build": "npm run db:generate && node scripts/copy-face-models.mjs && next build",
+    "face:models": "node scripts/copy-face-models.mjs",
     "start": "next start",
     "lint": "eslint .",
     "format": "prettier --write .",
