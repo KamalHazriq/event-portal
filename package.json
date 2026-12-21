@@ -5,7 +5,8 @@
   "description": "Reusable mobile-first web portal for live corporate events. First use: D&I Power Summit 2026.",
   "scripts": {
     "dev": "next dev",
-    "build": "npm run db:generate && next build",
+    "build": "npm run db:generate && node scripts/copy-face-models.cjs && next build",
+    "face:models": "node scripts/copy-face-models.cjs",
     "start": "next start",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -40,6 +41,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@smithy/fetch-http-handler": "^5.8.1",
+    "@vladmandic/face-api": "1.7.15",
     "better-sqlite3": "^13.0.3",
     "jsqr": "^1.4.0",
     "next": "^16.4.5",

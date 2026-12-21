@@ -181,6 +181,13 @@ export const ADMIN_GROUPS: AdminGroup[] = [
         icon: 'chart',
       },
       {
+        href: '/admin/faces',
+        label: 'Face search',
+        title: 'Face search (test)',
+        description: 'Read faces in the wall photos so people can find photos of themselves.',
+        icon: 'scan',
+      },
+      {
         href: '/admin/setup',
         label: 'Set up an event',
         title: 'Set up an event',

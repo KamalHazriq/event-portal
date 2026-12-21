@@ -75,6 +75,11 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       {
+        // The face model files change only with the package version.
+        source: '/models/face/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
+      },
+      {
         source: '/branding/:path*',
         headers: [
           {

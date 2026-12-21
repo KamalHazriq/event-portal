@@ -96,6 +96,10 @@ export function resetRateLimits(): void {
  * blocking a real queue would be worse than the thing being prevented.
  */
 export const LIMITS = {
+  /** Face searches from one phone (test feature). Each one is a selfie. */
+  faceSearch: { limit: 20, windowMs: 10 * 60 * 1000 },
+  /** Faces read in by the secretariat, one photo per call. */
+  faceIndex: { limit: 3000, windowMs: 10 * 60 * 1000 },
   /** Guessing the admin PIN. */
   adminPin: { limit: 10, windowMs: 10 * 60 * 1000 },
   /** Looking up names on My points, per phone. */

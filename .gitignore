@@ -41,6 +41,7 @@ next-env.d.ts
 # exports and uploads produced at runtime
 /exports/
 /public/uploads/
+/public/models/face/
 
 # testing
 /coverage/

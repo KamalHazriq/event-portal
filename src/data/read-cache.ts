@@ -20,7 +20,7 @@ export const SETTINGS_TTL_MS = 2_000;
  * kept out of the shared copy every page reads, and read one at a time.
  * Checked against the modules' own prefixes in read-cache.test.ts.
  */
-export const LARGE_SETTING_PREFIXES = ['doorGift.image.', 'loop.photo.'] as const;
+export const LARGE_SETTING_PREFIXES = ['doorGift.image.', 'loop.photo.', 'faces.'] as const;
 
 export function isLargeSetting(key: string): boolean {
   return LARGE_SETTING_PREFIXES.some((p) => key.startsWith(p));

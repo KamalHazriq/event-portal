@@ -21,6 +21,9 @@ import { PhotoUploader } from '@/modules/photos/components/PhotoUploader';
 import { moderationOn, PHOTO_KEYS } from '@/modules/photos/logic';
 import { PageHero } from '@/components/PageHero';
 import { LoadedImg } from '@/components/LoadedImg';
+import { buttonClass } from '@/components/ui/classes';
+import { faceSearchAllowed } from '@/modules/faces/server';
+import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
@@ -104,6 +107,14 @@ export default async function PhotosPage({
         moderated={moderated}
         highQuality={photosInHighQuality()}
       />
+
+      {faceSearchAllowed() && onTheWall.length > 0 ? (
+        <p>
+          <Link href="/photos/find" prefetch={false} className={buttonClass('secondary')}>
+            Find photos of me
+          </Link>
+        </p>
+      ) : null}
 
       <section aria-labelledby="wall" className="space-y-3 pt-4">
         {onTheWall.length === 0 ? (
