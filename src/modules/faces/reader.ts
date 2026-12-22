@@ -1,14 +1,16 @@
 /**
- * Reads the faces in wall photos on the server, so nobody has to press a
- * button. The same face model as the browser, run with TensorFlow's
- * WebAssembly engine: about a second a photo on one processor, and about
- * 300 MB of memory while it works.
+ * Reads faces on the server, for the wall photos and for selfies. Two
+ * models: face-api's SSD finds each face and its landmarks (TensorFlow's
+ * WebAssembly engine), then AuraFace turns the face into 512 numbers
+ * (ONNX Runtime). About half a second a photo plus 0.2 s a face on one
+ * processor, and about 800 MB of memory once both are loaded.
  *
- * Started three ways: after a photo goes on the wall, when someone opens the
- * photo wall (a small batch, so old photos get read too), and from the
- * Face search page. Only one batch runs at a time on each server copy; two
- * copies reading the same photo just write the same answer twice.
+ * Photos are read three ways: after a photo goes on the wall, when someone
+ * opens the photo wall (a small batch, so old photos get read too), and from
+ * the Face search page. Only one batch runs at a time on each server copy;
+ * two copies reading the same photo just write the same answer twice.
  */
+import fs from 'node:fs';
 import path from 'node:path';
 
 import { after } from 'next/server';
@@ -16,20 +18,43 @@ import { after } from 'next/server';
 import { getData } from '@/data';
 
 import {
+  alignFace,
   encodeFaces,
   FACE_PREFIX,
+  FACE_SIZE,
+  fivePoints,
+  MAX_FACES_PER_PHOTO,
   MIN_FACE_PIXELS,
   MIN_FACE_SCORE,
+  normalise,
   shrinkRgb,
   type Descriptor,
+  type Point,
 } from './logic';
 import { clearOldFaces, faceSearchAllowed, faceStatus } from './server';
 
 type Tf = typeof import('@tensorflow/tfjs');
 type FaceApi = typeof import('@vladmandic/face-api');
-type Model = { tf: Tf; faceapi: FaceApi };
+type Ort = typeof import('onnxruntime-node');
+type Model = {
+  tf: Tf;
+  faceapi: FaceApi;
+  ort: Ort;
+  session: import('onnxruntime-node').InferenceSession;
+};
 
+/** Pictures are looked at no bigger than this, to find the faces. */
 const MAX_SIDE = 1600;
+/** Faces turned into numbers per model run. */
+const BATCH = 8;
+
+const modelFile = () => path.join(process.cwd(), 'models', 'auraface', 'glintr100.onnx');
+
+/** False when the build could not download the face model. */
+export function faceModelReady(): boolean {
+  return fs.existsSync(modelFile());
+}
+
 let model: Promise<Model> | null = null;
 
 function loadModel(): Promise<Model> {
@@ -43,49 +68,143 @@ function loadModel(): Promise<Model> {
     // The Node build of face-api, which uses the tfjs loaded above (same API).
     const faceapi = (await import('@vladmandic/face-api/dist/face-api.node-wasm.js')) as FaceApi;
     const dir = path.join(modules, '@vladmandic', 'face-api', 'model');
-    await Promise.all([
+    const ort = (await import('onnxruntime-node')) as Ort;
+    const [session] = await Promise.all([
+      ort.InferenceSession.create(modelFile(), {
+        intraOpNumThreads: 1,
+        graphOptimizationLevel: 'all',
+        // The model file says one face per run; several work, with a warning each time.
+        logSeverityLevel: 3,
+      }),
       faceapi.nets.ssdMobilenetv1.loadFromDisk(dir),
       faceapi.nets.faceLandmark68Net.loadFromDisk(dir),
-      faceapi.nets.faceRecognitionNet.loadFromDisk(dir),
     ]);
-    return { tf, faceapi };
+    return { tf, faceapi, ort, session };
   })();
   // A failed start can be tried again next time.
   model.catch(() => (model = null));
   return model;
 }
 
-/** Every face in one JPEG. A picture that cannot be read has none. */
-async function facesIn(jpegBytes: Uint8Array): Promise<Descriptor[]> {
-  const { tf, faceapi } = await loadModel();
+type Picture = { rgb: Uint8Array; width: number; height: number };
+type FoundFace = { width: number; score: number; points: Point[] };
+
+/** A JPEG as RGB pixels, or null if it cannot be read. */
+async function decodeJpeg(bytes: Uint8Array): Promise<Picture | null> {
   const { decode } = await import('jpeg-js');
-  let picture;
   try {
-    picture = decode(jpegBytes, {
+    const p = decode(bytes, {
       useTArray: true,
       formatAsRGBA: false,
       maxResolutionInMP: 50,
       maxMemoryUsageInMB: 256,
     });
+    return { rgb: p.data, width: p.width, height: p.height };
   } catch {
-    return [];
+    return null;
   }
-  const small = shrinkRgb(picture.data, picture.width, picture.height, MAX_SIDE);
+}
+
+/** Every face in the picture with its five points, in the picture's own pixels. */
+async function findFaces(picture: Picture, minScore: number): Promise<FoundFace[]> {
+  const { tf, faceapi } = await loadModel();
+  const small = shrinkRgb(picture.rgb, picture.width, picture.height, MAX_SIDE);
+  const scale = picture.width / small.width;
   const tensor = tf.tensor3d(small.rgb, [small.height, small.width, 3], 'int32');
   try {
     const found = await faceapi
       .detectAllFaces(
         tensor as unknown as Parameters<FaceApi['detectAllFaces']>[0],
-        new faceapi.SsdMobilenetv1Options({ minConfidence: MIN_FACE_SCORE }),
+        new faceapi.SsdMobilenetv1Options({ minConfidence: minScore }),
       )
-      .withFaceLandmarks()
-      .withFaceDescriptors();
-    return found
-      .filter((f) => f.detection.box.width >= MIN_FACE_PIXELS)
-      .map((f) => Array.from(f.descriptor));
+      .withFaceLandmarks();
+    return found.map((f) => ({
+      // Width as seen at MAX_SIDE, the size MIN_FACE_PIXELS is measured in.
+      width: f.detection.box.width,
+      score: f.detection.score,
+      points: fivePoints(f.landmarks.positions).map((p) => ({ x: p.x * scale, y: p.y * scale })),
+    }));
   } finally {
     tensor.dispose();
   }
+}
+
+/** The 512 numbers for each face. */
+async function describe(picture: Picture, faces: FoundFace[]): Promise<Descriptor[]> {
+  const { ort, session } = await loadModel();
+  const out: Descriptor[] = [];
+  const one = 3 * FACE_SIZE * FACE_SIZE;
+  for (let i = 0; i < faces.length; i += BATCH) {
+    const batch = faces.slice(i, i + BATCH);
+    const input = new Float32Array(batch.length * one);
+    batch.forEach((f, j) =>
+      input.set(alignFace(picture.rgb, picture.width, picture.height, f.points), j * one),
+    );
+    const result = await session.run({
+      [session.inputNames[0]!]: new ort.Tensor('float32', input, [
+        batch.length,
+        3,
+        FACE_SIZE,
+        FACE_SIZE,
+      ]),
+    });
+    const numbers = result[session.outputNames[0]!]!.data as Float32Array;
+    const size = numbers.length / batch.length;
+    for (let j = 0; j < batch.length; j++) {
+      out.push(normalise(numbers.subarray(j * size, (j + 1) * size)));
+    }
+  }
+  return out;
+}
+
+/** Every clear face in one wall photo. A picture that cannot be read has none. */
+export async function facesIn(jpegBytes: Uint8Array): Promise<Descriptor[]> {
+  const picture = await decodeJpeg(jpegBytes);
+  if (!picture) return [];
+  const faces = (await findFaces(picture, MIN_FACE_SCORE))
+    // Faces too small to tell people apart matched almost anyone.
+    .filter((f) => f.width >= MIN_FACE_PIXELS)
+    .sort((a, b) => b.width - a.width)
+    .slice(0, MAX_FACES_PER_PHOTO);
+  return faces.length ? describe(picture, faces) : [];
+}
+
+/** The same picture with a grey border round it. */
+function withBorder(picture: Picture): Picture {
+  const pad = Math.round(Math.max(picture.width, picture.height) * 0.4);
+  const width = picture.width + pad * 2;
+  const height = picture.height + pad * 2;
+  const rgb = new Uint8Array(width * height * 3).fill(128);
+  for (let y = 0; y < picture.height; y++) {
+    rgb.set(
+      picture.rgb.subarray(y * picture.width * 3, (y + 1) * picture.width * 3),
+      ((y + pad) * width + pad) * 3,
+    );
+  }
+  return { rgb, width, height };
+}
+
+export type SelfieResult =
+  { ok: true; face: Descriptor } | { ok: false; why: 'no-face' | 'bad-picture' };
+
+/**
+ * The biggest face in a selfie (a JPEG). Nothing is kept: the picture is
+ * only held in memory while it is read.
+ */
+export async function readSelfie(jpegBytes: Uint8Array): Promise<SelfieResult> {
+  let picture = await decodeJpeg(jpegBytes);
+  if (!picture) return { ok: false, why: 'bad-picture' };
+  let faces = await findFaces(picture, 0.5);
+  if (!faces.length) {
+    // A selfie taken very close fills the frame, and the face finder misses
+    // a face that touches the edges; with room round it, it finds it.
+    picture = withBorder(picture);
+    faces = await findFaces(picture, 0.5);
+  }
+  const biggest = faces.sort((a, b) => b.width - a.width)[0];
+  if (!biggest) return { ok: false, why: 'no-face' };
+  const [face] = await describe(picture, [biggest]);
+  return { ok: true, face: face! };
 }
 
 export type ReadResult = { read: number; faces: number; left: number };
@@ -100,6 +219,7 @@ let running: Promise<ReadResult> | null = null;
 export function readNewFaces({ max = 10, budgetMs = 20_000 } = {}): Promise<ReadResult> {
   running ??= (async () => {
     const started = Date.now();
+    if (!faceModelReady()) return { read: 0, faces: 0, left: (await faceStatus()).todo.length };
     await clearOldFaces();
     const { todo } = await faceStatus();
     const data = getData();

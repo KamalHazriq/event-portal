@@ -129,6 +129,11 @@ the same sqlite variables plus
 
 ## Recent work (newest first)
 
+- Face search (21–22 Dec, on for the live portal): Photo wall → "Find
+  photos of me". The server reads faces with AuraFace (Apache 2.0, 261 MB,
+  downloaded at build time by `scripts/download-face-model.mjs`), so the
+  server has 2 GB of memory. The selfie is sent, read in memory and thrown
+  away. See `docs/FACE-SEARCH.md`.
 - After the event (17 Dec): Home shows hero, recaps, "That is a wrap", the
   summit in numbers (`src/modules/look/HomeNumbers.tsx`, the projector's
   look in a blue band), Who's here,

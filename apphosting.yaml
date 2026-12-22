@@ -15,7 +15,9 @@ runConfig:
   maxInstances: 4
   concurrency: 80
   cpu: 1
-  memoryMiB: 1024
+  # 2 GB since 22 Dec: the face search model (AuraFace) needs about 800 MB
+  # once loaded. 1024 is enough again if face search is switched off.
+  memoryMiB: 2048
 
 env:
   # The hosted store: Postgres (a free Neon database).

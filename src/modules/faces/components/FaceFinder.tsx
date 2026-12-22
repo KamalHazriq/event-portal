@@ -6,7 +6,7 @@ import { LoadedImg } from '@/components/LoadedImg';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { PhotoOpen } from '@/modules/photos/components/PhotoOpen';
 
-import { findFaces, loadFaceModel, pictureFrom, withBorder } from '../model';
+import { pictureFrom, toJpeg } from '../picture';
 
 type Found = { id: string; caption: string; by: string; sure: boolean };
 
@@ -17,9 +17,9 @@ type State =
   | { step: 'problem'; text: string };
 
 /**
- * "Find photos of me": a selfie, read on the phone, then the photos with
- * that face. The selfie never leaves the phone; only the face's numbers are
- * sent, and the portal keeps nothing from the search.
+ * "Find photos of me": a selfie, sent to the portal and read there, then the
+ * photos with that face. The portal keeps nothing from the search: the
+ * selfie is only held in memory while it is read.
  */
 export function FaceFinder() {
   const [agreed, setAgreed] = useState(false);
@@ -33,37 +33,33 @@ export function FaceFinder() {
     if (preview) URL.revokeObjectURL(preview);
     setPreview(URL.createObjectURL(file));
     try {
-      setState({ step: 'working', text: 'Getting the face reader ready…' });
-      await loadFaceModel('ssd');
       setState({ step: 'working', text: 'Looking for your face…' });
-      const picture = await pictureFrom(file, 1600);
-      let faces = await findFaces(picture, 'ssd');
-      // A very close selfie: try again with room round the face.
-      if (!faces.length) faces = await findFaces(withBorder(picture), 'ssd');
-      const mine = faces[0];
-      if (!mine) {
-        setState({
-          step: 'problem',
-          text: 'No face found. Try again in good light, looking at the camera, with your face filling most of the picture.',
-        });
-        return;
-      }
-      setState({ step: 'working', text: 'Searching the photo wall…' });
-      const response = await fetch('/api/faces/search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ descriptor: mine.descriptor }),
-      });
+      const picture = await toJpeg(await pictureFrom(file, 1600));
+      const form = new FormData();
+      form.append('selfie', picture, 'selfie.jpg');
+      const response = await fetch('/api/faces/search', { method: 'POST', body: form });
       if (response.status === 429) {
         setState({ step: 'problem', text: 'Too many searches. Wait a few minutes and try again.' });
         return;
       }
       const body = (await response.json()) as {
         ok: boolean;
+        state?: string;
         photos?: Found[];
         read?: number;
         total?: number;
       };
+      if (body.state === 'no-face') {
+        setState({
+          step: 'problem',
+          text: 'No face found. Try again in good light, looking at the camera, with your face filling most of the picture.',
+        });
+        return;
+      }
+      if (body.state === 'not-ready') {
+        setState({ step: 'problem', text: 'Face search is not ready yet. Try again later.' });
+        return;
+      }
       if (!body.ok || !body.photos) throw new Error('search failed');
       setState({ step: 'done', photos: body.photos, read: body.read ?? 0, total: body.total ?? 0 });
     } catch {
@@ -85,9 +81,9 @@ export function FaceFinder() {
           How it works
         </h2>
         <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
-          <li>Take a selfie. Your phone reads your face and turns it into numbers.</li>
-          <li>Only those numbers are sent, to compare with the faces in the wall photos.</li>
-          <li>Your selfie stays on your phone. Nothing from your search is saved.</li>
+          <li>Take a selfie. The portal reads your face and turns it into numbers.</li>
+          <li>Those numbers are compared with the faces in the wall photos.</li>
+          <li>Your selfie is not saved, and nothing from your search is kept.</li>
         </ul>
         <label className="flex items-start gap-3 text-sm font-semibold text-ink">
           <input
@@ -150,7 +146,7 @@ export function FaceFinder() {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={preview}
-                alt="Your selfie, on this phone only"
+                alt="Your selfie"
                 className="size-16 shrink-0 rounded-full object-cover"
               />
             ) : null}

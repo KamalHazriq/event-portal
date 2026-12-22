@@ -65,3 +65,4 @@ npm-debug.log*
 /out/
 /config/.event.preview.json
 .neon
+/models/auraface/

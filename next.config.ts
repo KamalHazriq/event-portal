@@ -10,8 +10,14 @@ const projectRoot = import.meta.dirname;
 const FACE_READER_FILES = [
   './node_modules/@vladmandic/face-api/model/ssd_mobilenetv1_model*',
   './node_modules/@vladmandic/face-api/model/face_landmark_68_model*',
-  './node_modules/@vladmandic/face-api/model/face_recognition_model*',
   './node_modules/@tensorflow/tfjs-backend-wasm/dist/*.wasm',
+  './models/auraface/glintr100.onnx',
+  // Only the processor build of the model runner, not its GPU libraries.
+  './node_modules/onnxruntime-node/dist/**',
+  './node_modules/onnxruntime-node/package.json',
+  './node_modules/onnxruntime-node/bin/napi-v*/linux/x64/onnxruntime_binding.node',
+  './node_modules/onnxruntime-node/bin/napi-v*/linux/x64/libonnxruntime.so*',
+  './node_modules/onnxruntime-common/**',
 ];
 
 const nextConfig: NextConfig = {
@@ -83,11 +89,6 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       {
-        // The face model files change only with the package version.
-        source: '/models/face/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
-      },
-      {
         source: '/branding/:path*',
         headers: [
           {
@@ -107,6 +108,17 @@ const nextConfig: NextConfig = {
     '/api/photos': FACE_READER_FILES,
     '/admin/**': FACE_READER_FILES,
   },
+  // The model runner ships GPU and other-system libraries (over 500 MB); the
+  // server needs none of them.
+  outputFileTracingExcludes: {
+    '/**': [
+      './node_modules/onnxruntime-node/bin/napi-v*/darwin/**',
+      './node_modules/onnxruntime-node/bin/napi-v*/win32/**',
+      './node_modules/onnxruntime-node/bin/napi-v*/linux/arm64/**',
+      './node_modules/onnxruntime-node/bin/napi-v*/linux/x64/*cuda*',
+      './node_modules/onnxruntime-node/bin/napi-v*/linux/x64/*tensorrt*',
+    ],
+  },
   // Loaded at run time from node_modules, not bundled: they load their own
   // WebAssembly and model files by path.
   serverExternalPackages: [
@@ -114,6 +126,7 @@ const nextConfig: NextConfig = {
     '@tensorflow/tfjs-backend-wasm',
     '@vladmandic/face-api',
     'jpeg-js',
+    'onnxruntime-node',
   ],
 };
 

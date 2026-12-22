@@ -12,7 +12,8 @@ import { expect, test, type Page } from '@playwright/test';
 const PIN = process.env.E2E_ADMIN_PIN ?? '246810';
 const PHOTO = join(process.cwd(), 'scripts', 'demo-photos', 'demo-3.jpg');
 
-const face = (seed: number) => Array.from({ length: 128 }, (_, i) => Math.sin(seed * 31 + i) * 0.1);
+const face = (seed: number) =>
+  Array.from({ length: 512 }, (_, i) => Math.sin(seed * 31 + i * (seed + 1)));
 
 async function signIn(page: Page): Promise<void> {
   await page.goto('/admin/sign-in');
