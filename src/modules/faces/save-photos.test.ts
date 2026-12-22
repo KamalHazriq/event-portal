@@ -2,14 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { readZip } from '@/lib/xlsx/zip';
 
-import { inBatches, saveWay, zipFiles } from './save-photos';
+import { saveWay, zipFiles } from './save-photos';
 
 describe('saving many photos', () => {
-  it('splits a list into batches', () => {
-    expect(inBatches([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
-    expect(inBatches([], 2)).toEqual([]);
-  });
-
   it('picks the way that works on each device', () => {
     expect(saveWay('Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)', 5)).toBe('share');
     expect(saveWay('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5)).toBe('share');

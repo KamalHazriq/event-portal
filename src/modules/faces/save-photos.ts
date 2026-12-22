@@ -4,14 +4,10 @@
  */
 import { crc32 } from '@/lib/crc32';
 
-/** Photos handed to the share sheet at once: phones refuse or struggle with more. */
-export const SHARE_AT_ONCE = 10;
-
-export function inBatches<T>(list: readonly T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
-  return out;
-}
+/** Photos handed to an iPhone's share sheet at once, so most people need one go. */
+export const SHARE_AT_ONCE = 30;
+/** Used instead once a phone refuses that many. */
+export const SHARE_FEWER = 10;
 
 export type SaveWay = 'share' | 'files' | 'zip';
 

@@ -35,7 +35,8 @@ on since 21 Dec (`apphosting.yaml`).
    of wall photos, and past 12 waiting people are asked to try again. This
    keeps the rest of the portal quick.
    **Save all** (`SaveMyPhotos.tsx`) saves the "Photos of you": the share
-   sheet in sets of ten on iPhone, downloads on Android, one zip on a laptop.
+   sheet on iPhone (up to 30 at once, fetched as soon as the results show; 10
+   at once if the phone refuses), downloads on Android, one zip on a laptop.
 3. **Matching.** Distance is 1 minus the cosine of the angle between two
    faces. Up to 0.62 shows under "Photos of you"; up to 0.70 under "Might be
    you". On test photos the same person scored 0.42 to 0.64 and strangers

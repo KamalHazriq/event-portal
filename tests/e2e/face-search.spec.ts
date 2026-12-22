@@ -164,3 +164,98 @@ test('a long "Might be you" list starts short, and a picked photo joins Save all
   await page.getByRole('button', { name: 'Not me' }).click();
   await expect(page.getByRole('button', { name: 'Save all 2 photos' })).toBeVisible();
 });
+
+test('an iPhone saves up to 30 photos with one tap, and fewer at once if that is too many', async ({
+  browser,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'one run is enough');
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  });
+  // A stand-in for the share sheet: it needs a fresh tap, and can refuse.
+  await context.addInitScript(() => {
+    const w = window as unknown as { shared: number[]; most: number; close: boolean };
+    w.shared = [];
+    w.most = 100;
+    w.close = false;
+    Object.defineProperty(navigator, 'canShare', { value: () => true });
+    Object.defineProperty(navigator, 'share', {
+      value: async ({ files }: { files: File[] }) => {
+        if (!navigator.userActivation.isActive) throw new DOMException('no tap', 'NotAllowedError');
+        if (w.close) throw new DOMException('closed', 'AbortError');
+        if (files.length > w.most) throw new DOMException('too much', 'DataError');
+        w.shared.push(files.length);
+      },
+    });
+  });
+  const page = await context.newPage();
+  await signIn(page);
+  const bytes = readFileSync(PHOTO);
+  let count = 12;
+  const asked: string[] = [];
+  await page.route('**/api/photos/made-up-*', (route) => {
+    if (!route.request().url().includes('size=thumb')) asked.push(route.request().url());
+    return route.fulfill({ contentType: 'image/jpeg', body: bytes });
+  });
+  await page.route('**/api/faces/search', (route) =>
+    route.fulfill({
+      json: {
+        ok: true,
+        read: 99,
+        total: 99,
+        photos: Array.from({ length: count }, (_, i) => ({
+          id: `made-up-${count}-${i}`,
+          caption: '',
+          by: '',
+          sure: true,
+        })),
+      },
+    }),
+  );
+  const shared = () => page.evaluate(() => (window as unknown as { shared: number[] }).shared);
+  const set = (change: { most?: number; close?: boolean }) =>
+    page.evaluate((c) => void Object.assign(window, { shared: [] }, c), change);
+  const search = async (n: number) => {
+    count = n;
+    asked.length = 0;
+    await page.locator('input[type=file]').last().setInputFiles(PHOTO);
+    await expect(page.getByRole('button', { name: `Save all ${n} photos` })).toBeVisible();
+    // The first photos come by themselves, before any tap, each one once.
+    await expect.poll(() => asked.length).toBe(Math.min(n, 30));
+    await page.waitForTimeout(500);
+  };
+  await page.goto('/photos/find');
+  await page.getByLabel(/I agree to use my face/).check();
+
+  // One tap for all 12.
+  await search(12);
+  await page.getByRole('button', { name: 'Save all 12 photos' }).click();
+  await expect(page.getByText('Done. Your photos are in the Photos app.')).toBeVisible();
+  expect(await shared()).toEqual([12]);
+  expect(asked.length).toBe(12);
+
+  // More than 30: a second tap for the rest.
+  await set({});
+  await search(35);
+  await page.getByRole('button', { name: 'Save all 35 photos' }).click();
+  await page.getByRole('button', { name: 'Save photos 31 to 35 of 35' }).click();
+  await expect(page.getByText('Done. Your photos are in the Photos app.')).toBeVisible();
+  expect(await shared()).toEqual([30, 5]);
+
+  // Closing the sheet keeps the photos ready.
+  await set({ close: true });
+  await search(14);
+  await page.getByRole('button', { name: 'Save all 14 photos' }).click();
+  await expect(page.getByRole('button', { name: 'Save the 14 photos now' })).toBeVisible();
+  // A phone that refuses 14 at once gets 10, then 4.
+  await set({ close: false, most: 10 });
+  await page.getByRole('button', { name: 'Save the 14 photos now' }).click();
+  await page.getByRole('button', { name: 'Save photos 1 to 10 of 14' }).click();
+  await page.getByRole('button', { name: 'Save photos 11 to 14 of 14' }).click();
+  await expect(page.getByText('Done. Your photos are in the Photos app.')).toBeVisible();
+  expect(await shared()).toEqual([10, 4]);
+  await context.close();
+});
