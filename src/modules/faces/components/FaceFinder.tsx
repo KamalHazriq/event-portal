@@ -7,6 +7,7 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { PhotoOpen } from '@/modules/photos/components/PhotoOpen';
 
+import { readLines } from '../lines';
 import { pictureFrom, toJpeg } from '../picture';
 import { SaveMyPhotos } from './SaveMyPhotos';
 
@@ -41,29 +42,6 @@ function progressOf(line: Line): { text: string; percent: number } | null {
   return null;
 }
 
-/** Reads the answer line by line; the last line is the result. */
-async function readAnswer(response: Response, onLine: (line: Line) => void): Promise<Answer> {
-  if (!(response.headers.get('content-type') ?? '').includes('ndjson') || !response.body) {
-    return (await response.json()) as Answer;
-  }
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let rest = '';
-  for (;;) {
-    const { done, value } = await reader.read();
-    rest += decoder.decode(value, { stream: !done });
-    const lines = rest.split('\n');
-    rest = lines.pop() ?? '';
-    for (const text of lines) {
-      if (!text) continue;
-      const line = JSON.parse(text) as Line;
-      if (line.step === 'done') return line;
-      onLine(line);
-    }
-    if (done) throw new Error('the answer stopped early');
-  }
-}
-
 /**
  * "Find photos of me": a selfie, sent to the portal and read there, then the
  * photos with that face. The portal keeps nothing from the search: the
@@ -90,7 +68,7 @@ export function FaceFinder() {
         setState({ step: 'problem', text: 'Too many searches. Wait a few minutes and try again.' });
         return;
       }
-      const body = await readAnswer(response, (line) => {
+      const body = await readLines<Line>(response, (line) => {
         const progress = progressOf(line);
         if (progress) setState({ step: 'working', ...progress });
       });

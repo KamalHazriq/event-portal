@@ -122,3 +122,28 @@
     animation: none;
   }
 }
+
+/* A progress bar still at work: a soft shine passes along it. */
+@media (prefers-reduced-motion: no-preference) {
+  .bar-busy::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 30%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-gold) 55%, transparent),
+      transparent
+    );
+    animation: bar-shine 1.8s ease-in-out infinite;
+  }
+}
+@keyframes bar-shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}

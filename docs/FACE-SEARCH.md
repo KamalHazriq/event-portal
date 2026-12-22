@@ -16,14 +16,15 @@ on since 21 Dec (`apphosting.yaml`).
    mouth in fixed places, 112 x 112 pixels) and turns it into 512 numbers
    with **AuraFace** (`src/modules/faces/reader.ts`). About half a second a
    photo plus 0.2 s a face. It starts after a photo goes on the wall, and
-   whenever someone opens the photo wall (at most every 5 minutes per phone)
+   whenever the secretariat opens the photo wall (at most every 5 minutes per phone)
    it reads up to 10 photos not read yet, newest first, so older photos
    catch up too. For each face it keeps the numbers in the database
    (`faces.v3.<id>` settings rows, about 4 KB a face); no picture of a face
    is kept. Faces under 60 pixels wide (in the photo shrunk to 1600 pixels)
    or found with low confidence are skipped: they matched almost anyone.
    Secretariat → More → Face search shows how many are read and can read
-   the rest at once.
+   the rest at once: `POST /api/faces/read?watch=1` sends a line after each
+   photo for its bar, and the page tries again up to 3 times.
 2. **Searching.** Photo wall → "Find photos of me". The person ticks that they
    agree, then takes a selfie (or chooses a photo of themselves). The phone
    makes it smaller and sends it; the server reads the face in memory and

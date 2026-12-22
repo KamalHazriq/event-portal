@@ -5,8 +5,8 @@
  * (ONNX Runtime). About half a second a photo plus 0.2 s a face on one
  * processor, and about 800 MB of memory once both are loaded.
  *
- * Photos are read three ways: after a photo goes on the wall, when someone
- * opens the photo wall (a small batch, so old photos get read too), and from
+ * Photos are read three ways: after a photo goes on the wall, when the
+ * secretariat opens the photo wall (a small batch, so old ones get read too), and from
  * the Face search page. Only one batch runs at a time on each server copy;
  * two copies reading the same photo just write the same answer twice.
  */
@@ -231,38 +231,77 @@ export function readSelfie(
   );
 }
 
-export type ReadResult = { read: number; faces: number; left: number };
+export type ReadResult = {
+  read: number;
+  faces: number;
+  left: number;
+  /** Photos that could not be read this time; they are tried again later. */
+  failed: number;
+};
+
+/** Where a batch has got to, for the Face search page's bar. */
+export type ReadStep = { step: 'loading' } | ({ step: 'photo' } & ReadResult);
 
 let running: Promise<ReadResult> | null = null;
+/** Pages following the batch that runs now, whoever started it. */
+const watchers = new Set<(step: ReadStep) => void>();
 
 /**
  * Reads up to `max` wall photos not read yet, newest first, stopping early
- * once `budgetMs` has passed. A second call while one runs gets the same
- * answer instead of starting another.
+ * once `budgetMs` has passed or `signal` stops it. A second call while one
+ * runs follows that one instead of starting another.
  */
-export function readNewFaces({ max = 10, budgetMs = 20_000 } = {}): Promise<ReadResult> {
-  running ??= (async () => {
-    const started = Date.now();
-    if (!faceModelReady()) return { read: 0, faces: 0, left: (await faceStatus()).todo.length };
-    await clearOldFaces();
-    const { todo } = await faceStatus();
-    const data = getData();
-    let read = 0;
-    let faces = 0;
-    // Newest first: a photo just shared is the one people look for.
-    for (const id of [...todo].reverse()) {
-      if (read >= max || Date.now() - started > budgetMs) break;
+export async function readNewFaces({
+  max = 10,
+  budgetMs = 20_000,
+  onStep,
+  signal,
+}: {
+  max?: number;
+  budgetMs?: number;
+  onStep?: (step: ReadStep) => void;
+  signal?: AbortSignal;
+} = {}): Promise<ReadResult> {
+  if (onStep) watchers.add(onStep);
+  try {
+    running ??= readBatch(max, budgetMs, signal).finally(() => (running = null));
+    return await running;
+  } finally {
+    if (onStep) watchers.delete(onStep);
+  }
+}
+
+async function readBatch(max: number, budgetMs: number, signal?: AbortSignal): Promise<ReadResult> {
+  const tell = (step: ReadStep) => watchers.forEach((watch) => watch(step));
+  await clearOldFaces();
+  const { todo } = await faceStatus();
+  const result: ReadResult = { read: 0, faces: 0, left: todo.length, failed: 0 };
+  if (!todo.length || !faceModelReady()) return result;
+  tell({ step: 'loading' });
+  await breathe();
+  await loadModel();
+  const started = Date.now();
+  const data = getData();
+  // Newest first: a photo just shared is the one people look for.
+  for (const id of [...todo].reverse()) {
+    if (signal?.aborted || result.read >= max || Date.now() - started > budgetMs) break;
+    try {
       const image = await data.photos.image(id, 'full');
       if (!image || image.photo.status !== 'approved') continue;
       const found = await lane.run(() => facesIn(new Uint8Array(image.bytes)));
       // Only if nothing was saved for it meanwhile (another copy, or the page).
       await data.settings.claim(FACE_PREFIX + id, encodeFaces(found));
-      read++;
-      faces += found.length;
+      result.read++;
+      result.left--;
+      result.faces += found.length;
+    } catch (error) {
+      // One bad photo must not hold up the rest.
+      console.error('Reading one photo for faces failed', error);
+      result.failed++;
     }
-    return { read, faces, left: todo.length - read };
-  })().finally(() => (running = null));
-  return running;
+    tell({ step: 'photo', ...result });
+  }
+  return result;
 }
 
 /**

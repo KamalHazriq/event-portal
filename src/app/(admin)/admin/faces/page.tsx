@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
-import { buttonClass, cardClass } from '@/components/ui/classes';
+import { cardClass } from '@/components/ui/classes';
 import { requireAdmin } from '@/lib/admin-guard';
 import { FaceIndexer } from '@/modules/faces/components/FaceIndexer';
 import { faceSearchAllowed, faceStatus } from '@/modules/faces/server';
@@ -22,10 +21,7 @@ export default async function FaceSearchPage() {
         data, so delete the face data when it is no longer needed.
       </AdminPageHeader>
       {allowed ? (
-        <section className={cardClass('space-y-4 p-4')}>
-          <Link href="/photos/find" prefetch={false} className={buttonClass('primary')}>
-            Find photos of me
-          </Link>
+        <section className={cardClass('p-4')}>
           <FaceIndexer initial={await faceStatus()} />
         </section>
       ) : (
