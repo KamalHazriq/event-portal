@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { Icon } from '@/components/icons';
+import { savePicture } from '@/lib/save-file';
 
 export type RecapPoster = {
   id: string;
@@ -66,32 +67,13 @@ export function PosterGrid({ posters }: { posters: RecapPoster[] }) {
   );
 }
 
-/** Saves the poster: the phone's share sheet (Save Image) where there is one, else a download. */
-async function savePoster(poster: RecapPoster): Promise<void> {
-  try {
-    const blob = await (await fetch(poster.src)).blob();
-    const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
-    const name = `${
-      poster.title
-        .replace(/[^\w]+/g, '-')
-        .replace(/^-|-$/g, '')
-        .slice(0, 60) || 'poster'
-    }.${ext}`;
-    const file = new File([blob], name, { type: blob.type || 'image/jpeg' });
-    if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file] });
-      return;
-    }
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = name;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-  } catch {
-    // Closing the share sheet without choosing counts as an error: ignore it.
-  }
+/** Saves the poster under its title. */
+function savePoster(poster: RecapPoster): Promise<void> {
+  const name = poster.title
+    .replace(/[^\w]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 60);
+  return savePicture(poster.src, name || 'poster');
 }
 
 /**

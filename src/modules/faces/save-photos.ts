@@ -9,20 +9,6 @@ export const SHARE_AT_ONCE = 30;
 /** Used instead once a phone refuses that many. */
 export const SHARE_FEWER = 10;
 
-export type SaveWay = 'share' | 'files' | 'zip';
-
-/**
- * How this device saves many photos best. iPhones and iPads: the share sheet
- * (Save Images), since the installed app cannot download. Android: each
- * photo as a download, which lands in the gallery. Laptops: one zip file.
- */
-export function saveWay(userAgent: string, touchPoints: number): SaveWay {
-  if (/iPhone|iPad|iPod/.test(userAgent)) return 'share';
-  // An iPad says it is a Mac; a real Mac has no touch screen.
-  if (/Macintosh/.test(userAgent) && touchPoints > 1) return 'share';
-  return /Android/.test(userAgent) ? 'files' : 'zip';
-}
-
 /** One zip of files kept as they are: JPEGs do not get smaller. */
 export function zipFiles(files: { name: string; data: Uint8Array<ArrayBuffer> }[]): Blob {
   const parts: Uint8Array<ArrayBuffer>[] = [];

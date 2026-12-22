@@ -3,41 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { Icon } from '@/components/icons';
+import { savePicture } from '@/lib/save-file';
 
 import { cardsInView } from './wall-order';
 
-/**
- * A photo thumbnail that opens the full photo over the page, not in a new tab.
- *
- * In the installed app there is no browser back button, so a new tab or a
- * plain link to the image left people with no way back. This opens a
- * full screen view that closes with the ✕ button, a tap outside the photo,
- * Escape, or the phone's own back button (it adds one history step, which
- * back takes away). Without JavaScript the link still opens the photo.
- *
- * Save photo uses the phone's own share sheet (Save Image on an iPhone), so
- * saving never leaves the app. Where that is not offered, it downloads.
- */
-export async function savePhoto(photoId: string): Promise<void> {
-  const url = `/api/photos/${photoId}`;
-  try {
-    const blob = await (await fetch(url)).blob();
-    const file = new File([blob], `power-summit-${photoId}.jpg`, { type: 'image/jpeg' });
-    if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file] });
-      return;
-    }
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = file.name;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-  } catch {
-    // Closing the share sheet without choosing counts as an error: ignore it.
-  }
-}
+/** Saves one wall photo. */
+export const savePhoto = (photoId: string): Promise<void> =>
+  savePicture(`/api/photos/${photoId}`, `power-summit-${photoId}`);
 
 type Shown = { id: string; caption: string; by: string };
 
@@ -131,6 +103,17 @@ function ViewerSocial({ photoId }: { photoId: string }) {
   );
 }
 
+/**
+ * A photo thumbnail that opens the full photo over the page, not in a new tab.
+ *
+ * In the installed app there is no browser back button, so a new tab or a
+ * plain link to the image left people with no way back. This opens a
+ * full screen view that closes with the ✕ button, a tap outside the photo,
+ * Escape, or the phone's own back button (it adds one history step, which
+ * back takes away). Without JavaScript the link still opens the photo.
+ *
+ * Save photo never leaves the app (see savePicture).
+ */
 export function PhotoOpen({
   photoId,
   caption,

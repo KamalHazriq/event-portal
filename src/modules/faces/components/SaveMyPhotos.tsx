@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 
 import { ProgressBar } from '@/components/ProgressBar';
 import { buttonClass } from '@/components/ui/classes';
+import { downloadBlob, saveWay, type SaveWay } from '@/lib/save-file';
 
-import { saveWay, SHARE_AT_ONCE, SHARE_FEWER, zipFiles, type SaveWay } from '../save-photos';
+import { SHARE_AT_ONCE, SHARE_FEWER, zipFiles } from '../save-photos';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -28,16 +29,6 @@ function wayHere(): SaveWay {
   const way = saveWay(navigator.userAgent, navigator.maxTouchPoints);
   const sample = new File([''], 'a.jpg', { type: 'image/jpeg' });
   return way === 'share' && !navigator.canShare?.({ files: [sample] }) ? 'zip' : way;
-}
-
-function download(blob: Blob, name: string): void {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
 
 /** Photos `from` up to `to` (not included) of `total`, ready to share. */
@@ -208,7 +199,7 @@ export function SaveMyPhotos({ ids }: { ids: string[] }) {
     }
     if (way === 'files') {
       await get(saving.current, async (blob, name) => {
-        download(blob, name);
+        downloadBlob(blob, name);
         // Chrome drops downloads started too close together.
         await wait(400);
       });
@@ -221,7 +212,7 @@ export function SaveMyPhotos({ ids }: { ids: string[] }) {
       files.push({ name, data: new Uint8Array(await blob.arrayBuffer()) });
     });
     if (gone.current) return;
-    if (files.length) download(zipFiles(files), 'my-power-summit-photos.zip');
+    if (files.length) downloadBlob(zipFiles(files), 'my-power-summit-photos.zip');
     finish(files.length ? 'Done. The zip file is in your Downloads.' : 'Nothing could be saved.');
   }
 
