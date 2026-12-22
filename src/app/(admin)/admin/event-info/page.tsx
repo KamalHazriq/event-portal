@@ -102,10 +102,7 @@ export default async function EventInfoEditorPage({
 
   return (
     <div className="space-y-10">
-      <AdminPageHeader title="Event info">
-        Event details, Know before you go, resources and department names. Changes show within
-        seconds.
-      </AdminPageHeader>
+      <AdminPageHeader title="Event info" />
 
       {params.saved ? (
         <p
@@ -158,7 +155,7 @@ export default async function EventInfoEditorPage({
           <Section
             id="details"
             title="Event details"
-            hint="Shown in the page header, the footer, the big screen welcome and the browser tab."
+            hint="Shown at the top and foot of every page and on the big screen."
           >
             <form action={saveEventDetails} className={`${card} space-y-3`}>
               <FormPending label="Saving" />
@@ -264,7 +261,7 @@ export default async function EventInfoEditorPage({
           <Section
             id="splash"
             title="Opening splash"
-            hint="Lines of light, then the event logo, name, tagline and dates, for about two and a half seconds when a phone first opens the portal. Once per visit; a tap skips it."
+            hint="The logo, name and dates, shown for 2.5 seconds when a phone first opens the portal."
           >
             <div className={`${card} flex flex-wrap items-center justify-between gap-3`}>
               <p className="font-semibold text-ink">{splashOn ? 'On' : 'Off'}</p>
@@ -278,11 +275,7 @@ export default async function EventInfoEditorPage({
             </div>
           </Section>
 
-          <Section
-            id="text-size"
-            title="Text size"
-            hint="The size of the words on every attendee page. Larger helps older eyes; every page still fits a small phone."
-          >
+          <Section id="text-size" title="Text size" hint="On every attendee page.">
             <div className={`${card} flex flex-wrap gap-2`}>
               {(Object.keys(TEXT_SIZES) as TextSize[]).map((size) => {
                 const current = size === textSize;
@@ -306,7 +299,7 @@ export default async function EventInfoEditorPage({
           <Section
             id="look"
             title="Portal style"
-            hint="Changes every attendee page and the big screen at once. Pick it before the event and leave it."
+            hint="Changes every attendee page and the big screen at once."
           >
             <div className={`${card} flex flex-wrap gap-2`}>
               {STYLES.map((option) => {
@@ -802,11 +795,7 @@ export default async function EventInfoEditorPage({
         </>
       ) : null}
 
-      <Section
-        id="reset"
-        title="Reset"
-        hint="Drops every change made on the Agenda and Event info pages, so the event file shows again."
-      >
+      <Section id="reset" title="Reset" hint="Drops every change made on Agenda and Event info.">
         <form action={resetContent} className={`${card} space-y-3`}>
           <FormPending label="Resetting" />
           <p className="text-ink">

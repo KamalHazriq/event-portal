@@ -29,7 +29,7 @@ export function BackupSwitch({
       <p className="mt-1 text-sm text-ink-soft">
         {on
           ? 'Session pages show "Ask a question" and the home page offers the open poll, in place of the Slido button.'
-          : 'Turn this on only if Slido is unavailable. You can prepare polls and try everything here while it is off; attendees see none of it.'}
+          : 'Turn this on only if Slido is unavailable. Attendees see none of it while it is off.'}
       </p>
       <form action={setBackupMode} className="mt-3">
         <input type="hidden" name="mode" value={on ? 'off' : 'on'} />

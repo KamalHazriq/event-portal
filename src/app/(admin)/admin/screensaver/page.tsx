@@ -56,11 +56,11 @@ export default async function ScreensaverPage({
       </AdminPageHeader>
 
       <p className="rounded-lg border border-line bg-muted p-3 text-sm text-ink-soft">
-        During the programme, reveal answers, move between cards or pick a riddle from{' '}
+        Reveal answers and change cards from{' '}
         <Link href="/admin/big-screen" className="font-semibold text-primary">
           Stage control
         </Link>
-        : the controls show there while the Screensaver is up.
+        .
       </p>
 
       {saved ? (
@@ -76,10 +76,7 @@ export default async function ScreensaverPage({
 
       <section className={cardClass('space-y-3')}>
         <h2 className="text-lg font-bold text-ink">Ready-made templates</h2>
-        <p className="text-sm text-ink-soft">
-          Start from these and change anything below. Pressing a pack again only adds what is
-          missing.
-        </p>
+        <p className="text-sm text-ink-soft">Start from these and change anything below.</p>
         <ul className="grid gap-2 sm:grid-cols-2">
           {RIDDLE_PACKS.map((pack) => {
             const missing = missingFromPack(content.riddles, pack).length;

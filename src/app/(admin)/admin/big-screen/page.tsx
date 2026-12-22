@@ -440,9 +440,8 @@ export default async function BigScreenControlPage({
             VIP reveal iPad
           </h2>
           <p className="mt-1 text-sm text-ink-soft">
-            Press this on the VIP&apos;s iPad, signed in to the secretariat. It opens the reveal
-            button and locks the iPad to it: the secretariat pages ask for the PIN again until
-            someone enters it.
+            Press this on the VIP&apos;s iPad. It opens the reveal button and locks the iPad to it
+            until someone enters the PIN.
           </p>
           {/* A plain link: a prefetch must never lock this device. */}
           <a href="/reveal?lock=1" className={`mt-3 ${buttonClass('primary', 'md')}`}>
@@ -584,8 +583,7 @@ export default async function BigScreenControlPage({
             Most liked photos
           </h2>
           <p className="mt-1 text-sm text-ink-soft">
-            Pick how many, then the day: its most liked photos go on the big screen, first place in
-            the middle.
+            Pick how many, then the day.
             {settings.view === 'photos' && photoLayout === 'top' ? (
               <strong className="text-ink">
                 {' '}
@@ -745,23 +743,21 @@ export default async function BigScreenControlPage({
             .
           </li>
           <li>Sign in with the PIN, using the label screen.</li>
-          <li>Press F11 for full screen. Leave it open all day.</li>
+          <li>Press F11 for full screen. Leave it open.</li>
         </ol>
         <p className="mt-3 text-ink">
           <span className="font-bold">Shortcut:</span> on /screen, install it as an app from the
           Chrome or Edge menu to get a desktop icon that opens full screen.
         </p>
         <p className="mt-3 text-ink">
-          <span className="font-bold">Office laptop shows the site in browser isolation?</span> The
-          company web filter does not know powersummit.my yet. On that laptop open{' '}
+          <span className="font-bold">Office laptop shows the site in browser isolation?</span> On
+          that laptop open{' '}
           <span className="font-mono font-semibold break-all">https://{FIREBASE_HOST}/laptop</span>{' '}
-          once. That browser then stays on the Firebase address, which opens normally. Phones are
-          not affected.
+          once. It then opens normally.
         </p>
         <p className="mt-3 text-ink">
           <span className="font-bold">One laptop for both?</span> Set the display to Extend (Windows
-          key and P), drag a /screen window onto the projector and press F11. Use a private window
-          for it to keep the desk names apart.
+          key and P), drag /screen onto the projector and press F11.
         </p>
         <p className="mt-3 text-ink-soft">
           A second screen that should always show one thing, such as a monitor by the registration

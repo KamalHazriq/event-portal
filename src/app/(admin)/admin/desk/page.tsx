@@ -11,7 +11,6 @@ import { setPretendScan } from '@/modules/check-in/pretend-actions';
 import { testModeOn } from '@/modules/test-mode/server';
 import { DeskConsole } from '@/modules/check-in/components/DeskConsole';
 import { addPersonToList } from '@/modules/check-in/add-person';
-import { UndoAllButton } from '@/modules/check-in/components/UndoAllButton';
 import { arrivalRate, checkInDays, resolveCheckInDay } from '@/modules/check-in/logic';
 import { buttonClass, fieldClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
@@ -191,8 +190,7 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
         open={typeof params.added === 'string'}
       >
         <p className="mt-2 text-sm text-ink-soft">
-          Add the person to the participant list, then search their name above and check them in as
-          usual. They get points, a door gift spin and feedback like everyone else.
+          Add them here, then search their name above and check them in.
         </p>
         <form action={addPersonToList} className="mt-3 flex flex-wrap items-end gap-3">
           <label className="min-w-0 flex-1 text-sm font-semibold text-ink">
@@ -228,8 +226,6 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
         </Link>
         .
       </p>
-
-      <UndoAllButton days={days.map((d) => ({ id: d.id, label: d.label }))} currentDayId={day.id} />
     </div>
   );
 }

@@ -119,9 +119,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
       <h2 id="photo-days" className="text-lg font-bold text-ink">
         Download {day === 'all' ? 'the photos' : `the ${dayLabel} photos`}
       </h2>
-      <p className="mt-1 text-sm text-ink-soft">
-        Pick a day, here and for the list below. Day 0 is anything sent before Day 1.
-      </p>
+      <p className="mt-1 text-sm text-ink-soft">Pick a day. Day 0 is before Day 1.</p>
       <nav className="mt-3 flex flex-wrap gap-2" aria-label="Photos by day">
         {dayOptions.map((option) => (
           <Link
@@ -164,9 +162,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
             {parts.length > 0 ? (
               // Big downloads can be cut off on the way; parts of 8 photos always come through.
               <div className="mt-3">
-                <p className="text-sm text-ink-soft">
-                  If that zip will not open, download it in parts: all at once, or one by one.
-                </p>
+                <p className="text-sm text-ink-soft">If that zip will not open, use the parts.</p>
                 <DownloadAllParts
                   parts={parts.map((p) => ({
                     href: `/api/photos/zip?part=${p.part}${day === 'all' ? '' : `&day=${day}`}`,
@@ -348,7 +344,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
             <span className="font-bold">Approval first: {moderated ? 'on' : 'off'}.</span>{' '}
             <span className="text-ink-soft">
               {moderated
-                ? 'Turn it off to let photos go straight up, for example at dinner.'
+                ? 'Turn it off to let photos go straight up.'
                 : 'Turn it on again to check each photo before the room sees it.'}
             </span>
           </p>
@@ -369,7 +365,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
             <span className="text-ink-soft">
               {photoNames
                 ? 'Everyone sees them on the wall, the open photo and the big screen.'
-                : 'Only this page shows them. Show them on phones and the big screen too.'}
+                : 'Only this page shows them.'}
             </span>
           </p>
           <button type="submit" className={buttonClass('secondary', 'md')}>
@@ -379,10 +375,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
 
         <div className="rounded-lg border border-line p-4">
           <h3 className="font-bold text-ink">On the big screen</h3>
-          <p className="mt-1 text-sm text-ink-soft">
-            Choose how the photos are laid out. A new photo always pops up large for a few seconds
-            first, then joins the wall.
-          </p>
+          <p className="mt-1 text-sm text-ink-soft">How the photos are laid out.</p>
           <div
             className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"
             role="group"

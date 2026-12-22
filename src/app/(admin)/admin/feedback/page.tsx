@@ -49,9 +49,7 @@ export default async function AdminFeedbackPage() {
 
   return (
     <div className="space-y-5">
-      <AdminPageHeader title="Feedback">
-        {totalResponses} {totalResponses === 1 ? 'answer' : 'answers'} across {forms.length} forms.
-      </AdminPageHeader>
+      <AdminPageHeader title="Feedback" />
 
       {!config.features.feedback ? (
         <p className="rounded-lg border-2 border-warning bg-warning/10 p-3 font-semibold text-ink">

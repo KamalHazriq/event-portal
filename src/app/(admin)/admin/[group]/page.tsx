@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { testModeOn } from '@/modules/test-mode/server';
-import { ADMIN_GROUPS, findGroup, hiddenAdminPages } from '@/components/admin-pages';
+import { findGroup, hiddenAdminPages } from '@/components/admin-pages';
 import { getEventConfig } from '@/lib/config';
 import { GoldIcon } from '@/components/admin/GoldIcon';
 import { requireAdmin } from '@/lib/admin-guard';
+import { eventIsOver } from '@/lib/event-over';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +34,7 @@ const INTRO: Record<string, string> = {
 export default async function AdminGroupPage({ params }: Props) {
   const { group: slug } = await params;
   const group = findGroup(slug);
-  const hidden = hiddenAdminPages(getEventConfig().features, await testModeOn());
+  const hidden = hiddenAdminPages(getEventConfig().features, await testModeOn(), eventIsOver());
   if (!group) notFound();
   await requireAdmin(`/admin/${group.slug}`);
 
@@ -58,16 +59,6 @@ export default async function AdminGroupPage({ params }: Props) {
             </li>
           ))}
       </ul>
-      <p className="text-sm text-ink-soft">
-        Other sections:{' '}
-        {ADMIN_GROUPS.filter((g) => g.slug !== group.slug).map((g, i) => (
-          <span key={g.slug}>
-            {i > 0 ? ', ' : ''}
-            <Link href={`/admin/${g.slug}`}>{g.name}</Link>
-          </span>
-        ))}
-        .
-      </p>
     </div>
   );
 }

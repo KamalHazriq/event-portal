@@ -42,12 +42,3 @@ export function filterSessions(
     (s) => (types.length === 0 || types.includes(s.type)) && matchesSearch(s, query),
   );
 }
-
-/** The kinds of session on the agenda, in a fixed order, for the filter chips. */
-export function typesInUse(
-  sessions: ResolvedSession[],
-  order: readonly SessionType[],
-): SessionType[] {
-  const used = new Set(sessions.map((s) => s.type));
-  return order.filter((t) => used.has(t));
-}

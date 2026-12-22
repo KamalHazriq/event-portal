@@ -191,10 +191,8 @@ export function SavePhotosToFolder({ photos }: { photos: FolderPhoto[] }) {
         ) : null}
       </div>
       <p className="mt-1 text-xs text-ink-soft">
-        Chrome or Edge on a laptop. Each photo is saved as its own file (photo-001.jpg and so on),
-        the same names as in the Excel report. Make a new folder when asked: Chrome will not save
-        into Downloads or Desktop themselves. If it stops, press again and choose the same folder:
-        photos already there are skipped.
+        Chrome or Edge on a laptop. Make a new folder when asked: Chrome refuses Downloads and
+        Desktop. If it stops, press again and choose the same folder.
       </p>
       {busy || done > 0 ? (
         <div

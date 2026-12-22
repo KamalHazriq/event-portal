@@ -135,7 +135,10 @@ the same sqlite variables plus
   rare or risky tools are folded. `eventIsOver()` in `src/lib/event-over.ts`
   switches the wording and folds from the day after the last one. Clear
   everything except photos is on Admins → Resets and the Test plan, no
-  longer on Photos.
+  longer on Photos. After the event the pages in `EVENT_ONLY`
+  (`src/components/admin-pages.ts`) leave the menu and are listed on
+  Overview → Event-day pages, ready for the next event. Keep help text to
+  one short line.
 - Overview after the event (22 Dec): from the day after the last one
   (`over` in `src/app/(admin)/admin/page.tsx`) the big buttons become
   Reports, Feedback, Photos and so on; the closing controls and event-day
@@ -253,10 +256,8 @@ load:test` and `npm run load:social` exist; run them against a local
 7. Set `runConfig.minInstances` back to `0` (ask first, from 17 Dec).
 8. Download the final report and all photos, then ask whether to clear
    photos and slides from the database to free storage.
-9. Small clean-up: `typesInUse` in `src/modules/schedule/search.ts` is no
-   longer used by the app since the type filter chips were removed.
-10. For the next event, follow `docs/REUSING.md`: the event lives in
-    `config/event.json`, so most changes are content, not code.
+9. For the next event, follow `docs/REUSING.md`: the event lives in
+   `config/event.json`, so most changes are content, not code.
 
 ## Dates to remember
 

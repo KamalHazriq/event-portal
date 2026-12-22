@@ -220,10 +220,12 @@ export default async function HeadcountPage({ searchParams }: { searchParams: Se
             ))}
           </ul>
         )}
-        <UndoAllButton
-          days={days.map((d) => ({ id: d.id, label: d.label }))}
-          currentDayId={day.id}
-        />
+        {over ? null : (
+          <UndoAllButton
+            days={days.map((d) => ({ id: d.id, label: d.label }))}
+            currentDayId={day.id}
+          />
+        )}
       </FoldCard>
     </div>
   );

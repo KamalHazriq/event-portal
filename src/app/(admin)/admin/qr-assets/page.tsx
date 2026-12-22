@@ -46,9 +46,7 @@ export default async function QrAssetsPage() {
   return (
     <div className="space-y-5">
       <div className="space-y-5 print:hidden">
-        <AdminPageHeader title="QR assets">
-          Everything that points people at the portal. One address, one code, everywhere.
-        </AdminPageHeader>
+        <AdminPageHeader title="QR assets" />
 
         {isPlaceholder ? (
           <p className="rounded-lg border-2 border-warning bg-warning/10 p-3 font-semibold text-ink">
@@ -78,10 +76,7 @@ export default async function QrAssetsPage() {
             </p>
           ) : null}
 
-          <p className="mt-3 text-sm text-ink-soft">
-            This same code goes on the back of every name tag, on the welcome slide, on the table
-            tents and in the calendar invite.
-          </p>
+          <p className="mt-3 text-sm text-ink-soft">The same code goes everywhere.</p>
         </section>
 
         <section className={cardClass()}>

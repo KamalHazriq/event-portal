@@ -61,10 +61,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
     <div className="space-y-5">
       <AutoRefresh intervalMs={15_000} />
 
-      <AdminPageHeader title="Admins">
-        Every desk signs in with the PIN and its own label, and they all work on the same numbers at
-        once.
-      </AdminPageHeader>
+      <AdminPageHeader title="Admins" />
 
       <section className={cardClass()}>
         <h2 className="font-bold text-ink">Signed in now: {here}</h2>
@@ -88,7 +85,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
           ))}
         </ul>
         <p className="mt-2 text-sm text-ink-soft">
-          A desk shows as here while it has a page open, and for half an hour after it goes quiet.
+          A desk counts as here for 30 minutes after its last page.
         </p>
       </section>
 
@@ -109,69 +106,14 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
           </p>
         ) : null}
         <p className="text-sm text-ink-soft">
-          Test mode is <strong className="text-ink">{testMode ? 'ON' : 'OFF'}</strong>. While it is
-          on, the secretariat has the Test plan, the Tour, the pretend-time clock and the test
-          participant, so every part of the portal can be tried before the event. Switching it off
-          removes all of that: the pages leave the menu, pretend time stops working, and the test
-          participant is taken off the list.{' '}
-          {over
-            ? 'The event is done, so it can go off now.'
-            : 'Do it before the first guest arrives.'}
+          Test mode is <strong className="text-ink">{testMode ? 'ON' : 'OFF'}</strong>. It adds the
+          Test plan, the Tour, pretend time and a test participant.{' '}
+          {testMode
+            ? over
+              ? 'The event is done, so it can go off now.'
+              : 'Turn it off before the first guest arrives.'
+            : null}
         </p>
-        <details>
-          <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-semibold text-primary">
-            What it adds, and what switching it off removes
-          </summary>
-          <div className="grid gap-3 md:grid-cols-2">
-            <div className="rounded-lg border border-line bg-canvas p-3">
-              <h3 className="text-sm font-bold text-ink">What test mode adds (while it is on)</h3>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-soft">
-                <li>
-                  <strong className="text-ink">Test plan</strong>: the checklist with progress bar,
-                  the Latest labels and the log, under Set up.
-                </li>
-                <li>
-                  <strong className="text-ink">Tour</strong>: the one-page demo, with a link at the
-                  foot of the menu.
-                </li>
-                <li>
-                  <strong className="text-ink">Pretend time</strong>: make this device act as if it
-                  were any session, from the Test plan, the Tour or the clock bar.
-                </li>
-                <li>
-                  <strong className="text-ink">Test participant</strong>: a pretend person to sign
-                  in as on a phone.
-                </li>
-                <li>The &ldquo;Test mode is on&rdquo; banner across the top of every page.</li>
-              </ul>
-            </div>
-            <div className="rounded-lg border border-line bg-canvas p-3">
-              <h3 className="text-sm font-bold text-ink">What turning it off removes</h3>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-soft">
-                <li>
-                  The Test plan and the Tour leave the menu, and their addresses redirect here.
-                </li>
-                <li>
-                  Pretend time stops working, and this device goes back to the real clock at once.
-                </li>
-                <li>Test Participant is taken off the participant list.</li>
-                <li>The banner and the clock bar disappear.</li>
-              </ul>
-              <h3 className="mt-3 text-sm font-bold text-ink">What it leaves alone</h3>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-soft">
-                <li>
-                  Rehearsal data (check ins, points, comments, votes). Clear it with &ldquo;Clear
-                  everything except photos&rdquo; under Resets below.
-                </li>
-                <li>
-                  The time override on the web address (<code>?now=</code>) belongs to the server
-                  setting <code>ALLOW_TIME_OVERRIDE</code>, which is no longer set on the live
-                  server, so pretend time is off there.
-                </li>
-              </ul>
-            </div>
-          </div>
-        </details>
         <form action={setTestMode}>
           <input type="hidden" name="mode" value={testMode ? 'off' : 'on'} />
           <button
@@ -258,8 +200,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
           <FormPending label="Signing every desk out" />
           <p className="font-bold text-ink">Sign every desk out</p>
           <p className="text-ink-soft">
-            Everyone on the secretariat side, you included, has to enter the PIN again. Use it for a
-            lost phone or a clean start. The PIN itself does not change.
+            Every desk, yours too, enters the PIN again. For a lost phone, say.
           </p>
           <label className="flex min-h-11 items-center gap-3 text-ink">
             <input type="checkbox" name="confirm" value="yes" className="size-5" />
@@ -275,9 +216,8 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
           <FormPending label="Resetting" />
           <p className="font-bold text-ink">Sign every participant out</p>
           <p className="text-ink-soft">
-            Every participant phone goes back to &ldquo;Welcome! Who are you?&rdquo; and people pick
-            their name again. Their points, photos and feedback stay, and come back when they pick
-            their name. They keep the event code. Use it after testing, before the event.
+            Every participant phone asks for its staff number again. Points, photos and feedback
+            stay.
           </p>
           <label className="flex min-h-11 items-center gap-3 text-ink">
             <input type="checkbox" name="confirm" value="yes" className="size-5" />
@@ -292,9 +232,8 @@ export default async function AdminsPage({ searchParams }: { searchParams: Searc
       <section className={cardClass('text-sm')}>
         <p className="font-semibold text-ink">Adding a desk</p>
         <p className="mt-1 text-ink-soft">
-          On the new phone or laptop, open /admin, enter the PIN and a label such as desk-2. Use
-          labels, never a person&apos;s name, so this log holds no personal data. The log never
-          names an attendee either.
+          Open /admin on the new device, enter the PIN and a label such as desk-2. Do not use a
+          person&apos;s name.
         </p>
       </section>
     </div>

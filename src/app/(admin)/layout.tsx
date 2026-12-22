@@ -1,6 +1,7 @@
 import { AdminClockBar } from '@/components/AdminClockBar';
 import { testModeOn } from '@/modules/test-mode/server';
 import { hiddenAdminPages } from '@/components/admin-pages';
+import { eventIsOver } from '@/lib/event-over';
 import type { Metadata } from 'next';
 
 import { AdminHeader, AdminSidebar } from '@/components/AdminHeader';
@@ -40,6 +41,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const markStyle = markCss(mark, adminMarkFor(config.branding, 'dark'));
   const operator = session?.operator ?? null;
   const testMode = await testModeOn();
+  const hidden = hiddenAdminPages(config.features, testMode, eventIsOver());
 
   return (
     <div
@@ -55,7 +57,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           shortName={config.event.shortName}
           operator={operator}
           mark={mark}
-          hidden={hiddenAdminPages(config.features, testMode)}
+          hidden={hidden}
           testMode={testMode}
         />
       ) : null}
@@ -65,7 +67,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           shortName={config.event.shortName}
           operator={operator}
           mark={mark}
-          hidden={hiddenAdminPages(config.features, testMode)}
+          hidden={hidden}
           testMode={testMode}
         />
         <main

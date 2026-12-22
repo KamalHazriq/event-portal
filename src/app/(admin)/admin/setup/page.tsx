@@ -130,8 +130,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Search
         </h2>
         <p className="mt-1 text-sm text-ink-soft">
           Start from the current event ({config.event.name}) and change what is new, or start from
-          an empty one. Each sheet has the columns we need, and the first sheet explains how to fill
-          it in.
+          an empty one. The first sheet explains how to fill it in.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {/* Downloads, so plain links. */}
@@ -152,9 +151,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Search
         </h2>
         <p className="mt-1 text-sm text-ink-soft">
           Copy this prompt into ChatGPT, Claude or Copilot, paste your agenda, speaker list or staff
-          list under it, and send. It answers with tables in our columns: paste each one into the
-          matching sheet. Check the answer before uploading: AI can misread a time or a name. Avoid
-          pasting personal details into a public AI tool your company does not allow.
+          list under it, and send. Paste each table it gives into the matching sheet. Check it
+          first: AI can misread a time or a name. Avoid pasting personal details into a public AI
+          tool your company does not allow.
         </p>
         <CopyPrompt text={AI_PROMPT} />
       </section>

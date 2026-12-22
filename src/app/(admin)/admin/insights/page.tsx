@@ -128,7 +128,7 @@ export default async function InsightsPage() {
 
       <section aria-label="Attendance each day">
         <p className="mb-2 text-sm text-ink-soft">
-          Guests only: the secretariat are left out here. The Desk and Headcount count everyone.
+          Guests only. Headcount also counts the secretariat.
         </p>
         <ul className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
           {daysShown.map((d) => {
@@ -172,8 +172,8 @@ export default async function InsightsPage() {
           Usage at a glance
         </h2>
         <p className="mb-2 text-sm text-ink-soft">
-          Guests only. &quot;Took part&quot; means they did at least one thing in the app: feedback,
-          a comment, a poll, a photo or a like.
+          Guests only. &quot;Took part&quot; means at least one feedback, comment, poll, photo or
+          like.
         </p>
         <StatRow
           label="Guests using the app"
@@ -225,8 +225,7 @@ export default async function InsightsPage() {
           Reliability
         </h2>
         <p className="mb-2 text-sm text-ink-soft">
-          What ran by itself. Server errors count what the portal kept (the latest kinds, and only
-          since the log was last cleared on the Overview page); Google Cloud keeps every one.
+          What ran by itself. Errors count since the log was last cleared.
         </p>
         <StatRow
           label="What ran by itself"
@@ -244,8 +243,7 @@ export default async function InsightsPage() {
           Sessions ranked by rating
         </h2>
         <p className="mb-2 text-sm text-ink-soft">
-          Best first. Sessions with fewer than 3 ratings come last, since one or two ratings say
-          little.
+          Best first. Sessions with fewer than 3 ratings come last.
         </p>
         {ranked.length === 0 ? (
           <p className={cardClass('text-ink-soft')}>No ratings yet.</p>

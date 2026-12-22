@@ -6,6 +6,7 @@ import { InstallApp } from '@/components/InstallApp';
 import { getData } from '@/data';
 import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
+import { eventIsOver } from '@/lib/event-over';
 import { DEVICE_COOKIE, readDeviceId } from '@/lib/device';
 import {
   clearAnnouncement,
@@ -91,6 +92,7 @@ const TEST_RESULT: Record<string, { text: string; good: boolean }> = {
 
 export default async function AnnouncementsPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
+  const over = eventIsOver();
   const testKey = typeof params.test === 'string' ? params.test : '';
   const teamSent = /^team-sent-(\d+)$/.exec(testKey);
   const test = teamSent
@@ -260,12 +262,14 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
 
       <form id="compose" action={postAnnouncement} className={cardClass('scroll-mt-24 space-y-4')}>
         <FormPending label="Posting" />
-        <SuggestedMessages
-          suggestions={suggestions}
-          textId="announce-text"
-          linkId="announce-link"
-          pushId="announce-push"
-        />
+        {over ? null : (
+          <SuggestedMessages
+            suggestions={suggestions}
+            textId="announce-text"
+            linkId="announce-link"
+            pushId="announce-push"
+          />
+        )}
         <div>
           <label htmlFor="announce-text" className="block font-semibold text-ink">
             Message
@@ -337,9 +341,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             <span>
               A notification to the {phones} {phones === 1 ? 'phone' : 'phones'} that turned on
               alerts
-              <span className="block text-sm text-ink-soft">
-                Use it for things people need to act on. Too many and they turn alerts off.
-              </span>
+              <span className="block text-sm text-ink-soft">For things people need to act on.</span>
             </span>
           </label>
 
@@ -347,9 +349,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             <input type="checkbox" name="banner" className="mt-1 size-5" />
             <span>
               Also a banner at the top of every attendee page
-              <span className="block text-sm text-ink-soft">
-                Off by default. It replaces the banner showing now.
-              </span>
+              <span className="block text-sm text-ink-soft">Replaces the banner showing now.</span>
             </span>
           </label>
           <div className="pl-8">
@@ -369,10 +369,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-sm text-ink-soft">
-                Then it goes by itself. An hour suits most things; choose &ldquo;Until I take it
-                down&rdquo; for something that must stay.
-              </p>
+              <p className="mt-1 text-sm text-ink-soft">An hour suits most things.</p>
             </div>
           </div>
         </fieldset>
@@ -386,10 +383,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
           <h2 id="reminders" className="text-lg font-bold text-ink">
             Scheduled
           </h2>
-          <p className="text-ink-soft">
-            Messages set to go out later: write one above and pick Later. Good for early setup calls
-            like “Projector on, desks open” to the team.
-          </p>
+          <p className="text-ink-soft">Write one above and pick Later.</p>
           <p className="mt-1 text-sm text-ink-soft">
             {schedulerOn
               ? 'The scheduler is running, so reminders go out on the minute.'
@@ -544,9 +538,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
                 </ul>
               )}
               <p className="mt-2 text-xs text-ink-soft">
-                A device shows a name once it has picked a name on My points. Signing people out
-                does not turn their alerts off: alerts belong to the phone. Remove a device here and
-                it stops getting alerts, and shows Turn on alerts again.
+                Remove a device to stop its alerts. It can turn them on again.
               </p>
               {params.devices === 'done' ? (
                 <p role="status" className="mt-2 text-sm font-semibold text-success">
@@ -617,113 +609,115 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
         </details>
       </section>
 
-      <section aria-labelledby="auto-heading" className="space-y-3">
-        <h2 id="auto-heading" className="text-lg font-bold text-ink">
-          Sent automatically
-        </h2>
-        <form
-          action={setTeamAuto}
-          className={cardClass('flex flex-wrap items-center justify-between gap-3')}
-        >
-          <input type="hidden" name="mode" value={teamAuto ? 'off' : 'on'} />
-          <p className="min-w-0 flex-1 basis-60 text-ink">
-            <span className="font-bold">
-              Tell the team when something is waiting for approval: {teamAuto ? 'on' : 'off'}.
-            </span>{' '}
-            <span className="text-ink-soft">
-              Team phones get one alert when a photo or comment waits, at most one every five
-              minutes.
-            </span>
-          </p>
-          <button type="submit" className={buttonClass('secondary', 'md')}>
-            {teamAuto ? 'Turn off' : 'Turn on'}
-          </button>
-        </form>
-        {config.features.feedback ? (
+      {/* Reminders follow the agenda, so there are none once it is over. */}
+      {over ? null : (
+        <section aria-labelledby="auto-heading" className="space-y-3">
+          <h2 id="auto-heading" className="text-lg font-bold text-ink">
+            Sent automatically
+          </h2>
           <form
-            id="nudges"
-            action={setFeedbackNudges}
-            className={cardClass('scroll-mt-24 flex flex-wrap items-center justify-between gap-3')}
+            action={setTeamAuto}
+            className={cardClass('flex flex-wrap items-center justify-between gap-3')}
           >
-            <input type="hidden" name="mode" value={nudging ? 'off' : 'on'} />
+            <input type="hidden" name="mode" value={teamAuto ? 'off' : 'on'} />
             <p className="min-w-0 flex-1 basis-60 text-ink">
               <span className="font-bold">
-                Automatic feedback reminders: {nudging ? 'on' : 'off'}.
+                Tell the team when something is waiting for approval: {teamAuto ? 'on' : 'off'}.
               </span>{' '}
-              <span className="text-ink-soft">
-                Within {NUDGE_WINDOW_MINUTES} minutes after each talk with a feedback form, phones
-                with alerts on get &quot;How was it? Rate it in under a minute&quot;. Sent while the
-                big screen is open.
-              </span>
+              <span className="text-ink-soft">At most one alert every five minutes.</span>
             </p>
             <button type="submit" className={buttonClass('secondary', 'md')}>
-              {nudging ? 'Turn off' : 'Turn on'}
+              {teamAuto ? 'Turn off' : 'Turn on'}
             </button>
           </form>
-        ) : null}
-
-        <section
-          id="talk-soon"
-          aria-labelledby="talk-soon-heading"
-          className={cardClass('scroll-mt-24 space-y-3')}
-        >
-          <form action={setTalkSoon} className="flex flex-wrap items-center justify-between gap-3">
-            <input type="hidden" name="mode" value={talkSoon ? 'off' : 'on'} />
-            <p className="min-w-0 flex-1 basis-60 text-ink">
-              <span id="talk-soon-heading" className="font-bold">
-                {TALK_SOON_MINUTES} minutes before each talk: {talkSoon ? 'on' : 'off'}.
-              </span>{' '}
-              <span className="text-ink-soft">
-                A banner says &quot;Starting in {TALK_SOON_MINUTES} minutes&quot; so people head
-                back in. After a break or a meal, phones with alerts on get it too; straight after
-                another talk, only the banner changes. Breaks, meals and activities get none. It
-                never covers a banner you posted. Follows &quot;running late&quot; on Live control.
-              </span>
-            </p>
-            <button type="submit" className={buttonClass('secondary', 'md')}>
-              {talkSoon ? 'Turn off' : 'Turn on'}
-            </button>
-          </form>
-          {talkSoon && talkList.length > 0 ? (
-            <details>
-              <summary className="cursor-pointer text-sm font-semibold text-ink">
-                {talkDay.label}: {talkList.length} reminders, skip any you do not want
-              </summary>
-              <ul className="mt-1 divide-y divide-line rounded-lg border border-line">
-                {talkList.map((t) => (
-                  <li
-                    key={t.session.id}
-                    className="flex flex-wrap items-center justify-between gap-2 p-2 text-sm"
-                  >
-                    <span className="min-w-0 flex-1 text-ink">
-                      <span className="font-semibold tabular-nums">{formatClock(t.at)}</span>{' '}
-                      {t.session.title}
-                      <span className="text-ink-soft">
-                        {' '}
-                        · {t.afterBreak ? 'banner and alert' : 'banner only'}
-                        {t.sent === 'skipped' ? ' · skipped' : t.sent ? ' · sent' : ''}
-                      </span>
-                    </span>
-                    {t.sent && t.sent !== 'skipped' ? null : (
-                      <form action={skipTalkSoon}>
-                        <input type="hidden" name="sessionId" value={t.session.id} />
-                        <input type="hidden" name="mode" value={t.sent ? 'undo' : 'skip'} />
-                        <button
-                          type="submit"
-                          className={buttonClass('secondary', 'sm')}
-                          aria-label={`${t.sent ? 'Send' : 'Skip'} the reminder for ${t.session.title}`}
-                        >
-                          {t.sent ? 'Send it' : 'Skip'}
-                        </button>
-                      </form>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </details>
+          {config.features.feedback ? (
+            <form
+              id="nudges"
+              action={setFeedbackNudges}
+              className={cardClass(
+                'scroll-mt-24 flex flex-wrap items-center justify-between gap-3',
+              )}
+            >
+              <input type="hidden" name="mode" value={nudging ? 'off' : 'on'} />
+              <p className="min-w-0 flex-1 basis-60 text-ink">
+                <span className="font-bold">
+                  Automatic feedback reminders: {nudging ? 'on' : 'off'}.
+                </span>{' '}
+                <span className="text-ink-soft">
+                  Within {NUDGE_WINDOW_MINUTES} minutes after each talk with a feedback form, phones
+                  with alerts on are asked to rate it.
+                </span>
+              </p>
+              <button type="submit" className={buttonClass('secondary', 'md')}>
+                {nudging ? 'Turn off' : 'Turn on'}
+              </button>
+            </form>
           ) : null}
+
+          <section
+            id="talk-soon"
+            aria-labelledby="talk-soon-heading"
+            className={cardClass('scroll-mt-24 space-y-3')}
+          >
+            <form
+              action={setTalkSoon}
+              className="flex flex-wrap items-center justify-between gap-3"
+            >
+              <input type="hidden" name="mode" value={talkSoon ? 'off' : 'on'} />
+              <p className="min-w-0 flex-1 basis-60 text-ink">
+                <span id="talk-soon-heading" className="font-bold">
+                  {TALK_SOON_MINUTES} minutes before each talk: {talkSoon ? 'on' : 'off'}.
+                </span>{' '}
+                <span className="text-ink-soft">
+                  A banner says &quot;Starting in {TALK_SOON_MINUTES} minutes&quot;. After a break,
+                  phones get an alert too. It never covers a banner you posted.
+                </span>
+              </p>
+              <button type="submit" className={buttonClass('secondary', 'md')}>
+                {talkSoon ? 'Turn off' : 'Turn on'}
+              </button>
+            </form>
+            {talkSoon && talkList.length > 0 ? (
+              <details>
+                <summary className="cursor-pointer text-sm font-semibold text-ink">
+                  {talkDay.label}: {talkList.length} reminders, skip any you do not want
+                </summary>
+                <ul className="mt-1 divide-y divide-line rounded-lg border border-line">
+                  {talkList.map((t) => (
+                    <li
+                      key={t.session.id}
+                      className="flex flex-wrap items-center justify-between gap-2 p-2 text-sm"
+                    >
+                      <span className="min-w-0 flex-1 text-ink">
+                        <span className="font-semibold tabular-nums">{formatClock(t.at)}</span>{' '}
+                        {t.session.title}
+                        <span className="text-ink-soft">
+                          {' '}
+                          · {t.afterBreak ? 'banner and alert' : 'banner only'}
+                          {t.sent === 'skipped' ? ' · skipped' : t.sent ? ' · sent' : ''}
+                        </span>
+                      </span>
+                      {t.sent && t.sent !== 'skipped' ? null : (
+                        <form action={skipTalkSoon}>
+                          <input type="hidden" name="sessionId" value={t.session.id} />
+                          <input type="hidden" name="mode" value={t.sent ? 'undo' : 'skip'} />
+                          <button
+                            type="submit"
+                            className={buttonClass('secondary', 'sm')}
+                            aria-label={`${t.sent ? 'Send' : 'Skip'} the reminder for ${t.session.title}`}
+                          >
+                            {t.sent ? 'Send it' : 'Skip'}
+                          </button>
+                        </form>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </section>
         </section>
-      </section>
+      )}
 
       {history.length > 0 ? (
         <section aria-labelledby="history">

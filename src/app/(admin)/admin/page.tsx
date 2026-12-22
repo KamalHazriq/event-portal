@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { testModeOn } from '@/modules/test-mode/server';
-import { hiddenAdminPages } from '@/components/admin-pages';
+import { eventOnlyPages, hiddenAdminPages } from '@/components/admin-pages';
 import { FoldCard } from '@/components/admin/FoldCard';
 import { GoldIcon } from '@/components/admin/GoldIcon';
 import { StatRow, type Stat } from '@/components/admin/StatTile';
@@ -333,12 +333,7 @@ export default async function AdminHomePage({
   // After the event three pages do most of the work, so they are bigger.
   const big = (over ? afterTiles.slice(0, 3) : eventTiles).filter(seen);
   const small = (over ? afterTiles.slice(3) : []).filter(seen);
-  const folded = over
-    ? [
-        { href: '/admin/live', label: 'Live control', icon: 'live' as const },
-        ...eventTiles.filter((t) => !afterTiles.some((a) => a.href === t.href)),
-      ]
-    : [];
+  const folded = over ? eventOnlyPages(hidden) : [];
   const onNow = live.live[0];
   const clock = `${String(Math.floor(now.minutes / 60)).padStart(2, '0')}:${String(now.minutes % 60).padStart(2, '0')}`;
 
@@ -390,9 +385,7 @@ export default async function AdminHomePage({
             </>
           ) : (
             <>
-              <p className="mt-1 text-sm text-ink-soft">
-                The whole-summit feedback form is hidden until you open it at the closing.
-              </p>
+              <p className="mt-1 text-sm text-ink-soft">Hidden until you open it at the closing.</p>
               {/* Two steps, since opening can send an alert to every phone. */}
               <details className="mt-3">
                 <summary className={buttonClass('primary', 'md', 'cursor-pointer list-none')}>
@@ -408,9 +401,7 @@ export default async function AdminHomePage({
                     />
                     <span>
                       Also send an alert to every phone and put up a banner
-                      <span className="block text-ink-soft">
-                        The alert goes once only, even if you open it again.
-                      </span>
+                      <span className="block text-ink-soft">Sent once only.</span>
                     </span>
                   </label>
                   <button type="submit" className={buttonClass('primary', 'md')}>
@@ -476,8 +467,7 @@ export default async function AdminHomePage({
           ) : (
             <>
               <p className="mt-1 text-sm text-ink-soft">
-                Before the podium: freeze everyone&apos;s points as they are now and hide each
-                attendee&apos;s place, so the winners stay a surprise.
+                Freeze the points and hide everyone&apos;s place before the podium.
               </p>
               {/* Two steps, so it is never pressed by accident. */}
               <details className="mt-3">
@@ -486,8 +476,7 @@ export default async function AdminHomePage({
                 </summary>
                 <form action={freezePoints} className="mt-3 space-y-2">
                   <p className="max-w-md text-sm text-ink-soft">
-                    Give any last bonus points first: once frozen, bonuses cannot change. You can
-                    unfreeze later if needed.
+                    Give any last bonus points first. You can unfreeze later.
                   </p>
                   <button type="submit" className={buttonClass('primary', 'md')}>
                     Yes, freeze the points now
@@ -764,12 +753,9 @@ export default async function AdminHomePage({
       )}
 
       {folded.length > 0 ? (
-        <FoldCard
-          title="Event-day pages"
-          note="Live control, check in, stage control and the draws"
-        >
+        <FoldCard title="Event-day pages" note={`${folded.length} pages for running the event`}>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {folded.filter(seen).map((t) => (
+            {folded.map((t) => (
               <li key={t.href}>
                 <Link
                   href={t.href}

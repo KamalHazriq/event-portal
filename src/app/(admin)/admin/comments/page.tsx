@@ -143,10 +143,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
     <div className="space-y-5">
       <AutoRefresh intervalMs={5_000} />
 
-      <AdminPageHeader title="Comments and reactions">
-        Every talk&apos;s comments in one list. With approval on, each waits here first; with it
-        off, they go straight up and you can hide any.
-      </AdminPageHeader>
+      <AdminPageHeader title="Comments and reactions" />
 
       <StatRow label="Totals so far" stats={stats} />
 

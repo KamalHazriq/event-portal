@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { loadFileConfig } from '@/lib/config';
-import { sessionTypes } from '@/lib/event-schema';
 
 import { buildAgenda } from './logic';
-import { filterSessions, matchesSearch, typesInUse } from './search';
+import { filterSessions, matchesSearch } from './search';
 
 const agenda = buildAgenda(loadFileConfig());
 const all = agenda.sessions;
@@ -35,11 +34,5 @@ describe('agenda search', () => {
     const meals = filterSessions(all, '', ['meal']);
     expect(meals.length).toBeGreaterThan(0);
     expect(meals.every((s) => s.type === 'meal')).toBe(true);
-  });
-
-  it('lists only the kinds in use, in order', () => {
-    const used = typesInUse(all, sessionTypes);
-    expect(used.length).toBeGreaterThan(0);
-    expect(used).toEqual(sessionTypes.filter((t) => used.includes(t)));
   });
 });

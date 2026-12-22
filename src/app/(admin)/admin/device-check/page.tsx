@@ -22,8 +22,7 @@ export default async function DeviceCheckPage() {
           Projector test pattern
         </h2>
         <p className="text-ink-soft">
-          On the projector laptop, check the edges are not cut off and the text can be read from the
-          back. The four corner marks should all be visible.
+          Check that all four corners show and the text can be read from the back.
         </p>
         <div
           aria-hidden

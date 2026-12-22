@@ -58,8 +58,7 @@ export async function FinalLeaderboardCard() {
         </span>
       </div>
       <p className="mt-1 text-sm text-ink-soft">
-        The standings as they were revealed, kept apart from the live points. When shown, the
-        Leaderboard page lists everyone&apos;s final points.
+        The standings as revealed. When shown, everyone sees the full list.
       </p>
 
       {final ? (
@@ -115,8 +114,7 @@ export async function FinalLeaderboardCard() {
           />
           <p className="max-w-md text-sm text-ink-soft">
             {frozeAt ? `Filled in with the last freeze, ${fullTime(frozeAt, tz)}. ` : ''}
-            Things removed since, and likes on talk comments (they carry no time), may make a point
-            or two of difference.
+            It may differ by a point or two.
           </p>
           <button type="submit" className={buttonClass('primary', 'md')}>
             Save as the final leaderboard

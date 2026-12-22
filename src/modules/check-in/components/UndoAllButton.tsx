@@ -50,8 +50,7 @@ export function UndoAllButton({
       </summary>
       <div className="mt-3 space-y-3">
         <p className="text-sm text-ink-soft">
-          Undo every check in, so the counters start from zero again. For testing before the event
-          only: it cannot be put back.
+          For testing before the event only. It cannot be undone.
         </p>
         <div className="flex flex-wrap items-end gap-3">
           <label className="block text-sm font-semibold text-ink">

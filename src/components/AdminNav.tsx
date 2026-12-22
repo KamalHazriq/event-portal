@@ -3,7 +3,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { ADMIN_GROUPS, ADMIN_PAGES, groupHref, type AdminPage } from './admin-pages';
+import {
+  ADMIN_PAGES,
+  groupHref,
+  visibleGroups,
+  ADMIN_GROUPS,
+  type AdminGroup,
+  type AdminPage,
+} from './admin-pages';
 import { Icon } from './icons';
 
 function isActive(pathname: string, href: string): boolean {
@@ -15,6 +22,19 @@ function activeGroup(pathname: string) {
   return ADMIN_GROUPS.find(
     (g) => isActive(pathname, groupHref(g)) || g.pages.some((p) => isActive(pathname, p.href)),
   );
+}
+
+/** Where a section goes: its own list, or straight to the page when it has only one. */
+function sectionLink(g: AdminGroup): AdminPage {
+  const only = g.pages.length === 1 ? g.pages[0] : undefined;
+  if (only) return only;
+  return {
+    href: groupHref(g),
+    label: g.name,
+    title: g.name,
+    description: '',
+    icon: g.slug === 'more' || g.slug === 'archive' ? 'folder' : g.pages[0]!.icon,
+  };
 }
 
 /**
@@ -29,16 +49,9 @@ function tabPages(pathname: string, hidden: string[]): AdminPage[] {
     description: '',
     icon: 'home',
   };
-  const sections: AdminPage[] = ADMIN_GROUPS.map((g) => ({
-    href: groupHref(g),
-    label: g.name,
-    title: g.name,
-    description: '',
-    icon: g.slug === 'more' || g.slug === 'archive' ? 'folder' : g.pages[0]!.icon,
-  }));
-  const current = ADMIN_PAGES.find(
-    (page) => !hidden.includes(page.href) && isActive(pathname, page.href),
-  );
+  const sections = visibleGroups(hidden).map(sectionLink);
+  // Also named when it is not in the menu, so you always see where you are.
+  const current = ADMIN_PAGES.find((page) => isActive(pathname, page.href));
   return [overview, ...sections, ...(current ? [current] : [])];
 }
 
@@ -47,6 +60,8 @@ const SHORT: Record<string, string> = {
   Overview: 'Home',
   'On the Day': 'Day',
   'Engage the Room': 'Engage',
+  Headcount: 'Count',
+  Committees: 'Papers',
 };
 
 /**
@@ -56,19 +71,20 @@ const SHORT: Record<string, string> = {
 export function AdminTabs({ hidden = [] }: { hidden?: string[] }) {
   const pathname = usePathname();
   const pages = tabPages(pathname, hidden);
-  const sections = pages.slice(0, ADMIN_GROUPS.length + 1);
-  const current = pages[ADMIN_GROUPS.length + 1];
+  const count = visibleGroups(hidden).length + 1;
+  const sections = pages.slice(0, count);
+  const current = pages[count];
   const group = activeGroup(pathname);
 
   return (
     <nav aria-label="Secretariat" className="px-2 lg:hidden">
-      <ul className="grid grid-cols-6">
+      <ul className="grid auto-cols-fr grid-flow-col">
         {sections.map((page) => {
           const active =
             page.href === '/admin'
               ? pathname === '/admin'
               : isActive(pathname, page.href) ||
-                ADMIN_GROUPS.some((g) => groupHref(g) === page.href && g.slug === group?.slug);
+                (group !== undefined && groupHref(group) === page.href);
           return (
             <li key={page.href} className="min-w-0">
               <Link
@@ -132,7 +148,25 @@ export function AdminSidebarNav({ hidden = [] }: { hidden?: string[] }) {
         <Icon name="home" />
         Overview
       </Link>
-      {ADMIN_GROUPS.map((group) => {
+      {visibleGroups(hidden).map((group) => {
+        const only = group.pages.length === 1 ? group.pages[0] : undefined;
+        if (only) {
+          const active = isActive(pathname, only.href);
+          return (
+            <Link
+              key={group.slug}
+              href={only.href}
+              aria-current={active ? 'page' : undefined}
+              className={[
+                'side-link mt-2 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold no-underline',
+                active ? 'is-active' : '',
+              ].join(' ')}
+            >
+              <Icon name={only.icon} />
+              {only.label}
+            </Link>
+          );
+        }
         const here = activeGroup(pathname)?.slug === group.slug;
         const onHub = pathname === groupHref(group);
         return (
@@ -153,26 +187,24 @@ export function AdminSidebarNav({ hidden = [] }: { hidden?: string[] }) {
             </Link>
             {here ? (
               <ul className="mt-0.5 space-y-0.5 border-l border-line pl-2 ml-3">
-                {group.pages
-                  .filter((page) => !hidden.includes(page.href))
-                  .map((page) => {
-                    const active = isActive(pathname, page.href);
-                    return (
-                      <li key={page.href}>
-                        <Link
-                          href={page.href}
-                          aria-current={active ? 'page' : undefined}
-                          className={[
-                            'side-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold no-underline',
-                            active ? 'is-active' : '',
-                          ].join(' ')}
-                        >
-                          <Icon name={page.icon} />
-                          {page.label}
-                        </Link>
-                      </li>
-                    );
-                  })}
+                {group.pages.map((page) => {
+                  const active = isActive(pathname, page.href);
+                  return (
+                    <li key={page.href}>
+                      <Link
+                        href={page.href}
+                        aria-current={active ? 'page' : undefined}
+                        className={[
+                          'side-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold no-underline',
+                          active ? 'is-active' : '',
+                        ].join(' ')}
+                      >
+                        <Icon name={page.icon} />
+                        {page.label}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             ) : null}
           </div>

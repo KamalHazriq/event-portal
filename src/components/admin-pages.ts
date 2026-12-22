@@ -300,12 +300,50 @@ export function findGroup(slug: string): AdminGroup | undefined {
   return ADMIN_GROUPS.find((g) => g.slug === slug);
 }
 
+/**
+ * Pages only of use before or during the event. Once it is over they leave
+ * the menu and are listed in one place, on Overview, for the next event.
+ */
+const EVENT_ONLY = new Set([
+  '/admin/desk',
+  '/admin/live',
+  '/admin/big-screen',
+  '/admin/lucky-draw',
+  '/admin/name-picker',
+  '/admin/screensaver',
+  '/admin/door-gifts',
+  '/admin/runbook',
+  '/admin/tour',
+  '/admin/test-plan',
+  '/admin/device-check',
+  '/admin/name-tags',
+  '/admin/qr-assets',
+  '/admin/qa',
+  '/admin/notifications',
+]);
+
+/** The event-only pages that are switched on. */
+export function eventOnlyPages(hidden: string[]): AdminPage[] {
+  return ADMIN_PAGES.filter((p) => EVENT_ONLY.has(p.href) && !hidden.includes(p.href));
+}
+
+/** The menu's groups with only the pages on show; an empty group is left out. */
+export function visibleGroups(hidden: string[]): AdminGroup[] {
+  return ADMIN_GROUPS.map((g) => ({
+    ...g,
+    pages: g.pages.filter((p) => !hidden.includes(p.href)),
+  })).filter((g) => g.pages.length > 0);
+}
+
 /** Pages of modules switched off in the event file: kept out of every menu. */
 export function hiddenAdminPages(
   features: { committees: boolean; doorGift: boolean; nameTags: boolean },
   testMode = true,
+  /** The event has ended, so its event-only pages go too. */
+  over = false,
 ): string[] {
   return [
+    ...(over ? EVENT_ONLY : []),
     // The testing pages go when test mode is switched off.
     ...(testMode ? [] : ['/admin/test-plan', '/admin/tour']),
     ...(features.committees ? [] : ['/admin/committees']),

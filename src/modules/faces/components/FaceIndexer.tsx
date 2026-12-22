@@ -82,7 +82,7 @@ export function FaceIndexer({ initial }: { initial: Status }) {
           {message ||
             (left === 0
               ? 'Every photo is read. New photos are read by themselves.'
-              : 'The rest are read by themselves as people open the photo wall, or read them now.')}
+              : 'The rest are read as people open the photo wall, or read them now.')}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">

@@ -245,10 +245,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
 
   return (
     <div className="space-y-5">
-      <AdminPageHeader title="Points">
-        Where each person&apos;s points come from. They update by themselves; the secretariat are
-        left out.
-      </AdminPageHeader>
+      <AdminPageHeader title="Points" />
 
       {frozen ? (
         <p
@@ -279,8 +276,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
         open={!over || Boolean(params.bonus)}
       >
         <p className="mt-1 text-sm text-ink-soft">
-          For taking part beyond the portal, or a minus number to take points away (late back, say).
-          Counts on the leaderboard and the podium at once.
+          Counts at once. A minus number takes points away.
         </p>
         {notice ? (
           <p
@@ -487,9 +483,8 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
         open={!over || Boolean(params.bulk)}
       >
         <p className="mt-1 text-sm text-ink-soft">
-          Everyone at Morning Wellness, say. Tick people, paste their staff numbers, or both. You
-          see the full list of names before anything is given. Anyone who already has a bonus for
-          the same reason is left out, so nobody gets it twice.
+          Tick people, paste staff numbers, or both. You see the names before anything is given, and
+          nobody gets the same bonus twice.
         </p>
         {bulkNotice ? (
           <p
@@ -600,65 +595,67 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
         )}
       </FoldCard>
 
-      <FoldCard
-        id="attendance"
-        title="Attendance points, each day"
-        note="What counts as early on each day"
-        open={!over || Boolean(params.early)}
-      >
-        <p className="mt-1 text-sm text-ink-soft">
-          Each day is scanned on its own date: the desk and the kiosk use the day that matches today
-          (before the event they use Day 1, and the desk can pick another day at the top of the Desk
-          page).{' '}
-          {POINTS.onTime > 0
-            ? `A scan on a day earns ${POINTS.checkIn} points, and a scan before the early time below earns ${POINTS.onTime} more.`
-            : `A scan on a day earns ${POINTS.checkIn} points, early or late.`}{' '}
-          No scan that day: nothing. Participants see these rules on My points.
-        </p>
-        {params.early === 'saved' ? (
-          <p
-            role="status"
-            className="mt-3 rounded-lg border border-success p-3 text-sm font-semibold text-success"
-          >
-            Saved. Points update at once.
+      {over ? null : (
+        <FoldCard
+          id="attendance"
+          title="Attendance points, each day"
+          note="What counts as early on each day"
+          open
+        >
+          <p className="mt-1 text-sm text-ink-soft">
+            Each day is scanned on its own date: the desk and the kiosk use the day that matches
+            today (before the event they use Day 1, and the desk can pick another day at the top of
+            the Desk page).{' '}
+            {POINTS.onTime > 0
+              ? `A scan on a day earns ${POINTS.checkIn} points, and a scan before the early time below earns ${POINTS.onTime} more.`
+              : `A scan on a day earns ${POINTS.checkIn} points, early or late.`}{' '}
+            No scan that day: nothing. Participants see these rules on My points.
           </p>
-        ) : null}
-        <form action={saveEarlyCutoffs} className="mt-3 space-y-3">
-          <ul className="divide-y divide-line rounded-lg border border-line">
-            {rules.map((rule) => (
-              <li
-                key={rule.dayId}
-                className="flex flex-wrap items-center justify-between gap-3 p-3"
-              >
-                <span className="text-sm">
-                  <strong className="text-ink">{rule.label}</strong>
-                  <span className="ml-2 text-ink-soft">{rule.date}</span>
-                  <span className="mt-1 block text-ink-soft">
-                    Scanned so far: {rule.early} early, {rule.late} late
+          {params.early === 'saved' ? (
+            <p
+              role="status"
+              className="mt-3 rounded-lg border border-success p-3 text-sm font-semibold text-success"
+            >
+              Saved. Points update at once.
+            </p>
+          ) : null}
+          <form action={saveEarlyCutoffs} className="mt-3 space-y-3">
+            <ul className="divide-y divide-line rounded-lg border border-line">
+              {rules.map((rule) => (
+                <li
+                  key={rule.dayId}
+                  className="flex flex-wrap items-center justify-between gap-3 p-3"
+                >
+                  <span className="text-sm">
+                    <strong className="text-ink">{rule.label}</strong>
+                    <span className="ml-2 text-ink-soft">{rule.date}</span>
+                    <span className="mt-1 block text-ink-soft">
+                      Scanned so far: {rule.early} early, {rule.late} late
+                    </span>
                   </span>
-                </span>
-                <label className="flex items-center gap-2 text-sm font-semibold text-ink">
-                  Early means before
-                  <input
-                    type="datetime-local"
-                    name={`early-${rule.dayId}`}
-                    defaultValue={rule.earlyBy}
-                    required
-                    className={fieldClass()}
-                  />
-                </label>
-              </li>
-            ))}
-          </ul>
-          <button type="submit" className={buttonClass('primary', 'lg')}>
-            Save the early times
-          </button>
-          <p className="text-xs text-ink-soft">
-            Date and time. Anyone who scans before it is early, anyone after it is late. Left alone,
-            early means before the day&apos;s first session starts.
-          </p>
-        </form>
-      </FoldCard>
+                  <label className="flex items-center gap-2 text-sm font-semibold text-ink">
+                    Early means before
+                    <input
+                      type="datetime-local"
+                      name={`early-${rule.dayId}`}
+                      defaultValue={rule.earlyBy}
+                      required
+                      className={fieldClass()}
+                    />
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <button type="submit" className={buttonClass('primary', 'lg')}>
+              Save the early times
+            </button>
+            <p className="text-xs text-ink-soft">
+              Date and time. Anyone who scans before it is early, anyone after it is late. Left
+              alone, early means before the day&apos;s first session starts.
+            </p>
+          </form>
+        </FoldCard>
+      )}
 
       <FoldCard
         title="How points are earned"

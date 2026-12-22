@@ -152,8 +152,7 @@ export default async function LuckyDrawPage() {
         <section className={cardClass()}>
           <h2 className="font-bold text-ink">Every winner, in draw order</h2>
           <p className="mt-1 text-sm text-ink-soft">
-            If someone is not in the room, press Not here. They come off the list and out of the
-            hat, and you can draw again.
+            Not in the room? Press Not here and draw again.
           </p>
           <ol className="mt-3 space-y-4">
             {[...draws].reverse().map((draw) => (
@@ -189,10 +188,7 @@ export default async function LuckyDrawPage() {
       ) : null}
 
       <FoldCard title="Who can win" note={`${excluded.size} left out`}>
-        <p className="mt-2 text-sm text-ink-soft">
-          Untick anyone who should not win, such as the CDIO, then save. The secretariat can win
-          too. Only people checked in that day are ever drawn.
-        </p>
+        <p className="mt-2 text-sm text-ink-soft">Untick anyone who should not win, then save.</p>
         <form action={saveExclusions} className="mt-2">
           <FormPending label="Saving" />
           <ul className="max-h-[28rem] divide-y divide-line overflow-y-auto">
@@ -224,9 +220,7 @@ export default async function LuckyDrawPage() {
 
       {winners.length > 0 ? (
         <FoldCard title="Start over" note="Clear every winner">
-          <p className="mt-2 text-sm text-ink-soft">
-            Clears every winner, for example after a rehearsal. Who can win stays as it is.
-          </p>
+          <p className="mt-2 text-sm text-ink-soft">Clears every winner.</p>
           <form action={clearWinners} className="mt-2 flex flex-wrap items-center gap-3">
             <label className="flex min-h-11 items-center gap-2 text-ink">
               <input type="checkbox" name="confirm" value="yes" required className="size-5" />

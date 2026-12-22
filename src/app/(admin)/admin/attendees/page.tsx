@@ -12,6 +12,7 @@ import { readSecretariatList } from '@/modules/attendees/secretariat';
 import { AttendeeTable, type AttendeeRow } from '@/modules/attendees/components/AttendeeTable';
 import { buttonClass, cardClass, fileClass, fieldClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { eventIsOver } from '@/lib/event-over';
 import { FoldCard } from '@/components/admin/FoldCard';
 import { StatRow } from '@/components/admin/StatTile';
 
@@ -99,10 +100,7 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
 
   return (
     <div className="space-y-5">
-      <AdminPageHeader title="Attendees">
-        Upload the list from Excel or CSV, download it, add someone by hand, or tap a name to edit
-        it. Uploading again updates people by staff number.
-      </AdminPageHeader>
+      <AdminPageHeader title="Attendees" />
 
       {message ? (
         <div
@@ -166,7 +164,7 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
           <h2 className="font-bold text-ink">Upload the list</h2>
           <p className="mt-1 text-sm text-ink-soft">
             Needs <strong>Staff No</strong> and <strong>Name</strong> columns; Role, Dept, Remarks
-            and Email are used if there. An Email column makes business card check in instant.
+            and Email are optional.
           </p>
           <form
             action="/api/attendees/import"
@@ -195,8 +193,7 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
           <div className="min-w-0">
             <h2 className="font-bold text-ink">Download the list</h2>
             <p className="mt-1 text-sm text-ink-soft">
-              An Excel file with the same columns as the upload. Correct it in Excel and upload it
-              again: people are matched by staff number, never added twice.
+              Correct it in Excel and upload it again. Nobody is added twice.
             </p>
           </div>
           <a
@@ -296,9 +293,8 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
         open={params.secretariat === 'saved'}
       >
         <p className="mt-1 text-sm text-ink-soft">
-          Left out of the Who&apos;s Here count on Home; they still earn points and show on the
-          leaderboard. Anyone with Secretariat in their department, role or remark is found by
-          itself; paste a staff number here only for someone missed.
+          Left out of the Who&apos;s Here count on Home; they still earn points. Most are found by
+          themselves; paste a staff number only for someone missed.
         </p>
         {params.secretariat === 'saved' ? (
           <p role="status" className="mt-2 font-semibold text-ink">
@@ -323,7 +319,7 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
         </form>
       </FoldCard>
 
-      {everyone.length > 0 ? (
+      {everyone.length > 0 && !eventIsOver() ? (
         <FoldCard title="Uploaded the wrong file?" note="Remove everyone and start again">
           <form
             action="/api/attendees/import"

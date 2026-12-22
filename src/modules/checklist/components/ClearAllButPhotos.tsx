@@ -30,10 +30,8 @@ export function ClearAllButPhotos({
         Clear everything except the photos and the participant list
       </p>
       <p className="text-ink-soft">
-        For a fresh start after testing. It clears check ins, points and the leaderboard, comments,
-        reactions, feedback, lucky draw winners, Q&amp;A and poll votes, phone sign ins, door gift
-        spins, name picker turns, announcements and scheduled messages. It keeps the photos, the
-        participant list, the agenda and event info edits, the door gift stock and every setting. It
+        Deletes check ins, points, comments, feedback, votes, questions, draws, door gifts, sign ins
+        and announcements. Keeps the photos, the participant list, the agenda and your settings. It
         cannot be undone.
       </p>
       {cleared ? (

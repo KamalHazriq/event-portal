@@ -132,8 +132,7 @@ export default async function DoorGiftsPage({
           Who got what
         </h2>
         <p className="mt-1 text-sm text-ink-soft">
-          Change a gift with the dropdown. Choose &ldquo;No gift yet&rdquo; to let someone spin
-          again. Tick Collected when it is handed over at the desk.
+          Choose “No gift yet” to let someone spin again. Tick Collected at the desk.
         </p>
         <div className="mt-3">
           <DoorGiftTable
@@ -187,8 +186,7 @@ export default async function DoorGiftsPage({
 
       <FoldCard id="stock" title="Gifts, stock and when to spin" open={editing}>
         <p className="mt-2 text-sm text-ink-soft">
-          Stock is the total of each gift you have. &ldquo;Left&rdquo; is worked out from it, so
-          change it any time, even after people have spun.
+          The total of each gift you have. Change it any time.
         </p>
         <form action={saveDoorGiftSettings} className="mt-3 space-y-4">
           <FormPending label="Saving" />

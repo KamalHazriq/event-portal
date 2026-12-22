@@ -100,8 +100,7 @@ export default async function PollsAdminPage() {
       </AdminPageHeader>
 
       <p className={cardClass('text-sm text-ink')}>
-        <strong>Suggested: 2 or 3 polls a day.</strong> Each sends an alert; more makes people turn
-        alerts off.
+        <strong>Suggested: 2 or 3 polls a day.</strong> Each sends an alert.
       </p>
 
       <BackupSwitch on={backupOn} primary={questionsChannel()} />
@@ -314,8 +313,7 @@ function PollFields({
           className={fieldClass('mt-1 block w-full font-normal sm:w-auto')}
         />
         <span className="mt-1 block font-normal text-ink-soft">
-          Leave empty to open it by hand. At that time it opens, closes any other open poll, and
-          sends the alert.
+          Leave empty to open it by hand. It closes any other open poll.
         </span>
       </label>
       <button type="submit" className={buttonClass('primary', 'md')}>

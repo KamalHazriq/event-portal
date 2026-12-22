@@ -161,9 +161,7 @@ export function DownloadAllParts({ parts }: { parts: Part[] }) {
         ) : null}
       </div>
       <p className="mt-1 text-xs text-ink-soft">
-        On Chrome or Edge you choose a folder once, and every part is saved into it. Make a new
-        folder first (for example &quot;Summit photos&quot; inside Downloads): Chrome will not save
-        into Downloads, Desktop or Documents themselves.
+        Choose one new folder and every part is saved into it.
       </p>
       {noFolder && !busy ? (
         <div role="alert" className="mt-2 rounded-xl border border-warning bg-warning/10 p-3">

@@ -11,8 +11,7 @@ import { buttonClass, cardClass, fileClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { FoldCard } from '@/components/admin/FoldCard';
 import { eventIsOver } from '@/lib/event-over';
-import { DownloadAllParts } from '@/modules/photos/components/DownloadAllParts';
-import { folderPhotos, PHOTOS_PER_ZIP, zipParts } from '@/modules/photos/logic';
+import { folderPhotos } from '@/modules/photos/logic';
 import { SavePhotosToFolder } from '@/modules/photos/components/SavePhotosToFolder';
 
 export const dynamic = 'force-dynamic';
@@ -25,22 +24,19 @@ const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : n
 
 const SHEETS = [
   ['Summary', 'The headline numbers on one page'],
-  ['Attendance', 'Everyone on the list, with the time they arrived each day and how'],
+  ['Attendance', 'Who arrived, when and how'],
   ['Attendance by department', 'Guests per department, per day'],
-  ['Feedback', 'Every answer. Names only where the form allowed one and the person gave it'],
-  ['Feedback by session', 'Answers, average stars and the spread of stars per session'],
+  ['Feedback', 'Every answer, with names'],
+  ['Feedback by session', 'Answers and stars per session'],
   ['Best session votes', 'From the final event form'],
-  ['Lucky draw', 'Every winner, in draw order, once the draw has been used'],
-  ['Questions, Poll results', "From the portal's own Q&A and polls, if backup mode was used"],
+  ['Lucky draw', 'Every winner, in draw order'],
+  ['Questions, Poll results', 'From the portal, if backup mode was used'],
   ['Comments', 'Every session and photo comment, with its likes'],
-  ['In numbers, Activity per hour', 'The summit in numbers per day, and how busy each hour was'],
+  ['In numbers, Activity per hour', 'Per day, and how busy each hour was'],
   ['Points', 'Everyone with points now, and what earned them'],
-  ['Final standings', 'The leaderboard as saved at the closing freeze'],
-  [
-    'Photos, Photo comments',
-    'Most liked first. The file name (photo-012.jpg) is the same in the photos zip',
-  ],
-  ['Slido sheets', 'The polls and questions from the Slido export, once uploaded'],
+  ['Final standings', 'The leaderboard at the closing'],
+  ['Photos, Photo comments', 'Most liked first, with the file names'],
+  ['Slido sheets', 'Polls and questions, once uploaded'],
 ] as const;
 
 export default async function ReportsPage({ searchParams }: { searchParams: SearchParams }) {
@@ -54,21 +50,18 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
     config.features.photoWall ? getData().photos.list('approved') : Promise.resolve([]),
   ]);
   const approvedPhotos = approved.length;
-  const photoParts = zipParts(approvedPhotos);
   const highlights = slidoHighlights(imports);
   const message = slidoMessage(one(params.slido), one(params.kept), one(params.skipped));
 
   return (
     <div className="space-y-5">
-      <AdminPageHeader title="Reports">
-        The whole event in one Excel file, plus a summary to print. Always up to date.
-      </AdminPageHeader>
+      <AdminPageHeader title="Reports" />
 
       <div className="grid gap-3 lg:grid-cols-2 [&>*]:min-w-0">
         <section className={cardClass('p-5')}>
           <h2 className="text-lg font-bold text-ink">Excel report and summary</h2>
           <p className="mt-1 text-sm text-ink-soft">
-            Everything in one Excel file, and a summary to print or save as PDF.
+            Everything in one file, or a summary to print.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {/* A plain link: the browser downloads the file, no JavaScript needed. */}
@@ -80,13 +73,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
             </Link>
           </div>
           <p className="mt-3 text-sm text-ink-soft">
-            It holds names, so keep it on approved storage and do not forward it outside the
-            secretariat.
+            It holds names: keep it inside the secretariat.
           </p>
           {over ? null : (
             <p className="mt-3 text-sm text-ink-soft">
-              <span className="font-semibold text-ink">End of day backup:</span> download the Excel
-              file and the photos at the end of each event day, and keep a copy outside the portal.
+              <span className="font-semibold text-ink">End of day backup:</span> download both at
+              the end of each event day.
             </p>
           )}
         </section>
@@ -97,40 +89,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
             <SavePhotosToFolder
               photos={folderPhotos(approved, (at) => localDateTime(at, config.event.timezone))}
             />
-            <details className="mt-3">
-              <summary className="cursor-pointer text-sm font-semibold text-primary">
-                Other ways: zip files (any browser)
-              </summary>
-              {photoParts.length > 0 ? (
-                <>
-                  {/* One big zip of every photo is often cut off on the way, so it comes
-                    in small parts, saved one after another (with retries). */}
-                  <p className="mt-1 text-sm text-ink-soft">
-                    In {photoParts.length} small zips of {PHOTOS_PER_ZIP} photos, so a slow
-                    connection cannot cut it off.
-                  </p>
-                  <DownloadAllParts
-                    parts={photoParts.map((p) => ({
-                      href: `/api/photos/zip?part=${p.part}`,
-                      name: `photos-part-${p.part}.zip`,
-                    }))}
-                  />
-                </>
-              ) : (
-                // A download, not a page: it has to be a plain link.
-                // eslint-disable-next-line @next/next/no-html-link-for-pages
-                <a href="/api/photos/zip" className={`mt-2 ${buttonClass('secondary', 'md')}`}>
-                  Download approved photos
-                </a>
-              )}
-            </details>
-            <p className="mt-2 text-sm text-ink-soft">
-              One day only, or one part at a time:{' '}
-              <Link href="/admin/photos?status=approved" className="font-semibold text-primary">
-                Photo wall page
-              </Link>
-              .
-            </p>
+            <Link
+              href="/admin/photos?status=approved"
+              className="mt-2 inline-block text-sm font-semibold text-primary"
+            >
+              Zip files, or one day only
+            </Link>
           </section>
         ) : null}
       </div>
@@ -156,8 +120,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
         open={!over || message !== null}
       >
         <p className="text-sm text-ink">
-          After the event, export the results from Slido as Excel and upload the file here. Its
-          polls and questions are added to the report. Uploading again replaces the earlier file.
+          Export the results from Slido as Excel and upload them here. A new upload replaces the
+          last.
         </p>
 
         {message ? (
@@ -226,8 +190,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
         ) : null}
 
         <p className="mt-3 text-sm text-ink-soft">
-          Only poll and question sheets are kept. Anything else in the file, such as a participant
-          list with email addresses, is left out and never stored.
+          Only poll and question sheets are kept. Email lists are left out.
         </p>
       </FoldCard>
     </div>

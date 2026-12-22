@@ -253,7 +253,7 @@ export const TEST_PLAN: Part[] = [
             rev: 2,
             do: 'Open the Agenda and go through Day 1, Day 2 and Day 3.',
             expect:
-              'Every time, title, room and speaker matches the official agenda. The Day 1, Day 2 and Day 3 tabs are all the same width. On an event day, finished sessions fold into "Earlier today".',
+              'Every time, title, room and speaker matches the official agenda. The Day 1, Day 2 and Day 3 tabs are all the same width. ',
             links: [{ href: '/agenda', label: 'Agenda' }],
           },
           {
@@ -525,7 +525,7 @@ export const TEST_PLAN: Part[] = [
     id: 'secretariat',
     title: 'As the secretariat, on a laptop and a phone',
     intro:
-      'Do these in order. Use your own desk name each time you sign in, such as desk-1, mc or screen. The menu has four sections: On the day, Engage the room, Set up and More. Tap a section to see everything in it.',
+      'Do these in order. Use your own desk name each time you sign in, such as desk-1, mc or screen. ',
     groups: [
       {
         id: 's-ready',
