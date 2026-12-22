@@ -33,9 +33,10 @@ test('keeps faces only for the secretariat, finds the photo, and deletes every f
 
   // Only the secretariat can read faces in.
   expect((await request.get('/api/faces/index')).status()).not.toBe(200);
-  expect((await request.post('/api/faces/search', { data: { descriptor: [1, 2] } })).status()).toBe(
-    400,
-  );
+  expect(
+    (await request.post('/api/faces/search', { data: { descriptor: face(1) } })).status(),
+  ).toBe(404);
+  expect((await request.post('/api/faces/read')).status()).toBe(404);
 
   // A phone shares a photo; the secretariat approves it.
   const phone = await browser.newPage({ viewport: { width: 375, height: 812 } });
@@ -74,29 +75,41 @@ test('keeps faces only for the secretariat, finds the photo, and deletes every f
   await expect(admin.getByRole('heading', { name: 'Face search' })).toBeVisible();
   await expect(admin.getByRole('button', { name: 'Delete all face data' })).toBeEnabled();
 
+  expect(
+    (await admin.request.post('/api/faces/search', { data: { descriptor: [1, 2] } })).status(),
+  ).toBe(400);
+
   // A search with face 2 finds that photo; a stranger finds nothing.
   const found = await (
-    await phone.request.post('/api/faces/search', { data: { descriptor: face(2) } })
+    await admin.request.post('/api/faces/search', { data: { descriptor: face(2) } })
   ).json();
   expect(found.photos.map((p: { id: string }) => p.id)).toContain(photoId);
   const stranger = await (
-    await phone.request.post('/api/faces/search', { data: { descriptor: face(9) } })
+    await admin.request.post('/api/faces/search', { data: { descriptor: face(9) } })
   ).json();
   expect(stranger.photos.map((p: { id: string }) => p.id)).not.toContain(photoId);
 
-  // The photo wall offers the search, and it asks for agreement first.
+  // Participants see no sign of it, even with the address.
   await phone.goto('/photos');
-  await phone.getByRole('link', { name: 'Find photos of me' }).click();
-  await expect(phone.getByRole('heading', { name: 'Find photos of me' })).toBeVisible();
-  await expect(phone.getByRole('button', { name: 'Take a selfie' })).toBeDisabled();
-  await phone.getByLabel(/I agree to use my face/).check();
-  await expect(phone.getByRole('button', { name: 'Take a selfie' })).toBeEnabled();
+  await expect(phone.getByRole('heading', { name: 'Photo wall' })).toBeVisible();
+  await expect(phone.getByRole('link', { name: 'Find photos of me' })).toHaveCount(0);
+  await phone.goto('/photos/find');
+  await expect(phone.getByRole('heading', { name: 'We cannot find that page' })).toBeVisible();
+  await expect(phone.getByRole('button', { name: 'Take a selfie' })).toHaveCount(0);
+
+  // The secretariat's photo wall offers the search, and it asks for agreement first.
+  await admin.goto('/photos');
+  await admin.getByRole('link', { name: 'Find photos of me' }).click();
+  await expect(admin.getByRole('heading', { name: 'Find photos of me' })).toBeVisible();
+  await expect(admin.getByRole('button', { name: 'Take a selfie' })).toBeDisabled();
+  await admin.getByLabel(/I agree to use my face/).check();
+  await expect(admin.getByRole('button', { name: 'Take a selfie' })).toBeEnabled();
 
   // Deleting removes every face.
   const wiped = await admin.request.delete('/api/faces/index');
   expect((await wiped.json()).removed).toBeGreaterThan(0);
   const after = await (
-    await phone.request.post('/api/faces/search', { data: { descriptor: face(2) } })
+    await admin.request.post('/api/faces/search', { data: { descriptor: face(2) } })
   ).json();
   expect(after.photos).toEqual([]);
   await phone.close();

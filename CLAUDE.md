@@ -143,7 +143,8 @@ the same sqlite variables plus
   (`over` in `src/app/(admin)/admin/page.tsx`) the big buttons become
   Reports, Feedback, Photos and so on; the closing controls and event-day
   pages fold away. Face search got a progress bar, a queue and Save all.
-- Face search (21–22 Dec, on for the live portal): Photo wall → "Find
+- Face search (21–22 Dec, on for the live portal, secretariat only since
+  22 Dec, see `src/modules/faces/access.ts`): Photo wall → "Find
   photos of me". The server reads faces with AuraFace (Apache 2.0, 261 MB,
   downloaded at build time by `scripts/download-face-model.mjs`), so the
   server has 2 GB of memory. The selfie is sent, read in memory and thrown

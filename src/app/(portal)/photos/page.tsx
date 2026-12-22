@@ -22,7 +22,7 @@ import { moderationOn, PHOTO_KEYS } from '@/modules/photos/logic';
 import { PageHero } from '@/components/PageHero';
 import { LoadedImg } from '@/components/LoadedImg';
 import { buttonClass } from '@/components/ui/classes';
-import { faceSearchAllowed } from '@/modules/faces/server';
+import { canSearchFaces } from '@/modules/faces/access';
 import { FaceAutoRead } from '@/modules/faces/components/FaceAutoRead';
 import Link from 'next/link';
 
@@ -58,11 +58,12 @@ export default async function PhotosPage({
     data.photos.list('approved'),
   ]);
   const moderated = moderationOn(moderation);
-  const [likes, me, allComments, posters] = await Promise.all([
+  const [likes, me, allComments, posters, faceSearch] = await Promise.all([
     photoLikes(deviceId),
     config.features.comments ? currentPlayer() : Promise.resolve(null),
     config.features.comments ? data.comments.listApproved() : Promise.resolve([]),
     posterNames(),
+    canSearchFaces(),
   ]);
   // Each photo's day number: 1 for the first event day, 0 for anything before it.
   const dayOf = (iso: string): number => {
@@ -109,8 +110,8 @@ export default async function PhotosPage({
         highQuality={photosInHighQuality()}
       />
 
-      {faceSearchAllowed() && onTheWall.length > 0 ? <FaceAutoRead /> : null}
-      {faceSearchAllowed() && onTheWall.length > 0 ? (
+      {faceSearch && onTheWall.length > 0 ? <FaceAutoRead /> : null}
+      {faceSearch && onTheWall.length > 0 ? (
         <p>
           <Link href="/photos/find" prefetch={false} className={buttonClass('secondary')}>
             Find photos of me

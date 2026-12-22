@@ -2,6 +2,10 @@
 
 People take a selfie and see the wall photos they appear in.
 
+**Secretariat only since 22 Dec** (`src/modules/faces/access.ts`): a device
+signed in with the PIN, or a phone whose chosen name is on the secretariat
+list. Participants see no button, and the page and its API answer 404.
+
 **It is off unless `ALLOW_FACE_SEARCH=true`.** The live summit portal has it
 on since 21 Dec (`apphosting.yaml`).
 

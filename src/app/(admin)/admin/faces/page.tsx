@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
-import { cardClass } from '@/components/ui/classes';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 import { requireAdmin } from '@/lib/admin-guard';
 import { FaceIndexer } from '@/modules/faces/components/FaceIndexer';
 import { faceSearchAllowed, faceStatus } from '@/modules/faces/server';
@@ -17,11 +18,14 @@ export default async function FaceSearchPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader title="Face search">
-        People take a selfie and see the wall photos they are in. Faces are sensitive personal data:
-        tell people about it, and delete the face data when it is no longer needed.
+        Only the secretariat can use it: participants do not see it. Faces are sensitive personal
+        data, so delete the face data when it is no longer needed.
       </AdminPageHeader>
       {allowed ? (
-        <section className={cardClass('p-4')}>
+        <section className={cardClass('space-y-4 p-4')}>
+          <Link href="/photos/find" prefetch={false} className={buttonClass('primary')}>
+            Find photos of me
+          </Link>
           <FaceIndexer initial={await faceStatus()} />
         </section>
       ) : (

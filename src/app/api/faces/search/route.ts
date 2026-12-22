@@ -2,7 +2,7 @@
  * "Find photos of me": the phone sends a selfie (a JPEG); the server reads
  * the face in memory and answers with the photos that have it. The selfie
  * and its face are never stored. The answer comes as lines of JSON: where
- * the search has got to, for the progress bar, then the result. Test feature, see faceSearchAllowed.
+ * the search has got to, for the progress bar, then the result. For the secretariat only, see canSearchFaces.
  *
  * A JSON body with ready-made face numbers ({ descriptor }) also works; the
  * end-to-end tests use it, since they have no real faces.
@@ -13,7 +13,8 @@ import { deviceIdOrNew } from '@/modules/backup/server';
 import { isDescriptor, matchPhotos, type Descriptor } from '@/modules/faces/logic';
 import { LaneFull, LaneLeft } from '@/modules/faces/lane';
 import { faceModelReady, readSelfie } from '@/modules/faces/reader';
-import { faceSearchAllowed, loadFaceIndex } from '@/modules/faces/server';
+import { canSearchFaces } from '@/modules/faces/access';
+import { loadFaceIndex } from '@/modules/faces/server';
 
 export const maxDuration = 60;
 
@@ -22,7 +23,7 @@ const MAX_SELFIE_BYTES = 8 * 1024 * 1024;
 import { posterNames } from '@/modules/photos/posters';
 
 export async function POST(request: Request): Promise<Response> {
-  if (!faceSearchAllowed()) return Response.json({ ok: false }, { status: 404 });
+  if (!(await canSearchFaces())) return Response.json({ ok: false }, { status: 404 });
 
   const deviceId = await deviceIdOrNew();
   if (!rateLimit(`face-search:${deviceId}`, LIMITS.faceSearch).allowed) {

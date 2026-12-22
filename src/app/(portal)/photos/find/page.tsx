@@ -6,15 +6,15 @@ import { PageHero } from '@/components/PageHero';
 import { getEventConfig } from '@/lib/config';
 import { FaceAutoRead } from '@/modules/faces/components/FaceAutoRead';
 import { FaceFinder } from '@/modules/faces/components/FaceFinder';
-import { faceSearchAllowed } from '@/modules/faces/server';
+import { canSearchFaces } from '@/modules/faces/access';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Find photos of me' };
 
-/** Face search on the photo wall. A test feature, see faceSearchAllowed. */
-export default function FindPhotosPage() {
-  if (!getEventConfig().features.photoWall || !faceSearchAllowed()) notFound();
+/** Face search on the photo wall. For the secretariat only, see canSearchFaces. */
+export default async function FindPhotosPage() {
+  if (!getEventConfig().features.photoWall || !(await canSearchFaces())) notFound();
   return (
     <div className="space-y-5 pb-2">
       <PageHero title="Find photos of me" icon="image" />
