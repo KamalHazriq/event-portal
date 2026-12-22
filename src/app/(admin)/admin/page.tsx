@@ -20,6 +20,7 @@ import { readFormSettings } from '@/modules/feedback/settings';
 import { setFeedbackTarget } from '@/modules/big-screen/actions';
 import { freezePoints, setLeaderboardLock, unfreezePoints } from '@/modules/points/actions';
 import { readFreeze } from '@/modules/points/server';
+import { faceSearchAllowed } from '@/modules/faces/server';
 import { FinalLeaderboardCard } from '@/modules/points/components/FinalLeaderboardCard';
 import { getEventConfig } from '@/lib/config';
 import { departmentsWithoutShortName } from '@/lib/departments';
@@ -96,7 +97,7 @@ function StatTile({ stat }: { stat: Stat }) {
         {stat.percent !== undefined ? (
           <svg
             viewBox="0 0 36 36"
-            className="hidden size-14 shrink-0 -rotate-90 sm:block"
+            className="hidden size-14 shrink-0 -rotate-90 2xl:block"
             aria-hidden="true"
           >
             <circle
@@ -145,14 +146,40 @@ async function bestHeadcount(
   return best;
 }
 
-export default async function AdminHomePage() {
+/** The row that opens a folded card: its name, what is inside, and an arrow. */
+function FoldSummary({ title, note }: { title: string; note: string }) {
+  return (
+    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
+      <span className="min-w-0">
+        <span className="block font-bold text-ink">{title}</span>
+        <span className="block text-sm text-ink-soft">{note}</span>
+      </span>
+      <Icon
+        name="arrow"
+        className="size-5 shrink-0 rotate-90 text-ink-soft transition-transform group-open:-rotate-90"
+      />
+    </summary>
+  );
+}
+
+type Tile = { href: string; label: string; icon: IconName; badge?: string };
+
+export default async function AdminHomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ points?: string; final?: string }>;
+}) {
   const session = await requireAdmin('/admin');
+  const params = await searchParams;
 
   const config = getEventConfig();
   const hidden = hiddenAdminPages(config.features, await testModeOn());
   const now = resolveEventNow({ timezone: config.event.timezone });
   const day = resolveCheckInDay(config.days, now);
   const live = findNowAndNext(buildAgenda(config), now);
+  // From the day after the last one: the closing controls are still needed
+  // on the last evening, so nothing moves until then.
+  const over = now.date > (config.days.at(-1)?.date ?? now.date);
 
   const data = getData();
   const photosModerated = config.features.photoWall
@@ -293,16 +320,16 @@ export default async function AdminHomePage() {
       href: '/admin/feedback',
       icon: 'star',
     },
-    // Only when photos wait for approval: with approval off there is nothing to check.
-    ...(photosModerated
+    // Only when photos are waiting: a zero here says nothing.
+    ...(waitingPhotos.length > 0
       ? [
           {
             label: 'Photos waiting',
             value: String(waitingPhotos.length),
-            note: waitingPhotos.length > 0 ? 'Need a look before the slideshow' : 'All caught up',
+            note: 'Need a look before the slideshow',
             href: '/admin/photos',
             icon: 'image' as const,
-            alert: waitingPhotos.length > 0,
+            alert: true,
           },
         ]
       : []),
@@ -351,7 +378,7 @@ export default async function AdminHomePage() {
   ];
 
   // The pages used most during the event, as big gold tiles, with what waits on each.
-  const quick: { href: string; label: string; icon: IconName; badge?: string }[] = [
+  const eventTiles: Tile[] = [
     { href: '/admin/desk', label: 'Check in', icon: 'scan' },
     { href: '/admin/headcount', label: 'Headcount', icon: 'users' },
     { href: '/admin/big-screen', label: 'Stage control', icon: 'monitor' },
@@ -377,78 +404,38 @@ export default async function AdminHomePage() {
     { href: '/admin/lucky-draw', label: 'Lucky draw', icon: 'ticket' },
     { href: '/admin/name-picker', label: 'Name picker', icon: 'dice' },
   ];
+  // After the event the results come first; the event-day pages fold away.
+  const tile = (href: string) => eventTiles.find((t) => t.href === href);
+  const afterTiles: Tile[] = [
+    { href: '/admin/reports', label: 'Reports', icon: 'download' },
+    { href: '/admin/feedback', label: 'Feedback', icon: 'star' },
+    { href: '/admin/photos', label: 'Photos', icon: 'image', badge: tile('/admin/photos')?.badge },
+    {
+      href: '/admin/comments',
+      label: 'Comments',
+      icon: 'message',
+      badge: tile('/admin/comments')?.badge,
+    },
+    { href: '/admin/insights', label: 'Insights', icon: 'chart' },
+    { href: '/admin/points', label: 'Points', icon: 'crown' },
+    ...(faceSearchAllowed()
+      ? [{ href: '/admin/faces', label: 'Face search', icon: 'scan' as const }]
+      : [{ href: '/admin/polls', label: 'Polls', icon: 'poll' as const }]),
+    { href: '/admin/setup', label: 'Next event', icon: 'calendar' },
+  ];
+  const quick = over ? afterTiles : eventTiles;
+  const folded = over
+    ? [
+        { href: '/admin/live', label: 'Live control', icon: 'live' as const },
+        ...eventTiles.filter((t) => !afterTiles.some((a) => a.href === t.href)),
+      ]
+    : [];
   const onNow = live.live[0];
   const clock = `${String(Math.floor(now.minutes / 60)).padStart(2, '0')}:${String(now.minutes % 60).padStart(2, '0')}`;
 
-  return (
-    <div className="space-y-10">
-      <AutoRefresh intervalMs={30_000} enabled={!now.isOverride} />
-
-      <section
-        data-theme="dark"
-        className="relative flex flex-wrap items-end justify-between gap-6 overflow-hidden rounded-2xl px-5 py-6 text-ink sm:px-7 sm:py-8"
-        style={{
-          backgroundColor: config.branding.brand.navy,
-          backgroundImage: `radial-gradient(70% 140% at 100% 0%, color-mix(in srgb, ${config.branding.brand.primary} 60%, transparent) 0%, transparent 62%), radial-gradient(50% 90% at 0% 100%, rgba(226,169,59,.16) 0%, transparent 60%)`,
-        }}
-      >
-        <span aria-hidden="true" className="blue-band-glow" />
-        <NetworkArt />
-        <div className="relative">
-          <p className="eyebrow">
-            {day
-              ? `${day.label}, ${formatShortDate(day.date, config.event.timezone)}`
-              : 'Secretariat'}
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            {greeting(now.minutes)},{' '}
-            <span className="gold-shine bg-clip-text text-transparent">{session.operator}</span>
-          </h1>
-          <p className="mt-3 text-ink-soft">
-            {onNow ? (
-              <>
-                On now: <span className="font-semibold text-ink">{onNow.title}</span>
-              </>
-            ) : live.next ? (
-              <>
-                Next: <span className="font-semibold text-ink">{live.next.title}</span> at{' '}
-                {formatClock(live.next.start)}
-              </>
-            ) : (
-              'Nothing scheduled right now.'
-            )}
-          </p>
-        </div>
-        <Link href="/admin/live" className={buttonClass('primary', 'lg', 'relative gap-2')}>
-          <Icon name="live" className="size-4" />
-          Open live control
-          <span className="font-mono text-sm font-semibold">{clock}</span>
-        </Link>
-      </section>
-
-      {/* The pages used most during the event. Everything else is in the menu. */}
-      <nav aria-label="Quick tiles" className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {quick
-          .filter((t) => !hidden.includes(t.href))
-          .map((t) => (
-            <Link
-              key={t.href}
-              href={t.href}
-              className="pressable card-hover group relative flex flex-col items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-3 py-5 text-center no-underline hover:border-[#E2A93B]"
-            >
-              <span className="grid size-14 place-items-center rounded-2xl bg-gradient-to-b from-[#F7D57A] to-[#E2A93B] text-[#0B1F45] shadow-md transition-transform group-hover:scale-105">
-                <Icon name={t.icon} className="size-7" />
-              </span>
-              <span className="font-bold text-ink">{t.label}</span>
-              {t.badge ? (
-                <span className="rounded-full bg-warning px-2.5 py-0.5 text-xs font-bold text-canvas">
-                  {t.badge}
-                </span>
-              ) : null}
-            </Link>
-          ))}
-      </nav>
-
+  // Pressed once each, around the closing.
+  const controls = (
+    <>
       {finalFeedback ? (
         <section
           aria-labelledby="final-feedback"
@@ -603,14 +590,64 @@ export default async function AdminHomePage() {
         </section>
       ) : null}
       {freeze ? <FinalLeaderboardCard /> : null}
+    </>
+  );
+
+  return (
+    <div className="space-y-6 lg:space-y-8">
+      <AutoRefresh intervalMs={30_000} enabled={!now.isOverride} />
 
       <section
-        aria-label="At a glance"
-        className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
+        data-theme="dark"
+        className="relative flex flex-wrap items-end justify-between gap-6 overflow-hidden rounded-2xl px-5 py-6 text-ink sm:px-7 sm:py-8"
+        style={{
+          backgroundColor: config.branding.brand.navy,
+          backgroundImage: `radial-gradient(70% 140% at 100% 0%, color-mix(in srgb, ${config.branding.brand.primary} 60%, transparent) 0%, transparent 62%), radial-gradient(50% 90% at 0% 100%, rgba(226,169,59,.16) 0%, transparent 60%)`,
+        }}
       >
-        {stats.map((stat) => (
-          <StatTile key={stat.label} stat={stat} />
-        ))}
+        <span aria-hidden="true" className="blue-band-glow" />
+        <NetworkArt />
+        <div className="relative">
+          <p className="eyebrow">
+            {over
+              ? `After the event, ${formatShortDate(now.date, config.event.timezone)}`
+              : day
+                ? `${day.label}, ${formatShortDate(day.date, config.event.timezone)}`
+                : 'Secretariat'}
+          </p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            {greeting(now.minutes)},{' '}
+            <span className="gold-shine bg-clip-text text-transparent">{session.operator}</span>
+          </h1>
+          <p className="mt-3 text-ink-soft">
+            {over ? (
+              'The event has ended. The results and downloads are below.'
+            ) : onNow ? (
+              <>
+                On now: <span className="font-semibold text-ink">{onNow.title}</span>
+              </>
+            ) : live.next ? (
+              <>
+                Next: <span className="font-semibold text-ink">{live.next.title}</span> at{' '}
+                {formatClock(live.next.start)}
+              </>
+            ) : (
+              'Nothing scheduled right now.'
+            )}
+          </p>
+        </div>
+        {over ? (
+          <Link href="/admin/reports" className={buttonClass('primary', 'lg', 'relative gap-2')}>
+            <Icon name="download" className="size-4" />
+            Download the report
+          </Link>
+        ) : (
+          <Link href="/admin/live" className={buttonClass('primary', 'lg', 'relative gap-2')}>
+            <Icon name="live" className="size-4" />
+            Open live control
+            <span className="font-mono text-sm font-semibold">{clock}</span>
+          </Link>
+        )}
       </section>
 
       {toDo.length > 0 ? (
@@ -641,13 +678,87 @@ export default async function AdminHomePage() {
         </section>
       ) : null}
 
+      {/* The pages used most during the event. Everything else is in the menu. */}
+      <nav aria-label="Quick tiles" className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {quick
+          .filter((t) => !hidden.includes(t.href))
+          .map((t) => (
+            <Link
+              key={t.href}
+              href={t.href}
+              className="pressable card-hover group relative flex flex-col items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-3 py-5 text-center no-underline hover:border-[#E2A93B]"
+            >
+              <span className="grid size-14 place-items-center rounded-2xl bg-gradient-to-b from-[#F7D57A] to-[#E2A93B] text-[#0B1F45] shadow-md transition-transform group-hover:scale-105">
+                <Icon name={t.icon} className="size-7" />
+              </span>
+              <span className="font-bold text-ink">{t.label}</span>
+              {t.badge ? (
+                <span className="rounded-full bg-warning px-2.5 py-0.5 text-xs font-bold text-canvas">
+                  {t.badge}
+                </span>
+              ) : null}
+            </Link>
+          ))}
+      </nav>
+
+      <section
+        aria-label="At a glance"
+        className="stagger grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] sm:gap-4 max-sm:[&>*:first-child:nth-last-child(odd)]:col-span-2"
+      >
+        {stats.map((stat) => (
+          <StatTile key={stat.label} stat={stat} />
+        ))}
+      </section>
+
+      {over ? (
+        <details className={cardClass('group p-0')} open={Boolean(params.points || params.final)}>
+          <FoldSummary
+            title="Closing controls"
+            note={[
+              finalFeedback ? `Final feedback ${finalFeedback.open ? 'open' : 'closed'}` : null,
+              freeze ? `Points ${freeze.frozen ? 'frozen' : 'counting live'}` : null,
+              'Final leaderboard',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          />
+          <div className="space-y-4 border-t border-line p-4">{controls}</div>
+        </details>
+      ) : (
+        controls
+      )}
+
+      {folded.length > 0 ? (
+        <details className={cardClass('group p-0')}>
+          <FoldSummary
+            title="Event-day pages"
+            note="Live control, check in, stage control and the draws"
+          />
+          <ul className="grid gap-2 border-t border-line p-4 sm:grid-cols-2 lg:grid-cols-3">
+            {folded
+              .filter((t) => !hidden.includes(t.href))
+              .map((t) => (
+                <li key={t.href}>
+                  <Link
+                    href={t.href}
+                    className={buttonClass('secondary', 'md', 'w-full justify-start')}
+                  >
+                    <Icon name={t.icon} className="size-5 shrink-0 text-primary" />
+                    {t.label}
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </details>
+      ) : null}
+
       {todo.length > 0 ? (
         <section
           aria-labelledby="todo"
           className="rounded-xl border border-warning/60 bg-warning/10 p-5"
         >
           <h2 id="todo" className="font-bold text-ink">
-            Still to fill in before the event
+            {over ? 'Still empty on the portal' : 'Still to fill in before the event'}
           </h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-ink">
             {todo.map((item) => (

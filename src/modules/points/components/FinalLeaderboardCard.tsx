@@ -65,21 +65,26 @@ export async function FinalLeaderboardCard() {
       {final ? (
         <>
           <p className="mt-3 text-sm text-ink">
-            Saved as at <b>{fullTime(final.at, tz)}</b>. Check the top places match the reveal:
+            Saved as at <b>{fullTime(final.at, tz)}</b>.
           </p>
-          <ol className="mt-2 max-w-md text-sm">
-            {top.map((row) => (
-              <li
-                key={row.attendeeId}
-                className="flex justify-between gap-3 border-b border-line py-1"
-              >
-                <span className="min-w-0 truncate text-ink">
-                  <span className="tabular-nums text-ink-soft">{row.rank}.</span> {row.name}
-                </span>
-                <span className="font-semibold tabular-nums text-ink">{row.points}</span>
-              </li>
-            ))}
-          </ol>
+          <details className="mt-2" open={!shown}>
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-primary">
+              Check the top places match the reveal
+            </summary>
+            <ol className="mt-2 max-w-md text-sm">
+              {top.map((row) => (
+                <li
+                  key={row.attendeeId}
+                  className="flex justify-between gap-3 border-b border-line py-1"
+                >
+                  <span className="min-w-0 truncate text-ink">
+                    <span className="tabular-nums text-ink-soft">{row.rank}.</span> {row.name}
+                  </span>
+                  <span className="font-semibold tabular-nums text-ink">{row.points}</span>
+                </li>
+              ))}
+            </ol>
+          </details>
           <form action={setFinalShown} className="mt-4">
             <input type="hidden" name="show" value={shown ? 'off' : 'on'} />
             <button type="submit" className={buttonClass(shown ? 'secondary' : 'primary', 'md')}>

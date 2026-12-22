@@ -23,7 +23,14 @@ on since 21 Dec (`apphosting.yaml`).
 2. **Searching.** Photo wall → "Find photos of me". The person ticks that they
    agree, then takes a selfie (or chooses a photo of themselves). The phone
    makes it smaller and sends it; the server reads the face in memory and
-   throws the selfie away. Nothing from the search is stored.
+   throws the selfie away. Nothing from the search is stored. The answer
+   comes in lines, so the page shows a bar: sending, waiting your turn,
+   looking for the face, reading it, searching.
+   **One reading at a time** (`src/modules/faces/lane.ts`): selfies go ahead
+   of wall photos, and past 12 waiting people are asked to try again. This
+   keeps the rest of the portal quick.
+   **Save all** (`SaveMyPhotos.tsx`) saves the "Photos of you": the share
+   sheet in sets of ten on iPhone, downloads on Android, one zip on a laptop.
 3. **Matching.** Distance is 1 minus the cosine of the angle between two
    faces. Up to 0.62 shows under "Photos of you"; up to 0.70 under "Might be
    you". On test photos the same person scored 0.42 to 0.64 and strangers

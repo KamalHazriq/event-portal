@@ -1,7 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useRef, useState } from 'react';
 
+import { ProgressBar } from '@/components/ProgressBar';
 import { buttonClass } from '@/components/ui/classes';
 
 type Status = { photos: number; read: number; faces: number; todo: string[] };
@@ -26,12 +28,14 @@ export function FaceIndexer({ initial }: { initial: Status }) {
   async function run() {
     setRunning(true);
     stop.current = false;
+    const started = Date.now();
+    const toRead = status.photos - status.read;
     let done = 0;
     let faces = 0;
     try {
       for (;;) {
         if (stop.current) break;
-        setMessage(done ? `Read ${done} photos so far…` : 'Reading photos on the server…');
+        setMessage(done ? timeLeft(started, done, toRead) : 'Starting…');
         const response = await fetch('/api/faces/read', { method: 'POST' });
         if (!response.ok) throw new Error(`read failed: ${response.status}`);
         const result = (await response.json()) as { read: number; faces: number; left: number };
@@ -62,54 +66,67 @@ export function FaceIndexer({ initial }: { initial: Status }) {
     await refresh().catch(() => undefined);
   }
 
-  const left = status.photos - status.read;
+  const left = Math.max(0, status.photos - status.read);
+  const percent = status.photos ? (status.read / status.photos) * 100 : 0;
   return (
-    <div className="space-y-3">
-      <dl className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-lg border border-line p-3">
-          <dt className="text-xs text-ink-soft">Photos on the wall</dt>
-          <dd className="text-2xl font-bold text-ink">{status.photos}</dd>
-        </div>
-        <div className="rounded-lg border border-line p-3">
-          <dt className="text-xs text-ink-soft">Read for faces</dt>
-          <dd className="text-2xl font-bold text-ink">{status.read}</dd>
-        </div>
-        <div className="rounded-lg border border-line p-3">
-          <dt className="text-xs text-ink-soft">Faces found</dt>
-          <dd className="text-2xl font-bold text-ink">{status.faces}</dd>
-        </div>
-      </dl>
+    <div className="space-y-5">
+      <div className="space-y-2">
+        <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <span className="text-xl font-bold tabular-nums text-ink">
+            {status.read} of {status.photos} photos read
+          </span>
+          <span className="text-sm tabular-nums text-ink-soft">{status.faces} faces found</span>
+        </p>
+        <ProgressBar label="Photos read for faces" percent={percent} />
+        <p aria-live="polite" className="min-h-5 text-sm text-ink-soft">
+          {message ||
+            (left === 0
+              ? 'Every photo is read. New photos are read by themselves.'
+              : 'The rest are read by themselves as people open the photo wall, or read them now.')}
+        </p>
+      </div>
       <div className="flex flex-wrap gap-2">
         {running ? (
           <button
             type="button"
             className={buttonClass('secondary')}
-            onClick={() => (stop.current = true)}
+            onClick={() => {
+              stop.current = true;
+              setMessage('Stopping after this batch…');
+            }}
           >
             Stop
           </button>
-        ) : (
-          <button
-            type="button"
-            className={buttonClass('primary')}
-            disabled={left === 0}
-            onClick={() => void run()}
-          >
-            {left === 0 ? 'Every photo is read' : `Read the ${left} photos left now`}
+        ) : left > 0 ? (
+          <button type="button" className={buttonClass('primary')} onClick={() => void run()}>
+            {left === 1 ? 'Read the last photo now' : `Read the ${left} photos left now`}
           </button>
-        )}
+        ) : null}
+        <Link href="/photos/find" prefetch={false} className={buttonClass('secondary')}>
+          Try the search
+        </Link>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+        <p className="max-w-md text-sm text-ink-soft">
+          Finished with face search? Delete the face data. The photos stay.
+        </p>
         <button
           type="button"
-          className={buttonClass('danger')}
+          className={buttonClass('danger', 'sm')}
           disabled={running || status.read === 0}
           onClick={() => void wipe()}
         >
           Delete all face data
         </button>
       </div>
-      <p aria-live="polite" className="text-sm font-semibold text-ink">
-        {message}
-      </p>
     </div>
   );
+}
+
+/** "About 3 minutes left", from the pace so far. */
+function timeLeft(started: number, done: number, toRead: number): string {
+  const seconds = ((Date.now() - started) / 1000 / done) * Math.max(0, toRead - done);
+  if (seconds < 60) return 'Reading… less than a minute left. Keep this page open.';
+  const minutes = Math.round(seconds / 60);
+  return `Reading… about ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} left. Keep this page open.`;
 }

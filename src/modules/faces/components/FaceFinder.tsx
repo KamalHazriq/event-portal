@@ -3,18 +3,66 @@
 import { useRef, useState } from 'react';
 
 import { LoadedImg } from '@/components/LoadedImg';
+import { ProgressBar } from '@/components/ProgressBar';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { PhotoOpen } from '@/modules/photos/components/PhotoOpen';
 
 import { pictureFrom, toJpeg } from '../picture';
+import { SaveMyPhotos } from './SaveMyPhotos';
 
 type Found = { id: string; caption: string; by: string; sure: boolean };
 
 type State =
   | { step: 'start' }
-  | { step: 'working'; text: string }
+  | { step: 'working'; text: string; percent: number }
   | { step: 'done'; photos: Found[]; read: number; total: number }
   | { step: 'problem'; text: string };
+
+type Answer = {
+  ok?: boolean;
+  state?: string;
+  photos?: Found[];
+  read?: number;
+  total?: number;
+};
+type Line = Answer & { step?: string; ahead?: number };
+
+/** Where the bar stands and what it says, for each step the server reports. */
+function progressOf(line: Line): { text: string; percent: number } | null {
+  if (line.step === 'queue') {
+    const n = line.ahead ?? 0;
+    return n > 0
+      ? { text: `Waiting your turn: ${n} ahead of you`, percent: 25 }
+      : { text: 'Starting…', percent: 25 };
+  }
+  if (line.step === 'find') return { text: 'Looking for your face…', percent: 45 };
+  if (line.step === 'read') return { text: 'Reading your face…', percent: 70 };
+  if (line.step === 'compare') return { text: 'Searching the photo wall…', percent: 90 };
+  return null;
+}
+
+/** Reads the answer line by line; the last line is the result. */
+async function readAnswer(response: Response, onLine: (line: Line) => void): Promise<Answer> {
+  if (!(response.headers.get('content-type') ?? '').includes('ndjson') || !response.body) {
+    return (await response.json()) as Answer;
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let rest = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    rest += decoder.decode(value, { stream: !done });
+    const lines = rest.split('\n');
+    rest = lines.pop() ?? '';
+    for (const text of lines) {
+      if (!text) continue;
+      const line = JSON.parse(text) as Line;
+      if (line.step === 'done') return line;
+      onLine(line);
+    }
+    if (done) throw new Error('the answer stopped early');
+  }
+}
 
 /**
  * "Find photos of me": a selfie, sent to the portal and read there, then the
@@ -33,7 +81,7 @@ export function FaceFinder() {
     if (preview) URL.revokeObjectURL(preview);
     setPreview(URL.createObjectURL(file));
     try {
-      setState({ step: 'working', text: 'Looking for your face…' });
+      setState({ step: 'working', text: 'Sending your selfie…', percent: 10 });
       const picture = await toJpeg(await pictureFrom(file, 1600));
       const form = new FormData();
       form.append('selfie', picture, 'selfie.jpg');
@@ -42,13 +90,17 @@ export function FaceFinder() {
         setState({ step: 'problem', text: 'Too many searches. Wait a few minutes and try again.' });
         return;
       }
-      const body = (await response.json()) as {
-        ok: boolean;
-        state?: string;
-        photos?: Found[];
-        read?: number;
-        total?: number;
-      };
+      const body = await readAnswer(response, (line) => {
+        const progress = progressOf(line);
+        if (progress) setState({ step: 'working', ...progress });
+      });
+      if (body.state === 'busy') {
+        setState({
+          step: 'problem',
+          text: 'Many people are searching right now. Try again in a minute.',
+        });
+        return;
+      }
       if (body.state === 'no-face') {
         setState({
           step: 'problem',
@@ -150,19 +202,27 @@ export function FaceFinder() {
                 className="size-16 shrink-0 rounded-full object-cover"
               />
             ) : null}
-            <p
-              className={`text-sm font-semibold ${state.step === 'problem' ? 'text-warning' : 'text-ink'}`}
-            >
-              {state.step === 'working'
-                ? state.text
-                : state.step === 'problem'
-                  ? state.text
-                  : foundText(sure.length, maybe.length, state.read, state.total)}
-            </p>
+            <div className="min-w-0 grow space-y-2">
+              <p
+                className={`text-sm font-semibold ${state.step === 'problem' ? 'text-warning' : 'text-ink'}`}
+              >
+                {state.step === 'done'
+                  ? foundText(sure.length, maybe.length, state.read, state.total)
+                  : state.text}
+              </p>
+              {state.step === 'working' ? (
+                <ProgressBar label="Search progress" percent={state.percent} />
+              ) : null}
+            </div>
           </div>
         ) : null}
 
-        {sure.length ? <Results title="Photos of you" photos={sure} /> : null}
+        {sure.length ? (
+          <>
+            <SaveMyPhotos key={sure.map((p) => p.id).join()} ids={sure.map((p) => p.id)} />
+            <Results title="Photos of you" photos={sure} />
+          </>
+        ) : null}
         {maybe.length ? <Results title="Might be you" photos={maybe} /> : null}
       </div>
     </div>

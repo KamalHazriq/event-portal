@@ -71,7 +71,7 @@ test('keeps faces only for the secretariat, finds the photo, and deletes every f
 
   // The page shows the count and the button to read the rest.
   await admin.goto('/admin/faces');
-  await expect(admin.getByRole('heading', { name: 'Face search (test)' })).toBeVisible();
+  await expect(admin.getByRole('heading', { name: 'Face search' })).toBeVisible();
   await expect(admin.getByRole('button', { name: 'Delete all face data' })).toBeEnabled();
 
   // A search with face 2 finds that photo; a stranger finds nothing.

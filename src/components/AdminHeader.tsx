@@ -35,14 +35,18 @@ function Brand({ shortName, mark }: { shortName: string; mark: string | null }) 
 
 function SignOut({ operator }: { operator: string }) {
   return (
-    <form method="post" action="/api/admin/sign-out" className="flex items-center gap-2">
-      <span className="text-xs text-ink-soft">
+    <form
+      method="post"
+      action="/api/admin/sign-out"
+      className="flex min-w-0 items-center justify-between gap-2"
+    >
+      <span className="min-w-0 break-words text-xs text-ink-soft">
         <span className="max-sm:sr-only">Signed in as </span>
         <span className="font-mono font-semibold text-ink">{operator}</span>
       </span>
       <button
         type="submit"
-        className="inline-flex min-h-11 items-center gap-1 px-1 text-xs font-semibold text-primary"
+        className="inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap px-1 text-xs font-semibold text-primary"
       >
         <Icon name="logout" className="size-3.5" />
         Sign out

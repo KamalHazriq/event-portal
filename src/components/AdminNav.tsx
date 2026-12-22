@@ -42,11 +42,15 @@ function tabPages(pathname: string, hidden: string[]): AdminPage[] {
   return [overview, ...sections, ...(current ? [current] : [])];
 }
 
-/** Short names for the phone tabs, so all five fit side by side. */
-const SHORT: Record<string, string> = { 'Engage the room': 'Engage' };
+/** Short names for the phone tabs, so all six fit side by side at 320 px. */
+const SHORT: Record<string, string> = {
+  Overview: 'Home',
+  'On the Day': 'Day',
+  'Engage the Room': 'Engage',
+};
 
 /**
- * Phones and tablets: the five sections side by side, all on screen, and
+ * Phones and tablets: Overview and the five sections side by side, all on screen, and
  * the page you are on underneath, so nothing hides off the edge.
  */
 export function AdminTabs({ hidden = [] }: { hidden?: string[] }) {
@@ -58,7 +62,7 @@ export function AdminTabs({ hidden = [] }: { hidden?: string[] }) {
 
   return (
     <nav aria-label="Secretariat" className="px-2 lg:hidden">
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-6">
         {sections.map((page) => {
           const active =
             page.href === '/admin'
@@ -79,7 +83,7 @@ export function AdminTabs({ hidden = [] }: { hidden?: string[] }) {
                       : undefined
                 }
                 className={[
-                  'flex min-h-12 flex-col items-center justify-center gap-0.5 border-b-2 px-1 py-1.5 text-label font-semibold no-underline transition-colors',
+                  'flex min-h-12 flex-col items-center justify-center gap-0.5 border-b-2 px-0.5 py-1.5 text-label font-semibold no-underline transition-colors',
                   active
                     ? 'border-primary text-primary'
                     : 'border-transparent text-ink-soft hover:text-ink',

@@ -17,6 +17,7 @@ import { after } from 'next/server';
 
 import { getData } from '@/data';
 
+import { createLane, type LaneOptions } from './lane';
 import {
   alignFace,
   encodeFaces,
@@ -54,6 +55,9 @@ const modelFile = () => path.join(process.cwd(), 'models', 'auraface', 'glintr10
 export function faceModelReady(): boolean {
   return fs.existsSync(modelFile());
 }
+
+/** Every reading on this server copy takes its turn here. */
+const lane = createLane();
 
 let model: Promise<Model> | null = null;
 
@@ -187,24 +191,44 @@ function withBorder(picture: Picture): Picture {
 export type SelfieResult =
   { ok: true; face: Descriptor } | { ok: false; why: 'no-face' | 'bad-picture' };
 
+/** Where a selfie search has got to, for the progress bar. */
+export type SelfieStep = { step: 'queue'; ahead: number } | { step: 'find' } | { step: 'read' };
+
+/** Lets a progress message leave before the processor is taken. */
+const breathe = () => new Promise((resolve) => setTimeout(resolve, 20));
+
 /**
- * The biggest face in a selfie (a JPEG). Nothing is kept: the picture is
- * only held in memory while it is read.
+ * The biggest face in a selfie (a JPEG), once it is its turn. Nothing is
+ * kept: the picture is only held in memory while it is read. Throws LaneFull
+ * when too many people are waiting.
  */
-export async function readSelfie(jpegBytes: Uint8Array): Promise<SelfieResult> {
-  let picture = await decodeJpeg(jpegBytes);
-  if (!picture) return { ok: false, why: 'bad-picture' };
-  let faces = await findFaces(picture, 0.5);
-  if (!faces.length) {
-    // A selfie taken very close fills the frame, and the face finder misses
-    // a face that touches the edges; with room round it, it finds it.
-    picture = withBorder(picture);
-    faces = await findFaces(picture, 0.5);
-  }
-  const biggest = faces.sort((a, b) => b.width - a.width)[0];
-  if (!biggest) return { ok: false, why: 'no-face' };
-  const [face] = await describe(picture, [biggest]);
-  return { ok: true, face: face! };
+export function readSelfie(
+  jpegBytes: Uint8Array,
+  onStep: (step: SelfieStep) => void = () => undefined,
+  signal?: LaneOptions['signal'],
+): Promise<SelfieResult> {
+  return lane.run(
+    async (): Promise<SelfieResult> => {
+      onStep({ step: 'find' });
+      await breathe();
+      let picture = await decodeJpeg(jpegBytes);
+      if (!picture) return { ok: false, why: 'bad-picture' };
+      let faces = await findFaces(picture, 0.5);
+      if (!faces.length) {
+        // A selfie taken very close fills the frame, and the face finder misses
+        // a face that touches the edges; with room round it, it finds it.
+        picture = withBorder(picture);
+        faces = await findFaces(picture, 0.5);
+      }
+      const biggest = faces.sort((a, b) => b.width - a.width)[0];
+      if (!biggest) return { ok: false, why: 'no-face' };
+      onStep({ step: 'read' });
+      await breathe();
+      const [face] = await describe(picture, [biggest]);
+      return { ok: true, face: face! };
+    },
+    { urgent: true, signal, onPlace: (ahead) => onStep({ step: 'queue', ahead }) },
+  );
 }
 
 export type ReadResult = { read: number; faces: number; left: number };
@@ -230,7 +254,7 @@ export function readNewFaces({ max = 10, budgetMs = 20_000 } = {}): Promise<Read
       if (read >= max || Date.now() - started > budgetMs) break;
       const image = await data.photos.image(id, 'full');
       if (!image || image.photo.status !== 'approved') continue;
-      const found = await facesIn(new Uint8Array(image.bytes));
+      const found = await lane.run(() => facesIn(new Uint8Array(image.bytes)));
       // Only if nothing was saved for it meanwhile (another copy, or the page).
       await data.settings.claim(FACE_PREFIX + id, encodeFaces(found));
       read++;

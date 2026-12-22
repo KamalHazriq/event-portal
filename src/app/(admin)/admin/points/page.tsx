@@ -194,7 +194,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
             timeZone: config.event.timezone,
           })}
           ). Everything here shows the frozen totals, and bonuses cannot change.{' '}
-          <Link href="/admin#points-freeze" className="text-primary">
+          <Link href="/admin?points=open#points-freeze" className="text-primary">
             Unfreeze on Overview
           </Link>
           .

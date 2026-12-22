@@ -10,16 +10,15 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Face search' };
 
-/** Face search on the photo wall: read the faces in, or delete them. Test feature. */
+/** Face search on the photo wall: read the faces in, or delete them. */
 export default async function FaceSearchPage() {
   await requireAdmin('/admin/faces');
   const allowed = faceSearchAllowed();
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Face search (test)">
-        People take a selfie and see the wall photos they are in. First read the faces in the photos
-        here. Faces count as sensitive personal data, so use this only with people who have agreed,
-        and delete the face data when the test is over.
+      <AdminPageHeader title="Face search">
+        People take a selfie and see the wall photos they are in. Faces are sensitive personal data:
+        tell people about it, and delete the face data when it is no longer needed.
       </AdminPageHeader>
       {allowed ? (
         <section className={cardClass('p-4')}>
