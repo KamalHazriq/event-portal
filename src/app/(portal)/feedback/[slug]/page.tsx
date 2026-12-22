@@ -327,8 +327,8 @@ function EventThanks({ name, photo }: { name: string | null; photo: string | nul
         </h1>
         <p className="text-ink">Your feedback has been recorded.</p>
         <p className="text-ink">
-          A big thank you for making the D&amp;I Power Summit a memorable one, and a special thank
-          you for bringing this app to life with your photos, comments and likes.
+          A big thank you for making the {getEventConfig().event.shortName} a memorable one, and a
+          special thank you for bringing this app to life with your photos, comments and likes.
         </p>
       </div>
       {photo ? (

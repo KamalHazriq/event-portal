@@ -124,7 +124,8 @@ export function WeatherDays({ place, days }: { place: string; days: WeatherDay[]
       </div>
 
       <p className="mt-3 text-xs text-ink-soft">
-        Forecast by MET Malaysia, updated through the day. Bring a jacket: Genting is cool.
+        Forecast by MET Malaysia, updated through the day.
+        {place.includes('Genting') ? ' Bring a jacket: Genting is cool.' : ''}
       </p>
     </section>
   );

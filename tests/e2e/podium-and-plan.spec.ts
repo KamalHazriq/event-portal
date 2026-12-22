@@ -39,7 +39,7 @@ test.describe.serial('the shared projector', () => {
     // With no points yet (on time, questions and reactions earn nothing since 15 Dec) it says so.
     await expect(
       page
-        .getByRole('heading', { name: 'Power Summit 2027 Champions!' })
+        .getByRole('heading', { name: 'D&I Power Summit 2026 Champions!' })
         .or(page.getByText('No points yet, so there is nothing to reveal.')),
     ).toBeVisible();
 

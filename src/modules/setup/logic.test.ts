@@ -92,10 +92,15 @@ describe('the template', () => {
 
   it('the setup replaces the event file once applied', () => {
     const setup = readSetup(roundTrip(true), base).setup!;
-    const merged = applyOverlay(base, { setup });
+    const merged = applyOverlay(
+      { ...base, weather: { metLocationId: 'Rc016', place: 'Genting Highlands' } },
+      { setup },
+    );
     expect(merged.event.name).toBe('Town Hall 2027');
     expect(merged.days.map((d) => d.date)).toEqual(['2027-03-14']);
     expect(merged.agendaPlans).toEqual([]);
+    // The old event's forecast does not follow to a new place.
+    expect(merged.weather).toBeUndefined();
   });
 });
 

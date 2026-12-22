@@ -32,11 +32,13 @@ export function PodiumView({
   revealed,
   size,
   calm,
+  eventName,
 }: {
   places: PodiumPlace[];
   revealed: number;
   size: number;
   calm: boolean;
+  eventName: string;
 }) {
   // What is on screen lags what the MC pressed, so a drum roll can build first.
   const [shown, setShown] = useState(revealed);
@@ -163,7 +165,7 @@ export function PodiumView({
         />
       ) : null}
       <h2 className="podium-title text-center text-[clamp(1.4rem,min(3.4vw,6vh),4.6rem)] font-extrabold leading-tight">
-        Power Summit 2027 Champions!
+        {eventName} Champions!
       </h2>
       <p className="sr-only">Top {size}</p>
 

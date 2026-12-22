@@ -127,7 +127,7 @@ test.describe('the whole event form', () => {
     await page.getByRole('button', { name: 'Send feedback' }).click();
 
     await expect(page.getByRole('heading', { name: /^Thank you/ })).toBeVisible();
-    await expect(page.getByText(/making the D&I Power Summit a memorable one/)).toBeVisible();
+    await expect(page.getByText(/making the Power Summit a memorable one/)).toBeVisible();
   });
 
   test('the secretariat can add a team photo to the thank-you screen', async ({ page }) => {

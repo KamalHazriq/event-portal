@@ -201,6 +201,8 @@ export function applyOverlay(file: EventConfig, overlay: ConfigOverlay): EventCo
         agendaPlans: [],
         // The countdown pointed at a moment of the old event.
         surprise: undefined,
+        // The forecast was for the old event's place.
+        weather: undefined,
       }
     : file;
   const addedByDay = new Map<string, Session[]>();

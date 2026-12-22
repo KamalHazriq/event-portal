@@ -632,6 +632,7 @@ export async function loadScreenView(
         view,
         props: {
           size,
+          eventName: config.event.name,
           calm: settings.calm,
           revealed: clampPodiumStep(Number(stepRaw ?? 0), groups.length),
           places: groups.map((g) => ({
