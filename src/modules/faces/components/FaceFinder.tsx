@@ -136,9 +136,20 @@ export function FaceFinder() {
           How it works
         </h2>
         <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
-          <li>Take a selfie. The portal reads your face and turns it into numbers.</li>
-          <li>Those numbers are compared with the faces in the wall photos.</li>
-          <li>Your selfie is not saved, and nothing from your search is kept.</li>
+          <li>
+            Take a selfie. The portal turns your face into numbers and compares them with the faces
+            in the wall photos.
+          </li>
+          <li>This is a test feature. It can miss photos of you or show someone else.</li>
+          <li>
+            It uses AuraFace, an open-source model on the portal&rsquo;s own server. Your selfie is
+            not sent to any outside AI service.
+          </li>
+          <li>Your selfie is not saved. It is only used for this search.</li>
+          <li>
+            Faces in the wall photos are stored as numbers, only for this search. The secretariat
+            can delete them at any time.
+          </li>
         </ul>
         <label className="flex items-start gap-3 text-sm font-semibold text-ink">
           <input

@@ -101,6 +101,7 @@ test('keeps faces only for the secretariat, finds the photo, and deletes every f
   await admin.goto('/photos');
   await admin.getByRole('link', { name: 'Find photos of me' }).click();
   await expect(admin.getByRole('heading', { name: 'Find photos of me' })).toBeVisible();
+  await expect(admin.getByText('Your selfie is not saved.')).toBeVisible();
   await expect(admin.getByRole('button', { name: 'Take a selfie' })).toBeDisabled();
   await admin.getByLabel(/I agree to use my face/).check();
   await expect(admin.getByRole('button', { name: 'Take a selfie' })).toBeEnabled();
