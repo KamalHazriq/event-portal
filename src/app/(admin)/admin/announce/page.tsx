@@ -280,7 +280,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             required
             maxLength={ANNOUNCE_MAX_CHARS}
             rows={3}
-            placeholder={EXAMPLES[0]}
+            placeholder={over ? 'The slides are now in Resources.' : EXAMPLES[0]}
             className={fieldClass('mt-1 w-full py-2')}
           />
           <CharHint
