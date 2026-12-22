@@ -69,7 +69,7 @@ export function AttendeeTable({ rows }: { rows: AttendeeRow[] }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search a name, staff number, role or department…"
-          className={fieldClass('w-full flex-1 sm:min-w-80')}
+          className={fieldClass('w-full sm:w-auto sm:min-w-80 sm:flex-1')}
         />
         {chip('all', `Everyone (${rows.length})`)}
         {chip('no-role', `No role (${noRole})`)}

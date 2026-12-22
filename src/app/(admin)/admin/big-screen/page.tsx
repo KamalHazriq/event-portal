@@ -310,7 +310,7 @@ export default async function BigScreenControlPage({
       </h2>
       {settings.view === 'qa' || settings.view === 'comments' ? (
         <section className={cardClass()}>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
+          <h2 className="font-bold text-ink">
             {settings.view === 'qa' ? 'Which talk' : 'Comments and reactions'}
           </h2>
           <form action={setScreenTalk} className="mt-2 flex flex-wrap items-end gap-2">
@@ -371,7 +371,7 @@ export default async function BigScreenControlPage({
 
       {config.features.feedback && settings.view === 'feedback' ? (
         <section className={cardClass()}>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Feedback QR</h2>
+          <h2 className="font-bold text-ink">Feedback QR</h2>
           <p className="mt-1 text-sm text-ink-soft">
             A big QR that opens the feedback form. Automatic means the session on now, or the one
             that just finished. The rest of the screen stays the same, only the QR changes.
@@ -402,7 +402,7 @@ export default async function BigScreenControlPage({
 
       {settings.view === 'numbers' ? (
         <section className={cardClass()}>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">In numbers</h2>
+          <h2 className="font-bold text-ink">In numbers</h2>
           <p className="mt-1 text-sm text-ink-soft">
             Step {numbersStep + 1} of {NUMBERS_STEPS}: {NUMBERS_STEP_NAMES[numbersStep]}.
             {numbersStep < NUMBERS_STEPS - 1
@@ -436,7 +436,7 @@ export default async function BigScreenControlPage({
 
       {config.features.leaderboard ? (
         <section aria-labelledby="vip-ipad" className={cardClass()}>
-          <h2 id="vip-ipad" className="text-sm font-bold uppercase tracking-wide text-ink-soft">
+          <h2 id="vip-ipad" className="font-bold text-ink">
             VIP reveal iPad
           </h2>
           <p className="mt-1 text-sm text-ink-soft">
@@ -453,7 +453,7 @@ export default async function BigScreenControlPage({
 
       {config.features.leaderboard && settings.view === 'podium' ? (
         <section className={cardClass()}>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Podium reveal</h2>
+          <h2 className="font-bold text-ink">Podium reveal</h2>
           <p className="mt-1 text-sm text-ink-soft">
             Reveals the winners from the bottom up. Pick how many places, then press Reveal on
             stage. Ties share a place.
@@ -524,9 +524,7 @@ export default async function BigScreenControlPage({
 
       {config.features.photoWall && settings.view === 'photos' ? (
         <section className={cardClass()}>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
-            Photo wall layout
-          </h2>
+          <h2 className="font-bold text-ink">Photo wall layout</h2>
           <p className="mt-1 text-sm text-ink-soft">
             How the Photo wall view shows the approved photos. A new photo always pops up large for
             a few seconds first. Each photo shows how many likes it has.
@@ -582,7 +580,7 @@ export default async function BigScreenControlPage({
 
       {config.features.photoWall ? (
         <section className={cardClass()} aria-labelledby="top-photos-h">
-          <h2 id="top-photos-h" className="text-sm font-bold uppercase tracking-wide text-ink-soft">
+          <h2 id="top-photos-h" className="font-bold text-ink">
             Most liked photos
           </h2>
           <p className="mt-1 text-sm text-ink-soft">
@@ -695,7 +693,7 @@ export default async function BigScreenControlPage({
       ) : null}
 
       <section className={cardClass()}>
-        <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Effects</h2>
+        <h2 className="font-bold text-ink">Effects</h2>
         <p className="mt-1 text-ink">
           Moving background and hexagon wipe are{' '}
           <span className="font-bold">{settings.calm ? 'off (calm mode)' : 'on'}</span>.
@@ -712,7 +710,7 @@ export default async function BigScreenControlPage({
       </section>
       {settings.view === 'arrivals' ? (
         <section className={cardClass()}>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Arrivals</h2>
+          <h2 className="font-bold text-ink">Arrivals</h2>
           <p className="mt-1 text-ink">
             Names on the welcome cards are{' '}
             <span className="font-bold">{settings.hideNames ? 'hidden' : 'shown'}</span>.

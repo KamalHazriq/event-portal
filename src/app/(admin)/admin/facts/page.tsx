@@ -66,55 +66,39 @@ export default async function FactsAdminPage({
       </div>
 
       <form action={saveFacts} className="space-y-3">
-        <ol className="space-y-3">
+        <ol className="grid gap-3 xl:grid-cols-2 [&>*]:min-w-0">
           {rows.map((f, i) => (
-            <li key={i} className={cardClass('grid gap-3 sm:grid-cols-[7rem_1fr]')}>
-              <div className="flex items-start gap-3 sm:block">
+            <li
+              key={i}
+              className={cardClass(
+                'grid grid-cols-[5rem_1fr] content-start gap-3 sm:grid-cols-[7rem_1fr]',
+              )}
+            >
+              <div>
                 {f?.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={f.image}
                     alt=""
-                    className="aspect-[4/3] w-24 rounded-lg object-cover sm:w-28"
+                    className="aspect-[4/3] w-full rounded-lg object-cover"
                   />
                 ) : (
-                  <span className="grid aspect-[4/3] w-24 place-items-center rounded-lg bg-muted text-xs text-ink-soft sm:w-28">
+                  <span className="grid aspect-[4/3] w-full place-items-center rounded-lg bg-muted text-xs text-ink-soft">
                     {f ? 'No photo' : 'New fact'}
                   </span>
                 )}
               </div>
               <div className="min-w-0 space-y-2">
-                <div className="grid gap-2 sm:grid-cols-[12rem_1fr]">
-                  <label className="text-sm font-semibold text-ink">
-                    Topic
-                    <input
-                      name="topic"
-                      defaultValue={f?.topic ?? ''}
-                      maxLength={MAX_FACT_TOPIC}
-                      placeholder="For example, Grid"
-                      className={fieldClass('mt-1 block w-full font-normal')}
-                    />
-                  </label>
-                  <label className="text-sm font-semibold text-ink">
-                    Photo
-                    <select
-                      name="image"
-                      defaultValue={f?.image ?? ''}
-                      className={fieldClass('mt-1 block w-full font-normal')}
-                    >
-                      <option value="">No photo</option>
-                      {f?.image && !FACT_PHOTOS.includes(f.image) ? (
-                        <option value={f.image}>Uploaded photo</option>
-                      ) : null}
-                      {FACT_PHOTOS.map((p) => (
-                        <option key={p} value={p}>
-                          {photoName(p)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                <PhotoField label="Or upload a photo" />
+                <label className="block text-sm font-semibold text-ink">
+                  Topic
+                  <input
+                    name="topic"
+                    defaultValue={f?.topic ?? ''}
+                    maxLength={MAX_FACT_TOPIC}
+                    placeholder="For example, Grid"
+                    className={fieldClass('mt-1 block w-full font-normal')}
+                  />
+                </label>
                 <label className="block text-sm font-semibold text-ink">
                   Fact {i + 1}
                   <textarea
@@ -123,15 +107,44 @@ export default async function FactsAdminPage({
                     defaultValue={f?.text ?? ''}
                     maxLength={MAX_FACT_TEXT}
                     rows={2}
-                    className={fieldClass('mt-1 block w-full font-normal')}
+                    className={fieldClass(
+                      'mt-1 block w-full py-2 font-normal field-sizing-content',
+                    )}
                   />
                 </label>
-                {f ? (
-                  <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
-                    <input type="checkbox" name="remove" value={i} className="size-5" />
-                    Remove
-                  </label>
-                ) : null}
+                {/* The photo is changed now and then, so it is folded: the list stays short. */}
+                <details>
+                  <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-semibold text-primary">
+                    {f ? 'Change the photo or remove' : 'Add a photo'}
+                  </summary>
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-ink">
+                      Photo
+                      <select
+                        name="image"
+                        defaultValue={f?.image ?? ''}
+                        className={fieldClass('mt-1 block w-full font-normal')}
+                      >
+                        <option value="">No photo</option>
+                        {f?.image && !FACT_PHOTOS.includes(f.image) ? (
+                          <option value={f.image}>Uploaded photo</option>
+                        ) : null}
+                        {FACT_PHOTOS.map((p) => (
+                          <option key={p} value={p}>
+                            {photoName(p)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <PhotoField label="Or upload a photo" />
+                    {f ? (
+                      <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+                        <input type="checkbox" name="remove" value={i} className="size-5" />
+                        Remove
+                      </label>
+                    ) : null}
+                  </div>
+                </details>
               </div>
             </li>
           ))}

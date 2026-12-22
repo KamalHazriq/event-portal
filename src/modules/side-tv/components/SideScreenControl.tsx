@@ -82,7 +82,7 @@ export function SideScreenControl({ settings }: { settings: SideTvSettings }) {
         aria-labelledby="rotate-h"
         className={cardClass(rotating ? 'border-2 border-accent' : '')}
       >
-        <h2 id="rotate-h" className="text-sm font-bold uppercase tracking-wide text-ink-soft">
+        <h2 id="rotate-h" className="font-bold text-ink">
           Rotate {rotating ? '(on)' : ''}
         </h2>
         <p className="mt-1 text-ink">

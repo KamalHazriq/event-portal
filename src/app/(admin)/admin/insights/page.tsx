@@ -17,6 +17,7 @@ import {
 } from '@/modules/insights/logic';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { StatRow } from '@/components/admin/StatTile';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,13 +68,14 @@ export default async function InsightsPage() {
     );
     return { id: d.id, label: d.label, date: d.date, came: ids.size };
   });
+  // Nobody is scanned again on a later day, so an empty day says nothing.
+  const scannedDays = perDay.filter((d) => d.came > 0);
+  const daysShown = scannedDays.length > 0 ? scannedDays : perDay.slice(0, 1);
 
   const stats = [
     { label: 'Guests on the list', value: guests.length },
-    { label: 'Came at least one day', value: cameAny },
+    { label: 'Checked in', value: cameAny },
     { label: 'Phones taking part', value: phonesTakingPart(input) },
-    { label: 'Linked for points', value: input.links.length },
-    { label: 'Alerts on', value: input.alertPhones ?? 0 },
     { label: 'Photos shared', value: input.photos.length },
     { label: 'Comments', value: input.comments.length },
     { label: 'Feedback answers', value: input.feedback.length },
@@ -128,8 +130,8 @@ export default async function InsightsPage() {
         <p className="mb-2 text-sm text-ink-soft">
           Guests only: the secretariat are left out here. The Desk and Headcount count everyone.
         </p>
-        <ul className="grid gap-2 sm:grid-cols-3">
-          {perDay.map((d) => {
+        <ul className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
+          {daysShown.map((d) => {
             const percent = guests.length ? Math.round((d.came / guests.length) * 100) : 0;
             return (
               <li key={d.id} className={cardClass()}>
@@ -163,16 +165,7 @@ export default async function InsightsPage() {
         </ul>
       </section>
 
-      <section aria-label="The numbers">
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8">
-          {stats.map((s) => (
-            <li key={s.label} className={cardClass('p-3')}>
-              <p className="text-3xl font-bold tabular-nums leading-none text-ink">{s.value}</p>
-              <p className="mt-1 text-sm text-ink-soft">{s.label}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <StatRow label="The numbers" stats={stats} />
 
       <section aria-labelledby="usage">
         <h2 id="usage" className="mb-1 text-lg font-bold text-ink">
@@ -182,26 +175,24 @@ export default async function InsightsPage() {
           Guests only. &quot;Took part&quot; means they did at least one thing in the app: feedback,
           a comment, a poll, a photo or a like.
         </p>
-        <ul className="grid gap-2 sm:grid-cols-3">
-          {[
-            { label: 'On the guest list', value: usage.guests, of: null },
-            { label: 'Signed in on a phone', value: usage.signedIn, of: usage.guests },
-            { label: 'Took part in the app', value: usage.tookPart, of: usage.guests },
-          ].map((s) => (
-            <li key={s.label} className={cardClass()}>
-              <p className="text-3xl font-bold tabular-nums leading-none text-ink">
-                {s.value}
-                {s.of ? (
-                  <span className="text-lg font-normal text-ink-soft">
-                    {' '}
-                    ({percentOf(s.value, s.of)}%)
-                  </span>
-                ) : null}
-              </p>
-              <p className="mt-1 text-sm text-ink-soft">{s.label}</p>
-            </li>
-          ))}
-        </ul>
+        <StatRow
+          label="Guests using the app"
+          stats={[
+            { label: 'On the guest list', value: usage.guests },
+            {
+              label: 'Signed in on a phone',
+              value: usage.signedIn,
+              note: `${percentOf(usage.signedIn, usage.guests)}% of guests`,
+              percent: percentOf(usage.signedIn, usage.guests),
+            },
+            {
+              label: 'Took part in the app',
+              value: usage.tookPart,
+              note: `${percentOf(usage.tookPart, usage.guests)}% of guests`,
+              percent: percentOf(usage.tookPart, usage.guests),
+            },
+          ]}
+        />
         <div className="mt-3 grid gap-3 lg:grid-cols-2">
           <div className={cardClass()}>
             <h3 className="font-semibold text-ink">What guests used</h3>
@@ -237,19 +228,15 @@ export default async function InsightsPage() {
           What ran by itself. Server errors count what the portal kept (the latest kinds, and only
           since the log was last cleared on the Overview page); Google Cloud keeps every one.
         </p>
-        <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-          {[
+        <StatRow
+          label="What ran by itself"
+          stats={[
             { label: 'Talk reminders sent by themselves', value: reliability.talkReminders },
             { label: 'Feedback reminders sent', value: reliability.feedbackNudges },
             { label: 'Phones with alerts on', value: reliability.alertPhones },
             { label: 'Server errors kept in the log', value: reliability.serverErrors },
-          ].map((s) => (
-            <li key={s.label} className={cardClass('p-3')}>
-              <p className="text-3xl font-bold tabular-nums leading-none text-ink">{s.value}</p>
-              <p className="mt-1 text-sm text-ink-soft">{s.label}</p>
-            </li>
-          ))}
-        </ul>
+          ]}
+        />
       </section>
 
       <section aria-labelledby="ranked">

@@ -38,7 +38,7 @@ export function AdminPageHeader({
     <p className="mt-2 max-w-3xl text-sm text-white/80 sm:text-base">{line}</p>
   ) : null;
   const heading = (
-    <h1 className="flex min-w-0 items-center gap-3 text-2xl font-extrabold leading-tight sm:text-3xl">
+    <h1 className="flex min-w-0 items-center gap-2.5 text-[1.35rem] min-[400px]:text-2xl sm:gap-3 font-extrabold leading-tight sm:text-3xl">
       {iconName ? (
         <span
           aria-hidden="true"
@@ -53,7 +53,7 @@ export function AdminPageHeader({
   return (
     <header
       data-theme="dark"
-      className="admin-hero relative overflow-hidden rounded-2xl px-5 py-5 text-ink sm:px-6"
+      className="admin-hero relative overflow-hidden rounded-2xl px-4 py-5 text-ink sm:px-6"
       style={{
         backgroundColor: branding.brand.navy,
         backgroundImage: `radial-gradient(70% 140% at 100% 0%, color-mix(in srgb, ${branding.brand.primary} 60%, transparent) 0%, transparent 62%), radial-gradient(60% 90% at 0% 100%, rgba(226,169,59,.14) 0%, transparent 60%)`,

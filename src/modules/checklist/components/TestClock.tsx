@@ -64,7 +64,7 @@ export function TestClock({ sessions, allowed }: { sessions: ClockSession[]; all
         </p>
       ) : null}
       <div className="flex flex-wrap items-end gap-3">
-        <label className="block text-sm font-semibold text-ink">
+        <label className="flex min-w-0 flex-col items-start text-sm font-semibold text-ink">
           Session
           <select
             value={id}

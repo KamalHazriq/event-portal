@@ -1,5 +1,6 @@
 import { testModeOn } from '@/modules/test-mode/server';
 import Link from 'next/link';
+import { eventIsOver } from '@/lib/event-over';
 import { testClockMoment } from '@/lib/test-clock-server';
 import { clearTestClock } from '@/modules/checklist/actions';
 
@@ -18,7 +19,8 @@ export async function AdminClockBar() {
         <strong className="text-ink">Test mode is on.</strong>
         <span className="hidden sm:inline">
           {' '}
-          The test tools are showing. Switch it off before the event.
+          The test tools are showing.
+          {eventIsOver() ? ' You can switch it off now.' : ' Switch it off before the event.'}
         </span>
       </span>
       <Link

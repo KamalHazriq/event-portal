@@ -7,8 +7,10 @@ import { getEventConfig } from '@/lib/config';
 import { slidoMessage } from '@/modules/reports/messages';
 import { localDateTime } from '@/modules/reports/logic';
 import { slidoHighlights } from '@/modules/reports/slido';
-import { buttonClass, cardClass } from '@/components/ui/classes';
+import { buttonClass, cardClass, fileClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { FoldCard } from '@/components/admin/FoldCard';
+import { eventIsOver } from '@/lib/event-over';
 import { DownloadAllParts } from '@/modules/photos/components/DownloadAllParts';
 import { folderPhotos, PHOTOS_PER_ZIP, zipParts } from '@/modules/photos/logic';
 import { SavePhotosToFolder } from '@/modules/photos/components/SavePhotosToFolder';
@@ -44,6 +46,7 @@ const SHEETS = [
 export default async function ReportsPage({ searchParams }: { searchParams: SearchParams }) {
   await requireAdmin('/admin/reports');
   const params = await searchParams;
+  const over = eventIsOver();
 
   const config = getEventConfig();
   const [imports, approved] = await Promise.all([
@@ -61,20 +64,36 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
         The whole event in one Excel file, plus a summary to print. Always up to date.
       </AdminPageHeader>
 
-      <section className={cardClass()}>
-        <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Download</h2>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {/* A plain link: the browser downloads the file, no JavaScript needed. */}
-          <a href="/api/reports/excel" className={buttonClass('primary', 'md')}>
-            Download Excel
-          </a>
-          <Link href="/admin/reports/summary" className={buttonClass('secondary', 'md')}>
-            Summary for PDF
-          </Link>
-        </div>
+      <div className="grid gap-3 lg:grid-cols-2 [&>*]:min-w-0">
+        <section className={cardClass('p-5')}>
+          <h2 className="text-lg font-bold text-ink">Excel report and summary</h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Everything in one Excel file, and a summary to print or save as PDF.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {/* A plain link: the browser downloads the file, no JavaScript needed. */}
+            <a href="/api/reports/excel" className={buttonClass('primary', 'md')}>
+              Download Excel
+            </a>
+            <Link href="/admin/reports/summary" className={buttonClass('secondary', 'md')}>
+              Summary for PDF
+            </Link>
+          </div>
+          <p className="mt-3 text-sm text-ink-soft">
+            It holds names, so keep it on approved storage and do not forward it outside the
+            secretariat.
+          </p>
+          {over ? null : (
+            <p className="mt-3 text-sm text-ink-soft">
+              <span className="font-semibold text-ink">End of day backup:</span> download the Excel
+              file and the photos at the end of each event day, and keep a copy outside the portal.
+            </p>
+          )}
+        </section>
         {config.features.photoWall && approvedPhotos > 0 ? (
-          <div className="mt-4 border-t border-line pt-3">
-            <h3 className="font-bold text-ink">Approved photos ({approvedPhotos})</h3>
+          <section className={cardClass('p-5')}>
+            <h2 className="text-lg font-bold text-ink">Photos ({approvedPhotos})</h2>
+            <p className="mt-1 text-sm text-ink-soft">Every approved photo, in full size.</p>
             <SavePhotosToFolder
               photos={folderPhotos(approved, (at) => localDateTime(at, config.event.timezone))}
             />
@@ -112,31 +131,31 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
               </Link>
               .
             </p>
-          </div>
+          </section>
         ) : null}
-        <p className="mt-3 text-sm text-ink-soft">
-          <span className="font-semibold text-ink">End of day backup:</span> download the Excel file
-          (and the photos) at the end of each event day and keep a copy outside the portal. It is
-          the quickest way to be safe if anything goes wrong overnight.
-        </p>
-        <p className="mt-3 text-sm text-ink-soft">
-          The Excel file holds names, so keep it on approved storage and do not forward it outside
-          the secretariat.
-        </p>
+      </div>
 
-        <ul className="mt-3 divide-y divide-line">
+      <FoldCard title="What is in the Excel file" note={`${SHEETS.length} kinds of sheet`}>
+        <ul className="-my-2 divide-y divide-line">
           {SHEETS.map(([name, what]) => (
-            <li key={name} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 py-2">
+            <li key={name} className="grid gap-x-4 gap-y-0.5 py-2 sm:grid-cols-[16rem_1fr]">
               <span className="font-semibold text-ink">{name}</span>
               <span className="text-sm text-ink-soft">{what}</span>
             </li>
           ))}
         </ul>
-      </section>
+      </FoldCard>
 
-      <section className={cardClass()}>
-        <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Slido results</h2>
-        <p className="mt-1 text-sm text-ink">
+      <FoldCard
+        title="Slido results"
+        note={
+          imports[0]
+            ? `In the report: ${imports[0].fileName}`
+            : 'Add the polls and questions from Slido to the report'
+        }
+        open={!over || message !== null}
+      >
+        <p className="text-sm text-ink">
           After the event, export the results from Slido as Excel and upload the file here. Its
           polls and questions are added to the report. Uploading again replaces the earlier file.
         </p>
@@ -189,7 +208,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
               name="file"
               accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               required
-              className="mt-1 block w-full text-sm text-ink"
+              className={fileClass('mt-1 block w-full')}
             />
           </label>
           <button type="submit" className={buttonClass('primary', 'md')}>
@@ -210,7 +229,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
           Only poll and question sheets are kept. Anything else in the file, such as a participant
           list with email addresses, is left out and never stored.
         </p>
-      </section>
+      </FoldCard>
     </div>
   );
 }

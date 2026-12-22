@@ -32,7 +32,7 @@ export default async function EditAttendeePage({ params, searchParams }: Props) 
   const config = getEventConfig();
 
   return (
-    <div className="max-w-2xl space-y-5">
+    <div className="space-y-5">
       <BackLink href="/admin/attendees#who">Attendees</BackLink>
       <AdminPageHeader title={person.name}>
         Staff number <span className="font-mono text-ink">{person.staffNo}</span>. Changes here show

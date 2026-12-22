@@ -49,7 +49,7 @@ export default async function ScreensaverPage({
   const saved = typeof params.saved === 'string' ? params.saved : '';
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="space-y-6">
       <AdminPageHeader title="Screensaver">
         Riddles, facts and a welcome that take turns on the projector during breaks. Show it from
         Stage control.

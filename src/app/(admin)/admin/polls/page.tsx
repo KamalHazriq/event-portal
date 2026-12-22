@@ -282,7 +282,7 @@ function PollFields({
           className={fieldClass('mt-1 block w-full font-normal')}
         />
       </label>
-      <label className="block text-sm font-semibold text-ink">
+      <label className="flex flex-col items-start text-sm font-semibold text-ink">
         Type
         <select
           name="kind"

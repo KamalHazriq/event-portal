@@ -31,11 +31,29 @@ import {
 import { attendanceRules, loadScoreboard, readFreeze } from '@/modules/points/server';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { FoldCard } from '@/components/admin/FoldCard';
+import { eventIsOver } from '@/lib/event-over';
 import { isPhotoSession, photoLikes } from '@/modules/photos/social';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Points' };
+
+/** Short column names, so the whole table fits a laptop. Screen readers get the full ones. */
+const SHORT: Partial<Record<PointKind | 'total' | 'bonus', string>> = {
+  joined: 'Joined',
+  checkIn: 'Arrived',
+  onTime: 'On time',
+  feedback: 'Feedback',
+  poll: 'Polls',
+  photo: 'Photos',
+  question: 'Questions',
+  reaction: 'Reactions',
+  comment: 'Comments',
+  photoLike: 'Photo likes',
+  commentLike: 'Comment likes',
+  photoComment: 'Photo comments',
+};
 
 /** Only the ways that earn points; a kind set to 0 is left off. */
 const KINDS = (Object.keys(POINTS) as PointKind[]).filter(earns);
@@ -52,6 +70,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
   if (!config.features.leaderboard) notFound();
 
   const params = await searchParams;
+  const over = eventIsOver();
   const data = getData();
   const token = typeof params.token === 'string' ? params.token.replace(/[^a-z0-9]/g, '') : '';
   const [board, attendees, bonusRaw, freeze, pendingRaw, liked, approvedPhotos, comments, links] =
@@ -90,7 +109,8 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
             a.rank - b.rank,
         );
 
-  // Who did the most of each, for the summary above the table.
+  // Who did the most of each, for the summary above the table. Things people
+  // do once (registering, arriving) have no leader, so they are left out.
   const mostOf = KINDS.map((kind) => {
     let best: { name: string; count: number } | null = null;
     for (const row of board.people) {
@@ -98,7 +118,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
       if (count > 0 && (!best || count > best.count)) best = { name: row.name, count };
     }
     return { kind, best };
-  }).filter((m) => m.best);
+  }).filter((m) => m.best && m.best.count > 1);
   const personName = new Map(attendees.map((a) => [a.id, a.name]));
   const sharerOf = new Map(links.map((l) => [l.deviceId, personName.get(l.attendeeId) ?? '']));
   const topPhoto = liked
@@ -174,6 +194,55 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
   const nameList = (ids: string[]) =>
     ids.map((id) => nameOf.get(id)?.name ?? 'Someone no longer on the list');
 
+  const most =
+    mostOf.length > 0 ||
+    (topPhoto && topPhoto.likes > 0) ||
+    (topComment && topComment.likes > 0) ? (
+      <section className={cardClass()} aria-labelledby="most-h">
+        <h2 id="most-h" className="text-lg font-bold text-ink">
+          Most in each
+        </h2>
+        <ul className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          {mostOf.map(({ kind, best }) => (
+            <li key={kind} className="min-w-0">
+              <span className="block text-ink-soft">{POINT_LABELS[kind]}</span>
+              <span className="font-semibold text-ink">{best!.name}</span>{' '}
+              <span className="tabular-nums text-ink-soft">({best!.count})</span>
+            </li>
+          ))}
+          {topPhoto && topPhoto.likes > 0 ? (
+            <li className="min-w-0">
+              <span className="block text-ink-soft">Most liked photo</span>
+              <a
+                href={`/api/photos/${topPhoto.photo.id}`}
+                target="_blank"
+                rel="noopener"
+                className="font-semibold text-primary"
+              >
+                {topPhoto.photo.caption || 'Open the photo'}
+              </a>{' '}
+              <span className="tabular-nums text-ink-soft">
+                ({topPhoto.likes} likes
+                {sharerOf.get(topPhoto.photo.deviceId)
+                  ? `, by ${sharerOf.get(topPhoto.photo.deviceId)}`
+                  : ''}
+                )
+              </span>
+            </li>
+          ) : null}
+          {topComment && topComment.likes > 0 ? (
+            <li className="min-w-0">
+              <span className="block text-ink-soft">Most liked session comment</span>
+              <span className="text-ink">“{topComment.text}”</span>{' '}
+              <span className="tabular-nums text-ink-soft">
+                ({topComment.likes} likes{topComment.name ? `, by ${topComment.name}` : ''})
+              </span>
+            </li>
+          ) : null}
+        </ul>
+      </section>
+    ) : null;
+
   return (
     <div className="space-y-5">
       <AdminPageHeader title="Points">
@@ -201,10 +270,14 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
         </p>
       ) : null}
 
-      <section id="bonus" aria-labelledby="bonus-h" className={cardClass('scroll-mt-24')}>
-        <h2 id="bonus-h" className="text-lg font-bold text-ink">
-          Bonus points
-        </h2>
+      {over ? most : null}
+
+      <FoldCard
+        id="bonus"
+        title="Bonus points"
+        note="Give one person points, or take some away"
+        open={!over || Boolean(params.bonus)}
+      >
         <p className="mt-1 text-sm text-ink-soft">
           For taking part beyond the portal, or a minus number to take points away (late back, say).
           Counts on the leaderboard and the podium at once.
@@ -405,12 +478,14 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
             </ul>
           </details>
         ) : null}
-      </section>
+      </FoldCard>
 
-      <section id="bulk" aria-labelledby="bulk-h" className={cardClass('scroll-mt-24')}>
-        <h2 id="bulk-h" className="text-lg font-bold text-ink">
-          Bonus for many people at once
-        </h2>
+      <FoldCard
+        id="bulk"
+        title="Bonus for many people at once"
+        note="Tick names or paste a list"
+        open={!over || Boolean(params.bulk)}
+      >
         <p className="mt-1 text-sm text-ink-soft">
           Everyone at Morning Wellness, say. Tick people, paste their staff numbers, or both. You
           see the full list of names before anything is given. Anyone who already has a bonus for
@@ -523,12 +598,14 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
             </div>
           </form>
         )}
-      </section>
+      </FoldCard>
 
-      <section id="attendance" aria-labelledby="attendance-h" className={cardClass('scroll-mt-24')}>
-        <h2 id="attendance-h" className="text-lg font-bold text-ink">
-          Attendance points, each day
-        </h2>
+      <FoldCard
+        id="attendance"
+        title="Attendance points, each day"
+        note="What counts as early on each day"
+        open={!over || Boolean(params.early)}
+      >
         <p className="mt-1 text-sm text-ink-soft">
           Each day is scanned on its own date: the desk and the kiosk use the day that matches today
           (before the event they use Day 1, and the desk can pick another day at the top of the Desk
@@ -581,12 +658,13 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
             early means before the day&apos;s first session starts.
           </p>
         </form>
-      </section>
+      </FoldCard>
 
-      <section className={cardClass()}>
-        <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
-          How points are earned
-        </h2>
+      <FoldCard
+        title="How points are earned"
+        note="The points for each thing people do"
+        open={false}
+      >
         <ul className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
           {KINDS.map((kind) => (
             <li key={kind} className="flex justify-between gap-3 text-ink">
@@ -598,55 +676,9 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
             </li>
           ))}
         </ul>
-      </section>
+      </FoldCard>
 
-      {mostOf.length > 0 ||
-      (topPhoto && topPhoto.likes > 0) ||
-      (topComment && topComment.likes > 0) ? (
-        <section className={cardClass()} aria-labelledby="most-h">
-          <h2 id="most-h" className="text-sm font-bold uppercase tracking-wide text-ink-soft">
-            Most in each
-          </h2>
-          <ul className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
-            {mostOf.map(({ kind, best }) => (
-              <li key={kind} className="min-w-0">
-                <span className="block text-ink-soft">{POINT_LABELS[kind]}</span>
-                <span className="font-semibold text-ink">{best!.name}</span>{' '}
-                <span className="tabular-nums text-ink-soft">({best!.count})</span>
-              </li>
-            ))}
-            {topPhoto && topPhoto.likes > 0 ? (
-              <li className="min-w-0">
-                <span className="block text-ink-soft">Most liked photo</span>
-                <a
-                  href={`/api/photos/${topPhoto.photo.id}`}
-                  target="_blank"
-                  rel="noopener"
-                  className="font-semibold text-primary"
-                >
-                  {topPhoto.photo.caption || 'Open the photo'}
-                </a>{' '}
-                <span className="tabular-nums text-ink-soft">
-                  ({topPhoto.likes} likes
-                  {sharerOf.get(topPhoto.photo.deviceId)
-                    ? `, by ${sharerOf.get(topPhoto.photo.deviceId)}`
-                    : ''}
-                  )
-                </span>
-              </li>
-            ) : null}
-            {topComment && topComment.likes > 0 ? (
-              <li className="min-w-0">
-                <span className="block text-ink-soft">Most liked session comment</span>
-                <span className="text-ink">“{topComment.text}”</span>{' '}
-                <span className="tabular-nums text-ink-soft">
-                  ({topComment.likes} likes{topComment.name ? `, by ${topComment.name}` : ''})
-                </span>
-              </li>
-            ) : null}
-          </ul>
-        </section>
-      ) : null}
+      {over ? null : most}
 
       {board.people.length === 0 ? (
         <p className={cardClass('text-ink-soft')}>Nobody has points yet.</p>
@@ -672,7 +704,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
                 ).map(([key, label]) => (
                   <th
                     key={key}
-                    className="px-2 py-2 text-right font-semibold"
+                    className="px-1.5 py-2 text-right font-semibold"
                     aria-sort={sortKey === key ? 'descending' : undefined}
                   >
                     {/* Press a heading to put the most of that first. */}
@@ -683,7 +715,14 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
                         sortKey === key ? 'text-ink' : 'text-ink-soft'
                       }`}
                     >
-                      {label}
+                      {SHORT[key] ? (
+                        <>
+                          <span aria-hidden="true">{SHORT[key]}</span>
+                          <span className="sr-only">{label}</span>
+                        </>
+                      ) : (
+                        label
+                      )}
                       {sortKey === key ? <span aria-hidden="true">↓</span> : null}
                     </Link>
                   </th>
@@ -709,7 +748,10 @@ export default async function PointsPage({ searchParams }: { searchParams: Searc
                     {KINDS.map((kind) => {
                       const count = score?.counts[kind] ?? 0;
                       return (
-                        <td key={kind} className="px-2 py-2 text-right tabular-nums text-ink-soft">
+                        <td
+                          key={kind}
+                          className="whitespace-nowrap px-1.5 py-2 text-right tabular-nums text-ink-soft"
+                        >
                           {count ? (
                             <>
                               {count}

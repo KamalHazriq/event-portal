@@ -5,10 +5,12 @@ import { getData } from '@/data';
 import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
 import { updateFormOpen } from '@/modules/feedback/admin-actions';
-import { feedbackForms, formatAverage, slugForFormId } from '@/modules/feedback/logic';
+import { EVENT_FORM_ID, feedbackForms, slugForFormId } from '@/modules/feedback/logic';
 import { readAllFormSettings } from '@/modules/feedback/settings';
-import { cardClass } from '@/components/ui/classes';
+import { buttonClass, cardClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { StatRow } from '@/components/admin/StatTile';
+import { eventIsOver } from '@/lib/event-over';
 import { StatusChip } from '@/components/ui/StatusChip';
 
 export const dynamic = 'force-dynamic';
@@ -25,7 +27,11 @@ export default async function AdminFeedbackPage() {
   await requireAdmin('/admin/feedback');
 
   const config = getEventConfig();
-  const forms = feedbackForms(config);
+  const every = feedbackForms(config);
+  // After the event the whole-summit form is the one people look for first.
+  const forms = eventIsOver()
+    ? [...every].sort((a, b) => Number(b.id === EVENT_FORM_ID) - Number(a.id === EVENT_FORM_ID))
+    : every;
   const [{ byForm }, summaries] = await Promise.all([
     readAllFormSettings(forms),
     getData().feedback.summaries(),
@@ -33,9 +39,16 @@ export default async function AdminFeedbackPage() {
 
   const summaryFor = new Map(summaries.map((summary) => [summary.formId, summary]));
   const totalResponses = summaries.reduce((count, summary) => count + summary.responses, 0);
+  const rated = summaries.filter((s) => s.averageRating !== null && s.responses > 0);
+  const ratedAnswers = rated.reduce((count, s) => count + s.responses, 0);
+  const average =
+    ratedAnswers > 0
+      ? rated.reduce((sum, s) => sum + (s.averageRating ?? 0) * s.responses, 0) / ratedAnswers
+      : null;
+  const openForms = forms.filter((f) => byForm.get(f.id)?.open).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <AdminPageHeader title="Feedback">
         {totalResponses} {totalResponses === 1 ? 'answer' : 'answers'} across {forms.length} forms.
       </AdminPageHeader>
@@ -47,65 +60,90 @@ export default async function AdminFeedbackPage() {
         </p>
       ) : null}
 
-      <p className={cardClass('text-ink-soft')}>
-        Every answer carries the name the person signed in with. There is no anonymous feedback.
-      </p>
+      <StatRow
+        label="Feedback so far"
+        stats={[
+          {
+            label: 'Answers',
+            value: totalResponses,
+            note: `Across ${forms.length} forms`,
+            icon: 'message',
+          },
+          {
+            label: 'Average rating',
+            value: average === null ? '–' : average.toFixed(1),
+            of: average === null ? undefined : 5,
+            note: average === null ? 'No ratings yet' : 'Every form together',
+            icon: 'star',
+          },
+          {
+            label: 'Open forms',
+            value: openForms,
+            of: forms.length,
+            note: openForms > 0 ? 'Still taking answers' : 'All closed',
+            icon: 'check',
+          },
+        ]}
+      />
 
-      <section>
-        <h2 className="mb-2 text-lg font-bold text-ink">Forms</h2>
-        <ul className="space-y-3">
+      <section aria-labelledby="forms">
+        <h2 id="forms" className="text-lg font-bold text-ink">
+          Forms
+        </h2>
+        <p className="mb-2 text-sm text-ink-soft">
+          Press a name to read the answers. Every answer carries the name the person signed in with.
+        </p>
+        <ul className={cardClass('divide-y divide-line p-0')}>
           {forms.map((form) => {
             const settings = byForm.get(form.id);
             const summary = summaryFor.get(form.id);
             const responses = summary?.responses ?? 0;
+            const rating = summary?.averageRating ?? null;
 
             return (
-              <li key={form.id} className={cardClass()}>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <Link
-                      href={`/admin/feedback/${slugForFormId(form.id)}`}
-                      className="font-bold text-ink no-underline hover:text-primary"
-                    >
-                      {form.title}
-                    </Link>
-                    <p className="text-sm text-ink-soft">{form.context}</p>
-                    <p className="mt-1.5">
-                      <StatusChip tone={settings?.open ? 'live' : 'off'}>
-                        {settings?.open ? 'Open' : 'Closed'}
-                      </StatusChip>
-                    </p>
-                  </div>
-
-                  <div className="shrink-0 text-right">
-                    <p className="text-2xl font-bold tabular-nums leading-none text-ink">
-                      {responses}
-                    </p>
-                    <p className="text-xs text-ink-soft">
+              <li
+                key={form.id}
+                className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-3 md:grid-cols-[minmax(0,1fr)_5rem_5.5rem_12.5rem]"
+              >
+                <div className="min-w-0 max-md:col-span-2">
+                  <Link
+                    href={`/admin/feedback/${slugForFormId(form.id)}`}
+                    className="font-bold text-ink no-underline hover:text-primary hover:underline"
+                  >
+                    {form.title}
+                  </Link>
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
+                    {form.context}
+                    <StatusChip tone={settings?.open ? 'live' : 'off'}>
+                      {settings?.open ? 'Open' : 'Closed'}
+                    </StatusChip>
+                  </p>
+                </div>
+                <p className="whitespace-nowrap tabular-nums text-ink max-md:flex max-md:gap-3 md:contents">
+                  <span className="font-bold md:text-right">
+                    {rating === null ? (
+                      <span className="font-normal text-ink-soft">No stars</span>
+                    ) : (
+                      <>
+                        {rating.toFixed(1)} <span aria-hidden="true">★</span>
+                        <span className="sr-only"> out of 5</span>
+                      </>
+                    )}
+                  </span>
+                  <span className="md:text-right">
+                    <span className="font-bold">{responses}</span>{' '}
+                    <span className="text-sm text-ink-soft">
                       {responses === 1 ? 'answer' : 'answers'}
-                    </p>
-                  </div>
-                </div>
-
-                <p className="mt-2 text-sm text-ink">
-                  {formatAverage(summary?.averageRating ?? null)}
+                    </span>
+                  </span>
                 </p>
-
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <form action={updateFormOpen}>
-                    <input type="hidden" name="formId" value={form.id} />
-                    <input type="hidden" name="open" value={settings?.open ? 'closed' : 'open'} />
-                    <button
-                      type="submit"
-                      className={[
-                        'min-h-11 rounded-lg px-3 py-1 text-sm font-bold',
-                        settings?.open ? 'border border-line text-ink' : 'bg-warning/20 text-ink',
-                      ].join(' ')}
-                    >
-                      {settings?.open ? 'Close this form' : 'Closed, reopen it'}
-                    </button>
-                  </form>
-                </div>
+                <form action={updateFormOpen} className="flex justify-end">
+                  <input type="hidden" name="formId" value={form.id} />
+                  <input type="hidden" name="open" value={settings?.open ? 'closed' : 'open'} />
+                  <button type="submit" className={buttonClass('secondary', 'sm')}>
+                    {settings?.open ? 'Close this form' : 'Closed, reopen it'}
+                  </button>
+                </form>
               </li>
             );
           })}

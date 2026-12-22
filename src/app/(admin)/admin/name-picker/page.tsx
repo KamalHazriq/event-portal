@@ -44,7 +44,7 @@ export default async function NamePickerPage() {
   const latest = state.latest;
 
   return (
-    <div className="max-w-3xl space-y-5">
+    <div className="space-y-5">
       <AdminPageHeader title="Name picker">
         Picks people at random to speak or come up. It never uses up anyone&apos;s{' '}
         <Link href="/admin/lucky-draw" className="font-semibold text-primary">
@@ -55,7 +55,7 @@ export default async function NamePickerPage() {
 
       {latest ? (
         <section className="rounded-xl border-2 border-success bg-surface p-4">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
+          <h2 className="font-bold text-ink">
             Just picked{latest.title ? `: ${latest.title}` : ''}
           </h2>
           <ol className="mt-2 space-y-1">

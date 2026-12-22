@@ -10,8 +10,10 @@ import { addAttendee, saveSecretariatList, setAskNameFirst } from '@/modules/att
 import { ASK_FIRST_KEY } from '@/modules/identity/logic';
 import { readSecretariatList } from '@/modules/attendees/secretariat';
 import { AttendeeTable, type AttendeeRow } from '@/modules/attendees/components/AttendeeTable';
-import { buttonClass, capsLabelClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { buttonClass, cardClass, fileClass, fieldClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { FoldCard } from '@/components/admin/FoldCard';
+import { StatRow } from '@/components/admin/StatTile';
 
 export const dynamic = 'force-dynamic';
 
@@ -130,19 +132,15 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
         </div>
       ) : null}
 
-      <section className="grid gap-3 sm:grid-cols-4" aria-label="Totals">
-        {[
-          ['People', everyone.length],
-          ['Participants', everyone.length - secretariat],
-          ['Secretariat', secretariat],
-          ['Departments', departments.size],
-        ].map(([label, value]) => (
-          <div key={label} className={cardClass()}>
-            <p className={capsLabelClass('text-ink-soft')}>{label}</p>
-            <p className="mt-1 text-3xl font-bold tabular-nums text-ink">{value}</p>
-          </div>
-        ))}
-      </section>
+      <StatRow
+        label="Totals"
+        stats={[
+          { label: 'People', value: everyone.length },
+          { label: 'Participants', value: everyone.length - secretariat },
+          { label: 'Secretariat', value: secretariat },
+          { label: 'Departments', value: departments.size },
+        ]}
+      />
 
       {config.features.askNameFirst ? (
         <section className={cardClass('flex flex-wrap items-center gap-3')}>
@@ -163,58 +161,56 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
         </section>
       ) : null}
 
-      <section className={cardClass()}>
-        <h2 className="font-bold text-ink">Upload the list</h2>
-        <p className="mt-1 text-sm text-ink-soft">
-          Needs <strong>Staff No</strong> and <strong>Name</strong> columns; Role, Dept, Remarks and
-          Email are used if there. An Email column makes business card check in instant.
-        </p>
-        <form
-          action="/api/attendees/import"
-          method="post"
-          encType="multipart/form-data"
-          className="mt-3 flex flex-wrap items-center gap-3"
-        >
-          <label htmlFor="list-file" className="sr-only">
-            Participant list file
-          </label>
-          <input
-            id="list-file"
-            name="file"
-            type="file"
-            required
-            accept=".xlsx,.csv"
-            className="min-h-11 max-w-full text-sm text-ink file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border file:border-line file:bg-canvas file:px-4 file:font-semibold file:text-ink hover:file:border-primary"
-          />
-          <button type="submit" className={buttonClass('primary', 'lg')}>
-            Upload
-          </button>
-        </form>
-      </section>
-
-      <section className={cardClass('flex flex-wrap items-center justify-between gap-3')}>
-        <div className="min-w-0">
-          <h2 className="font-bold text-ink">Download the list</h2>
+      <div className="grid gap-3 lg:grid-cols-2 [&>*]:min-w-0">
+        <section className={cardClass()}>
+          <h2 className="font-bold text-ink">Upload the list</h2>
           <p className="mt-1 text-sm text-ink-soft">
-            An Excel file with the same columns as the upload. Correct it in Excel and upload it
-            again: people are matched by staff number, never added twice.
+            Needs <strong>Staff No</strong> and <strong>Name</strong> columns; Role, Dept, Remarks
+            and Email are used if there. An Email column makes business card check in instant.
           </p>
-        </div>
-        <a
-          href="/api/attendees/export"
-          download
-          className={buttonClass('secondary', 'md', 'shrink-0')}
-        >
-          Download Excel
-        </a>
-      </section>
+          <form
+            action="/api/attendees/import"
+            method="post"
+            encType="multipart/form-data"
+            className="mt-3 flex flex-wrap items-center gap-3"
+          >
+            <label htmlFor="list-file" className="sr-only">
+              Participant list file
+            </label>
+            <input
+              id="list-file"
+              name="file"
+              type="file"
+              required
+              accept=".xlsx,.csv"
+              className={fileClass()}
+            />
+            <button type="submit" className={buttonClass('primary', 'lg')}>
+              Upload
+            </button>
+          </form>
+        </section>
 
-      <details id="add" className={cardClass('scroll-mt-24 p-0')}>
-        <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-5 font-bold text-ink">
-          Add a person
-          <span className="font-normal text-ink-soft">(someone missing from the list)</span>
-        </summary>
-        <form action={addAttendee} className="grid gap-3 border-t border-line p-5 sm:grid-cols-2">
+        <section className={cardClass('flex flex-col items-start justify-between gap-3')}>
+          <div className="min-w-0">
+            <h2 className="font-bold text-ink">Download the list</h2>
+            <p className="mt-1 text-sm text-ink-soft">
+              An Excel file with the same columns as the upload. Correct it in Excel and upload it
+              again: people are matched by staff number, never added twice.
+            </p>
+          </div>
+          <a
+            href="/api/attendees/export"
+            download
+            className={buttonClass('secondary', 'md', 'shrink-0')}
+          >
+            Download Excel
+          </a>
+        </section>
+      </div>
+
+      <FoldCard id="add" title="Add a person" note="Someone missing from the list">
+        <form action={addAttendee} className="grid gap-3 sm:grid-cols-2">
           <FormPending label="Adding" />
           <label className="flex flex-col gap-1 text-sm font-semibold text-ink sm:col-span-2">
             Full name
@@ -262,7 +258,7 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
             </button>
           </div>
         </form>
-      </details>
+      </FoldCard>
 
       <section aria-labelledby="who">
         <h2 id="who" className="font-bold text-ink">
@@ -293,14 +289,12 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
         )}
       </section>
 
-      <details
+      <FoldCard
         id="secretariat"
-        className={cardClass('scroll-mt-24')}
+        title="The secretariat"
+        note={`${secretariat} marked`}
         open={params.secretariat === 'saved'}
       >
-        <summary className="cursor-pointer text-lg font-bold text-ink">
-          The secretariat ({secretariat} marked)
-        </summary>
         <p className="mt-1 text-sm text-ink-soft">
           Left out of the Who&apos;s Here count on Home; they still earn points and show on the
           leaderboard. Anyone with Secretariat in their department, role or remark is found by
@@ -327,13 +321,10 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
             Save the secretariat list
           </button>
         </form>
-      </details>
+      </FoldCard>
 
       {everyone.length > 0 ? (
-        <details className={cardClass()}>
-          <summary className="cursor-pointer font-semibold text-ink">
-            Uploaded the wrong file? Remove everyone
-          </summary>
+        <FoldCard title="Uploaded the wrong file?" note="Remove everyone and start again">
           <form
             action="/api/attendees/import"
             method="post"
@@ -356,7 +347,7 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Se
               Remove everyone
             </button>
           </form>
-        </details>
+        </FoldCard>
       ) : null}
     </div>
   );

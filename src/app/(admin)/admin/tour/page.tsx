@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { testModeOn } from '@/modules/test-mode/server';
 import Link from 'next/link';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 import { QrCode } from '@/components/QrCode';
 import { getData } from '@/data';
@@ -160,20 +161,20 @@ export default async function TourPage() {
 
   return (
     <div className="space-y-10">
-      <header>
-        <p className="eyebrow">Tour</p>
-        <h1 className="mt-1 text-3xl font-bold leading-tight text-ink">
-          Demo the portal from this page
-        </h1>
-        <p className="mt-2 max-w-3xl text-ink-soft">
-          Get ready in two clicks, then go down the page: each step has a link and what to say. For
-          the full pass-fail check before the event, use the{' '}
-          <Link href="/admin/test-plan" className="font-semibold text-primary">
-            Test plan
-          </Link>
-          .
-        </p>
-      </header>
+      <AdminPageHeader
+        title="Demo the portal from this page"
+        icon="book"
+        sub={
+          <>
+            Get ready in two clicks, then go down the page: each step has a link and what to say.
+            For the full pass-fail check, use the{' '}
+            <Link href="/admin/test-plan" className="font-semibold text-white underline">
+              Test plan
+            </Link>
+            .
+          </>
+        }
+      />
 
       <section aria-labelledby="bring">
         <h2 id="bring" className="text-xl font-bold text-ink">

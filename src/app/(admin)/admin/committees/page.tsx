@@ -14,7 +14,7 @@ import {
   resolveCommitteeAccess,
 } from '@/modules/committees/logic';
 import { localDateTime } from '@/modules/reports/logic';
-import { buttonClass, cardClass } from '@/components/ui/classes';
+import { buttonClass, cardClass, fileClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 export const dynamic = 'force-dynamic';
@@ -84,9 +84,7 @@ export default async function CommitteesPage({ searchParams }: { searchParams: S
       ) : null}
 
       <section className={cardClass()}>
-        <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
-          Who can see the summaries
-        </h2>
+        <h2 className="font-bold text-ink">Who can see the summaries</h2>
         <form method="post" action="/api/committees" className="mt-2">
           <input type="hidden" name="intent" value="access" />
           {COMMITTEE_ACCESS.map((option) => (
@@ -169,7 +167,7 @@ export default async function CommitteesPage({ searchParams }: { searchParams: S
                   name="file"
                   accept=".xlsx"
                   required
-                  className="mt-1 block w-full text-sm text-ink"
+                  className={fileClass('mt-1 block w-full')}
                 />
               </label>
               <button type="submit" className={buttonClass('primary', 'md')}>

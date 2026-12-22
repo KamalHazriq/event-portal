@@ -18,6 +18,8 @@ import {
 } from '@/modules/check-in/logic';
 import { cardClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { FoldCard } from '@/components/admin/FoldCard';
+import { eventIsOver } from '@/lib/event-over';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,6 +48,7 @@ export default async function HeadcountPage({ searchParams }: { searchParams: Se
 
   const config = getEventConfig();
   const params = await searchParams;
+  const over = eventIsOver();
   const now = resolveEventNow({ timezone: config.event.timezone });
   const days = checkInDays(config);
   // A tab picked stays; otherwise today, or Day 1 when nobody is scanned today.
@@ -105,8 +108,8 @@ export default async function HeadcountPage({ searchParams }: { searchParams: Se
           <span className="text-3xl font-normal text-ink-soft"> / {rate.expected}</span>
         </p>
         <p className="mt-1 text-ink-soft">
-          {rate.percent}% arrived, {rate.remaining} still to come. Everyone on the list, secretariat
-          included.
+          {rate.percent}% arrived, {rate.remaining} {over ? 'did not check in' : 'still to come'}.
+          Everyone on the list, secretariat included.
         </p>
         <div
           className="mt-3 h-3 w-full overflow-hidden rounded-full bg-muted"
@@ -122,8 +125,12 @@ export default async function HeadcountPage({ searchParams }: { searchParams: Se
 
       <section>
         <h2 className="mb-2 text-lg font-bold text-ink">By department</h2>
-        <p className="mb-2 text-sm text-ink-soft">Whoever is furthest behind is at the top.</p>
-        <ul className="stagger grid gap-2 lg:grid-cols-2 2xl:grid-cols-3">
+        <p className="mb-2 text-sm text-ink-soft">
+          {over
+            ? 'The departments missing most people are first.'
+            : 'Whoever is furthest behind is at the top.'}
+        </p>
+        <ul className="stagger grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-4">
           {departments.map((row) => {
             const departmentRate = arrivalRate(row.arrived, row.expected);
             return (
@@ -157,8 +164,36 @@ export default async function HeadcountPage({ searchParams }: { searchParams: Se
 
       <section>
         <h2 className="mb-2 text-lg font-bold text-ink">
-          Arrived <span className="font-normal text-ink-soft">({newestFirst.length})</span>
+          {over ? 'Did not check in' : 'Not yet arrived'}{' '}
+          <span className="font-normal text-ink-soft">({missing.length})</span>
         </h2>
+        {missing.length === 0 ? (
+          <p className="rounded-lg border border-success bg-success/10 p-4 font-semibold text-ink">
+            Everyone is in.
+          </p>
+        ) : (
+          <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+            {missing.map((person) => (
+              <li
+                key={person.id}
+                className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2"
+              >
+                <span className="font-semibold text-ink">{person.name}</span>
+                <span className="text-sm text-ink-soft">
+                  {shortDepartment(config, person.department)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <FoldCard
+        title={`Arrived (${newestFirst.length})`}
+        note="Newest first, with the time and the desk"
+        open={!over}
+        className="space-y-3"
+      >
         {newestFirst.length === 0 ? (
           <p className={cardClass('text-ink-soft')}>Nobody has checked in yet.</p>
         ) : (
@@ -185,34 +220,11 @@ export default async function HeadcountPage({ searchParams }: { searchParams: Se
             ))}
           </ul>
         )}
-      </section>
-
-      <UndoAllButton days={days.map((d) => ({ id: d.id, label: d.label }))} currentDayId={day.id} />
-
-      <section>
-        <h2 className="mb-2 text-lg font-bold text-ink">
-          Not yet arrived <span className="font-normal text-ink-soft">({missing.length})</span>
-        </h2>
-        {missing.length === 0 ? (
-          <p className="rounded-lg border border-success bg-success/10 p-4 font-semibold text-ink">
-            Everyone is in.
-          </p>
-        ) : (
-          <ul className="space-y-1">
-            {missing.map((person) => (
-              <li
-                key={person.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 rounded border border-line bg-surface px-3 py-2"
-              >
-                <span className="font-semibold text-ink">{person.name}</span>
-                <span className="text-sm text-ink-soft">
-                  {shortDepartment(config, person.department)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        <UndoAllButton
+          days={days.map((d) => ({ id: d.id, label: d.label }))}
+          currentDayId={day.id}
+        />
+      </FoldCard>
     </div>
   );
 }

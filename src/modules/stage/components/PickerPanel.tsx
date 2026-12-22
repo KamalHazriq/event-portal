@@ -18,7 +18,7 @@ export async function PickerPanel() {
 
   return (
     <section className={cardClass('space-y-3')}>
-      <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Name picker</h2>
+      <h2 className="font-bold text-ink">Name picker</h2>
       <form action={pickPeople} className="space-y-3">
         <input type="hidden" name="pool" value="checked-in" />
         <input type="hidden" name="fresh" value="on" />

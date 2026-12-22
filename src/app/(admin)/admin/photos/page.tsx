@@ -1,5 +1,4 @@
 import { PhotoOpen } from '@/modules/photos/components/PhotoOpen';
-import { ClearAllButPhotos } from '@/modules/checklist/components/ClearAllButPhotos';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -39,6 +38,8 @@ import { localClock, localDateTime } from '@/modules/reports/logic';
 import { SCREEN_KEYS } from '@/modules/big-screen/logic';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { FoldCard } from '@/components/admin/FoldCard';
+import { eventIsOver } from '@/lib/event-over';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,8 +59,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
   if (!config.features.photoWall) notFound();
 
   const params = await searchParams;
-  const raw = typeof params.status === 'string' ? params.status : 'pending';
-  const status: PhotoStatus = raw === 'approved' || raw === 'rejected' ? raw : 'pending';
+  const over = eventIsOver();
 
   const data = getData();
   const [
@@ -81,6 +81,10 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
     data.attendees.list(),
     data.settings.get(PHOTO_KEYS.names),
   ]);
+  // After the event it opens on the wall itself, unless a photo still waits.
+  const usual: PhotoStatus =
+    over && !everyPhoto.some((p) => p.status === 'pending') ? 'approved' : 'pending';
+  const status: PhotoStatus = TABS.find((t) => t.id === params.status)?.id ?? usual;
   // Who sent each photo: the person that phone signed in as on My points, if any.
   const nameOf = new Map(people.map((p) => [p.id, p.name]));
   const senderOf = new Map(links.map((l) => [l.deviceId, nameOf.get(l.attendeeId) ?? '']));
@@ -107,6 +111,90 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
     TABS.map((t) => [t.id, all.filter((p) => p.status === t.id).length]),
   );
   const shown = all.filter((p) => p.status === status);
+  const onTheDay = day === 'all' ? (counts.approved ?? 0) : (dayCounts.get(day) ?? 0);
+  const parts = zipParts(onTheDay);
+
+  const downloads = (
+    <section className={cardClass('p-5')} aria-labelledby="photo-days">
+      <h2 id="photo-days" className="text-lg font-bold text-ink">
+        Download {day === 'all' ? 'the photos' : `the ${dayLabel} photos`}
+      </h2>
+      <p className="mt-1 text-sm text-ink-soft">
+        Pick a day, here and for the list below. Day 0 is anything sent before Day 1.
+      </p>
+      <nav className="mt-3 flex flex-wrap gap-2" aria-label="Photos by day">
+        {dayOptions.map((option) => (
+          <Link
+            key={option.id}
+            href={`/admin/photos?status=${status}${option.id === 'all' ? '' : `&day=${option.id}`}`}
+            aria-current={option.id === day ? 'true' : undefined}
+            className={[
+              'inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold no-underline',
+              option.id === day
+                ? 'border-primary bg-primary text-on-primary'
+                : 'border-line bg-surface text-ink',
+            ].join(' ')}
+          >
+            {option.label}
+            {option.id === 'all' ? '' : ` (${dayCounts.get(option.id) ?? 0})`}
+          </Link>
+        ))}
+      </nav>
+      {onTheDay > 0 ? (
+        <>
+          <SavePhotosToFolder
+            photos={folderPhotos(
+              everyPhoto,
+              (at) => localDateTime(at, config.event.timezone),
+              (p) => day === 'all' || dayOf(p.createdAt) === day,
+            )}
+          />
+          <details>
+            <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-semibold text-primary">
+              Other ways: zip files (any browser)
+            </summary>
+            {/* A file download, so a plain link: next/link would try to navigate. */}
+            <a
+              href={`/api/photos/zip${day === 'all' ? '' : `?day=${day}`}`}
+              download
+              className={buttonClass('secondary', 'md')}
+            >
+              One zip of {onTheDay === 1 ? 'the photo' : `all ${onTheDay} photos`}
+            </a>
+            {parts.length > 0 ? (
+              // Big downloads can be cut off on the way; parts of 8 photos always come through.
+              <div className="mt-3">
+                <p className="text-sm text-ink-soft">
+                  If that zip will not open, download it in parts: all at once, or one by one.
+                </p>
+                <DownloadAllParts
+                  parts={parts.map((p) => ({
+                    href: `/api/photos/zip?part=${p.part}${day === 'all' ? '' : `&day=${day}`}`,
+                    name: `photos${day === 'all' ? '' : `-${day}`}-part-${p.part}.zip`,
+                  }))}
+                />
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {parts.map((p) => (
+                    <li key={p.part}>
+                      <a
+                        href={`/api/photos/zip?part=${p.part}${day === 'all' ? '' : `&day=${day}`}`}
+                        download
+                        className={buttonClass('secondary', 'sm')}
+                      >
+                        Part {p.part} (photos {p.from} to {p.to})
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </details>
+        </>
+      ) : (
+        <p className="mt-3 text-sm text-ink-soft">No approved photos to download here.</p>
+      )}
+    </section>
+  );
 
   return (
     <div className="space-y-5">
@@ -124,139 +212,7 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
         , as many as they like.
       </AdminPageHeader>
 
-      <form
-        action={setPhotoModeration}
-        className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 ${
-          moderated ? 'border-line bg-surface' : 'border-warning bg-warning/10'
-        }`}
-      >
-        <input type="hidden" name="mode" value={moderated ? 'off' : 'on'} />
-        <p className="text-ink">
-          <span className="font-bold">Approval first: {moderated ? 'on' : 'off'}.</span>{' '}
-          <span className="text-ink-soft">
-            {moderated
-              ? 'Turn it off to let photos go straight up, for example at dinner.'
-              : 'Turn it on again to check each photo before the room sees it.'}
-          </span>
-        </p>
-        <button type="submit" className={buttonClass('secondary', 'md')}>
-          {moderated ? 'Turn approval off' : 'Turn approval on'}
-        </button>
-      </form>
-
-      <form
-        action={setPhotoNames}
-        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4"
-      >
-        <input type="hidden" name="names" value={photoNames ? 'off' : 'on'} />
-        <p className="text-ink">
-          <span className="font-bold">Names of who shared: {photoNames ? 'shown' : 'hidden'}.</span>{' '}
-          <span className="text-ink-soft">
-            {photoNames
-              ? 'Everyone sees them on the wall, the open photo and the big screen.'
-              : 'Only this page shows them. Show them on phones and the big screen too.'}
-          </span>
-        </p>
-        <button type="submit" className={buttonClass('secondary', 'md')}>
-          {photoNames ? 'Hide the names' : 'Show the names'}
-        </button>
-      </form>
-
-      <section
-        className="rounded-xl border border-[#E2A93B]/45 bg-[#E2A93B]/10 p-4"
-        aria-labelledby="photo-days"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="photo-days" className="font-bold text-ink">
-            Which day
-          </h2>
-          {/* A file download, so a plain link: next/link would try to navigate. */}
-          <a
-            href={`/api/photos/zip${day === 'all' ? '' : `?day=${day}`}`}
-            download
-            className={buttonClass('primary', 'md')}
-          >
-            Download {day === 'all' ? 'all photos' : `${dayLabel} photos`} (
-            {day === 'all' ? counts.approved : (dayCounts.get(day) ?? 0)})
-          </a>
-        </div>
-        {(day === 'all' ? (counts.approved ?? 0) : (dayCounts.get(day) ?? 0)) > 0 ? (
-          <SavePhotosToFolder
-            photos={folderPhotos(
-              everyPhoto,
-              (at) => localDateTime(at, config.event.timezone),
-              (p) => day === 'all' || dayOf(p.createdAt) === day,
-            )}
-          />
-        ) : null}
-        {zipParts(day === 'all' ? (counts.approved ?? 0) : (dayCounts.get(day) ?? 0)).length > 0 ? (
-          // Big downloads can be cut off on the way; parts of 8 photos always come through.
-          <div className="mt-3">
-            <p className="text-sm text-ink-soft">
-              If the zip will not open, download it in parts instead: all at once, or one by one.
-            </p>
-            <DownloadAllParts
-              parts={zipParts(
-                day === 'all' ? (counts.approved ?? 0) : (dayCounts.get(day) ?? 0),
-              ).map((p) => ({
-                href: `/api/photos/zip?part=${p.part}${day === 'all' ? '' : `&day=${day}`}`,
-                name: `photos${day === 'all' ? '' : `-${day}`}-part-${p.part}.zip`,
-              }))}
-            />
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {zipParts(day === 'all' ? (counts.approved ?? 0) : (dayCounts.get(day) ?? 0)).map(
-                (p) => (
-                  <li key={p.part}>
-                    <a
-                      href={`/api/photos/zip?part=${p.part}${day === 'all' ? '' : `&day=${day}`}`}
-                      download
-                      className={buttonClass('secondary', 'sm')}
-                    >
-                      Part {p.part} (photos {p.from} to {p.to})
-                    </a>
-                  </li>
-                ),
-              )}
-            </ul>
-          </div>
-        ) : null}
-        <nav className="mt-3 flex flex-wrap gap-2" aria-label="Photos by day">
-          {dayOptions.map((option) => (
-            <Link
-              key={option.id}
-              href={`/admin/photos?status=${status}${option.id === 'all' ? '' : `&day=${option.id}`}`}
-              aria-current={option.id === day ? 'true' : undefined}
-              className={[
-                'inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold no-underline',
-                option.id === day
-                  ? 'border-primary bg-primary text-on-primary'
-                  : 'border-line bg-surface text-ink',
-              ].join(' ')}
-            >
-              {option.label}
-              {option.id === 'all' ? '' : ` (${dayCounts.get(option.id) ?? 0})`}
-            </Link>
-          ))}
-        </nav>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-ink-soft">
-            Big screen shows:{' '}
-            <span className="font-semibold text-ink">
-              {dayOptions.find((o) => o.id === screenDay)?.label ?? 'All days'}
-            </span>
-          </span>
-          {screenDay !== day ? (
-            <form action={setPhotoDay}>
-              <input type="hidden" name="day" value={day} />
-              <button type="submit" className={buttonClass('secondary', 'sm')}>
-                Show {dayLabel.toLowerCase() === 'all days' ? 'all days' : dayLabel} on the big
-                screen
-              </button>
-            </form>
-          ) : null}
-        </div>
-        <p className="mt-2 text-xs text-ink-soft">Day 0 is anything sent before Day 1.</p>
-      </section>
+      {over ? downloads : null}
 
       <div className="flex flex-wrap items-center gap-2">
         {TABS.map((tab) => (
@@ -369,9 +325,60 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
         </ul>
       )}
 
-      <section className="grid gap-3 sm:grid-cols-2">
-        <div className={cardClass()}>
-          <h2 className="font-bold text-ink">On the big screen</h2>
+      {over ? null : downloads}
+
+      <FoldCard
+        title="Photo wall settings"
+        note={[
+          `Approval ${moderated ? 'on' : 'off'}`,
+          `Names ${photoNames ? 'shown' : 'hidden'}`,
+          `Big screen: ${PHOTO_LAYOUT_INFO[layout].title}`,
+        ].join(' · ')}
+        open={!over}
+        className="space-y-3"
+      >
+        <form
+          action={setPhotoModeration}
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 ${
+            moderated ? 'border-line' : 'border-warning bg-warning/10'
+          }`}
+        >
+          <input type="hidden" name="mode" value={moderated ? 'off' : 'on'} />
+          <p className="text-ink">
+            <span className="font-bold">Approval first: {moderated ? 'on' : 'off'}.</span>{' '}
+            <span className="text-ink-soft">
+              {moderated
+                ? 'Turn it off to let photos go straight up, for example at dinner.'
+                : 'Turn it on again to check each photo before the room sees it.'}
+            </span>
+          </p>
+          <button type="submit" className={buttonClass('secondary', 'md')}>
+            {moderated ? 'Turn approval off' : 'Turn approval on'}
+          </button>
+        </form>
+
+        <form
+          action={setPhotoNames}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-4"
+        >
+          <input type="hidden" name="names" value={photoNames ? 'off' : 'on'} />
+          <p className="text-ink">
+            <span className="font-bold">
+              Names of who shared: {photoNames ? 'shown' : 'hidden'}.
+            </span>{' '}
+            <span className="text-ink-soft">
+              {photoNames
+                ? 'Everyone sees them on the wall, the open photo and the big screen.'
+                : 'Only this page shows them. Show them on phones and the big screen too.'}
+            </span>
+          </p>
+          <button type="submit" className={buttonClass('secondary', 'md')}>
+            {photoNames ? 'Hide the names' : 'Show the names'}
+          </button>
+        </form>
+
+        <div className="rounded-lg border border-line p-4">
+          <h3 className="font-bold text-ink">On the big screen</h3>
           <p className="mt-1 text-sm text-ink-soft">
             Choose how the photos are laid out. A new photo always pops up large for a few seconds
             first, then joins the wall.
@@ -414,24 +421,25 @@ export default async function PhotosAdminPage({ searchParams }: { searchParams: 
               </button>
             </form>
           )}
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-ink-soft">
+              Big screen shows:{' '}
+              <span className="font-semibold text-ink">
+                {dayOptions.find((o) => o.id === screenDay)?.label ?? 'All days'}
+              </span>
+            </span>
+            {screenDay !== day ? (
+              <form action={setPhotoDay}>
+                <input type="hidden" name="day" value={day} />
+                <button type="submit" className={buttonClass('secondary', 'sm')}>
+                  Show {dayLabel.toLowerCase() === 'all days' ? 'all days' : dayLabel} on the big
+                  screen
+                </button>
+              </form>
+            ) : null}
+          </div>
         </div>
-        <div className={cardClass()}>
-          <h2 className="font-bold text-ink">After the event</h2>
-          <p className="mt-1 text-sm text-ink-soft">
-            Every approved photo in one zip, with their captions. Pick a day above for just that
-            day.
-          </p>
-          <a href="/api/photos/zip" download className={buttonClass('secondary', 'md', 'mt-3')}>
-            Download all approved photos
-          </a>
-        </div>
-      </section>
-
-      <ClearAllButPhotos
-        back="/admin/photos"
-        cleared={params.cleared === 'all'}
-        confirmProblem={params.cleared === 'confirm'}
-      />
+      </FoldCard>
     </div>
   );
 }

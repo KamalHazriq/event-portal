@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Device check' };
 export default async function DeviceCheckPage() {
   await requireAdmin('/admin/device-check');
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-6">
       <AdminPageHeader title="Device check">
         Open this on each device you will use. It checks the camera, alerts, speed, clock and
         screen, and says what to fix.

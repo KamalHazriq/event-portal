@@ -24,6 +24,7 @@ import { giftFor, loadDoorGifts } from '@/modules/door-gift/server';
 import { DoorGiftTable, type GiftRow } from '@/modules/door-gift/components/DoorGiftTable';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { FoldCard } from '@/components/admin/FoldCard';
 
 export const dynamic = 'force-dynamic';
 
@@ -184,10 +185,7 @@ export default async function DoorGiftsPage({
         </section>
       ) : null}
 
-      <details id="stock" className={cardClass('scroll-mt-24')} open={editing}>
-        <summary className="cursor-pointer text-lg font-bold text-ink">
-          Gifts, stock and when to spin
-        </summary>
+      <FoldCard id="stock" title="Gifts, stock and when to spin" open={editing}>
         <p className="mt-2 text-sm text-ink-soft">
           Stock is the total of each gift you have. &ldquo;Left&rdquo; is worked out from it, so
           change it any time, even after people have spun.
@@ -290,11 +288,10 @@ export default async function DoorGiftsPage({
             Save the door gifts
           </button>
         </form>
-      </details>
+      </FoldCard>
 
       {state.claims.size > 0 ? (
-        <details className="rounded-xl border border-line bg-muted p-4">
-          <summary className="cursor-pointer font-semibold text-ink">Start over</summary>
+        <FoldCard title="Start over" note="Everyone spins again">
           <form action={clearDoorGifts} className="mt-2 flex flex-wrap items-center gap-3">
             <label className="flex min-h-11 items-center gap-2 text-ink">
               <input type="checkbox" name="confirm" value="yes" required className="size-5" />
@@ -304,7 +301,7 @@ export default async function DoorGiftsPage({
               Clear
             </button>
           </form>
-        </details>
+        </FoldCard>
       ) : null}
     </div>
   );

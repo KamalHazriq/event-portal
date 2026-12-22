@@ -85,7 +85,7 @@ export default async function ChecklistPage({ searchParams }: { searchParams: Se
   });
 
   return (
-    <div className="max-w-4xl space-y-10">
+    <div className="space-y-10">
       <AdminPageHeader title="Test plan">
         Everything to check from the first login to the last report, once as an attendee and once as
         the secretariat. Tick each step as you go: the ticks are kept on this device only. Print it

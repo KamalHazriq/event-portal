@@ -26,6 +26,7 @@ import {
 import { setCommentApproval } from '@/modules/talk/actions';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { StatRow } from '@/components/admin/StatTile';
 import { ShowMoreList } from '@/components/ShowMoreList';
 
 export const dynamic = 'force-dynamic';
@@ -147,14 +148,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Sea
         off, they go straight up and you can hide any.
       </AdminPageHeader>
 
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Totals so far">
-        {stats.map((st) => (
-          <li key={st.label} className={cardClass('p-3')}>
-            <p className="text-xs font-semibold text-ink-soft">{st.label}</p>
-            <p className="mt-1 font-display text-2xl font-bold tabular-nums text-ink">{st.value}</p>
-          </li>
-        ))}
-      </ul>
+      <StatRow label="Totals so far" stats={stats} />
 
       {!session ? (
         <p className={cardClass('text-ink-soft')}>The agenda has no sessions.</p>

@@ -27,7 +27,7 @@ export async function CountdownPanel() {
 
   return (
     <section className={cardClass('space-y-3')}>
-      <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Countdown</h2>
+      <h2 className="font-bold text-ink">Countdown</h2>
       {surprise.enabled && instant ? (
         <div>
           <p className="text-ink">{surprise.label}</p>

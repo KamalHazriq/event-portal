@@ -27,6 +27,7 @@ import { localClock } from '@/modules/reports/logic';
 import { FormPending } from '@/components/FormPending';
 import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { FoldCard } from '@/components/admin/FoldCard';
 
 export const dynamic = 'force-dynamic';
 
@@ -79,7 +80,7 @@ export default async function LuckyDrawPage() {
 
       {latest ? (
         <section className="rounded-xl border-2 border-success bg-surface p-4">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
+          <h2 className="font-bold text-ink">
             Latest draw{latest.prize ? `: ${latest.prize}` : ''}
           </h2>
           <ol className="mt-2 space-y-1">
@@ -97,7 +98,7 @@ export default async function LuckyDrawPage() {
       ) : null}
 
       <section className={cardClass()}>
-        <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Draw</h2>
+        <h2 className="font-bold text-ink">Draw</h2>
         <p className="mt-1 text-ink">
           <span className="text-2xl font-bold tabular-nums">{inHat.length}</span> in the hat
         </p>
@@ -149,9 +150,7 @@ export default async function LuckyDrawPage() {
 
       {draws.length > 0 ? (
         <section className={cardClass()}>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
-            Every winner, in draw order
-          </h2>
+          <h2 className="font-bold text-ink">Every winner, in draw order</h2>
           <p className="mt-1 text-sm text-ink-soft">
             If someone is not in the room, press Not here. They come off the list and out of the
             hat, and you can draw again.
@@ -189,10 +188,7 @@ export default async function LuckyDrawPage() {
         </section>
       ) : null}
 
-      <details className={cardClass()}>
-        <summary className="cursor-pointer font-semibold text-ink">
-          Who can win ({excluded.size} left out)
-        </summary>
+      <FoldCard title="Who can win" note={`${excluded.size} left out`}>
         <p className="mt-2 text-sm text-ink-soft">
           Untick anyone who should not win, such as the CDIO, then save. The secretariat can win
           too. Only people checked in that day are ever drawn.
@@ -224,11 +220,10 @@ export default async function LuckyDrawPage() {
             Save who can win
           </button>
         </form>
-      </details>
+      </FoldCard>
 
       {winners.length > 0 ? (
-        <details className="rounded-xl border border-line bg-muted p-4">
-          <summary className="cursor-pointer font-semibold text-ink">Start over</summary>
+        <FoldCard title="Start over" note="Clear every winner">
           <p className="mt-2 text-sm text-ink-soft">
             Clears every winner, for example after a rehearsal. Who can win stays as it is.
           </p>
@@ -241,7 +236,7 @@ export default async function LuckyDrawPage() {
               Clear
             </button>
           </form>
-        </details>
+        </FoldCard>
       ) : null}
     </div>
   );

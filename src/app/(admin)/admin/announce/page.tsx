@@ -626,7 +626,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
           className={cardClass('flex flex-wrap items-center justify-between gap-3')}
         >
           <input type="hidden" name="mode" value={teamAuto ? 'off' : 'on'} />
-          <p className="min-w-0 flex-1 text-ink">
+          <p className="min-w-0 flex-1 basis-60 text-ink">
             <span className="font-bold">
               Tell the team when something is waiting for approval: {teamAuto ? 'on' : 'off'}.
             </span>{' '}
@@ -646,7 +646,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             className={cardClass('scroll-mt-24 flex flex-wrap items-center justify-between gap-3')}
           >
             <input type="hidden" name="mode" value={nudging ? 'off' : 'on'} />
-            <p className="min-w-0 flex-1 text-ink">
+            <p className="min-w-0 flex-1 basis-60 text-ink">
               <span className="font-bold">
                 Automatic feedback reminders: {nudging ? 'on' : 'off'}.
               </span>{' '}
@@ -669,7 +669,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
         >
           <form action={setTalkSoon} className="flex flex-wrap items-center justify-between gap-3">
             <input type="hidden" name="mode" value={talkSoon ? 'off' : 'on'} />
-            <p className="min-w-0 flex-1 text-ink">
+            <p className="min-w-0 flex-1 basis-60 text-ink">
               <span id="talk-soon-heading" className="font-bold">
                 {TALK_SOON_MINUTES} minutes before each talk: {talkSoon ? 'on' : 'off'}.
               </span>{' '}

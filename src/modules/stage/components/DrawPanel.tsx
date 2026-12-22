@@ -37,7 +37,7 @@ export async function DrawPanel() {
 
   return (
     <section className={cardClass('space-y-3')}>
-      <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Lucky draw</h2>
+      <h2 className="font-bold text-ink">Lucky draw</h2>
       <p className="text-ink">
         <span className="text-2xl font-bold tabular-nums">{inHat.length}</span> in the hat
         <span className="text-sm text-ink-soft">

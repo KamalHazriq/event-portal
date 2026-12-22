@@ -8,17 +8,17 @@ Colours and fonts are tokens: see "Theme" in [ARCHITECTURE.md](ARCHITECTURE.md).
 Set per theme in `config/event.json` (`branding.themes.light` and `.dark`),
 written as CSS variables by `src/lib/theme.ts`, used through Tailwind names.
 
-| Token | Tailwind | Use it for |
-|---|---|---|
-| `background` | `bg-canvas` | The page |
-| `surface` | `bg-surface` | Cards and panels |
-| `surfaceMuted` | `bg-muted` | Quiet fills: chips, rank circles |
-| `border` | `border-line` | Dividing lines and card edges. Too faint for a field's edge. |
-| `fieldBorder` | (automatic) | The edge of a text box or list box, 3:1 against the card. Applied by `styles/forms.css` to any `input`, `textarea` or `select` with `border`. |
-| `text` / `textMuted` | `text-ink` / `text-ink-soft` | Body text / supporting text |
-| `primary` / `primaryText` | `bg-primary` / `text-on-primary` | The main button and its lettering |
-| `accent` | `text-accent`, focus ring | Links in the header strip, the focus outline |
-| `live`, `success`, `warning` | `text-live` etc. | Status only, always with words |
+| Token                        | Tailwind                         | Use it for                                                                                                                                    |
+| ---------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `background`                 | `bg-canvas`                      | The page                                                                                                                                      |
+| `surface`                    | `bg-surface`                     | Cards and panels                                                                                                                              |
+| `surfaceMuted`               | `bg-muted`                       | Quiet fills: chips, rank circles                                                                                                              |
+| `border`                     | `border-line`                    | Dividing lines and card edges. Too faint for a field's edge.                                                                                  |
+| `fieldBorder`                | (automatic)                      | The edge of a text box or list box, 3:1 against the card. Applied by `styles/forms.css` to any `input`, `textarea` or `select` with `border`. |
+| `text` / `textMuted`         | `text-ink` / `text-ink-soft`     | Body text / supporting text                                                                                                                   |
+| `primary` / `primaryText`    | `bg-primary` / `text-on-primary` | The main button and its lettering                                                                                                             |
+| `accent`                     | `text-accent`, focus ring        | Links in the header strip, the focus outline                                                                                                  |
+| `live`, `success`, `warning` | `text-live` etc.                 | Status only, always with words                                                                                                                |
 
 ## Contrast rules
 
@@ -48,12 +48,12 @@ element (button, Link, a, label, input) can use it in server or client code.
 Pass extra classes last: when an extra sets the same property as the default
 (another radius, padding, colour), the default steps aside.
 
-| Helper | Use |
-|---|---|
+| Helper                              | Use                                      |
+| ----------------------------------- | ---------------------------------------- |
 | `buttonClass(variant, size, extra)` | Buttons and links that look like buttons |
-| `fieldClass(extra)` | Text boxes, text areas, list boxes |
-| `cardClass(extra)` | Content blocks: surface, rule, padding |
-| `capsLabelClass(extra)` | A one or two word label in capitals |
+| `fieldClass(extra)`                 | Text boxes, text areas, list boxes       |
+| `cardClass(extra)`                  | Content blocks: surface, rule, padding   |
+| `capsLabelClass(extra)`             | A one or two word label in capitals      |
 
 ```tsx
 <button className={buttonClass('primary')}>Send feedback</button>
@@ -64,12 +64,12 @@ Pass extra classes last: when an extra sets the same property as the default
 
 ### Button variants and sizes
 
-| Variant | Use |
-|---|---|
-| `primary` | One per area: the action the page is for |
-| `secondary` | Everything else |
-| `danger` | Cannot be undone (delete for good) |
-| `inverse` | On the navy banner or another dark band |
+| Variant     | Use                                      |
+| ----------- | ---------------------------------------- |
+| `primary`   | One per area: the action the page is for |
+| `secondary` | Everything else                          |
+| `danger`    | Cannot be undone (delete for good)       |
+| `inverse`   | On the navy banner or another dark band  |
 
 Sizes `sm`, `md` (default) and `lg` are all at least 44 px high.
 
@@ -82,18 +82,38 @@ Buttons and inputs answer the pointer by themselves. A link or label opts in
 with `btn` (added by `buttonClass`) or `pressable`; a card that is a link adds
 `card-hover` to lift. Nothing depends on a corner radius class.
 
+## Secretariat pages
+
+Overview is the reference. Build other pages from the same pieces, in
+`src/components/admin`:
+
+| Piece             | Use it for                                                     |
+| ----------------- | -------------------------------------------------------------- |
+| `AdminPageHeader` | The blue band: icon, title, one line, and the longer text on ? |
+| `StatRow`         | Number boxes, two across on a phone                            |
+| `FoldCard`        | Things used now and then, and anything that deletes            |
+| `GoldIcon`        | The gold icon on big buttons and page lists                    |
+| `fileClass()`     | File boxes, so "Choose File" looks like a button               |
+
+- Order: header, numbers, the main job or results, then folded cards.
+- Headings are sentence case and bold, not grey capitals.
+- One blue button per card. Other ways of doing the same thing are folded.
+- Open a `FoldCard` when it holds a message or a question to answer.
+- `eventIsOver()` (`src/lib/event-over.ts`) picks the wording and folds for
+  after the event.
+
 ## Scales
 
 Defined in `src/app/styles/tokens.css`.
 
-| Scale | Names |
-|---|---|
-| Type | `text-label` 12, `text-meta` 13, `text-body-sm` 15, `text-display-sm` 28, `-md` 36, `-lg` 40, `-xl` 46, `-2xl` 62 px |
-| Letter spacing | `tracking-label`, `tracking-label-wide` |
-| Motion | `--motion-fast` 140, `--motion-base` 220, `--motion-slow` 600, `--motion-slower` 900 ms; `--ease-pop` |
-| Corner radius | Set per look (`--radius-lg` and friends in `look-ruled.css`): controls `rounded-lg`, cards `rounded-xl` |
-| Fixed colours | `on-brand`, `on-brand-soft`, `on-brand-label` (on the navy banner), `danger`, `gold`, `silver`, `bronze` |
-| Layers | `z-10` content, `z-20`/`z-30` overlays on a screen, `z-40` sticky bars, `z-50` dialogs, `z-[60]` and up only for the projector's own layers |
+| Scale          | Names                                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type           | `text-label` 12, `text-meta` 13, `text-body-sm` 15, `text-display-sm` 28, `-md` 36, `-lg` 40, `-xl` 46, `-2xl` 62 px                        |
+| Letter spacing | `tracking-label`, `tracking-label-wide`                                                                                                     |
+| Motion         | `--motion-fast` 140, `--motion-base` 220, `--motion-slow` 600, `--motion-slower` 900 ms; `--ease-pop`                                       |
+| Corner radius  | Set per look (`--radius-lg` and friends in `look-ruled.css`): controls `rounded-lg`, cards `rounded-xl`                                     |
+| Fixed colours  | `on-brand`, `on-brand-soft`, `on-brand-label` (on the navy banner), `danger`, `gold`, `silver`, `bronze`                                    |
+| Layers         | `z-10` content, `z-20`/`z-30` overlays on a screen, `z-40` sticky bars, `z-50` dialogs, `z-[60]` and up only for the projector's own layers |
 
 ## Stylesheets
 

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { eventIsOver } from '@/lib/event-over';
 
 import { requireAdmin } from '@/lib/admin-guard';
 import { getEventConfig } from '@/lib/config';
@@ -280,18 +282,22 @@ export default async function RunbookPage() {
   ];
 
   return (
-    <article className="max-w-4xl text-ink">
-      {/* A div, not a header: the print styles hide headers (site chrome). */}
-      <div>
-        <p className="eyebrow">Secretariat</p>
-        <h1 className="mt-1 text-3xl font-bold">Event-day runbook</h1>
-        <p className="mt-2 text-lg text-ink-soft">
+    <article className="text-ink">
+      <div className="print:hidden">
+        <AdminPageHeader title="Event-day runbook">
           {config.event.name}, {config.event.venue}. Print it with Ctrl and P, one copy per desk.
           The plan follows the agenda, so it stays right when the agenda changes.
+        </AdminPageHeader>
+      </div>
+      {/* On paper: plain words, no blue band. */}
+      <div className="hidden print:block">
+        <p className="text-3xl font-bold">Event-day runbook</p>
+        <p className="mt-2 text-lg">
+          {config.event.name}, {config.event.venue}
         </p>
       </div>
 
-      {testing ? (
+      {testing && !eventIsOver() ? (
         <div
           role="note"
           className="mt-6 rounded-xl border-2 border-warning bg-surface p-4 print:hidden"

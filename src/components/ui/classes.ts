@@ -112,3 +112,11 @@ export function cardClass(extra = ''): string {
 export function capsLabelClass(extra = ''): string {
   return cx('text-xs font-bold uppercase tracking-label', extra);
 }
+
+/** A file box whose "Choose File" looks like the other buttons. */
+export function fileClass(extra = ''): string {
+  return cx(
+    'min-h-11 max-w-full text-sm text-ink file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-line file:bg-canvas file:px-4 file:font-semibold file:text-ink hover:file:border-primary',
+    extra,
+  );
+}

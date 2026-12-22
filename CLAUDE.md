@@ -129,6 +129,13 @@ the same sqlite variables plus
 
 ## Recent work (newest first)
 
+- Every Secretariat page follows Overview (22 Dec): the shared pieces are in
+  `src/components/admin` (`StatRow` number boxes, `FoldCard`, `GoldIcon`,
+  `AdminPageHeader`) and `fileClass` for file boxes. Results come first and
+  rare or risky tools are folded. `eventIsOver()` in `src/lib/event-over.ts`
+  switches the wording and folds from the day after the last one. Clear
+  everything except photos is on Admins → Resets and the Test plan, no
+  longer on Photos.
 - Overview after the event (22 Dec): from the day after the last one
   (`over` in `src/app/(admin)/admin/page.tsx`) the big buttons become
   Reports, Feedback, Photos and so on; the closing controls and event-day

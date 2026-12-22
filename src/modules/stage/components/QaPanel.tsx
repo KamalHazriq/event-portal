@@ -63,7 +63,7 @@ export async function QaPanel() {
 
   return (
     <section className={cardClass('space-y-3')}>
-      <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Top questions</h2>
+      <h2 className="font-bold text-ink">Top questions</h2>
       <p className="text-ink">
         Questions for <strong>{session.title}</strong>
         {live.some((l) => l.id === session.id) ? ' (on now)' : ''}. Change the talk above.

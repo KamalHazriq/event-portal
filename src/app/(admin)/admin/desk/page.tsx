@@ -13,8 +13,9 @@ import { DeskConsole } from '@/modules/check-in/components/DeskConsole';
 import { addPersonToList } from '@/modules/check-in/add-person';
 import { UndoAllButton } from '@/modules/check-in/components/UndoAllButton';
 import { arrivalRate, checkInDays, resolveCheckInDay } from '@/modules/check-in/logic';
-import { buttonClass, cardClass, fieldClass } from '@/components/ui/classes';
+import { buttonClass, fieldClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { FoldCard } from '@/components/admin/FoldCard';
 
 export const dynamic = 'force-dynamic';
 
@@ -95,10 +96,10 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
         initialHeadcount={arrivalRate(headcount.arrived, headcount.expected)}
       />
 
-      <details className={cardClass()}>
-        <summary className="cursor-pointer font-semibold text-ink">
-          Long queue? Add a self check in kiosk
-        </summary>
+      <FoldCard
+        title="Long queue? Add a self check in kiosk"
+        note="A spare tablet people scan themselves"
+      >
         <div className="mt-2 space-y-2 text-ink">
           <p>
             On a spare tablet, signed in with the PIN. People hold their TNB business card up to the
@@ -119,7 +120,7 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
             </a>
           </div>
         </div>
-      </details>
+      </FoldCard>
 
       {testMode ? (
         <section
@@ -183,14 +184,12 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
         </p>
       ) : null}
 
-      <details
-        className={cardClass('border-dashed')}
+      <FoldCard
         id="add-person"
+        title="Not on the list? Add them"
+        note="Then check them in as usual"
         open={typeof params.added === 'string'}
       >
-        <summary className="cursor-pointer font-semibold text-ink">
-          Not on the list? Add them
-        </summary>
         <p className="mt-2 text-sm text-ink-soft">
           Add the person to the participant list, then search their name above and check them in as
           usual. They get points, a door gift spin and feedback like everyone else.
@@ -220,7 +219,7 @@ export default async function DeskPage({ searchParams }: { searchParams: SearchP
             Add to the list
           </button>
         </form>
-      </details>
+      </FoldCard>
 
       <p className="text-sm text-ink-soft">
         Checked the wrong person in? Undo it on the{' '}

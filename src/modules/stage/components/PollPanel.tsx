@@ -40,7 +40,7 @@ export async function PollPanel() {
 
   return (
     <section className={cardClass('space-y-3')}>
-      <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">Polls</h2>
+      <h2 className="font-bold text-ink">Polls</h2>
       <p className="text-sm text-ink-soft">
         The projector shows the open poll, so opening one puts it on screen straight away. After you
         close it, Reveal results shows the answers.

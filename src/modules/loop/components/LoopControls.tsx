@@ -43,9 +43,7 @@ function Press({
 export function LoopControls({ items, manual }: { items: LoopItem[]; manual: boolean }) {
   return (
     <section className={cardClass('space-y-3')}>
-      <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">
-        Screensaver controls
-      </h2>
+      <h2 className="font-bold text-ink">Screensaver controls</h2>
       <p className="text-sm text-ink-soft">
         {manual
           ? 'Hands-on: the screen stays on a card until you press Next, and a riddle waits for Reveal answer.'

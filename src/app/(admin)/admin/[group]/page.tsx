@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { testModeOn } from '@/modules/test-mode/server';
 import { ADMIN_GROUPS, findGroup, hiddenAdminPages } from '@/components/admin-pages';
 import { getEventConfig } from '@/lib/config';
-import { Icon } from '@/components/icons';
+import { GoldIcon } from '@/components/admin/GoldIcon';
 import { requireAdmin } from '@/lib/admin-guard';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
@@ -38,7 +38,7 @@ export default async function AdminGroupPage({ params }: Props) {
   await requireAdmin(`/admin/${group.slug}`);
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="space-y-6">
       <AdminPageHeader title={group.name}>{INTRO[group.slug] ?? ''}</AdminPageHeader>
       <ul className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {group.pages
@@ -47,11 +47,9 @@ export default async function AdminGroupPage({ params }: Props) {
             <li key={page.href}>
               <Link
                 href={page.href}
-                className="pressable card-hover group flex h-full gap-4 rounded-xl border border-line bg-surface p-4 no-underline"
+                className="pressable card-hover group flex h-full gap-4 rounded-xl border border-line bg-surface p-4 no-underline hover:border-[#E2A93B]"
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">
-                  <Icon name={page.icon} />
-                </span>
+                <GoldIcon name={page.icon} />
                 <span className="min-w-0">
                   <span className="block font-bold text-ink">{page.title}</span>
                   <span className="mt-1 block text-sm text-ink-soft">{page.description}</span>

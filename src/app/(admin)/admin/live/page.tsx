@@ -17,6 +17,7 @@ import { runFeedbackNudges, runTalkSoon } from '@/modules/announce/nudges';
 import { buttonClass, cardClass } from '@/components/ui/classes';
 import { dispatchDuePolls } from '@/modules/backup/poll-schedule-server';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { eventIsOver } from '@/lib/event-over';
 import { FormPending } from '@/components/FormPending';
 import { loadFileConfig } from '@/lib/config';
 import { overlayRaw, parseOverlay } from '@/lib/config-overlay';
@@ -136,7 +137,7 @@ export default async function LiveControlPage({
       {/* ------------------------------------------------ on now */}
       <section aria-labelledby="on-now" className={current ? GOLD_CARD : cardClass()}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="on-now" className="text-sm font-bold uppercase tracking-wide text-ink-soft">
+          <h2 id="on-now" className="font-bold text-ink">
             On now · {clockOf(realNow.minutes)}
           </h2>
           <p
@@ -180,7 +181,9 @@ export default async function LiveControlPage({
         ) : (
           <p className="mt-2 text-lg text-ink-soft">
             {choices.today.length === 0
-              ? 'No sessions today.'
+              ? eventIsOver()
+                ? 'The event has ended.'
+                : 'No sessions today.'
               : next
                 ? 'Nothing on right now.'
                 : 'That was the last session today.'}
