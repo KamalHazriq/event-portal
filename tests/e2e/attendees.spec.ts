@@ -96,7 +96,7 @@ test('a person is added by hand, a taken staff number is refused, and the list d
 
   const add = async (name: string, staffNo: string) => {
     const form = page.locator('#add');
-    await form.getByText('Add a person').click();
+    await page.getByRole('heading', { name: 'Add a person' }).click();
     await form.getByLabel('Full name').fill(name);
     await form.getByLabel(/^Staff number/).fill(staffNo);
     await form.getByLabel('Title').fill('Analyst');
@@ -136,7 +136,7 @@ test('one person is removed from the list, only with the box ticked', async ({ p
   await signIn(page);
   await page.goto('/admin/attendees');
   const form = page.locator('#add');
-  await form.getByText('Add a person').click();
+  await page.getByRole('heading', { name: 'Add a person' }).click();
   await form.getByLabel('Full name').fill(`Not Coming ${tag}`);
   await form.getByLabel(/^Staff number/).fill(`R${tag}`);
   await form.getByRole('button', { name: 'Add to the list' }).click();
@@ -170,7 +170,7 @@ test('the attendee download needs the PIN', async ({ request }) => {
 test('removing everyone needs the box ticked', async ({ page }) => {
   await signIn(page);
   await page.goto('/admin/attendees');
-  await page.getByText('Uploaded the wrong file? Remove everyone').click();
+  await page.getByRole('heading', { name: 'Uploaded the wrong file?' }).click();
   await page.getByRole('button', { name: 'Remove everyone' }).click();
   await expect(page.getByText('Tick the box to confirm')).toBeVisible();
 });
