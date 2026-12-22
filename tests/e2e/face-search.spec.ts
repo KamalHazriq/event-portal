@@ -115,3 +115,52 @@ test('keeps faces only for the secretariat, finds the photo, and deletes every f
   await phone.close();
   await admin.close();
 });
+
+test('a long "Might be you" list starts short, and a picked photo joins Save all', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'one run is enough');
+  await signIn(page);
+
+  // The search answer and the photos are made up: 2 sure and 30 maybes.
+  const bytes = readFileSync(PHOTO);
+  const photos = Array.from({ length: 32 }, (_, i) => ({
+    id: `made-up-${i}`,
+    caption: `Made up ${i}`,
+    by: '',
+    sure: i < 2,
+  }));
+  await page.route('**/api/photos/made-up-*', (route) =>
+    route.fulfill({ contentType: 'image/jpeg', body: bytes }),
+  );
+  await page.route('**/api/faces/search', (route) =>
+    route.fulfill({ json: { ok: true, photos, read: 40, total: 40 } }),
+  );
+  await page.goto('/photos/find');
+  await page.getByLabel(/I agree to use my face/).check();
+  await page.locator('input[type=file]').last().setInputFiles(PHOTO);
+
+  await expect(page.getByRole('heading', { name: 'Might be you (30)' })).toBeVisible();
+  await expect(page.getByText(/Try a brighter selfie/)).toBeVisible();
+  const picks = page.getByRole('button', { name: 'This is me' });
+  await expect(picks).toHaveCount(12);
+
+  // Picking moves the photo up, and the next one takes the focus.
+  await picks.first().click();
+  await expect(page.getByRole('button', { name: 'Save all 3 photos' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Might be you (29)' })).toBeVisible();
+  await expect(picks.first()).toBeFocused();
+  await page.getByRole('button', { name: 'Show 17 more' }).click();
+  await expect(picks).toHaveCount(29);
+
+  // Save all now has the picked photo too.
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save all 3 photos' }).click();
+  const zip = readFileSync((await (await download).path()) ?? '');
+  expect(zip.length).toBeGreaterThan(bytes.length * 3);
+  await expect(page.getByText('Done. The zip file is in your Downloads.')).toBeVisible();
+
+  // A wrong pick can be undone.
+  await page.getByRole('button', { name: 'Not me' }).click();
+  await expect(page.getByRole('button', { name: 'Save all 2 photos' })).toBeVisible();
+});

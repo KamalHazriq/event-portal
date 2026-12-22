@@ -48,6 +48,8 @@ type State =
 export function SaveMyPhotos({ ids }: { ids: string[] }) {
   const [state, setState] = useState<State>({ step: 'idle' });
   const missed = useRef(0);
+  /** The photos of the save that is going: adding one meanwhile must not mix up the sets. */
+  const saving = useRef(ids);
   // A new search, or leaving the page, stops a save that is still going.
   const gone = useRef(false);
   useEffect(() => {
@@ -58,7 +60,7 @@ export function SaveMyPhotos({ ids }: { ids: string[] }) {
   }, []);
 
   const nameOf = (id: string) =>
-    `power-summit-${String(ids.indexOf(id) + 1).padStart(3, '0')}-${id.slice(-6)}.jpg`;
+    `power-summit-${String(saving.current.indexOf(id) + 1).padStart(3, '0')}-${id.slice(-6)}.jpg`;
 
   /** Fetches photos one by one, moving the bar; a photo that fails is skipped. */
   async function get(list: string[], each: (blob: Blob, name: string) => unknown) {
@@ -78,7 +80,7 @@ export function SaveMyPhotos({ ids }: { ids: string[] }) {
   }
 
   async function getSet(batch: number) {
-    const batches = inBatches(ids, SHARE_AT_ONCE);
+    const batches = inBatches(saving.current, SHARE_AT_ONCE);
     const list = batches[batch];
     if (!list) return finish('Done. Your photos are in the Photos app.');
     const files: File[] = [];
@@ -90,12 +92,13 @@ export function SaveMyPhotos({ ids }: { ids: string[] }) {
 
   async function start() {
     missed.current = 0;
+    saving.current = ids;
     let way = saveWay(navigator.userAgent, navigator.maxTouchPoints);
     const sample = new File([''], 'a.jpg', { type: 'image/jpeg' });
     if (way === 'share' && !navigator.canShare?.({ files: [sample] })) way = 'zip';
     if (way === 'share') return getSet(0);
     if (way === 'files') {
-      await get(ids, async (blob, name) => {
+      await get(saving.current, async (blob, name) => {
         download(blob, name);
         // Chrome drops downloads started too close together.
         await wait(400);
@@ -105,7 +108,7 @@ export function SaveMyPhotos({ ids }: { ids: string[] }) {
       );
     }
     const files: { name: string; data: Uint8Array<ArrayBuffer> }[] = [];
-    await get(ids, async (blob, name) => {
+    await get(saving.current, async (blob, name) => {
       files.push({ name, data: new Uint8Array(await blob.arrayBuffer()) });
     });
     if (gone.current) return;

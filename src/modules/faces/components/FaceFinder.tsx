@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 
 import { LoadedImg } from '@/components/LoadedImg';
 import { ProgressBar } from '@/components/ProgressBar';
@@ -12,6 +12,9 @@ import { pictureFrom, toJpeg } from '../picture';
 import { SaveMyPhotos } from './SaveMyPhotos';
 
 type Found = { id: string; caption: string; by: string; sure: boolean };
+
+/** "Might be you" photos shown before "Show more". */
+const MAYBE_FIRST = 12;
 
 type State =
   | { step: 'start' }
@@ -51,6 +54,12 @@ export function FaceFinder() {
   const [agreed, setAgreed] = useState(false);
   const [state, setState] = useState<State>({ step: 'start' });
   const [preview, setPreview] = useState<string | null>(null);
+  /** Photos the person said are them, in the order they were picked. */
+  const [mine, setMine] = useState<string[]>([]);
+  const [showAll, setShowAll] = useState(false);
+  /** Counts the searches, so each one starts a new Save all. */
+  const [searchNo, setSearchNo] = useState(0);
+  const maybeSection = useRef<HTMLElement>(null);
   const camera = useRef<HTMLInputElement>(null);
   const library = useRef<HTMLInputElement>(null);
 
@@ -91,6 +100,9 @@ export function FaceFinder() {
         return;
       }
       if (!body.ok || !body.photos) throw new Error('search failed');
+      setMine([]);
+      setShowAll(false);
+      setSearchNo((n) => n + 1);
       setState({ step: 'done', photos: body.photos, read: body.read ?? 0, total: body.total ?? 0 });
     } catch {
       setState({
@@ -101,8 +113,21 @@ export function FaceFinder() {
   }
 
   const busy = state.step === 'working';
-  const sure = state.step === 'done' ? state.photos.filter((p) => p.sure) : [];
-  const maybe = state.step === 'done' ? state.photos.filter((p) => !p.sure) : [];
+  const found = state.step === 'done' ? state.photos : [];
+  // Photos the person picked go last, so the ones above keep their place.
+  const picked = mine.flatMap((id) => found.filter((p) => p.id === id));
+  const sure = [...found.filter((p) => p.sure), ...picked];
+  const maybe = found.filter((p) => !p.sure && !mine.includes(p.id));
+  const shown = showAll ? maybe : maybe.slice(0, MAYBE_FIRST);
+
+  /** Moves a photo to "Photos of you"; the next one takes its place and the focus. */
+  function pick(id: string, index: number) {
+    setMine((now) => [...now, id]);
+    requestAnimationFrame(() => {
+      const buttons = maybeSection.current?.querySelectorAll<HTMLElement>('[data-pick]');
+      buttons?.[Math.min(index, buttons.length - 1)]?.focus();
+    });
+  }
 
   return (
     <div className="space-y-5">
@@ -197,11 +222,56 @@ export function FaceFinder() {
 
         {sure.length ? (
           <>
-            <SaveMyPhotos key={sure.map((p) => p.id).join()} ids={sure.map((p) => p.id)} />
-            <Results title="Photos of you" photos={sure} />
+            <SaveMyPhotos key={searchNo} ids={sure.map((p) => p.id)} />
+            <Results
+              title="Photos of you"
+              photos={sure}
+              action={(p) =>
+                mine.includes(p.id) ? (
+                  <button
+                    type="button"
+                    className={buttonClass('secondary', 'sm', 'w-full')}
+                    onClick={() => setMine((now) => now.filter((id) => id !== p.id))}
+                  >
+                    Not me
+                  </button>
+                ) : null
+              }
+            />
           </>
         ) : null}
-        {maybe.length ? <Results title="Might be you" photos={maybe} /> : null}
+        {maybe.length ? (
+          <section ref={maybeSection} className="space-y-3">
+            <Results
+              title={`Might be you (${maybe.length})`}
+              note={
+                maybe.length > MAYBE_FIRST
+                  ? 'Closest first. Many here? Try a brighter selfie, looking straight at the camera.'
+                  : 'Closest first.'
+              }
+              photos={shown}
+              action={(p, i) => (
+                <button
+                  type="button"
+                  data-pick
+                  className={buttonClass('secondary', 'sm', 'w-full')}
+                  onClick={() => pick(p.id, i)}
+                >
+                  This is me
+                </button>
+              )}
+            />
+            {shown.length < maybe.length ? (
+              <button
+                type="button"
+                className={buttonClass('secondary')}
+                onClick={() => setShowAll(true)}
+              >
+                Show {maybe.length - shown.length} more
+              </button>
+            ) : null}
+          </section>
+        ) : null}
       </div>
     </div>
   );
@@ -223,13 +293,28 @@ function foundText(sure: number, maybe: number, read: number, total: number): st
   return `Found you in ${photos(sure)}${maybe ? `, and ${maybe} more that might be you` : ''}.`;
 }
 
-function Results({ title, photos }: { title: string; photos: Found[] }) {
+function Results({
+  title,
+  note,
+  photos,
+  action,
+}: {
+  title: string;
+  note?: string;
+  photos: Found[];
+  /** A button under a photo. */
+  action?: (photo: Found, index: number) => ReactNode;
+}) {
   return (
     <section className="space-y-2">
       <h2 className="text-lg font-bold text-ink">{title}</h2>
+      {note ? <p className="text-sm text-ink-soft">{note}</p> : null}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {photos.map((p) => (
-          <li key={p.id} className="overflow-hidden rounded-lg border border-line bg-surface">
+        {photos.map((p, i) => (
+          <li
+            key={p.id}
+            className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface"
+          >
             <PhotoOpen photoId={p.id} caption={p.caption} by={p.by || undefined}>
               <LoadedImg
                 src={`/api/photos/${p.id}?size=thumb`}
@@ -239,6 +324,7 @@ function Results({ title, photos }: { title: string; photos: Found[] }) {
               />
             </PhotoOpen>
             {p.caption ? <p className="line-clamp-2 p-2 text-sm text-ink">{p.caption}</p> : null}
+            {action?.(p, i) ? <div className="mt-auto p-2">{action(p, i)}</div> : null}
           </li>
         ))}
       </ul>
