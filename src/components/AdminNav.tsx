@@ -73,6 +73,10 @@ export function AdminTabs({ hidden = [] }: { hidden?: string[] }) {
             <li key={page.href} className="min-w-0">
               <Link
                 href={page.href}
+                // Screen readers hear the full name; it has to contain the words shown.
+                aria-label={
+                  page.label.includes(SHORT[page.label] ?? page.label) ? page.label : undefined
+                }
                 aria-current={
                   page.href === '/admin'
                     ? pathname === '/admin'
