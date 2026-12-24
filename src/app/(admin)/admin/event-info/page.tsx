@@ -19,6 +19,7 @@ import { buttonClass } from '@/components/ui/classes';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { getData } from '@/data';
 import { formatBytes, uploadUrl } from '@/modules/uploads/logic';
+import { ManyUploads } from '@/modules/uploads/components/ManyUploads';
 import { postersOf } from '@/modules/recap/logic';
 import { setSplash, setStyle, setTextSize } from '@/modules/look/actions';
 import { readSplashOn, readStyle, readTextSize } from '@/modules/look/server';
@@ -471,10 +472,43 @@ export default async function EventInfoEditorPage({
       {tab === 'resources' ? (
         <>
           <Section
-            id="upload"
-            title="Upload a poster or PDF"
-            hint="PDF or image, up to 8 MB. Slides stay as links: they are sensitive."
+            id="many"
+            title="Upload many at once"
+            hint="Posters as pictures, slides as PDFs, up to 8 MB each. Name each file after its session. Everyone with the event code can open them."
           >
+            <ManyUploads
+              places={{
+                sessions: config.days.flatMap((d) =>
+                  d.sessions
+                    .filter(
+                      (x) =>
+                        !x.hidden &&
+                        x.type !== 'meal' &&
+                        x.type !== 'break' &&
+                        x.type !== 'logistics',
+                    )
+                    .map((x) => ({
+                      id: x.id,
+                      day: d.label,
+                      title: x.title,
+                      words: config.speakers
+                        .filter((p) => x.speakerIds.includes(p.id))
+                        .map((p) => p.name)
+                        .join(' '),
+                      posters: postersOf(x).map((p) => p.label),
+                      hasSlides: Boolean(x.slidesUrl),
+                    })),
+                ),
+                resources: resources.map((r) => ({
+                  id: r.id,
+                  title: r.title,
+                  files: r.files.filter((f) => !isPlaceholderUrl(f.url)).map((f) => f.title),
+                })),
+              }}
+            />
+          </Section>
+
+          <Section id="upload" title="Upload one file" hint="PDF or image, up to 8 MB.">
             {UPLOAD_MESSAGES[first(params.up)] ? (
               <p
                 role="status"

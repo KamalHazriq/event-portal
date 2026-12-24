@@ -7,6 +7,8 @@ const PLACEHOLDER_HOSTS = ['example.com', 'example.org', 'example.net', 'example
 
 export function isPlaceholderUrl(url: string | null | undefined): boolean {
   if (!url) return true;
+  // A file uploaded to this portal, such as /files/abc123.
+  if (url.startsWith('/files/')) return false;
   if (/REPLACE|TODO|TBC|TBA/i.test(url)) return true;
   try {
     const host = new URL(url).hostname.toLowerCase();

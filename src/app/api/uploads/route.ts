@@ -59,7 +59,20 @@ function backToThanks(photo: string): NextResponse {
   });
 }
 
+/**
+ * The forms get their redirect. "Upload many at once" asks for JSON instead
+ * and gets the same short result ("ok", "too-big") without loading a page.
+ */
 export async function POST(request: Request): Promise<Response> {
+  const response = await handle(request);
+  const location = response.headers.get('Location');
+  if (!location || !request.headers.get('accept')?.includes('application/json')) return response;
+  const query = new URL(location, 'http://localhost').searchParams;
+  const result = query.get('up') ?? query.get('slides') ?? query.get('photo') ?? 'failed';
+  return NextResponse.json({ result });
+}
+
+async function handle(request: Request): Promise<Response> {
   const auth = await requireAdminApi();
   if (!auth.ok) return auth.response;
   const operator = auth.session.operator;
@@ -91,7 +104,7 @@ export async function POST(request: Request): Promise<Response> {
       }
       return backToSpeaker(speakerId, 'removed');
     }
-    if (!rateLimit(`upload:${operator}`, LIMITS.upload).allowed) {
+    if (!rateLimit(`upload-file:${operator}`, LIMITS.uploadFile).allowed) {
       return backToSpeaker(speakerId, 'too-many');
     }
     const file = form.get('file');
@@ -134,7 +147,8 @@ export async function POST(request: Request): Promise<Response> {
       await recordActivity('Removed the feedback thank-you photo', operator);
       return backToThanks('removed');
     }
-    if (!rateLimit(`upload:${operator}`, LIMITS.upload).allowed) return backToThanks('too-many');
+    if (!rateLimit(`upload-file:${operator}`, LIMITS.uploadFile).allowed)
+      return backToThanks('too-many');
     const file = form.get('file');
     if (!(file instanceof File) || file.size === 0) return backToThanks('no-file');
     if (file.size > UPLOAD_LIMITS.maxFileBytes) return backToThanks('too-big');
@@ -175,7 +189,7 @@ export async function POST(request: Request): Promise<Response> {
       }
       return backToSession(sessionId, 'removed');
     }
-    if (!rateLimit(`upload:${operator}`, LIMITS.upload).allowed) {
+    if (!rateLimit(`upload-file:${operator}`, LIMITS.uploadFile).allowed) {
       return backToSession(sessionId, 'too-many');
     }
     const file = form.get('file');
@@ -217,7 +231,8 @@ export async function POST(request: Request): Promise<Response> {
     return back({ up: 'removed' });
   }
 
-  if (!rateLimit(`upload:${operator}`, LIMITS.upload).allowed) return back({ up: 'too-many' });
+  if (!rateLimit(`upload-file:${operator}`, LIMITS.uploadFile).allowed)
+    return back({ up: 'too-many' });
 
   const file = form.get('file');
   if (!(file instanceof File) || file.size === 0) return back({ up: 'no-file' });

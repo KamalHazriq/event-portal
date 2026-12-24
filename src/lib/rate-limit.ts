@@ -120,6 +120,8 @@ export const LIMITS = {
   search: { limit: 120, windowMs: 60 * 1000 },
   /** Uploading a spreadsheet, such as the Slido export. Heavy work, rarely needed. */
   upload: { limit: 10, windowMs: 10 * 60 * 1000 },
+  /** Posters, slides and photos from the secretariat: a whole event's worth in one go. */
+  uploadFile: { limit: 100, windowMs: 10 * 60 * 1000 },
   /** Asking questions from one phone. The real limit is five per session. */
   qaAsk: { limit: 20, windowMs: 10 * 60 * 1000 },
   /** Upvoting from one phone. */

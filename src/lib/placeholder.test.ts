@@ -22,6 +22,11 @@ describe('placeholders in the config', () => {
     expect(isPlaceholderUrl('https://tnb.sharepoint.com/sites/x')).toBe(false);
   });
 
+  it('counts a file uploaded to the portal as ready', () => {
+    expect(isPlaceholderUrl('/files/aTBAc12345')).toBe(false);
+    expect(linkForEditor('/files/abc12345')).toBe('/files/abc12345');
+  });
+
   it('spots names and titles still to be confirmed', () => {
     expect(looksUnconfirmed('Two senior general managers, to confirm')).toBe(true);
     expect(looksUnconfirmed('Speaker TBC')).toBe(true);

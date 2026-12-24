@@ -8,8 +8,8 @@
 export const UPLOAD_LIMITS = {
   /** Under the 10 MB the request layer accepts. */
   maxFileBytes: 8 * 1024 * 1024,
-  /** Room for a poster per session and a few handouts. */
-  maxFiles: 60,
+  /** Room for a poster and slides per session, speaker photos and handouts. */
+  maxFiles: 150,
 } as const;
 
 export type UploadKind = { mime: string; extension: string; label: string };

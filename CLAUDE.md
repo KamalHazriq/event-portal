@@ -129,6 +129,12 @@ the same sqlite variables plus
 
 ## Recent work (newest first)
 
+- Upload many at once (24 Dec): Event info → Resources, first box. Choose
+  every poster and slides PDF in one go; `src/modules/uploads/plan.ts`
+  matches each to its session by file name, a person checks the list, and
+  the files go up one by one through `/api/uploads` (JSON reply). Several
+  PDFs for one session go under Resources. Also fixed: files uploaded under
+  Resources showed as "Coming soon".
 - Every Secretariat page follows Overview (22 Dec): the shared pieces are in
   `src/components/admin` (`StatRow` number boxes, `FoldCard`, `GoldIcon`,
   `AdminPageHeader`) and `fileClass` for file boxes. Results come first and
