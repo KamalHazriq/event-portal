@@ -62,3 +62,30 @@ test('many posters and slides go up in one go', async ({ page }, testInfo) => {
     await expect(page.getByRole('button', { name: `Remove ${name}`, exact: true })).toHaveCount(0);
   }
 });
+
+test('files picked before the page has finished loading still show', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'one project is enough');
+  await page.goto('/admin/sign-in');
+  await page.getByLabel('Which desk is this?').fill('many-uploads');
+  await page.getByLabel('Admin PIN').fill(PIN);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { name: /^Good /, level: 1 })).toBeVisible();
+
+  // Hold the scripts back, as a slow connection would.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/_next/static/**/*.js*', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/admin/event-info?tab=resources', { waitUntil: 'commit' });
+  const box = page.locator('#many');
+  await box
+    .getByLabel('Files (choose many)')
+    .setInputFiles([
+      { name: 'scan.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') },
+    ]);
+  await expect(box.getByRole('listitem')).toHaveCount(0);
+  release();
+  await expect(box.getByLabel('Where scan.pdf goes')).toBeVisible();
+});

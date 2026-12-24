@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { ProgressBar } from '@/components/ProgressBar';
 import { buttonClass, fileClass } from '@/components/ui/classes';
@@ -60,6 +60,15 @@ export function ManyUploads({ places }: { places: PlanPlaces }) {
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState({ done: 0, of: 0 });
   const [message, setMessage] = useState('');
+
+  const picker = useRef<HTMLInputElement>(null);
+
+  // Files picked while a slow page was still loading: show them now. React
+  // was not listening yet, so tell it about the choice again.
+  useEffect(() => {
+    const input = picker.current;
+    if (input?.files?.length) input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, []);
 
   const change = (key: string, patch: Partial<Row>) =>
     setRows((now) => now.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -140,6 +149,7 @@ export function ManyUploads({ places }: { places: PlanPlaces }) {
       <label className="block text-sm font-semibold text-ink">
         Files (choose many)
         <input
+          ref={picker}
           type="file"
           multiple
           disabled={running}
